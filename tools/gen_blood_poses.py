@@ -148,13 +148,16 @@ if "--stills" in sys.argv:
                 if t < ks[0][0]: val = ks[0][1]
                 out["bones"][bn][cn] = {"0.0": {"vector": val}}
         return out
-    for name in ("blood_m1_0", "blood_m1_2"):
+    for name in ("blood_m1_0", "blood_m1_1", "blood_m1_2"):
         for i, t in enumerate((0.32, 0.46, 0.62, 1.0)):
             A[f"s_{name[-1]}_{i}"] = at(A[name], t)
 
 if "--tests" in sys.argv:
     def raw(bones): return {"loop": "hold_on_last_frame", "animation_length": 1.0, "bones": bones}
     def v(x, y, z): return {"0.0": {"vector": [x, y, z]}}
+    g = {"right_arm": {"rotation": v(-34, -43, 6)}, "left_arm": {"rotation": v(-40, -9, 0)}}
+    for n, r in (("t_flip0", (0, 0, 0)), ("t_flipx", (180, 0, 0)), ("t_flipy", (0, 180, 0)), ("t_flipz", (0, 0, 180))):
+        A[n] = raw({**g, "right_item": {"rotation": v(*r)}})
     A["t_bend_a"] = raw({"right_arm": {"rotation": v(-40, 0, 0), "bend": v(0, 45, 0)}, "left_arm": {"rotation": v(-40, 0, 0), "bend": v(0, -45, 0)},
                          "right_leg": {"bend": v(0, 45, 0)}, "left_leg": {"bend": v(0, -45, 0)}, "body": {"position": v(0, -3, 0)}, "torso": {"bend": v(0, 30, 0)}})
     A["t_bend_b"] = raw({"right_arm": {"rotation": v(-40, 0, 0), "bend": v(45, 0, 0)}, "left_arm": {"rotation": v(-40, 0, 0), "bend": v(-45, 0, 0)},
