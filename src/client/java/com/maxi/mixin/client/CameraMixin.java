@@ -47,6 +47,15 @@ public abstract class CameraMixin {
 		setRotation(yRot, xRot);
 	}
 
+	/** Rebirth cutscene: the camera circles the cocoon (Cutscene). */
+	@Inject(method = "setup", at = @At("TAIL"))
+	private void maxi$cutscene(BlockGetter level, Entity e, boolean detached, boolean mirror, float pt, CallbackInfo ci) {
+		if (!com.maxi.client.Cutscene.active() || e.level() == null) return;
+		net.minecraft.world.phys.Vec3 at = com.maxi.client.Cutscene.cameraAt(pt), d = com.maxi.client.Cutscene.focus().subtract(at);
+		setPosition(at.x, at.y, at.z);
+		setRotation((float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f, (float) -(Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG));
+	}
+
 	@Inject(method = "setup", at = @At("TAIL"))
 	private void maxi$shake(BlockGetter level, Entity e, boolean detached, boolean mirror, float pt, CallbackInfo ci) {
 		if (ClientMagic.shakeTicks <= 0 || ClientMagic.shakeMax <= 0) return;

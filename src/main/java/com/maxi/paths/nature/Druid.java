@@ -28,7 +28,7 @@ import java.util.*;
 
 /**
  * Nature: the druid. A living staff that shoots seeds, five spells (root grip, tree of life, thorn wall,
- * blossom blessing, earth giant), the mastery Grove of the Ancients, and two secret scrolls (grass hand,
+ * blossom blessing, earth giant), the mastery Grove of the Ancients, and two secret scrolls (rebirth,
  * eternal spring). A strong healer. Visuals: GroveEntity (Blockbench models) + NatureFx events.
  */
 public final class Druid {
@@ -44,7 +44,7 @@ public final class Druid {
 		Skills.skill("nature_blossom", 30, 300, Pose.SELF, 14, Druid::blossom);
 		Skills.skill("nature_giant", 35, 260, Pose.SLAM, 18, Druid::giant);
 		Skills.skill("nature_grove", 80, 2400, Pose.RAISE, 30, Druid::grove);
-		Skills.channel("nature_grasshand", 25, 200, Pose.PUSH, 160, Druid::grassHand);
+		Skills.skill("nature_rebirth", 30, 900, Pose.SELF, 14, Druid::rebirth);
 		Skills.skill("nature_spring", 30, 600, Pose.RAISE, 16, Druid::spring);
 	}
 
@@ -239,30 +239,46 @@ public final class Druid {
 		return true;
 	}
 
-	private static final Map<UUID, GroveEntity> HANDS = new HashMap<>();
+	/** Rebirth seeds per player: game time the seed wilts, the caster, the caster's power. */
+	private record Seed(long until, UUID caster, float power) {}
+	private static final Map<UUID, Seed> SEEDS = new HashMap<>();
 
-	/** Grass hand (secret, hold): a giant hand of grass grabs who you look at; you hold and drag it with your gaze; let go to hurl it. */
-	static boolean grassHand(ServerPlayer p, MagicData d, float power, int t) {
+	/** Rebirth (secret): a seed of life on an ally you look at (or yourself); dying while it lasts wraps you in a cocoon instead. */
+	static boolean rebirth(ServerPlayer p, MagicData d, float power) {
 		ServerLevel l = p.serverLevel();
-		GroveEntity h = HANDS.get(p.getUUID());
-		if (t == 0 || h == null || !h.isAlive()) {
-			if (t > 0) return false;
-			LivingEntity target = Targeting.lookEntity(p, v("nature_hand_range"));
-			if (target == null || friend(p, target)) return false;
-			h = GroveEntity.spawn(l, GroveEntity.HAND, p, ground(l, target.position()), Math.max(2.2f, target.getBbWidth() * 3.2f), ti("nature_hand_ticks") + 40);
-			h.setTarget(target);
-			h.power = power;
-			h.reach = Math.max(3, Math.min(12, target.position().distanceTo(p.getEyePosition())));
-			HANDS.put(p.getUUID(), h);
-			NatureFx.burst(l, target.position(), 1f);
-			sound(l, target.position(), SoundEvents.ROOTED_DIRT_BREAK, 1.5f, 0.6f);
-			sound(l, target.position(), SoundEvents.GRASS_BREAK, 2f, 0.6f);
-		}
-		h.lastHeld = h.tickCount;
-		// once it has its prey, the arm stays rooted in the ground and slides along it under your gaze, slow and heavy
-		if (h.tickCount >= HAND_GRIPPED) h.setPos(h.position().lerp(ground(l, p.getEyePosition().add(p.getLookAngle().scale(h.reach))), 0.12));
-		h.setYRot(p.getYRot());
+		ServerPlayer target = Targeting.lookEntity(p, v("nature_rebirth_range")) instanceof ServerPlayer o && friend(p, o) ? o : p;
+		SEEDS.put(target.getUUID(), new Seed(l.getGameTime() + ti("nature_rebirth_ticks"), p.getUUID(), power));
+		NatureFx.heal(l, target.position().add(0, 1, 0), 1.2f);
+		sound(l, target.position(), SoundEvents.CHERRY_LEAVES_PLACE, 1.5f, 1.2f);
+		sound(l, target.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, 1.4f);
+		if (target != p) target.displayClientMessage(net.minecraft.network.chat.Component.translatable("msg.maxi.rebirth.seeded"), true);
 		return true;
+	}
+
+	/** Called when a player would die: if a rebirth seed lies on them, they are wrapped in a cocoon and saved. */
+	public static boolean tryRebirth(ServerPlayer p) {
+		Seed s = SEEDS.get(p.getUUID());
+		ServerLevel l = p.serverLevel();
+		if (s == null || s.until() < l.getGameTime()) { SEEDS.remove(p.getUUID()); return false; }
+		SEEDS.remove(p.getUUID());
+		p.setHealth(1f);
+		p.setInvulnerable(true);
+		ServerPlayer caster = l.getServer().getPlayerList().getPlayer(s.caster());
+		GroveEntity c = GroveEntity.spawn(l, GroveEntity.COCOON, caster != null ? caster : p, ground(l, p.position()), 1.35f, COCOON_LIFE);
+		c.setTarget(p);
+		c.power = s.power();
+		NatureFx.burst(l, p.position(), 1.4f);
+		sound(l, p.position(), SoundEvents.ROOTED_DIRT_BREAK, 2f, 0.6f);
+		sound(l, p.position(), SoundEvents.AZALEA_LEAVES_PLACE, 2f, 0.5f);
+		// everyone watching the cocoon close sees it from their own eyes; the saved player gets the cutscene
+		Net.cutscene(p, c.position(), COCOON_LIFE);
+		return true;
+	}
+
+	/** Living rebirth seeds glimmer on their bearer. */
+	public static void seedGlimmer(ServerPlayer p) {
+		Seed s = SEEDS.get(p.getUUID());
+		if (s != null) NatureFx.heal(p.serverLevel(), p.position().add(0, 1.2, 0), 0.3f);
 	}
 
 	/** Eternal spring (secret): a circle where everything grows; allies regenerate, the undead wither and slow. */
@@ -384,32 +400,15 @@ public final class Druid {
 					}
 				}
 			}
-			case GroveEntity.HAND -> {
-				if (!(e.target() instanceof LivingEntity f) || !f.isAlive()) { HANDS.remove(p.getUUID()); e.setLife(Math.min(e.life(), t + 10)); return; }
-				Vec3 palm = e.position().add(0, 26f / 16f * e.size() + 0.1, 0);
-				if (e.thrownAt >= 0) {
-					// throw: the prey stays in the palm while the arm leans back, flies when it whips forward
-					int since = t - e.thrownAt;
-					if (since < HAND_RELEASE) holdAt(f, palm, 0.55);
-					else if (since == HAND_RELEASE) release(l, e, p, f);
-					if (since == HAND_RELEASE + 8) { NatureFx.burst(l, palm, 1.6f); NatureFx.burst(l, e.position(), 1.2f); sound(l, palm, SoundEvents.AZALEA_LEAVES_BREAK, 2f, 0.6f); }
-					return;
-				}
-				if (t - e.lastHeld > 2) { startThrow(l, e, p); return; }
-				f.fallDistance = 0;
-				if (t < HAND_WOVEN) {
-					// the hand is still weaving itself round the prey: it is rooted where it stands
-					f.setDeltaMovement(0, Math.min(0, f.getDeltaMovement().y), 0);
-					f.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 6, false, false));
-					f.hurtMarked = true;
-					return;
-				}
-				// grabbed and lifted into the palm, then held fast and dragged along with the hand
-				holdAt(f, palm, t < HAND_GRIPPED ? 0.3 : 0.55);
-				if (t % 20 == 10) {
-					SpellDamage.hurt(f, e, p, PathType.NATURE, v("nature_hand_squeeze") * e.power);
-					sound(l, f.position(), SoundEvents.GRASS_BREAK, 1f, 0.5f);
-				}
+			case GroveEntity.COCOON -> {
+				// the saved player curls up inside, unhurt and still, until the cocoon blooms
+				if (!(e.target() instanceof ServerPlayer saved) || !saved.isAlive()) return;
+				saved.teleportTo(e.getX(), e.getY() + 0.1, e.getZ());
+				saved.setDeltaMovement(Vec3.ZERO);
+				saved.fallDistance = 0;
+				if (t % 24 == 0 && t < COCOON_BLOOM) sound(l, e.position(), SoundEvents.WARDEN_HEARTBEAT, 1.2f, 1.4f);
+				if (t == COCOON_BLOOM) e.setPhase(1);
+				if (t == COCOON_BLOOM + 8) bloomOut(l, e, saved);
 			}
 			case GroveEntity.SPRING -> {
 				if (t % 20 != 0) return;
@@ -437,39 +436,33 @@ public final class Druid {
 		}
 	}
 
-	/** Grass hand timeline in ticks: woven (weave clip) - gripped (grab clip) - prey released in the throw clip. */
-	static final int HAND_WOVEN = 26, HAND_GRIPPED = 38, HAND_RELEASE = 8;
+	/** Cocoon timeline in ticks: wrap (1.4 s) + a heartbeat or two, then it blooms; the cutscene covers it all. */
+	static final int COCOON_BLOOM = 52, COCOON_LIFE = 90;
 
-	/** Pull the prey toward a point smoothly; snap it back only if it somehow got far away. */
-	static void holdAt(LivingEntity f, Vec3 at, double pull) {
-		Vec3 d = at.subtract(f.position());
-		if (d.length() > 2.5) f.teleportTo(at.x, at.y, at.z);
-		else f.setDeltaMovement(d.scale(pull).add(0, 0.08, 0));
-		f.hurtMarked = true;
-		f.fallDistance = 0;
-	}
-
-	/** Let go of the grass hand: it leans back and whips forward (the prey flies in release), then unravels. */
-	static void startThrow(ServerLevel l, GroveEntity e, ServerPlayer p) {
-		HANDS.remove(p.getUUID());
-		e.thrownAt = e.tickCount;
-		e.part = true;
-		e.setPhase(1);
-		e.setLife(e.tickCount + HAND_RELEASE + 26);
-		sound(l, e.position(), SoundEvents.ROOTED_DIRT_BREAK, 1.5f, 0.5f);
-	}
-
-	static void release(ServerLevel l, GroveEntity e, ServerPlayer p, LivingEntity f) {
-		f.setDeltaMovement(p.getLookAngle().scale(v("nature_hand_throw")).add(0, 0.45, 0));
-		f.hurtMarked = true;
-		SpellDamage.hurt(f, e, p, PathType.NATURE, v("nature_hand_squeeze") * 2 * e.power);
-		NatureFx.burst(l, f.position(), 0.8f);
-		sound(l, f.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.5f, 0.6f);
-		sound(l, f.position(), SoundEvents.PHANTOM_SWOOP, 1.2f, 0.8f);
+	/** The cocoon bursts open: the saved player stands up at half health; allies around are healed, foes thrown back. */
+	static void bloomOut(ServerLevel l, GroveEntity e, ServerPlayer saved) {
+		saved.setInvulnerable(false);
+		saved.setHealth(Math.max(saved.getHealth(), saved.getMaxHealth() * 0.5f));
+		for (var bad : List.of(MobEffects.POISON, MobEffects.WITHER, MobEffects.HUNGER, MobEffects.MOVEMENT_SLOWDOWN, MobEffects.WEAKNESS, MobEffects.BLINDNESS))
+			saved.removeEffect(bad);
+		saved.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 160, 1));
+		saved.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 2));
+		ServerPlayer caster = e.owner() instanceof ServerPlayer c ? c : saved;
+		for (LivingEntity a : l.getEntitiesOfClass(LivingEntity.class, e.getBoundingBox().inflate(6))) {
+			if (a == saved) continue;
+			if (friend(caster, a)) heal(caster, a, v("nature_rebirth_heal") * e.power);
+			else if (SpellDamage.canHit(caster, a)) SpellDamage.knock(a, e.position(), 1.4, 0.5);
+		}
+		NatureFx.heal(l, e.position().add(0, 1, 0), 2.5f);
+		NatureFx.burst(l, e.position().add(0, 1.5, 0), 2.5f);
+		Net.shake(l, e.position(), 24, 0.4f, 12);
+		sound(l, e.position(), SoundEvents.CHERRY_LEAVES_PLACE, 3f, 0.6f);
+		sound(l, e.position(), SoundEvents.TOTEM_USE, 0.8f, 1.3f);
+		sound(l, e.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 2f, 0.8f);
 	}
 
 	static void onEnd(ServerLevel l, GroveEntity e, Entity owner) {
-		if (e.kind() == GroveEntity.HAND && owner instanceof ServerPlayer p && e.thrownAt < 0 && e.target() instanceof LivingEntity f && f.isAlive()) release(l, e, p, f);
+		if (e.kind() == GroveEntity.COCOON && e.target() instanceof ServerPlayer saved) saved.setInvulnerable(false);
 	}
 
 	/** Every second: sap refills (faster among plants); a lost staff comes back. */

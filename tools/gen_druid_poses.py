@@ -55,12 +55,11 @@ A["nature_grove"] = fx(anim({
     **pair(K(0, -0.2, 0.4, -2.5), 0, K(0, 0, 0.4, 0.8)),
     "head": (K(0.4, -0.6), None, None)}),
     (0.4, "growth", "hands"), (0.8, "bloom", "hands"))
-# grass hand (held): one hand clawed forward, steering the giant hand
-A["nature_grasshand"] = fx(anim({
-    "right_arm": (K(0, -0.8, 0.3, -1.7), 0, 0.05),
-    "left_arm": (K(0, -0.3, 0.3, -0.9), K(0.3, 0.5), 0),
-    "torso": (None, -0.2, None)}),
-    (0.3, "leaves", "right_arm"))
+# rebirth: a seed cupped in both hands and blown toward the one it protects
+A["nature_rebirth"] = fx(anim({
+    **pair(K(0, -0.6, 0.4, -1.3, 0.7, -1.7), K(0, 0.5, 0.4, 0.4, 0.7, 0.1), 0),
+    "head": (K(0.4, 0.3, 0.7, -0.1), None, None)}),
+    (0.7, "bloom", "hands"))
 # eternal spring: palms turned down in blessing, opening outward
 A["nature_spring"] = fx(anim({
     **pair(K(0, -0.5, 0.4, -1.0, 1, -1.1), 0, K(0, 0, 0.4, 0.9)),
@@ -71,3 +70,4 @@ out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path
 with open(out, "w", encoding="utf-8") as f:
     json.dump({"format_version": "1.8.0", "animations": A}, f, indent=1)
 print(len(A), "druid animations")
+

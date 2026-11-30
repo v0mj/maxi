@@ -64,7 +64,7 @@ public final class Skills {
 		node("nature_p_cap2", p, SkillNode.Kind.PASSIVE, 3, 4, 3, 17, false, "nature_p_regen");
 		node("nature_p_power", p, SkillNode.Kind.PASSIVE, 5, 4, 3, 19, false, "nature_p_roots");
 		node("nature_grove", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "nature_lifetree");
-		node("nature_grasshand", p, SkillNode.Kind.SECRET, 8, 1, 0, 0, true);
+		node("nature_rebirth", p, SkillNode.Kind.SECRET, 8, 1, 0, 0, true);
 		node("nature_spring", p, SkillNode.Kind.SECRET, 8, 3, 0, 0, true);
 	}
 

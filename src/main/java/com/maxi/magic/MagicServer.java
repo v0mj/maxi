@@ -263,7 +263,7 @@ public final class MagicServer {
 		if (d.light > d.maxLight()) { d.light = d.maxLight(); d.dirty = true; }
 		if (p.tickCount % 20 == 0) {
 			com.maxi.paths.water.WaterSkills.passive(p, d);
-			com.maxi.paths.nature.Druid.passive(p, d);
+			com.maxi.paths.nature.Druid.passive(p, d); com.maxi.paths.nature.Druid.seedGlimmer(p);
 			com.maxi.paths.time.TimeSkills.passive(p, d);
 			com.maxi.paths.light.Paladin.passive(p, d);
 		}

@@ -79,7 +79,7 @@ Stil: uralt und mächtig, guter Heiler. Holz, Moos, Blätter (Vanilla-Texturen a
 - **Blütensegen:** ein Blütenwirbel heilt dich und Mitspieler stark und reinigt Gifte.
 - **Erdriese:** ein Riesenarm aus Wurzeln schlägt auf eine Stelle.
 - **Meisterschaft – Hain der Uralten:** ein Urwald wächst um dich, heilt Verbündete dauerhaft, Bäume schlagen nach Gegnern.
-- **Schriftrollen:** **Grashand** (eine Riesenhand aus Gras packt das Ziel, du hältst und ziehst es mit dem Blick, Loslassen schleudert es; deutlich besser als die alte Hand) und **Ewiger Frühling** (Kreis, in dem alles wächst: Pflanzen reifen, Verbündete regenerieren, Untote werden langsam und schwach).
+- **Schriftrollen:** **Wiedergeburt** (Samen des Lebens auf einen Mitspieler oder dich; stirbt er binnen 20 s, umschließt ihn ein Kokon mit kurzer Kamera-Cutscene, er blüht mit halber Gesundheit wieder auf) und **Ewiger Frühling** (Kreis, in dem alles wächst: Pflanzen reifen, Verbündete regenerieren, Untote werden langsam und schwach).
 - **Skilltree:** die 5 Zauber, Meisterschaft, Passive (u. a. stärkere Heilung, Samen springen über, Wurzeln halten länger), 2 Schriftrollen.
 
 ## Licht – Heiliger Paladin mit Lichthammer (v0.8, Neubau 2026-11-30)

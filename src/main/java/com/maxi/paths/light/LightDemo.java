@@ -49,10 +49,7 @@ public final class LightDemo {
 			d.sap = d.maxSap();
 			if (s.channelled()) {
 				// a held skill: keep it held for almost four seconds, then let go
-				float yaw0 = p.getYRot(), pitch0 = p.getXRot();
 				Scheduler.repeat(0, 1, 75, t -> {
-					// sweep the gaze left and right once the prey is held, so the hand is dragged around
-					if (t > 40) p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), yaw0 + (float) Math.sin((t - 40) * 0.18) * 35f, pitch0);
 					Net.pose(p, s.pose().ordinal(), 14, s.id());
 					return s.channel().tick(p, d, d.power(s.path()), t);
 				});
@@ -113,9 +110,13 @@ public final class LightDemo {
 		for (HolyEntity h : l.getEntitiesOfClass(HolyEntity.class, p.getBoundingBox().inflate(60))) h.discard();
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.nature.GroveEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		if (what.equals("reset")) return;
-		boolean close = what.equals("m1") || what.equals("nature_grasshand") || what.equals("light_consecrate") || what.equals("light_bastion") || what.equals("light_avatar");
+		boolean close = what.equals("m1") || what.equals("nature_rebirth") || what.equals("light_consecrate") || what.equals("light_bastion") || what.equals("light_avatar");
 		List<Mob> foes = foes(l, stage, stageYaw, close);
-		if (what.equals("nature_grasshand")) foes.forEach(m -> m.setNoAi(false)); // still mobs ignore being thrown
+		if (what.equals("nature_rebirth")) {
+			// lethal damage a second after the seed is laid: the cocoon (and its cutscene) should catch it
+			Scheduler.after(40, () -> { p.setGameMode(GameType.SURVIVAL); p.hurt(l.damageSources().magic(), 1000f); });
+			Scheduler.after(150, () -> p.setGameMode(GameType.CREATIVE));
+		}
 		LivingEntity mid = foes.get(Math.min(2, foes.size() - 1));
 		if (what.equals("m1")) combo(p, 15);
 		else if (what.equals("nature_m1")) for (int i = 0; i < 4; i++) { int k = i; Scheduler.after(15 + i * 12, () -> { p.lookAt(EntityAnchorArgument.Anchor.EYES, foes.get(k % foes.size()).getEyePosition()); com.maxi.paths.nature.Druid.shoot(p); }); }

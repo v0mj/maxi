@@ -26,17 +26,17 @@ import java.util.Set;
  * server behaviour (Druid.tickEffect); owner is the caster's id, target the entity a root or hand holds.
  */
 public class GroveEntity extends Entity implements GeoEntity {
-	public static final int SEED = 0, THORNS = 1, ROOTS = 2, TREE = 3, FRUIT = 4, WALL = 5, BLOSSOM = 6, GIANT = 7, GROVE = 8, HAND = 9, SPRING = 10;
+	public static final int SEED = 0, THORNS = 1, ROOTS = 2, TREE = 3, FRUIT = 4, WALL = 5, BLOSSOM = 6, GIANT = 7, GROVE = 8, COCOON = 9, SPRING = 10;
 	/** Model file (geo/ and animations/) per kind. */
 	public static final String[] MODELS = {"grove_orb", "grove_thorns", "grove_roots", "grove_tree", "grove_orb", "grove_wall",
-			"grove_blossom", "grove_giant", "grove_circle", "grove_hand", "grove_circle"};
+			"grove_blossom", "grove_giant", "grove_circle", "grove_cocoon", "grove_circle"};
 
 	private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(GroveEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> LIFE = SynchedEntityData.defineId(GroveEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(GroveEntity.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(GroveEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(GroveEntity.class, EntityDataSerializers.INT);
-	/** Grass hand: 0 = grabbing / holding, 1 = thrown (throw, then sink). */
+	/** Rebirth cocoon: 0 = closed (wrap, pulse), 1 = blooming open. */
 	private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(GroveEntity.class, EntityDataSerializers.INT);
 
 	/** Server-only state. */
@@ -101,15 +101,15 @@ public class GroveEntity extends Entity implements GeoEntity {
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
 		controllers.add(new AnimationController<>(this, "main", 2, s -> {
-			if (kind() != HAND) return s.setAndContinue(LOOP);
-			// the grass hand: burst up and grab, squeeze while held; when let go, fling and sink away
-			return s.setAndContinue(phase() == 1 ? HAND_THROW : HAND_HOLD);
+			if (kind() != COCOON) return s.setAndContinue(LOOP);
+			// the rebirth cocoon: petals close round the fallen player, a heartbeat of light, then it blooms open
+			return s.setAndContinue(phase() == 1 ? COCOON_BLOOM : COCOON_HOLD);
 		}));
 	}
 
 	private static final RawAnimation LOOP = RawAnimation.begin().then("loop", Animation.LoopType.DEFAULT);
-	private static final RawAnimation HAND_HOLD = RawAnimation.begin().thenPlay("weave").thenPlay("grab").thenLoop("hold");
-	private static final RawAnimation HAND_THROW = RawAnimation.begin().thenPlay("throw").thenPlayAndHold("unravel");
+	private static final RawAnimation COCOON_HOLD = RawAnimation.begin().thenPlay("wrap").thenLoop("pulse");
+	private static final RawAnimation COCOON_BLOOM = RawAnimation.begin().thenPlayAndHold("bloom");
 
 	@Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
 	@Override public boolean isPickable() { return false; }

@@ -105,6 +105,19 @@ public final class Net {
 		public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** A short camera cutscene circling a point (the rebirth cocoon) for the given ticks. */
+	public record CutsceneS2C(double x, double y, double z, int ticks) implements CustomPacketPayload {
+		public static final Type<CutsceneS2C> TYPE = ptype("cutscene");
+		public static final StreamCodec<FriendlyByteBuf, CutsceneS2C> CODEC = StreamCodec.of(
+				(buf, c) -> { buf.writeDouble(c.x); buf.writeDouble(c.y); buf.writeDouble(c.z); buf.writeVarInt(c.ticks); },
+				buf -> new CutsceneS2C(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readVarInt()));
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	public static void cutscene(ServerPlayer p, Vec3 at, int ticks) {
+		ServerPlayNetworking.send(p, new CutsceneS2C(at.x, at.y, at.z, ticks));
+	}
+
 	public record ShakeS2C(float strength, int ticks) implements CustomPacketPayload {
 		public static final Type<ShakeS2C> TYPE = ptype("shake");
 		public static final StreamCodec<FriendlyByteBuf, ShakeS2C> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, ShakeS2C::strength, ByteBufCodecs.VAR_INT, ShakeS2C::ticks, ShakeS2C::new);
@@ -142,6 +155,7 @@ public final class Net {
 		PayloadTypeRegistry.playS2C().register(ChargeFxS2C.TYPE, rf(ChargeFxS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(PoseS2C.TYPE, rf(PoseS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(ShakeS2C.TYPE, rf(ShakeS2C.CODEC));
+		PayloadTypeRegistry.playS2C().register(CutsceneS2C.TYPE, rf(CutsceneS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(BeamS2C.TYPE, rf(BeamS2C.CODEC));
 
 		ServerPlayNetworking.registerGlobalReceiver(ChoosePathC2S.TYPE, (p, ctx) -> MagicServer.choosePath(ctx.player(), p.path()));

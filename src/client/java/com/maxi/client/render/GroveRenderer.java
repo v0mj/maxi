@@ -54,10 +54,11 @@ public class GroveRenderer extends GeoEntityRenderer<GroveEntity> {
 
 	@Override
 	public void render(GroveEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
-		if (e.kind() == GroveEntity.HAND) stepSpring(e, pt);
-		if (e.kind() == GroveEntity.HAND && e.tickCount < 2) SPRING.keySet().removeIf(id -> e.level().getEntity(id) == null);
+		if (e.kind() == GroveEntity.COCOON) stepSpring(e, pt);
+		if (e.kind() == GroveEntity.COCOON && e.tickCount < 2) SPRING.keySet().removeIf(id -> e.level().getEntity(id) == null);
 		// living wood and leaves carry a little light of their own, so they never vanish into the dark
-		int lit = net.minecraft.client.renderer.LightTexture.pack(Math.max(net.minecraft.client.renderer.LightTexture.block(light), 11), Math.max(net.minecraft.client.renderer.LightTexture.sky(light), 11));
+		int lit = e.kind() == GroveEntity.COCOON ? net.minecraft.client.renderer.LightTexture.FULL_BRIGHT
+				: net.minecraft.client.renderer.LightTexture.pack(Math.max(net.minecraft.client.renderer.LightTexture.block(light), 11), Math.max(net.minecraft.client.renderer.LightTexture.sky(light), 11));
 		for (MaterialPasses.Pass p : MaterialPasses.Pass.values()) {
 			pass = p;
 			super.render(e, yaw, pt, ps, buf, lit);
@@ -65,7 +66,7 @@ public class GroveRenderer extends GeoEntityRenderer<GroveEntity> {
 		pass = MaterialPasses.Pass.WOOD;
 		float r = switch (e.kind()) {
 			case GroveEntity.TREE -> 7; case GroveEntity.GROVE, GroveEntity.SPRING -> 4 + e.size(); case GroveEntity.BLOSSOM -> 6;
-			case GroveEntity.SEED, GroveEntity.FRUIT -> 3; default -> 0;
+			case GroveEntity.SEED, GroveEntity.FRUIT -> 3; case GroveEntity.COCOON -> 6; default -> 0;
 		};
 		if (r > 0) HolyFxClient.lasting(e.getId(), e.getPosition(pt).add(0, e.kind() == GroveEntity.TREE ? 3 : 1, 0), r, 1.2f * life(e, pt), 0.55f, 1f, 0.45f);
 	}
@@ -97,7 +98,7 @@ public class GroveRenderer extends GeoEntityRenderer<GroveEntity> {
 		MaterialPasses.showOnly(model, pass);
 		float s = e.size(), k = life(e, pt), t = e.tickCount + pt;
 		// everything grown from the ground sinks back into it at the end
-		boolean grown = switch (e.kind()) { case GroveEntity.SEED, GroveEntity.FRUIT, GroveEntity.BLOSSOM, GroveEntity.GROVE, GroveEntity.SPRING, GroveEntity.HAND -> false; default -> true; };
+		boolean grown = switch (e.kind()) { case GroveEntity.SEED, GroveEntity.FRUIT, GroveEntity.BLOSSOM, GroveEntity.GROVE, GroveEntity.SPRING, GroveEntity.COCOON -> false; default -> true; };
 		if (grown && k < 1) ps.translate(0, -(1 - k) * (e.kind() == GroveEntity.TREE ? 4 : 2), 0);
 		switch (e.kind()) {
 			case GroveEntity.SEED -> ps.scale(0.9f, 0.9f, 0.9f);
@@ -108,7 +109,7 @@ public class GroveRenderer extends GeoEntityRenderer<GroveEntity> {
 				ps.scale(s * grow * k, 1, s * grow * k);
 			}
 			case GroveEntity.WALL, GroveEntity.BLOSSOM -> {}
-			case GroveEntity.HAND -> {
+			case GroveEntity.COCOON -> {
 				// the arm bends from its root toward where it is being dragged, and springs back when it stops
 				float[] sp = SPRING.get(e.getId());
 				if (sp != null) {

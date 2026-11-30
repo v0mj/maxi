@@ -59,7 +59,7 @@ public class MagicData {
 			Map.entry("nature_vines", 0), Map.entry("nature_hand", 1), Map.entry("nature_thorns", 1), Map.entry("nature_roots", 2),
 			Map.entry("nature_bloom", 2), Map.entry("nature_spores", 2), Map.entry("nature_bark", 3), Map.entry("nature_overgrowth", 3),
 			Map.entry("nature_p_grip", 2), Map.entry("nature_p_thorns", 2), Map.entry("nature_titan", 5),
-			Map.entry("nature_bees", 0), Map.entry("nature_pollen", 0));
+			Map.entry("nature_bees", 0), Map.entry("nature_pollen", 0), Map.entry("nature_grasshand", 0));
 
 	/** A remade path (Light 0.8.0, Nature 0.9.0): drop its old skills, give their points back, unlock the new first skill. */
 	private void migrateRemoved(PathType path, Map<String, Integer> old) {
