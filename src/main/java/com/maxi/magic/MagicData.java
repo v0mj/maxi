@@ -47,6 +47,30 @@ public class MagicData {
 	public int xp(PathType p) { return xp.getOrDefault(p, 0); }
 	public int points(PathType p) { return points.getOrDefault(p, 0); }
 
+	/** Skill points the Light skills removed in 0.8.0 had cost (the first skill and the secrets were free). */
+	private static final Map<String, Integer> OLD_LIGHT = Map.ofEntries(
+			Map.entry("light_ray", 0), Map.entry("light_flash", 1), Map.entry("light_dash", 1), Map.entry("light_prism", 2),
+			Map.entry("light_mirror", 2), Map.entry("light_lance", 2), Map.entry("light_dawn", 3), Map.entry("light_beam", 3),
+			Map.entry("light_p_bounce", 2), Map.entry("light_sun", 5), Map.entry("light_flight", 2),
+			Map.entry("light_halo", 0), Map.entry("light_veil", 0));
+
+	/** 0.8.0 replaced the Light path: drop its old skills, give their points back, unlock the new first skill. */
+	private void migrateOldLight() {
+		int refund = 0;
+		boolean found = false;
+		for (Iterator<String> it = unlocked.iterator(); it.hasNext(); ) {
+			String s = it.next();
+			Integer cost = OLD_LIGHT.get(s);
+			if (cost != null && Skills.node(s) == null) { refund += cost; found = true; it.remove(); }
+		}
+		if (found) {
+			points.merge(PathType.LIGHT, refund, Integer::sum);
+			if (has(PathType.LIGHT)) unlocked.add(Skills.firstOf(PathType.LIGHT));
+			dirty = true;
+		}
+		for (int i = 0; i < 5; i++) if (bar[i] != null && Skills.node(bar[i]) == null) { bar[i] = null; dirty = true; }
+	}
+
 	/** Steep curve: level 10 is roughly an hour of fighting, mastery (25) many hours. */
 	public static int xpNeeded(int level) { return com.maxi.Config.xpNeeded(level); }
 
@@ -186,6 +210,7 @@ public class MagicData {
 		for (Tag e : t.getList("unlocked", Tag.TAG_STRING)) unlocked.add(e.getAsString());
 		CompoundTag b = t.getCompound("bar");
 		for (int i = 0; i < 5; i++) bar[i] = b.contains("s" + i) ? b.getString("s" + i) : null;
+		migrateOldLight();
 		CompoundTag cd = t.getCompound("cd");
 		for (String k : cd.getAllKeys()) cooldowns.put(k, cd.getLong(k));
 		stamina = t.contains("stamina") ? t.getFloat("stamina") : 100;
