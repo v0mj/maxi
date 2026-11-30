@@ -54,16 +54,13 @@ public final class Paladin {
 
 	static boolean undead(LivingEntity e) { return e.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD); }
 
-	/** Holy damage: undead also catch fire (and take more with the passive). In avatar form a hit calls a small judgement. */
+	/** Holy damage: undead also catch fire (and take more with the passive). */
 	static void smite(LivingEntity t, Entity direct, ServerPlayer p, float amount, boolean canEcho) {
 		if (undead(t)) {
 			t.igniteForSeconds(3);
 			if (MagicState.get(p).unlocked.contains("light_p_holy")) amount *= v("light_holy_multiplier");
 		}
 		SpellDamage.hurt(t, direct, p, PathType.LIGHT, amount);
-		if (canEcho && AVATARS.containsKey(p.getUUID())) {
-			judgementAt(p.serverLevel(), p, t.position(), 2f, MagicState.get(p).power(PathType.LIGHT) * v("light_avatar_echo"), 6, true);
-		}
 	}
 
 	/** A ring of force from a point: damage falling off with distance, everything thrown out and up. */
@@ -90,10 +87,10 @@ public final class Paladin {
 
 	/** Blow lengths and the tick the cut lands, matching the clips blade_0..2 (player_animations/blade.json). */
 	// the cuts themselves take their time (smooth); the next one may start long before the last has settled (cooldowns)
-	static final int[] BLOW_TICKS = {12, 12, 18}, BLOW_LANDS = {4, 4, 8};
+	static final int[] BLOW_TICKS = {12, 12, 15}, BLOW_LANDS = {4, 4, 5};
 
 	/**
-	 * One blow of the light blade's fast three-hit combo: a diagonal cut, a backhand, a whirlwind all round you.
+	 * One blow of the light blade's fast three-hit combo: a diagonal cut, a backhand, an overhead cut straight down.
 	 * Every cut hits everything in its arc, a little softer than one heavy blow (light_m1 x 0.55 / 0.55 / 0.7).
 	 */
 	public static void swing(ServerPlayer p) {
@@ -113,18 +110,19 @@ public final class Paladin {
 		Scheduler.after(BLOW_LANDS[step], () -> {
 			if (!p.isAlive()) return;
 			Vec3 fwd = Targeting.flat(p.getLookAngle());
-			float reach = step == 2 ? 3.8f : 3.6f;
+			float reach = step == 2 ? 3.9f : 3.6f;
 			boolean any = false;
 			for (LivingEntity v : Targeting.around(p, p.position().add(0, 1, 0), reach)) {
 				Vec3 to = Targeting.flat(v.position().subtract(p.position()));
-				// the cuts sweep a wide arc in front, the whirlwind all round
-				if (step < 2 && to.lengthSqr() > 0.01 && to.normalize().dot(fwd) < -0.2) continue;
+				// the side cuts sweep a wide arc in front, the overhead cut a narrower one
+				if (to.lengthSqr() > 0.01 && to.normalize().dot(fwd) < (step == 2 ? 0.3 : -0.2)) continue;
 				smite(v, p, p, dmg, true);
 				// a clean cut: a nudge, a few sparks, no blast
 				SpellDamage.knock(v, p.position(), 0.12, 0.05);
 				LightFx.impact(l, v.position().add(0, v.getBbHeight() * 0.5, 0), 0.15f);
 				any = true;
 			}
+			if (AVATARS.containsKey(p.getUUID())) beam(p, dmg * 1.3f);
 			if (step == 2 && any && d.unlocked.contains("light_p_combo_heal")) { p.heal(v("light_combo_heal")); LightFx.heal(l, p.position().add(0, 1, 0), 0.8f); }
 			if (any) sound(l, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.9f, 1.8f);
 			sound(l, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.5f, 1.4f + step * 0.2f);
@@ -166,6 +164,8 @@ public final class Paladin {
 		p.fallDistance = 0;
 		sound(l, to, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 1.7f);
 		sound(l, to, SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 1.8f);
+		// awakened, you step again almost at once (set after MagicServer has put the normal cooldown)
+		if (AVATARS.containsKey(p.getUUID())) Scheduler.after(1, () -> d.cooldowns.put("light_leap", l.getGameTime() + 15));
 		return true;
 	}
 
@@ -248,21 +248,72 @@ public final class Paladin {
 	private static final Map<UUID, HolyEntity> AVATARS = new HashMap<>();
 
 	/** Avatar of Light: wings of light, a giant hammer, every hit calls a small judgement. */
+	/**
+	 * Awakening of light (mastery): for light_avatar_ticks your body becomes light (a glowing figure with a halo,
+	 * orbiting light and rings round you). Light rains wherever you look, every blade cut also fires a beam of light
+	 * straight ahead, and flash step is ready again almost at once.
+	 */
 	static boolean avatar(ServerPlayer p, MagicData d, float power) {
 		ServerLevel l = p.serverLevel();
 		int life = ti("light_avatar_ticks");
-		HolyEntity e = HolyEntity.spawn(l, HolyEntity.AVATAR, p, p.position(), 1f, life);
+		HolyEntity e = HolyEntity.spawn(l, HolyEntity.AWAKEN, p, p.position(), 1f, life);
 		e.follow = true;
 		e.power = power;
 		AVATARS.put(p.getUUID(), e);
-		p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, life, 1));
-		p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, life, 1));
+		p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, life, 2, false, false, true));
+		p.addEffect(new MobEffectInstance(MobEffects.JUMP, life, 1, false, false, true));
 		p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, life, 0, false, false, true));
-		shockwave(l, p, p.position(), 6f, v("light_leap") * power, false);
-		Net.shake(l, p.position(), 32, 0.6f, 16);
-		sound(l, p.position(), SoundEvents.BEACON_ACTIVATE, 3f, 0.5f);
-		sound(l, p.position(), SoundEvents.BELL_RESONATE, 2f, 0.7f);
+		LightFx.impact(l, p.position().add(0, 1, 0), 2f);
+		sound(l, p.position(), SoundEvents.BEACON_ACTIVATE, 3f, 0.6f);
+		sound(l, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 2f, 0.7f);
+		sound(l, p.position(), SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1.5f, 1.4f);
+		// a rain of light where you look: three bolts every 0.6 s
+		UUID id = p.getUUID();
+		Scheduler.repeat(10, 12, Math.max(1, life / 12), i -> {
+			if (!p.isAlive() || AVATARS.get(id) != e || !e.isAlive()) return false;
+			Vec3 c = Targeting.lookPoint(p, 18);
+			for (int k = 0; k < 3; k++) {
+				double a = l.random.nextDouble() * Math.PI * 2, r = 1 + l.random.nextDouble() * 3.5;
+				lightBolt(l, p, groundUnder(l, c.add(Math.cos(a) * r, 0, Math.sin(a) * r)), power * v("light_avatar_echo"), k * 3);
+			}
+			return true;
+		});
 		return true;
+	}
+
+	/** One drop of the rain of light: a thin streak falling from the sky over three ticks, a small hit where it lands. */
+	static void lightBolt(ServerLevel l, ServerPlayer p, Vec3 at, float power, int delay) {
+		for (int f = 0; f < 3; f++) {
+			int frame = f;
+			Scheduler.after(delay + f, () -> {
+				for (double h = 12 - frame * 4; h > 8 - frame * 4; h -= 1) LightFx.impact(l, at.add(0, h, 0), 0.06f);
+			});
+		}
+		Scheduler.after(delay + 3, () -> {
+			if (!p.isAlive()) return;
+			for (LivingEntity v : Targeting.around(p, at.add(0, 0.8, 0), 1.3)) smite(v, p, p, v("light_judgement") * power, false);
+			LightFx.impact(l, at.add(0, 0.2, 0), 0.25f);
+			sound(l, at, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.6f + l.random.nextFloat() * 0.4f);
+		});
+	}
+
+	/** In the awakening every cut also fires a beam of light: everything on the line ahead, up to 24 blocks, is hit. */
+	static void beam(ServerPlayer p, float dmg) {
+		ServerLevel l = p.serverLevel();
+		Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
+		BlockHitResult hit = l.clip(new ClipContext(eye, eye.add(look.scale(24)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+		Vec3 end = hit.getType() == HitResult.Type.MISS ? eye.add(look.scale(24)) : hit.getLocation();
+		Vec3 path = end.subtract(eye);
+		double len = path.length();
+		for (LivingEntity v : Targeting.around(p, eye.add(path.scale(0.5)), len / 2 + 1.5)) {
+			Vec3 mid = v.position().add(0, v.getBbHeight() * 0.5, 0), rel = mid.subtract(eye);
+			double along = Math.max(0, Math.min(len, rel.dot(path) / len));
+			if (mid.distanceTo(eye.add(path.scale(along / len))) > 1.1) continue;
+			smite(v, p, p, dmg, false);
+		}
+		for (double s = 1; s <= len; s += 0.8) LightFx.impact(l, eye.add(look.scale(s)).subtract(0, 0.25, 0), 0.1f);
+		LightFx.impact(l, end, 0.5f);
+		sound(l, p.position(), SoundEvents.BEACON_POWER_SELECT, 0.6f, 2f);
 	}
 
 	/** Angelfall (secret): up into the sky on wings of light, then down as a comet where you looked. */
@@ -407,7 +458,8 @@ public final class Paladin {
 					sound(l, pr.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.6f);
 				}
 			}
-			case HolyEntity.AVATAR -> {
+			case HolyEntity.AVATAR -> p.fallDistance = 0;
+			case HolyEntity.AWAKEN -> {
 				p.fallDistance = 0;
 				if (t >= e.life() - 1) AVATARS.remove(p.getUUID());
 			}

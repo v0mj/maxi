@@ -78,7 +78,7 @@ public class LightHammerRenderer extends GeoItemRenderer<LightHammerItem> {
 		var mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null) return false;
 		for (var e : mc.level.entitiesForRendering())
-			if (e instanceof HolyEntity h && h.kind() == HolyEntity.AVATAR && h.ownerId() == mc.player.getId()) return true;
+			if (e instanceof HolyEntity h && h.kind() == HolyEntity.AWAKEN && h.ownerId() == mc.player.getId()) return true;
 		return false;
 	}
 

@@ -46,7 +46,7 @@ public final class WeaponSwing {
 	/** One weapon: pose prefix from the server, still prefix (dev checks), clip prefix; per blow in clip ticks: length, impact, trail window. */
 	enum Kind {
 		SCYTHE("blood_m1_", "sx_", "scythe_", new float[]{14, 14, 18}, new float[]{4.9f, 4.9f, 6f}, new float[]{2.6f, 2.6f, 4.6f}, new float[]{8.8f, 8.8f, 9.2f}),
-		BLADE("light_m1_", "bx_", "blade_", new float[]{12, 12, 18}, new float[]{3.9f, 4f, 8f}, new float[]{2f, 2f, 2.8f}, new float[]{8f, 8f, 14.5f});
+		BLADE("light_m1_", "bx_", "blade_", new float[]{12, 12, 15}, new float[]{3.9f, 4f, 5.2f}, new float[]{2f, 2f, 3f}, new float[]{8f, 8f, 8.4f});
 
 		final String pose, still, clip;
 		final float[] length, impact, trailFrom, trailTo;

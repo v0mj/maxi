@@ -43,13 +43,13 @@ const CLIPS = {
 		{ t: 0.375, e: 'out', yaw: -47, lean: 11, lift: -1.7, phi: -96, legL: -11, legR: 15, head: 28 },
 		{ t: 0.6, e: 'sine', ...G },
 	] },
-	// 2: the whirlwind: a full turn on the spot, the blade held out flat, cutting all round you
-	blade_2: { len: 0.9, keys: [
-		{ t: 0.0, ...G },
-		{ t: 0.15, e: 'out', yaw: 40, lean: 6, lift: -2, phi: 100, theta: -4, psi: 180, grip: [-1, 15, -7], legL: 10, legR: -10, legYaw: 0.75, head: -20, lfree: [-10, 0, -30] },
-		{ t: 0.63, e: 'sine', yaw: -330, lean: 10, lift: -2.5, phi: -70, theta: -6, psi: 180, grip: [10, 15, -3], legL: 14, legR: -12, legYaw: 0, head: 0, lfree: [40, 0, -60] },
-		{ t: 0.72, e: 'out', yaw: -345, lean: 9, lift: -2.2, phi: -82, legYaw: 0 },
-		{ t: 0.9, e: 'sine', ...G, yaw: -360, legYaw: 0 },
+	// 2: the overhead cut: both hands lift the blade high behind the head, then it comes straight down before you
+	blade_2: { len: 0.75, keys: [
+		{ t: 0, ...G },
+		{ t: 0.15, e: 'out', yaw: 6, lean: -7, lift: 1, phi: 0, theta: 122, psi: -90, grip: [3, 29, -3], legL: 8, legR: -6, head: 12, lh: 1 },
+		{ t: 0.3, e: 'sine', yaw: 0, lean: 16, lift: -2.2, phi: 0, theta: -38, psi: -90, grip: [2, 14, -8], legL: 20, legR: -12, head: -10, lh: 1 },
+		{ t: 0.4, e: 'out', lean: 17, lift: -2.4, theta: -44, legL: 21, legR: -13, head: -12 },
+		{ t: 0.75, e: 'sine', ...G },
 	] },
 };
 

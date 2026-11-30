@@ -37,6 +37,7 @@ public class MaxiClient implements ClientModInitializer {
 		com.maxi.client.fx.HolyFxClient.init();
 		com.maxi.client.fx.NatureFxClient.init();
 		com.maxi.client.fx.BloodFxClient.init();
+		com.maxi.client.fx.TimeFxClient.init();
 		TREE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.maxi"));
 		TOGGLE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.maxi"));
 		CHARGE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.charge", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.maxi"));
@@ -78,7 +79,7 @@ public class MaxiClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.CAGE, com.maxi.client.render.CageRenderer::new);
 		EntityRendererRegistry.register(ModEntities.GROVE, com.maxi.client.render.GroveRenderer::new);
 		EntityRendererRegistry.register(ModEntities.NIGHT, com.maxi.client.render.NightRenderer::new);
-		EntityRendererRegistry.register(ModEntities.TIME_FX, com.maxi.client.render.TimeVisuals.Renderer::new);
+		EntityRendererRegistry.register(ModEntities.TIME_FX, com.maxi.client.render.TimeRenderer::new);
 		EntityRendererRegistry.register(ModEntities.HOLY, com.maxi.client.render.HolyRenderer::new);
 		EntityRendererRegistry.register(ModEntities.FLUID_ORB, com.maxi.client.render.FluidRenderers.Orb::new);
 		EntityRendererRegistry.register(ModEntities.FLUID_FX, com.maxi.client.render.FluidRenderers.Shape::new);
@@ -89,6 +90,10 @@ public class MaxiClient implements ClientModInitializer {
 
 		SkillHud.init();
 		com.maxi.client.render.LightHammerRenderer.install();
+		// the awakening of light draws the player's body as light
+		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
+			if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) helper.register(new com.maxi.client.render.LightBodyLayer(pr));
+		});
 		com.maxi.client.render.DruidStaffRenderer.install();
 		com.maxi.client.render.BloodScytheRenderer.install();
 

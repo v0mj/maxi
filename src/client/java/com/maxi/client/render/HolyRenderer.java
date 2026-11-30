@@ -83,6 +83,7 @@ public class HolyRenderer extends GeoEntityRenderer<HolyEntity> {
 			case HolyEntity.JUDGEMENT -> 8 + e.size() * 3;
 			case HolyEntity.CONSECRATE, HolyEntity.BASTION -> 4 + e.size() * 1.5f;
 			case HolyEntity.AVATAR -> 9;
+			case HolyEntity.AWAKEN -> 8;
 			default -> 5;
 		};
 	}
