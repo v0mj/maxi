@@ -13,7 +13,7 @@ import com.zigythebird.playeranimcore.animation.layered.modifier.SpeedModifier;
 import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonMode;
 import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.enums.PlayState;
-import com.maxi.client.fx.LightFxClient;
+import com.maxi.client.fx.HolyFxClient;
 import com.zigythebird.playeranimcore.event.EventResult;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
@@ -73,7 +73,7 @@ public final class PlayerCasting {
 		Vector3f local = new Vector3f(-tip.x / 16f, 1.501f - tip.y / 16f, tip.z / 16f).mul(0.9375f);
 		new Quaternionf().rotationY((float) Math.toRadians(180 - p.yBodyRot)).transform(local);
 		Vec3 at = p.position().add(local.x, local.y, local.z);
-		LightFxClient.keyframe(p.level(), effect, at, p.getLookAngle());
+		HolyFxClient.keyframe(p.level(), effect, at);
 	}
 
 	public static void tick() {

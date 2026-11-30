@@ -1,0 +1,38 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"loop": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.25,
+			"bones": {
+				"cracks": {
+					"scale": {
+						"0.0": [
+							0.2,
+							1,
+							0.2
+						],
+						"0.1667": {
+							"pre": [
+								1.08,
+								1,
+								1.08
+							],
+							"post": [
+								1.08,
+								1,
+								1.08
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.25": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			}
+		}
+	}
+}

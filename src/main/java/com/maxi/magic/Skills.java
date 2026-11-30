@@ -41,18 +41,32 @@ public final class Skills {
 				new String[]{"time_slow", "time_rewind", "time_haste", "time_blink", "time_echo", "time_foresight", "time_age", "time_stasis"},
 				new String[]{"time_p_cap1", "time_p_haste", "time_p_regen", "time_p_rewind", "time_p_cap2", "time_p_power"},
 				"time_stop", true, new String[]{"time_accelerate", "time_dilation"}, new boolean[]{true, true});
-		tree(PathType.LIGHT,
-				new String[]{"light_ray", "light_flash", "light_dash", "light_prism", "light_mirror", "light_lance", "light_dawn", "light_beam"},
-				new String[]{"light_p_cap1", "light_p_bounce", "light_p_regen", "light_p_holy", "light_p_cap2", "light_p_power"},
-				"light_sun", true, new String[]{"light_halo", "light_veil"}, new boolean[]{true, true});
-		node("light_flight", PathType.LIGHT, SkillNode.Kind.ACTIVE, 5, 0, 2, 3, true, "light_ray");
+		lightTree();
 		EarthSkills.register();
-		com.maxi.paths.light.LightSkills.register();
+		com.maxi.paths.light.Paladin.register();
 		com.maxi.paths.time.TimeSkills.register();
 		com.maxi.paths.water.WaterSkills.register();
 		com.maxi.paths.nature.NatureSkills.register();
 		BloodSkills.register();
 		NecroSkills.register();
+	}
+
+	/** Light (paladin): 5 spells, passives in the middle column and on the sides, mastery at the bottom; no secrets yet. */
+	private static void lightTree() {
+		PathType p = PathType.LIGHT;
+		node("light_leap", p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
+		node("light_consecrate", p, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, "light_leap");
+		node("light_p_cap1", p, SkillNode.Kind.PASSIVE, 3, 1, 1, 3, false, "light_leap");
+		node("light_throw", p, SkillNode.Kind.ACTIVE, 5, 1, 1, 3, true, "light_leap");
+		node("light_p_combo_heal", p, SkillNode.Kind.PASSIVE, 1, 2, 2, 7, false, "light_consecrate");
+		node("light_p_regen", p, SkillNode.Kind.PASSIVE, 3, 2, 2, 8, false, "light_p_cap1");
+		node("light_judgement", p, SkillNode.Kind.ACTIVE, 5, 2, 2, 7, true, "light_throw");
+		node("light_bastion", p, SkillNode.Kind.ACTIVE, 2, 3, 3, 12, true, "light_consecrate", "light_p_regen");
+		node("light_p_double", p, SkillNode.Kind.PASSIVE, 5, 3, 2, 12, false, "light_judgement");
+		node("light_p_holy", p, SkillNode.Kind.PASSIVE, 1, 4, 3, 17, false, "light_p_combo_heal");
+		node("light_p_cap2", p, SkillNode.Kind.PASSIVE, 3, 4, 3, 17, false, "light_p_regen");
+		node("light_p_power", p, SkillNode.Kind.PASSIVE, 5, 4, 3, 19, false, "light_p_double");
+		node("light_avatar", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "light_bastion");
 	}
 
 	/** Lays out one path: s1 at the top, two branches, mastery at the bottom, secrets in a side column. */
@@ -110,7 +124,7 @@ public final class Skills {
 			case WATER -> "water_tsunami";
 			case NATURE -> "nature_titan";
 			case TIME -> "time_stop";
-			case LIGHT -> "light_sun";
+			case LIGHT -> "light_avatar";
 		};
 	}
 

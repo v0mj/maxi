@@ -1,0 +1,129 @@
+package com.maxi.client.fx;
+
+import com.maxi.paths.light.LightFx;
+import foundry.veil.api.client.render.VeilRenderSystem;
+import foundry.veil.api.client.render.light.data.PointLightData;
+import foundry.veil.api.client.render.light.renderer.LightRenderHandle;
+import foundry.veil.api.quasar.particle.ParticleEmitter;
+import foundry.veil.api.quasar.particle.ParticleSystemManager;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Client side of the Light paladin's effects: Quasar particle emitters (assets/maxi/quasar/emitters)
+ * and Veil point lights, for LightFx events from the server and for the casting poses' keyframes.
+ * Also owns the lasting lights of the HolyEntity models.
+ */
+public final class HolyFxClient {
+	private HolyFxClient() {}
+
+	/** Warm gold of holy light. */
+	public static final float R = 1f, G = 0.82f, B = 0.42f;
+
+	public static void init() {
+		LightFx.IMPACT.setHandler((w, pos, d) -> impact(w, pos, d.size()));
+		LightFx.JUDGE.setHandler((w, pos, d) -> judge(w, pos, d.size()));
+		LightFx.HEAL.setHandler((w, pos, d) -> heal(pos, d.size()));
+	}
+
+	// ---------------------------------------------------------------- particles
+
+	static void emit(String id, Vec3 at) {
+		if (Minecraft.getInstance().level == null) return;
+		ParticleSystemManager pm = VeilRenderSystem.renderer().getParticleManager();
+		ParticleEmitter e = pm.createEmitter(ResourceLocation.fromNamespaceAndPath("maxi", id));
+		if (e == null) return;
+		e.setPosition(at.x, at.y, at.z);
+		pm.addParticleSystem(e);
+	}
+
+	static void impact(Level w, Vec3 at, float size) {
+		RandomSource r = w.random;
+		emit("holy_flare", at);
+		emit("holy_sparks", at);
+		if (size > 1.5f) emit("holy_sparks", at.add(0, 0.3, 0));
+		int n = (int) (3 + size * 2);
+		for (int i = 0; i < n; i++) {
+			double a = i * Math.PI * 2 / n + r.nextDouble() * 0.4, rr = size * (0.4 + r.nextDouble() * 0.4);
+			emit("holy_dust", at.add(Math.cos(a) * rr, 0.1, Math.sin(a) * rr));
+		}
+		flash(at.add(0, 0.6, 0), 4 + size * 3, 2.2f, 8);
+	}
+
+	static void judge(Level w, Vec3 at, float size) {
+		emit("holy_flare", at.add(0, 0.5, 0));
+		for (int i = 0; i < 3; i++) emit("holy_sparks", at.add(0, 0.4 + i * 0.8, 0));
+		for (int i = 0; i < 8; i++) {
+			double a = i * Math.PI / 4;
+			emit("holy_dust", at.add(Math.cos(a) * size * 0.8, 0.1, Math.sin(a) * size * 0.8));
+		}
+		emit("holy_motes", at);
+		flash(at.add(0, 2, 0), 10 + size * 2, 3.5f, 16);
+	}
+
+	static void heal(Vec3 at, float size) {
+		emit("holy_motes", at);
+		flash(at, 3 + size * 2, 1f, 10);
+	}
+
+	/** Pose keyframe effects at a hand or foot ("particle_effects" in player_animations/light.json). */
+	public static void keyframe(Level w, String effect, Vec3 at) {
+		switch (effect) {
+			case "flare" -> { emit("holy_flare", at); flash(at, 4, 1.4f, 6); }
+			case "sparks" -> emit("holy_sparks", at);
+			case "motes" -> { emit("holy_motes", at); flash(at, 3, 0.8f, 10); }
+			default -> {}
+		}
+	}
+
+	// ---------------------------------------------------------------- lights
+
+	private record Flash(LightRenderHandle<PointLightData> h, float bright, int life, int[] age) {}
+	private static final List<Flash> FLASHES = new ArrayList<>();
+	private static final Map<Integer, LightRenderHandle<PointLightData>> LASTING = new HashMap<>();
+
+	/** A short burst of light that fades out over life ticks. */
+	public static void flash(Vec3 at, float radius, float bright, int life) {
+		PointLightData d = new PointLightData().setPosition(at.x, at.y, at.z).setRadius(radius).setColor(R, G, B);
+		d.setBrightness(bright);
+		FLASHES.add(new Flash(VeilRenderSystem.renderer().getLightRenderer().addLight(d), bright, life, new int[]{0}));
+	}
+
+	/** The light of a lasting effect, kept alive (and moved) by its renderer every frame. */
+	public static void lasting(int id, Vec3 at, float radius, float bright) {
+		LightRenderHandle<PointLightData> h = LASTING.get(id);
+		if (h == null || !h.isValid()) {
+			h = VeilRenderSystem.renderer().getLightRenderer().addLight(new PointLightData().setPosition(at.x, at.y, at.z).setRadius(radius).setColor(R, G, B));
+			LASTING.put(id, h);
+		}
+		h.getLightData().setPosition(at.x, at.y, at.z).setRadius(radius);
+		h.getLightData().setBrightness(bright);
+	}
+
+	/** Every client tick: fade the flashes, drop lights whose entity is gone. */
+	public static void tick() {
+		var level = Minecraft.getInstance().level;
+		for (Iterator<Flash> it = FLASHES.iterator(); it.hasNext(); ) {
+			Flash f = it.next();
+			int a = ++f.age()[0];
+			if (level == null || a >= f.life() || !f.h().isValid()) { if (f.h().isValid()) f.h().free(); it.remove(); continue; }
+			float k = 1f - a / (float) f.life();
+			f.h().getLightData().setBrightness(f.bright() * k * k);
+		}
+		LASTING.entrySet().removeIf(e -> {
+			var en = level == null ? null : level.getEntity(e.getKey());
+			if (en != null && en.isAlive()) return false;
+			if (e.getValue().isValid()) e.getValue().free();
+			return true;
+		});
+	}
+}

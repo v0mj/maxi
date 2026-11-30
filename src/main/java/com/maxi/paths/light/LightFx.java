@@ -7,34 +7,29 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Light particle effects as oωo particle systems: the server sends one small packet per effect,
- * every nearby client builds the whole burst itself (handlers in client LightFxClient).
+ * Light effect events as oωo particle systems: one small packet per event; every nearby client
+ * builds the effect itself (Quasar emitters, Veil point light, camera shake: client HolyFxClient).
  */
 public final class LightFx {
 	private LightFx() {}
 
-	public static final ParticleSystemController CONTROLLER = new ParticleSystemController(ResourceLocation.fromNamespaceAndPath("maxi", "light_fx"));
+	public static final ParticleSystemController CONTROLLER = new ParticleSystemController(ResourceLocation.fromNamespaceAndPath("maxi", "holy_fx"));
 
-	/** Where light explodes: white-hot core, gold sparks in all directions, a flat shock ring. */
-	public record Burst(float radius) {}
-	/** A blade or kick connecting: a quick flare and sparks thrown away from the caster. */
-	public record Hit(float dx, float dy, float dz) {}
-	/** Healing light: motes rising in a ring and a soft column. */
-	public record Rise(float radius) {}
+	/** A hammer blow or shockwave: dust, gold sparks, a flash of light. size ~ radius. */
+	public record Impact(float size) {}
+	/** The judgement pillar striking the ground. */
+	public record Judge(float size) {}
+	/** Holy light healing someone. */
+	public record Heal(float size) {}
 
-	public static final ParticleSystem<Burst> BURST = CONTROLLER.registerDeferred(Burst.class);
-	public static final ParticleSystem<Hit> HIT = CONTROLLER.registerDeferred(Hit.class);
-	public static final ParticleSystem<Rise> RISE = CONTROLLER.registerDeferred(Rise.class);
+	public static final ParticleSystem<Impact> IMPACT = CONTROLLER.registerDeferred(Impact.class);
+	public static final ParticleSystem<Judge> JUDGE = CONTROLLER.registerDeferred(Judge.class);
+	public static final ParticleSystem<Heal> HEAL = CONTROLLER.registerDeferred(Heal.class);
 
-	/** Loads the class so the systems register on both sides at mod init. */
+	/** Loads the class so the systems are registered on both sides at mod init. */
 	public static void init() {}
 
-	public static void burst(ServerLevel l, Vec3 at, float radius) { BURST.spawn(l, at, new Burst(radius)); }
-
-	public static void hit(ServerLevel l, Vec3 at, Vec3 away) {
-		Vec3 d = away.lengthSqr() < 1e-4 ? new Vec3(0, 1, 0) : away.normalize();
-		HIT.spawn(l, at, new Hit((float) d.x, (float) d.y, (float) d.z));
-	}
-
-	public static void rise(ServerLevel l, Vec3 at, float radius) { RISE.spawn(l, at, new Rise(radius)); }
+	public static void impact(ServerLevel l, Vec3 at, float size) { IMPACT.spawn(l, at, new Impact(size)); }
+	public static void judge(ServerLevel l, Vec3 at, float size) { JUDGE.spawn(l, at, new Judge(size)); }
+	public static void heal(ServerLevel l, Vec3 at, float size) { HEAL.spawn(l, at, new Heal(size)); }
 }

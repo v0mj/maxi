@@ -66,10 +66,10 @@ public final class Net {
 		public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
-	/** Light path: the player swung an empty hand (attack key). */
-	public record LightSlashC2S(int unused) implements CustomPacketPayload {
-		public static final Type<LightSlashC2S> TYPE = ptype("light_slash");
-		public static final StreamCodec<FriendlyByteBuf, LightSlashC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, LightSlashC2S::unused, LightSlashC2S::new);
+	/** Light path: the player swung the light hammer (attack key): one step of the combo. */
+	public record HammerSwingC2S(int unused) implements CustomPacketPayload {
+		public static final Type<HammerSwingC2S> TYPE = ptype("hammer_swing");
+		public static final StreamCodec<FriendlyByteBuf, HammerSwingC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, HammerSwingC2S::unused, HammerSwingC2S::new);
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
@@ -139,7 +139,7 @@ public final class Net {
 		PayloadTypeRegistry.playC2S().register(SetBarC2S.TYPE, rf(SetBarC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(CastC2S.TYPE, rf(CastC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(MinionCmdC2S.TYPE, rf(MinionCmdC2S.CODEC));
-		PayloadTypeRegistry.playC2S().register(LightSlashC2S.TYPE, rf(LightSlashC2S.CODEC));
+		PayloadTypeRegistry.playC2S().register(HammerSwingC2S.TYPE, rf(HammerSwingC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(ChannelC2S.TYPE, rf(ChannelC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(HandReachC2S.TYPE, rf(HandReachC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(ChargeC2S.TYPE, rf(ChargeC2S.CODEC));
@@ -159,7 +159,7 @@ public final class Net {
 		ServerPlayNetworking.registerGlobalReceiver(ChargeC2S.TYPE, (p, ctx) -> { if (p.on()) com.maxi.magic.ChargeStance.start(ctx.player()); else com.maxi.magic.ChargeStance.stop(ctx.player()); });
 		ServerPlayNetworking.registerGlobalReceiver(HandReachC2S.TYPE, (p, ctx) -> com.maxi.paths.nature.NatureSkills.handReach(ctx.player(), Integer.signum(p.dir())));
 		ServerPlayNetworking.registerGlobalReceiver(MinionCmdC2S.TYPE, (p, ctx) -> MagicServer.minionCommand(ctx.player()));
-		ServerPlayNetworking.registerGlobalReceiver(LightSlashC2S.TYPE, (p, ctx) -> com.maxi.paths.light.LightSkills.slash(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(HammerSwingC2S.TYPE, (p, ctx) -> com.maxi.paths.light.Paladin.swing(ctx.player()));
 	}
 
 	// ---- helpers

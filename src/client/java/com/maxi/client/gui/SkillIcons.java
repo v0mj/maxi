@@ -45,8 +45,6 @@ public final class SkillIcons {
 
 	/** Draws the skill's own 16x16 pixel icon (textures/gui/skill/<id>.png). */
 	public static void draw(net.minecraft.client.gui.GuiGraphics g, String id, int x, int y) {
-		// shortcut: light_flight has no icon of its own yet (see the checklist), it borrows the dash icon
-		if (id.equals("light_flight")) id = "light_dash";
 		g.blit(com.maxi.Maxi.id("textures/gui/skill/" + id + ".png"), x, y, 0, 0, 16, 16, 16, 16);
 	}
 

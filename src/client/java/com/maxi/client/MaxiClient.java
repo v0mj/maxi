@@ -33,7 +33,7 @@ public class MaxiClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		com.maxi.client.anim.PlayerCasting.init();
-		com.maxi.client.fx.LightFxClient.init();
+		com.maxi.client.fx.HolyFxClient.init();
 		TREE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.maxi"));
 		TOGGLE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.maxi"));
 		CHARGE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.charge", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.maxi"));
@@ -74,7 +74,7 @@ public class MaxiClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.NATURE_HAND, com.maxi.client.render.NatureHandRenderer::new);
 		EntityRendererRegistry.register(ModEntities.LEECH, com.maxi.client.render.LeechRenderer::new);
 		EntityRendererRegistry.register(ModEntities.TIME_FX, com.maxi.client.render.TimeVisuals.Renderer::new);
-		EntityRendererRegistry.register(ModEntities.LIGHT, com.maxi.client.render.LightVisuals.Renderer::new);
+		EntityRendererRegistry.register(ModEntities.HOLY, com.maxi.client.render.HolyRenderer::new);
 		EntityRendererRegistry.register(ModEntities.FLUID_ORB, com.maxi.client.render.FluidRenderers.Orb::new);
 		EntityRendererRegistry.register(ModEntities.FLUID_FX, com.maxi.client.render.FluidRenderers.Shape::new);
 		EntityRendererRegistry.register(ModEntities.STONE_COLOSSUS, BossRenderers.Colossus::new);
@@ -83,7 +83,7 @@ public class MaxiClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.URGRUND, BossRenderers.Urgrund::new);
 
 		SkillHud.init();
-		com.maxi.client.render.LightSwordRenderer.install();
+		com.maxi.client.render.LightHammerRenderer.install();
 
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
 			if (mc.player == null) return;
@@ -105,9 +105,9 @@ public class MaxiClient implements ClientModInitializer {
 			ClientMagic.tick();
 			if (mc.player == null) { ClientMagic.channelSlot = -1; return; }
 			DevHook.tick(mc);
-			// Light path: every swing of the light sword sends a cut of light
-			if (mc.player.swinging && mc.player.swingTime == 0 && mc.player.getMainHandItem().is(com.maxi.registry.ModItems.LIGHT_SWORD) && ClientMagic.DATA.has(com.maxi.magic.PathType.LIGHT))
-				ClientPlayNetworking.send(new Net.LightSlashC2S(0));
+			// Light path: every swing of the light hammer is one blow of the combo
+			if (mc.player.swinging && mc.player.swingTime == 0 && mc.player.getMainHandItem().is(com.maxi.registry.ModItems.LIGHT_HAMMER) && ClientMagic.DATA.has(com.maxi.magic.PathType.LIGHT))
+				ClientPlayNetworking.send(new Net.HammerSwingC2S(0));
 			if (ClientMagic.channelSlot >= 0 && (!mc.options.keyUse.isDown() || !ClientMagic.skillMode || mc.screen != null || ClientMagic.selected != ClientMagic.channelSlot)) {
 				ClientMagic.channelSlot = -1;
 				ClientPlayNetworking.send(new Net.ChannelC2S(0, false));

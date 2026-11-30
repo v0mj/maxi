@@ -35,8 +35,8 @@ public final class ModEntities {
 			EntityType.Builder.<com.maxi.paths.blood.LeechEntity>of(com.maxi.paths.blood.LeechEntity::new, MobCategory.MISC).sized(0.3f, 0.2f).noSave().clientTrackingRange(8).updateInterval(1));
 	public static final EntityType<com.maxi.paths.time.TimeFxEntity> TIME_FX = reg("time_fx",
 			EntityType.Builder.<com.maxi.paths.time.TimeFxEntity>of(com.maxi.paths.time.TimeFxEntity::new, MobCategory.MISC).sized(1f, 1f).noSave().clientTrackingRange(10).updateInterval(2));
-	public static final EntityType<com.maxi.paths.light.LightEntity> LIGHT = reg("light",
-			EntityType.Builder.<com.maxi.paths.light.LightEntity>of(com.maxi.paths.light.LightEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(1));
+	public static final EntityType<com.maxi.paths.light.HolyEntity> HOLY = reg("holy",
+			EntityType.Builder.<com.maxi.paths.light.HolyEntity>of(com.maxi.paths.light.HolyEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(1));
 	public static final EntityType<MeteorEntity> METEOR = reg("meteor",
 			EntityType.Builder.<MeteorEntity>of(MeteorEntity::new, MobCategory.MISC).sized(3f, 3f).noSave().clientTrackingRange(16).updateInterval(1));
 	public static final EntityType<SpellProjectile> SPELL = reg("spell",

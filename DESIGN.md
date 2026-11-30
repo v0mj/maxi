@@ -75,8 +75,16 @@ Skills: Glut ziehen, Magmageschoss, Lavastrahl (halten), Eruption, Magmarüstung
 Meisterschaft: Lavaflut · Schriftrollen: Obsidianhaut, Glutstern (Ruinierte Portale, Bastionen)
 Noch keine eigenen Bosse für Wasser/Magma.
 
-## Licht – Licht (lädt im Hellen schneller) (v0.6, Stil: Admiral aus Licht)
-Gelbes Licht mit weißem Kern; Laser explodieren beim Einschlag. Sichtbar als weiche additive Strahlen, Flares, Ringe; Lichtschwert und Spiegel sind GeckoLib-Modelle.
-Skills: Lichtfinger (Laser + Explosion), Blendlicht, Lichttritt (Lichtgeschwindigkeits-Tritt), Lichtregen (Lichtkugel-Salve), Spiegelsprung (Teleport als Licht), Lichtschwert (Bogenhieb), Morgenröte (Heilung), Lichtlaser (halten).
-Meisterschaft: Lichtsturm · Schriftrollen: Heiligenschein, Lichtbrechung. Untote brennen.
+## Licht – Heiliger Paladin mit Lichthammer (v0.8, Neubau 2026-11-30)
+Ersetzt den alten Licht-Pfad (Admiral) komplett, kein alter Code wird übernommen. Ressource bleibt „Licht“ (lädt im Hellen schneller).
+Stil: schwer und feierlich. Goldenes Licht mit weißem Kern und weißen Runen; jeder Treffer hat Gewicht (Hitstop-Gefühl, Screen-Shake, Bodenrisse).
+Technik: Hammer und Effekt-Modelle in Blockbench (GeckoLib), Spieler-Posen über PAL (`player_animations/`, eine Animation pro Skill-ID), Bloom, Punktlichter und Quasar-Partikel über Veil, Sounds aus Vanilla.
+- **Lichthammer (Linksklick):** beschworenes Item, 3er-Kombo: über Kopf, seitlich, Bodenschlag (der dritte mit kleiner Schockwelle).
+- **Hammersprung:** hoch springen, mit Schockwelle und goldenen Bodenrissen landen.
+- **Weihe:** Hammer in den Boden, Runenkreis; heilt Verbündete, brennt Gegner (Untote doppelt).
+- **Hammerwurf:** rotierender Hammer fliegt hin und kommt zurück, trifft auf beiden Wegen.
+- **Urteil:** kurze Warnung am Boden, dann schlägt eine Lichtsäule vom Himmel ein.
+- **Bastion:** Lichtkuppel schützt Verbündete (Schaden abfangen), stößt am Ende alles weg.
+- **Meisterschaft – Avatar des Lichts:** Lichtflügel, riesiger Hammer, jeder Treffer ruft ein kleines Urteil.
+- **Skilltree:** die 5 Zauber, Meisterschaft, einige Passive (z. B. Kombo heilt, Urteil trifft zweimal) und 2 geheime Schriftrollen (Inhalt später mit dem User festlegen).
 Dev: `/maxi demo light`, Filmkamera `cine orbit|side|front|off` über `run/maxi_dev.txt`.

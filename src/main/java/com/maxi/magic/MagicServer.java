@@ -41,7 +41,7 @@ public final class MagicServer {
 		if (path == PathType.EARTH) d.stamina = d.maxStamina();
 		if (path == PathType.NATURE) d.sap = d.maxSap();
 		if (path == PathType.TIME) d.chronos = d.maxChronos();
-		if (path == PathType.LIGHT) { d.light = d.maxLight(); com.maxi.paths.light.LightSkills.giveSword(p); }
+		if (path == PathType.LIGHT) { d.light = d.maxLight(); com.maxi.paths.light.Paladin.giveHammer(p); }
 		d.dirty = true;
 		ItemStack stack = p.getItemInHand(hand);
 		if (!p.getAbilities().instabuild) stack.shrink(1);
@@ -262,7 +262,7 @@ public final class MagicServer {
 			com.maxi.paths.water.WaterSkills.passive(p, d);
 			com.maxi.paths.nature.NatureSkills.passive(p, d);
 			com.maxi.paths.time.TimeSkills.passive(p, d);
-			com.maxi.paths.light.LightSkills.passive(p, d);
+			com.maxi.paths.light.Paladin.passive(p, d);
 		}
 		if (d.dirty && p.tickCount % 2 == 0) MagicState.sync(p);
 	}

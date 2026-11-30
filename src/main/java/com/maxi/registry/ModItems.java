@@ -22,7 +22,7 @@ public final class ModItems {
 	public static final Item GRIMOIRE = reg("grimoire", new GrimoireItem(props().rarity(Rarity.UNCOMMON)));
 	public static final Item OBLIVION_MIRROR = reg("oblivion_mirror", new OblivionMirrorItem(props().rarity(Rarity.EPIC)));
 	public static final Item SECOND_HEART = reg("second_heart", new SecondHeartItem(props().rarity(Rarity.EPIC)));
-	public static final Item LIGHT_SWORD = reg("light_sword", new com.maxi.paths.light.LightSwordItem(props().rarity(Rarity.EPIC)));
+	public static final Item LIGHT_HAMMER = reg("light_hammer", new com.maxi.paths.light.LightHammerItem(props().rarity(Rarity.EPIC)));
 
 	public static final Item SCROLL_MAGMA = reg("scroll_earth_magma", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.EARTH, "earth_magma"));
 	public static final Item SCROLL_GRAVITY = reg("scroll_earth_gravity", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.EARTH, "earth_gravity"));
@@ -35,8 +35,6 @@ public final class ModItems {
 	public static final Item SCROLL_BEES = reg("scroll_nature_bees", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.NATURE, "nature_bees"));
 	public static final Item SCROLL_ACCELERATE = reg("scroll_time_accelerate", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.TIME, "time_accelerate"));
 	public static final Item SCROLL_DILATION = reg("scroll_time_dilation", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.TIME, "time_dilation"));
-	public static final Item SCROLL_HALO = reg("scroll_light_halo", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.LIGHT, "light_halo"));
-	public static final Item SCROLL_VEIL = reg("scroll_light_veil", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.LIGHT, "light_veil"));
 	public static final Item SCROLL_POLLEN = reg("scroll_nature_pollen", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.NATURE, "nature_pollen"));
 
 	public static final Item EARTH_HEART = reg("earth_heart", new RitualItem(props().rarity(Rarity.RARE), RitualItem.Kind.EARTH));
@@ -48,7 +46,7 @@ public final class ModItems {
 	public static final Item BLOOD_ROSE = reg("blood_rose", new Item(new Item.Properties().rarity(Rarity.RARE)));
 	public static final Item BONE_CROWN = reg("bone_crown", new Item(new Item.Properties().rarity(Rarity.RARE)));
 
-	public static final List<Item> SCROLLS = List.of(SCROLL_MAGMA, SCROLL_GRAVITY, SCROLL_GEYSER, SCROLL_HEARTSIGHT, SCROLL_SOULSTORM, SCROLL_LICHVEIL, SCROLL_ICE, SCROLL_STEAM, SCROLL_BEES, SCROLL_POLLEN, SCROLL_ACCELERATE, SCROLL_DILATION, SCROLL_HALO, SCROLL_VEIL);
+	public static final List<Item> SCROLLS = List.of(SCROLL_MAGMA, SCROLL_GRAVITY, SCROLL_GEYSER, SCROLL_HEARTSIGHT, SCROLL_SOULSTORM, SCROLL_LICHVEIL, SCROLL_ICE, SCROLL_STEAM, SCROLL_BEES, SCROLL_POLLEN, SCROLL_ACCELERATE, SCROLL_DILATION);
 
 	private ModItems() {}
 

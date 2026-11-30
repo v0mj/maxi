@@ -1,0 +1,84 @@
+package com.maxi.client.render;
+
+import com.maxi.Maxi;
+import com.maxi.paths.light.HolyEntity;
+import com.maxi.paths.light.LightHammerItem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.client.GeoRenderProvider;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.GeoItemRenderer;
+import software.bernie.geckolib.util.Color;
+
+/** The hammer of light in hand: glowing gold, drawn twice (world + bloom). Grows in Avatar form. */
+public class LightHammerRenderer extends GeoItemRenderer<LightHammerItem> {
+	private boolean bloomPass;
+	private ItemDisplayContext context = ItemDisplayContext.NONE;
+
+	public LightHammerRenderer() {
+		super(new GeoModel<>() {
+			@Override public ResourceLocation getModelResource(LightHammerItem a) { return Maxi.id("geo/light_hammer.geo.json"); }
+			@Override public ResourceLocation getTextureResource(LightHammerItem a) { return HolyRenderTypes.WHITE; }
+			@Override public ResourceLocation getAnimationResource(LightHammerItem a) { return Maxi.id("animations/light_hammer.animation.json"); }
+		});
+	}
+
+	public static void install() {
+		LightHammerItem.RENDER_PROVIDER = () -> new GeoRenderProvider() {
+			private LightHammerRenderer renderer;
+			@Override public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+				if (renderer == null) renderer = new LightHammerRenderer();
+				return renderer;
+			}
+		};
+	}
+
+	@Override
+	public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack ps, MultiBufferSource buf, int light, int overlay) {
+		context = ctx;
+		bloomPass = false;
+		super.renderByItem(stack, ctx, ps, buf, light, overlay);
+		if (ctx != ItemDisplayContext.GUI) {
+			bloomPass = true;
+			super.renderByItem(stack, ctx, ps, buf, light, overlay);
+			bloomPass = false;
+		}
+	}
+
+	@Override
+	public RenderType getRenderType(LightHammerItem a, ResourceLocation tex, @Nullable MultiBufferSource buf, float pt) {
+		return bloomPass ? HolyRenderTypes.bloom(tex) : HolyRenderTypes.glow(tex);
+	}
+
+	@Override
+	public Color getRenderColor(LightHammerItem a, float pt, int light) {
+		return bloomPass ? Color.ofARGB(255, 170, 125, 45) : Color.ofARGB(220, 230, 180, 80);
+	}
+
+	/** In Avatar form the hammer in your hands is twice its size. */
+	static boolean avatar() {
+		var mc = Minecraft.getInstance();
+		if (mc.level == null || mc.player == null) return false;
+		for (var e : mc.level.entitiesForRendering())
+			if (e instanceof HolyEntity h && h.kind() == HolyEntity.AVATAR && h.ownerId() == mc.player.getId()) return true;
+		return false;
+	}
+
+	@Override
+	public void preRender(PoseStack ps, LightHammerItem a, BakedGeoModel model, @Nullable MultiBufferSource buf, @Nullable VertexConsumer vc,
+	                      boolean isReRender, float pt, int light, int overlay, int colour) {
+		super.preRender(ps, a, model, buf, vc, isReRender, pt, light, overlay, colour);
+		if (context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
+			if (avatar()) { ps.translate(0.5, 0, 0.5); ps.scale(1.8f, 1.8f, 1.8f); ps.translate(-0.5, 0, -0.5); }
+		}
+	}
+}
