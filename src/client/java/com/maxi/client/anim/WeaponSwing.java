@@ -88,7 +88,8 @@ public final class WeaponSwing {
 			// the id is read each time: the local player gets its real id only after this layer is made. Only blows show the
 			// body in first person; while the hammer is dragged you keep your own hand (holding it) in view
 			c.setFirstPersonModeHandler(ctl -> SWINGS.containsKey(player.getId()) ? FirstPersonMode.THIRD_PERSON_MODEL : FirstPersonMode.NONE);
-			c.setFirstPersonConfiguration(new FirstPersonConfiguration(true, true, true, false));
+			// first person: only the weapon is shown during a blow, never the arms
+			c.setFirstPersonConfiguration(new FirstPersonConfiguration(false, false, true, false));
 			return c;
 		});
 	}

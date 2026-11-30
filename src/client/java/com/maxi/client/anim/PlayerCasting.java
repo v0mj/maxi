@@ -41,13 +41,13 @@ public final class PlayerCasting {
 	public static void init() {
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, 1500, player -> {
 			PlayerAnimationController c = new PlayerAnimationController(player, (ctl, state, set) -> PlayState.STOP);
-			// first person shows the body (arms included) only while a pose or a charge is really playing: once it fades
+			// first person: while a pose or a charge plays, no hands at all (the user does not want them); once it fades
 			// out (and during the empty "rest" clip after it) your own hand is back at once
 			c.setFirstPersonModeHandler(ctl -> {
 				String s = SHOWING.get(player.getId());
 				return s != null && !s.equals("out") ? FirstPersonMode.THIRD_PERSON_MODEL : FirstPersonMode.NONE;
 			});
-			c.setFirstPersonConfiguration(new com.zigythebird.playeranimcore.api.firstPerson.FirstPersonConfiguration(true, true, true, false));
+			c.setFirstPersonConfiguration(new com.zigythebird.playeranimcore.api.firstPerson.FirstPersonConfiguration(false, false, false, false));
 			// "particle_effects" keyframes in the animation json fire glow effects from a hand / foot
 			c.setParticleKeyframeHandler((tick, ctl, data, animData) -> {
 				if (data.getLocator().equals("hands")) {

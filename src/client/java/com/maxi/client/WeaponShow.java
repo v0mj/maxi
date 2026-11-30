@@ -42,7 +42,7 @@ public final class WeaponShow {
 
 	/** Which weapon a pose wields, or null. */
 	static Item weaponFor(String anim) {
-		if (anim.startsWith("light_m1_") || anim.startsWith("hx_") || anim.equals("light_leap") || anim.equals("light_leap_land") || anim.equals("light_consecrate")) return ModItems.LIGHT_HAMMER;
+		if (anim.startsWith("light_m1_") || anim.startsWith("hx_") || anim.equals("light_leap") || anim.equals("light_leap_air") || anim.equals("light_leap_land") || anim.equals("light_consecrate")) return ModItems.LIGHT_HAMMER;
 		if (anim.equals("nature_m1")) return ModItems.DRUID_STAFF;
 		if (anim.startsWith("blood_m1_") || anim.startsWith("sx_")) return ModItems.BLOOD_SCYTHE;
 		return null;

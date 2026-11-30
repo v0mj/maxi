@@ -162,6 +162,8 @@ public final class Paladin {
 		LightFx.impact(l, p.position(), 0.8f);
 		sound(l, p.position(), SoundEvents.MACE_SMASH_AIR, 1.2f, 0.7f);
 		sound(l, p.position(), SoundEvents.BEACON_ACTIVATE, 0.8f, 1.6f);
+		// the take-off pose is short: hold the hammer overhead for the rest of the flight (light_leap_land takes over on landing)
+		Scheduler.after(8, () -> { if (p.isAlive() && !p.onGround()) Net.pose(p, Pose.LEAP.ordinal(), 80, "light_leap_air"); });
 		Scheduler.repeat(5, 1, 80, i -> {
 			if (!p.isAlive()) return false;
 			p.fallDistance = 0;

@@ -35,6 +35,12 @@ const FILES = {
 			{ t: 0.62, e: 'out', lean: -12, lift: 4.5, head: 25, theta: 112, grip: [3, 31, -4] },
 			{ t: 1, e: 'sine', lean: -9, lift: 4, head: 20, theta: 108, grip: [3, 30.5, -4] },
 		] },
+		// in the air after the take-off, until the landing: the hammer held high, ready to come down
+		light_leap_air: { hammer: true, keys: [
+			{ t: 0, ...N, lean: -9, lift: 4, head: 20, rl: [-18, 0, 4], ll: [-6, 0, -4], phi: 0, theta: 108, psi: -90, grip: [3, 30.5, -4], lh: 1, lfree: HG.lfree },
+			{ t: 0.5, e: 'sine', lean: -11, lift: 4.3, head: 22, rl: [-20, 0, 4], ll: [-10, 0, -4], theta: 112, grip: [3, 31, -4] },
+			{ t: 1, e: 'sine', lean: -9, lift: 4, head: 20, rl: [-18, 0, 4], ll: [-6, 0, -4], theta: 108, grip: [3, 30.5, -4] },
+		] },
 		// landing: the hammer comes down from overhead into the ground ahead, knees deep
 		light_leap_land: { hammer: true, fx: [[0.25, 'flare', 'hands']], keys: [
 			{ t: 0, ...N, lean: -9, lift: 3, head: 18, rl: [-10, 0, 3], ll: [6, 0, -3], phi: 0, theta: 108, psi: -90, grip: [3, 30, -4], lh: 1, lfree: HG.lfree },
