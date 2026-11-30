@@ -35,7 +35,7 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
 - **Build und Release:**
   1. `mod_version` in `gradle.properties` hochzählen.
   2. `./gradlew.bat build -x test`
-  3. Jar nach `releases/maxi-<ver>.jar` kopieren.
+  3. Jar nach `releases/maxi-<ver>.jar` kopieren, committen, pushen und `gh release create v<ver> releases/maxi-<ver>.jar` (Repo: privat, `v0mj/maxi`).
   4. `tools/backup.ps1`
   5. `tools/restart-game.ps1` (öffnet die letzte Welt).
 - **Filmen** (der User arbeitet remote, also neue Features filmen und per SendUserFile schicken):
