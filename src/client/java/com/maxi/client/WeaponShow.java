@@ -10,6 +10,7 @@ import com.maxi.paths.blood.NightEntity;
 import com.maxi.registry.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -32,7 +33,7 @@ public final class WeaponShow {
 	/** Ticks a weapon stays after the pose ends, so a chained combo never blinks it away. */
 	static int linger(Item w) { return 8; }
 
-	private record Shown(Item item, int until) {}
+	private record Shown(Item item, int since, int until) {}
 	private static final Map<Integer, Shown> SHOWN = new HashMap<>();
 	/** Scythes drawn grown (the vampire lord's), by entity. */
 	private static final Map<Integer, Boolean> GROWN = new HashMap<>();
@@ -54,8 +55,9 @@ public final class WeaponShow {
 		Item w = weaponFor(anim);
 		if (w == null) return;
 		Shown old = SHOWN.get(e.getId());
-		if (old == null || old.item() != w) appear(e, w);
-		SHOWN.put(e.getId(), new Shown(w, e.tickCount + ticks + linger(w)));
+		boolean fresh = old == null || old.item() != w;
+		if (fresh) appear(e, w);
+		SHOWN.put(e.getId(), new Shown(w, fresh ? e.tickCount : old.since(), e.tickCount + ticks + linger(w)));
 	}
 
 	/** The stack to draw in this entity's main hand: the weapon while it is out (only into an empty hand), else the real item. */
@@ -66,6 +68,22 @@ public final class WeaponShow {
 		if (s.item() == ModItems.LIGHT_HAMMER) return HAMMER;
 		if (s.item() == ModItems.DRUID_STAFF) return STAFF;
 		return GROWN.getOrDefault(e.getId(), false) ? SCYTHE_GROWN : SCYTHE;
+	}
+
+	/** Ticks the weapon takes to grow out of the hand, and to draw back into it before it is gone. */
+	static final float GROW = 3f, SHRINK = 3f;
+
+	/**
+	 * How far the weapon in this entity's hand is drawn (0..1): it grows out of the grip as it appears and draws back
+	 * in before it vanishes (renderers scale the model by this). 1 if the weapon is a real item.
+	 */
+	public static float drawn(Entity e, float pt) {
+		Shown s = SHOWN.get(e.getId());
+		if (s == null) return 1f;
+		float t = e.tickCount + pt;
+		float in = Mth.clamp((t - s.since()) / GROW, 0f, 1f), out = Mth.clamp((s.until() + 1 - t) / SHRINK, 0f, 1f);
+		float k = Math.min(in, out);
+		return k * k * (3 - 2 * k);
 	}
 
 	/** Whether this entity has any path weapon out right now. */
@@ -103,7 +121,7 @@ public final class WeaponShow {
 
 	static void appear(Entity e, Item w) {
 		Vec3 at = hand(e);
-		if (w == ModItems.LIGHT_HAMMER) HolyFxClient.keyframe(e.level(), "flare", at);
+		if (w == ModItems.LIGHT_HAMMER) HolyFxClient.keyframe(e.level(), "motes", at);
 		else if (w == ModItems.DRUID_STAFF) NatureFxClient.keyframe(e.level(), "growth", at);
 		else BloodFxClient.keyframe(e.level(), "mist", at);
 	}

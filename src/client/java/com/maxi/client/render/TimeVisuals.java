@@ -1,24 +1,18 @@
 package com.maxi.client.render;
 
 import com.maxi.magic.PathType;
-import com.maxi.paths.time.TimeFxEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix4f;
 
-/** Clockwork visuals: clock faces with turning hands, wireframe time bubbles, stasis crystals, hourglasses. */
+/** The Time path's charge aura: a clock face with turning hands, a ring of numerals and an hourglass. The skill effects are GeckoLib models (TimeRenderer). */
 public final class TimeVisuals {
 	static final int GOLD = PathType.TIME.color, PALE = 0xFFF4C0, CYAN = 0x7AE8FF, VIOLET = 0x6A60D0;
 	private static final BlockState SAND = Blocks.SAND.defaultBlockState(), GOLD_BLOCK = Blocks.GOLD_BLOCK.defaultBlockState();
@@ -44,25 +38,6 @@ public final class TimeVisuals {
 		ChargeAura.groundLine(vc, m, 0, 0, Mth.cos(hour) * r * 0.5f, Mth.sin(hour) * r * 0.5f, 0.07f, y + 0.003f, GOLD, (int) (240 * k), (int) (220 * k));
 		ChargeAura.disc(vc, m, r * 0.12f, y + 0.004f, PALE, (int) (240 * k));
 		ChargeAura.disc(vc, m, r, y - 0.002f, 0x6A5020, (int) (60 * k));
-	}
-
-	/** Wireframe sphere of latitude and longitude rings, slowly turning. */
-	static void sphere(PoseStack ps, VertexConsumer vc, float r, float age, int col, int alpha) {
-		ps.pushPose();
-		ps.mulPose(Axis.YP.rotationDegrees(age * 0.8f));
-		for (int i = 0; i < 6; i++) {
-			ps.pushPose();
-			ps.mulPose(Axis.YP.rotationDegrees(i * 30));
-			ps.mulPose(Axis.XP.rotationDegrees(90));
-			ChargeAura.ring(vc, ps.last().pose(), r, 0.025f, 0, 0, col, alpha, 48);
-			ps.popPose();
-		}
-		for (int j = 1; j < 5; j++) {
-			float y = -r + j * (2 * r / 5);
-			float rr = Mth.sqrt(Math.max(0, r * r - y * y));
-			ChargeAura.ring(vc, ps.last().pose(), rr, 0.02f, y, 0, col, alpha / 2, 40);
-		}
-		ps.popPose();
 	}
 
 	/** Charge stance aura for the Time path. */
@@ -101,67 +76,5 @@ public final class TimeVisuals {
 		// golden sparks ticking round the rim like a second hand
 		float sec = (float) Math.floor(age / 2) * (Mth.TWO_PI / 60);
 		ChargeAura.groundLine(vc, ps.last().pose(), Mth.cos(-sec) * 2.0f * k, Mth.sin(-sec) * 2.0f * k, Mth.cos(-sec) * 2.35f * k, Mth.sin(-sec) * 2.35f * k, 0.05f, 0.035f, PALE, (int) (255 * k), 0);
-	}
-
-	public static class Renderer extends EntityRenderer<TimeFxEntity> {
-		private final BlockRenderDispatcher br;
-		public Renderer(EntityRendererProvider.Context ctx) { super(ctx); br = ctx.getBlockRenderDispatcher(); }
-
-		@Override
-		public boolean shouldRender(TimeFxEntity e, Frustum f, double x, double y, double z) { return true; }
-
-		@Override
-		public void render(TimeFxEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
-			float t = e.tickCount + pt;
-			float in = Mth.clamp(t / 6f, 0, 1), out = Mth.clamp((e.life() - t) / 8f, 0, 1);
-			float k = Math.min(in, out);
-			k = k * k * (3 - 2 * k);
-			if (k <= 0) return;
-			VertexConsumer vc = ChargeAura.glow(buf);
-			float r = e.size();
-			switch (e.kind()) {
-				case TimeFxEntity.BUBBLE -> {
-					ps.pushPose();
-					ps.translate(0, 0.2, 0);
-					sphere(ps, vc, r * k, t, VIOLET, (int) (170 * k));
-					sphere(ps, vc, r * 0.97f * k, -t * 1.3f, CYAN, (int) (90 * k));
-					ps.popPose();
-					clockFace(vc, ps.last().pose(), r * 0.8f * k, 0.03f, t, k * 0.7f, 0.25f);
-				}
-				case TimeFxEntity.CLOCK -> {
-					clockFace(vc, ps.last().pose(), r * k, 0.03f, t, k, 0.0f);
-					// for Time Stop the hands stand still; a frozen shockwave ring expands once
-					float wave = Mth.clamp(t / 12f, 0, 1);
-					ChargeAura.ring(vc, ps.last().pose(), r * wave, 0.12f, 0.05f, 0, PALE, (int) (220 * (1 - wave)), 64);
-					ps.pushPose();
-					ps.translate(0, 0.1, 0);
-					sphere(ps, vc, r * k, t * 0.1f, GOLD, (int) (60 * k));
-					ps.popPose();
-				}
-				case TimeFxEntity.CRYSTAL -> {
-					Entity target = e.level().getEntity(e.target());
-					if (target != null) {
-						var off = target.getPosition(pt).subtract(e.getPosition(pt));
-						ps.pushPose();
-						ps.translate(off.x, off.y, off.z);
-					} else ps.pushPose();
-					float h = target == null ? 2 : target.getBbHeight();
-					// a cage of amber light around the frozen creature, with slow-turning clock rings
-					for (int i = 0; i < 8; i++) {
-						float a = i * Mth.TWO_PI / 8 + t * 0.01f;
-						float x = Mth.cos(a) * r, z = Mth.sin(a) * r;
-						ChargeAura.quad(vc, ps.last().pose(), x - 0.05f, 0, z, x + 0.05f, 0, z, x + 0.05f, h + 0.2f, z, x - 0.05f, h + 0.2f, z, GOLD, (int) (200 * k), (int) (90 * k));
-					}
-					ChargeAura.ring(vc, ps.last().pose(), r, 0.04f, h * 0.3f, t * 0.03f, PALE, (int) (200 * k), 40);
-					ChargeAura.ring(vc, ps.last().pose(), r, 0.04f, h * 0.8f, -t * 0.03f, PALE, (int) (200 * k), 40);
-					clockFace(vc, ps.last().pose(), r, 0.03f, t, k, 0f);
-					ps.popPose();
-				}
-				default -> {}
-			}
-		}
-
-		@Override
-		public ResourceLocation getTextureLocation(TimeFxEntity e) { return TextureAtlas.LOCATION_BLOCKS; }
 	}
 }

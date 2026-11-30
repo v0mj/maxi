@@ -43,7 +43,10 @@ public final class TimeControl {
 		}
 	}
 
-	record Field(ServerLevel level, Vec3 center, double radius, long until, Entity owner, double factor) {}
+	/** A field of slow time; follow = it moves with its owner (Dilation). */
+	record Field(ServerLevel level, Vec3 origin, double radius, long until, Entity owner, double factor, boolean follow) {
+		Vec3 center() { return follow && owner != null && owner.isAlive() ? owner.position() : origin; }
+	}
 
 	private static final Map<Entity, Frozen> FROZEN = new WeakHashMap<>();
 	private static final List<Field> FIELDS = new ArrayList<>();
@@ -71,7 +74,13 @@ public final class TimeControl {
 		if (f.stasis && f.stored > 0 && e instanceof LivingEntity le && e.level() instanceof ServerLevel l) {
 			SpellDamage.hurt(le, f.owner, f.owner, PathType.TIME, f.stored * (float) com.maxi.Config.dmg("time_stasis_release_multiplier"));
 			Fx.burst(l, le.position().add(0, le.getBbHeight() / 2, 0), PathType.TIME.color, 20, 0.5, 0.4f);
+			TimeFx.send(l, TimeFx.SHATTER, le.position().add(0, le.getBbHeight() / 2, 0), 1);
 			l.playSound(null, le.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.5f, 0.6f);
+			l.playSound(null, le.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.5f, 0.8f);
+		} else if (f.stasis && e.level() instanceof ServerLevel l) {
+			// nothing stored: the crystal still breaks open
+			TimeFx.send(l, TimeFx.SHATTER, e.position().add(0, e.getBbHeight() / 2, 0), 0.6f);
+			l.playSound(null, e.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.2f, 1.1f);
 		}
 	}
 
@@ -83,8 +92,8 @@ public final class TimeControl {
 		return true;
 	}
 
-	public static void slowField(ServerLevel l, Vec3 c, double r, int ticks, Entity owner, double factor) {
-		FIELDS.add(new Field(l, c, r, l.getGameTime() + ticks, owner, factor));
+	public static void slowField(ServerLevel l, Vec3 c, double r, int ticks, Entity owner, double factor, boolean follow) {
+		FIELDS.add(new Field(l, c, r, l.getGameTime() + ticks, owner, factor, follow));
 	}
 
 	public static void markEcho(LivingEntity t, int ticks) {
@@ -143,7 +152,8 @@ public final class TimeControl {
 		for (Iterator<Field> it = FIELDS.iterator(); it.hasNext(); ) {
 			Field f = it.next();
 			if (f.level().getGameTime() > f.until()) { it.remove(); continue; }
-			for (Entity e : f.level().getEntities((Entity) null, new AABB(f.center(), f.center()).inflate(f.radius()), x -> x != f.owner() && x.position().distanceTo(f.center()) <= f.radius())) {
+			Vec3 c = f.center();
+			for (Entity e : f.level().getEntities((Entity) null, new AABB(c, c).inflate(f.radius()), x -> x != f.owner() && x.position().distanceTo(c) <= f.radius())) {
 				if (frozen(e) || e instanceof TimeFxEntity) continue;
 				if (e instanceof Projectile pr && pr.getOwner() == f.owner()) continue;
 				if (!(e instanceof LivingEntity) && !(e instanceof Projectile)) continue;
@@ -151,6 +161,8 @@ public final class TimeControl {
 				e.setDeltaMovement(e.getDeltaMovement().scale(f.factor()));
 				e.hurtMarked = true;
 				if (e instanceof LivingEntity le) le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 5, 3, false, false));
+				// slowed things shed faint cyan light, so you can see who is caught
+				if (e.tickCount % 6 == 0) Fx.send(f.level(), Fx.opt(ModParticles.GLOW, 0x7AE8FF, 0.35f, 18, -0.01f), e.position().add(0, e.getBbHeight() * 0.6, 0), 1, e.getBbWidth() * 0.5, 0);
 			}
 		}
 		// echoes ring out
@@ -161,8 +173,14 @@ public final class TimeControl {
 			if (!e.isAlive()) { it.remove(); continue; }
 			if (e.level().getGameTime() >= ec[1]) {
 				it.remove();
+				if (e.level() instanceof ServerLevel l && ec[0] <= 0) {
+					// nothing to echo: the mark just fades with a soft chime
+					TimeFx.send(l, TimeFx.CHIME, e.position().add(0, e.getBbHeight() * 0.5, 0), 0.6f);
+					l.playSound(null, e.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.8f);
+				}
 				if (ec[0] > 0 && e.level() instanceof ServerLevel l) {
 					SpellDamage.hurt(e, null, null, PathType.TIME, ec[0] * (float) com.maxi.Config.dmg("time_echo_repeat_multiplier"));
+					TimeFx.send(l, TimeFx.BLAST, e.position().add(0, e.getBbHeight() * 0.5, 0), 1.2f);
 					for (int i = 0; i < 3; i++) Fx.ring(l, e.position().add(0, 0.2 + i * 0.6, 0), 0.6 + i * 0.3, 0x7AE8FF, 24, 0.35f, 0.2);
 					Fx.send(l, ParticleTypes.SONIC_BOOM, e.position().add(0, e.getBbHeight() * 0.5, 0), 1, 0, 0);
 					l.playSound(null, e.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.5f, 1.5f);

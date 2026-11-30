@@ -89,6 +89,10 @@ public class LightHammerRenderer extends GeoItemRenderer<LightHammerItem> {
 		if (context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
 			if (avatar()) { ps.translate(0.5, 0, 0.5); ps.scale(1.4f, 1.4f, 1.4f); ps.translate(-0.5, 0, -0.5); }
 		}
+		// grows out of the grip when it appears, draws back into it before it vanishes: full length along the blade, a little in width
+		var who = net.minecraft.client.Minecraft.getInstance().player;
+		var drawnBy = context.firstPerson() ? who : BloodScytheRenderer.holder;
+		if (drawnBy != null) { float k = com.maxi.client.WeaponShow.drawn(drawnBy, pt); ps.scale(0.6f + 0.4f * k, k, 0.6f + 0.4f * k); }
 		// the gold ribbon behind the blade, sampled once per frame (first pass)
 		if (!isReRender && !bloomPass && recordFor >= 0)
 			ScytheTrail.sampleWorld(recordFor, ps.last().pose(), frameTime, ScytheTrail.BLADE_TIP, ScytheTrail.BLADE_NECK, true);

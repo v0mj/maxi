@@ -10,10 +10,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
@@ -25,7 +27,11 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** Time: slow it, rewind it, skip through it, echo it, stop it. */
+/**
+ * Time: slow it, rewind it, skip through it, echo it, stop it. No weapon and no left-click attack: every skill is a
+ * spell. Each one shows a glowing clockwork model (TimeFxEntity, client TimeRenderer), Quasar particles and a light
+ * (TimeFx events, client TimeFxClient) and has its own pose (player_animations/time.json, tools/gen_time_poses.js).
+ */
 public final class TimeSkills {
 	static final int GOLD = PathType.TIME.color, CYAN = 0x7AE8FF;
 
@@ -36,16 +42,16 @@ public final class TimeSkills {
 
 	public static void register() {
 		Skills.skill("time_slow", 20, 200, Pose.PUSH, 12, TimeSkills::slow);
-		Skills.skill("time_rewind", 30, 400, Pose.SELF, 12, TimeSkills::rewind);
+		Skills.skill("time_rewind", 30, 400, Pose.SELF, 14, TimeSkills::rewind);
 		Skills.skill("time_haste", 25, 600, Pose.SELF, 12, TimeSkills::haste);
 		Skills.skill("time_blink", 12, 60, Pose.THRUST, 8, TimeSkills::blink);
 		Skills.skill("time_echo", 18, 160, Pose.PUSH, 12, TimeSkills::echo);
-		Skills.skill("time_foresight", 20, 400, Pose.SELF, 12, TimeSkills::foresight);
-		Skills.skill("time_age", 22, 200, Pose.PUSH, 12, TimeSkills::age);
+		Skills.skill("time_foresight", 20, 400, Pose.SELF, 14, TimeSkills::foresight);
+		Skills.skill("time_age", 22, 200, Pose.PUSH, 14, TimeSkills::age);
 		Skills.skill("time_stasis", 30, 300, Pose.PUSH, 14, TimeSkills::stasis);
 		Skills.skill("time_stop", 80, 3000, Pose.RAISE, 30, TimeSkills::stop);
-		Skills.skill("time_accelerate", 30, 600, Pose.CHANNEL, 16, TimeSkills::accelerate);
-		Skills.skill("time_dilation", 35, 600, Pose.CHANNEL, 16, TimeSkills::dilation);
+		Skills.skill("time_accelerate", 30, 600, Pose.CHANNEL, 18, TimeSkills::accelerate);
+		Skills.skill("time_dilation", 35, 600, Pose.CHANNEL, 18, TimeSkills::dilation);
 	}
 
 	/** Chronos trickles back on its own, everywhere. */
@@ -60,14 +66,34 @@ public final class TimeSkills {
 		l.playSound(null, at, SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 1f, pitch);
 	}
 
+	static void sound(ServerLevel l, Vec3 at, SoundEvent s, float vol, float pitch) {
+		l.playSound(null, at.x, at.y, at.z, s, SoundSource.PLAYERS, vol, pitch);
+	}
+
+	/** Roughly where the casting hand is. */
+	static Vec3 hand(ServerPlayer p) {
+		return p.getEyePosition().add(p.getLookAngle().scale(0.7)).subtract(0, 0.35, 0);
+	}
+
+	/** A point in the air a little above the ground is set down on it (effects read as domes on the floor). */
+	static Vec3 onGround(ServerLevel l, Vec3 c) {
+		BlockPos g = Targeting.ground(l, c.x, c.y, c.z);
+		return g != null && c.y - (g.getY() + 1) < 3.5 ? new Vec3(c.x, g.getY() + 1, c.z) : c;
+	}
+
+	static Vec3 mid(Entity e) { return e.position().add(0, e.getBbHeight() * 0.5, 0); }
+
 	static boolean slow(ServerPlayer p, MagicData d, float power) {
 		ServerLevel l = p.serverLevel();
-		Vec3 c = Targeting.lookPoint(p, Config.dmg("time_slow_range"));
+		Vec3 c = onGround(l, Targeting.lookPoint(p, Config.dmg("time_slow_range")));
 		float r = v("time_slow_radius");
 		int life = ti("time_slow_duration_ticks");
-		TimeFxEntity.spawn(l, TimeFxEntity.BUBBLE, c, life, r, -1);
-		TimeControl.slowField(l, c, r, life, p, Config.dmg("time_slow_speed_factor"));
-		l.playSound(null, BlockPos.containing(c), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.5f, 0.5f);
+		TimeFxEntity.spawn(l, TimeFxEntity.SLOW, c, life, r, -1);
+		TimeControl.slowField(l, c, r, life, p, Config.dmg("time_slow_speed_factor"), false);
+		TimeFx.send(l, TimeFx.CHIME, hand(p), 0.5f);
+		TimeFx.send(l, TimeFx.BLAST, c, r * 0.5f);
+		sound(l, c, SoundEvents.BEACON_POWER_SELECT, 1.5f, 0.5f);
+		sound(l, c, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.4f, 0.6f);
 		return true;
 	}
 
@@ -77,6 +103,7 @@ public final class TimeSkills {
 		Vec3 to = TimeControl.pastPos(p, back);
 		if (to == null) return false;
 		float hp = TimeControl.pastHealth(p, back);
+		Vec3 from = p.position();
 		// a trail of light retraces the way back
 		List<Vec3> path = TimeControl.pastPath(p, back);
 		for (int i = 0; i < path.size(); i++) {
@@ -84,14 +111,20 @@ public final class TimeSkills {
 			Fx.send(l, Fx.opt(ModParticles.GLOW, CYAN, 0.45f, 20 + i, 0), at, 1, 0.05, 0);
 			if (i % 3 == 0) Fx.send(l, ParticleTypes.REVERSE_PORTAL, at, 3, 0.2, 0.02);
 		}
-		Fx.burst(l, p.position().add(0, 1, 0), CYAN, 20, 0.4, 0.4f);
+		// where you were: a rift closes behind you; where you land: the hourglass over you runs backwards
+		TimeFxEntity.spawn(l, TimeFxEntity.RIFT, from.add(0, 1, 0), 14, 1.1f, -1, 0, p.getYRot());
+		TimeFx.send(l, TimeFx.BLINK, from.add(0, 1, 0), 1);
 		p.teleportTo(to.x, to.y, to.z);
 		p.setHealth(Math.max(p.getHealth(), Math.min(p.getMaxHealth(), hp)));
 		p.fallDistance = 0;
 		p.clearFire();
-		Fx.burst(l, to.add(0, 1, 0), CYAN, 30, 0.5, 0.5f);
-		l.playSound(null, p.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 0.6f);
-		l.playSound(null, p.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1f, 1.8f);
+		TimeFxEntity.spawn(l, TimeFxEntity.REWIND, to, 46, 0.75f, p.getId(), p.getBbHeight() + 0.45f, 0);
+		TimeFx.send(l, TimeFx.BLINK, to.add(0, 1, 0), 1);
+		TimeFx.send(l, TimeFx.CHIME, to.add(0, 0.2, 0), 1);
+		sound(l, from, SoundEvents.ENDERMAN_TELEPORT, 0.8f, 0.6f);
+		sound(l, to, SoundEvents.ENDERMAN_TELEPORT, 1f, 0.5f);
+		sound(l, to, SoundEvents.BELL_RESONATE, 1f, 1.8f);
+		sound(l, to, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 0.7f);
 		return true;
 	}
 
@@ -101,8 +134,19 @@ public final class TimeSkills {
 		p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, dur, 2, false, false, true));
 		p.addEffect(new MobEffectInstance(MobEffects.JUMP, dur, 0, false, false, true));
 		ServerLevel l = p.serverLevel();
+		TimeFxEntity.spawn(l, TimeFxEntity.HASTE, p.position(), 50, 0.95f, p.getId(), 0.1f, 0);
+		TimeFx.send(l, TimeFx.CHIME, p.position().add(0, 1, 0), 1);
 		Fx.ring(l, p.position().add(0, 0.2, 0), 1.2, GOLD, 30, 0.4f, 0.35);
-		l.playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1f, 2f);
+		sound(l, p.position(), SoundEvents.NOTE_BLOCK_CHIME.value(), 1f, 2f);
+		// the clock in your chest speeds up: ticks coming faster and higher
+		for (int i = 0; i < 6; i++) { float pitch = 1.1f + i * 0.15f; Scheduler.after(10 - i - i / 2, () -> tick(l, p.blockPosition(), pitch)); }
+		// while hasted, running leaves golden afterglow at your heels
+		Scheduler.repeat(4, 2, dur / 2, i -> {
+			if (!p.isAlive() || !p.hasEffect(MobEffects.MOVEMENT_SPEED)) return false;
+			Vec3 mv = p.getDeltaMovement();
+			if (mv.x * mv.x + mv.z * mv.z > 0.01) Fx.send(l, Fx.opt(ModParticles.GLOW, i % 2 == 0 ? GOLD : CYAN, 0.35f, 12, 0), p.position().add(0, 0.25, 0), 2, 0.15, 0);
+			return true;
+		});
 		return true;
 	}
 
@@ -112,32 +156,49 @@ public final class TimeSkills {
 		double dist = Config.dmg("time_blink_distance");
 		BlockHitResult hit = l.clip(new ClipContext(eye, eye.add(look.scale(dist)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
 		Vec3 end = hit.getType() == HitResult.Type.MISS ? eye.add(look.scale(dist)) : hit.getLocation().subtract(look.scale(0.6));
-		Vec3 feet = end.subtract(0, p.getEyeHeight(), 0);
-		// afterimages along the jump
+		Vec3 feet = end.subtract(0, p.getEyeHeight(), 0), from = p.position();
+		// a clock-rift where you vanish and one where you step out, afterimages between
+		TimeFxEntity.spawn(l, TimeFxEntity.RIFT, from.add(0, 1, 0), 12, 1.05f, -1, 0, p.getYRot());
+		TimeFxEntity.spawn(l, TimeFxEntity.RIFT, feet.add(0, 1, 0), 12, 1.05f, -1, 0, p.getYRot());
 		for (int i = 0; i <= 8; i++) {
-			Vec3 at = p.position().lerp(feet, i / 8.0).add(0, 1, 0);
-			Fx.send(l, Fx.opt(ModParticles.GLOW, GOLD, 0.6f, 14, 0), at, 3, 0.25, 0);
+			Vec3 at = from.lerp(feet, i / 8.0).add(0, 1, 0);
+			Fx.send(l, Fx.opt(ModParticles.GLOW, i % 2 == 0 ? GOLD : CYAN, 0.6f, 14, 0), at, 3, 0.25, 0);
 		}
+		TimeFx.send(l, TimeFx.BLINK, from.add(0, 1, 0), 1);
 		p.teleportTo(feet.x, feet.y, feet.z);
 		p.fallDistance = 0;
-		l.playSound(null, p.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1f, 1.4f);
+		TimeFx.send(l, TimeFx.BLINK, feet.add(0, 1, 0), 1);
+		sound(l, from, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.4f);
+		sound(l, feet, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.6f);
 		return true;
 	}
 
 	static boolean echo(ServerPlayer p, MagicData d, float power) {
 		LivingEntity t = Targeting.lookEntity(p, Config.dmg("time_echo_range"));
 		if (t == null) { MagicServer.tell(p, "msg.maxi.no_target"); return false; }
-		TimeControl.markEcho(t, ti("time_echo_delay_ticks"));
+		int delay = ti("time_echo_delay_ticks");
+		TimeControl.markEcho(t, delay);
 		ServerLevel l = p.serverLevel();
+		// a clock ring round the target counts down to the echo
+		TimeFxEntity.spawn(l, TimeFxEntity.ECHO, t.position(), delay, t.getBbWidth() * 0.6f + 0.55f, t.getId(), t.getBbHeight() * 0.5f, 0);
+		TimeFx.send(l, TimeFx.CHIME, mid(t), 1);
+		TimeFx.send(l, TimeFx.CHIME, hand(p), 0.5f);
 		for (int i = 0; i < 3; i++) Fx.ring(l, t.position().add(0, 0.3 + i * 0.6, 0), 0.8, CYAN, 20, 0.3f, 0);
-		l.playSound(null, t.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1f, 1.6f);
+		sound(l, t.position(), SoundEvents.BELL_BLOCK, 1f, 1.6f);
+		for (int s = 20; s < delay; s += 20) { float pitch = 1.2f + s / (float) delay; Scheduler.after(s, () -> { if (t.isAlive()) tick(l, t.blockPosition(), pitch); }); }
 		return true;
 	}
 
 	static boolean foresight(ServerPlayer p, MagicData d, float power) {
-		d.foresightUntil = p.serverLevel().getGameTime() + ti("time_foresight_duration_ticks");
-		Fx.ring(p.serverLevel(), p.position().add(0, 1.8, 0), 0.5, CYAN, 20, 0.3f, 0);
-		p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 1.5f);
+		ServerLevel l = p.serverLevel();
+		int dur = ti("time_foresight_duration_ticks");
+		d.foresightUntil = l.getGameTime() + dur;
+		// a small clock halo over your head while you see the next blow coming
+		TimeFxEntity.spawn(l, TimeFxEntity.FORESIGHT, p.position(), dur, 0.42f, p.getId(), p.getBbHeight() + 0.3f, 0);
+		TimeFx.send(l, TimeFx.CHIME, p.getEyePosition().add(0, 0.4, 0), 0.8f);
+		Fx.ring(l, p.position().add(0, 1.8, 0), 0.5, CYAN, 20, 0.3f, 0);
+		sound(l, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 1.5f);
+		sound(l, p.position(), SoundEvents.BEACON_POWER_SELECT, 0.6f, 1.8f);
 		return true;
 	}
 
@@ -147,10 +208,16 @@ public final class TimeSkills {
 		d.foresightUntil = 0;
 		d.dirty = true;
 		ServerLevel l = p.serverLevel();
+		for (TimeFxEntity e : l.getEntitiesOfClass(TimeFxEntity.class, p.getBoundingBox().inflate(4), x -> x.kind() == TimeFxEntity.FORESIGHT && x.target() == p.getId())) e.fadeOut();
 		Vec3 side = new Vec3(-p.getLookAngle().z, 0, p.getLookAngle().x).normalize().scale(l.random.nextBoolean() ? 1.6 : -1.6);
-		Fx.send(l, Fx.opt(ModParticles.GLOW, CYAN, 0.6f, 14, 0), p.position().add(0, 1, 0), 10, 0.3, 0);
+		Vec3 from = p.position();
+		TimeFxEntity.spawn(l, TimeFxEntity.RIFT, from.add(0, 1, 0), 10, 0.9f, -1, 0, p.getYRot() + 90);
+		Fx.send(l, Fx.opt(ModParticles.GLOW, CYAN, 0.6f, 14, 0), from.add(0, 1, 0), 10, 0.3, 0);
+		TimeFx.send(l, TimeFx.BLINK, from.add(0, 1, 0), 1);
 		p.teleportTo(p.getX() + side.x, p.getY(), p.getZ() + side.z);
-		l.playSound(null, p.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1f, 1.8f);
+		TimeFx.send(l, TimeFx.CHIME, p.position().add(0, 1, 0), 0.6f);
+		sound(l, p.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.8f);
+		sound(l, p.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.9f);
 		MagicServer.tell(p, "msg.maxi.time.dodged");
 		return true;
 	}
@@ -162,14 +229,20 @@ public final class TimeSkills {
 		int dur = ti("time_age_duration_ticks");
 		t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, dur, 1));
 		t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, dur, 1));
+		// an hourglass of ash over its head runs out with its time
+		TimeFxEntity.spawn(l, TimeFxEntity.AGE, t.position(), dur, 0.7f, t.getId(), t.getBbHeight() + 0.45f, 0);
+		TimeFx.send(l, TimeFx.CHIME, hand(p), 0.5f);
 		Scheduler.repeat(10, 20, Math.max(1, dur / 20), i -> {
 			if (!t.isAlive()) return false;
 			SpellDamage.hurt(t, p, p, PathType.TIME, v("time_age_tick") * power);
-			Fx.send(l, ParticleTypes.ASH, t.position().add(0, t.getBbHeight() * 0.5, 0), 14, 0.4, 0.01);
+			Fx.send(l, ParticleTypes.ASH, mid(t), 14, 0.4, 0.01);
 			Fx.send(l, ParticleTypes.WHITE_ASH, t.position().add(0, t.getBbHeight(), 0), 6, 0.3, 0.01);
+			TimeFx.send(l, TimeFx.SAND, t.position().add(0, t.getBbHeight() + 0.1, 0), 1);
+			sound(l, t.position(), SoundEvents.SAND_BREAK, 0.5f, 0.6f);
 			return true;
 		});
-		l.playSound(null, t.blockPosition(), SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.6f, 1.8f);
+		sound(l, t.position(), SoundEvents.WITHER_AMBIENT, 0.5f, 1.8f);
+		sound(l, t.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8f, 0.5f);
 		return true;
 	}
 
@@ -177,10 +250,14 @@ public final class TimeSkills {
 		LivingEntity t = Targeting.lookEntity(p, Config.dmg("time_stasis_range"));
 		if (t == null) { MagicServer.tell(p, "msg.maxi.no_target"); return false; }
 		int dur = ti("time_stasis_duration_ticks");
+		ServerLevel l = p.serverLevel();
 		TimeControl.freeze(t, dur, true, p);
 		t.addEffect(new MobEffectInstance(ModEffects.BOUND, dur, 0, false, false));
-		TimeFxEntity.spawn(p.serverLevel(), TimeFxEntity.CRYSTAL, t.position(), dur, Math.max(t.getBbWidth(), t.getBbHeight()) * 0.7f + 0.4f, t.getId());
-		p.serverLevel().playSound(null, t.blockPosition(), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.PLAYERS, 1.5f, 0.6f);
+		TimeFxEntity.spawn(l, TimeFxEntity.STASIS, t.position(), dur, Math.max(0.5f, t.getBbWidth() * 0.75f + 0.2f), t.getId());
+		TimeFx.send(l, TimeFx.CHIME, mid(t), 1);
+		TimeFx.send(l, TimeFx.CHIME, hand(p), 0.5f);
+		sound(l, t.position(), SoundEvents.AMETHYST_CLUSTER_PLACE, 1.5f, 0.6f);
+		sound(l, t.position(), SoundEvents.BEACON_ACTIVATE, 0.8f, 1.6f);
 		return true;
 	}
 
@@ -188,15 +265,25 @@ public final class TimeSkills {
 		ServerLevel l = p.serverLevel();
 		float r = v("time_stop_radius");
 		int dur = ti("time_stop_duration_ticks");
-		TimeFxEntity.spawn(l, TimeFxEntity.CLOCK, p.position(), dur, r, -1);
-		for (var e : l.getEntities(p, p.getBoundingBox().inflate(r), x -> x.position().distanceTo(p.position()) <= r)) {
+		Vec3 c = p.position();
+		TimeFxEntity.spawn(l, TimeFxEntity.STOP, c, dur, r, -1);
+		TimeFxEntity.spawn(l, TimeFxEntity.DOME, c, dur, r, -1);
+		for (var e : l.getEntities(p, p.getBoundingBox().inflate(r), x -> x.position().distanceTo(c) <= r)) {
 			if (e instanceof TimeFxEntity) continue;
 			if (e instanceof LivingEntity le && !SpellDamage.canHit(p, le)) continue;
 			TimeControl.freeze(e, dur, false, p);
 		}
-		Net.shake(l, p.position(), r * 2, 0.6f, 20);
-		l.playSound(null, p.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 3f, 0.5f);
-		l.playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 2f, 0.5f);
+		TimeFx.send(l, TimeFx.BLAST, c, r * 0.4f);
+		Net.shake(l, c, r * 2, 0.6f, 20);
+		sound(l, c, SoundEvents.BELL_RESONATE, 3f, 0.5f);
+		sound(l, c, SoundEvents.BEACON_DEACTIVATE, 2f, 0.5f);
+		sound(l, c, SoundEvents.AMETHYST_BLOCK_RESONATE, 2f, 0.5f);
+		// time running again: a soft chime and a ripple outwards
+		Scheduler.after(dur, () -> {
+			TimeFx.send(l, TimeFx.RESUME, c, r * 0.4f);
+			sound(l, c, SoundEvents.BELL_RESONATE, 2f, 1.2f);
+			sound(l, c, SoundEvents.BEACON_ACTIVATE, 1.2f, 1.4f);
+		});
 		return true;
 	}
 
@@ -205,7 +292,9 @@ public final class TimeSkills {
 		int dur = ti("time_accelerate_duration_ticks");
 		int r = ti("time_accelerate_radius");
 		int extra = ti("time_accelerate_furnace_speed");
-		TimeFxEntity.spawn(l, TimeFxEntity.CLOCK, p.position(), dur, r, -1);
+		TimeFxEntity.spawn(l, TimeFxEntity.GEARS, p.position(), dur, r, -1);
+		TimeFx.send(l, TimeFx.CHIME, p.position().add(0, 0.5, 0), r);
+		sound(l, p.position(), SoundEvents.BEACON_POWER_SELECT, 1.2f, 1.6f);
 		BlockPos c = p.blockPosition();
 		Scheduler.repeat(0, 1, dur, i -> {
 			for (int k = 0; k < 30; k++) {
@@ -213,14 +302,16 @@ public final class TimeSkills {
 				BlockState s = l.getBlockState(b);
 				if (s.isRandomlyTicking()) {
 					s.randomTick(l, b, l.random);
-					if (l.random.nextInt(4) == 0) Fx.send(l, ParticleTypes.HAPPY_VILLAGER, net.minecraft.world.phys.Vec3.atCenterOf(b), 1, 0.3, 0);
+					if (l.random.nextInt(4) == 0) Fx.send(l, ParticleTypes.HAPPY_VILLAGER, Vec3.atCenterOf(b), 1, 0.3, 0);
 				}
 			}
 			if (i % 2 == 0) for (BlockPos b : BlockPos.betweenClosed(c.offset(-r, -2, -r), c.offset(r, 2, r))) {
 				BlockEntity be = l.getBlockEntity(b);
 				if (be instanceof AbstractFurnaceBlockEntity f) for (int n = 0; n < extra; n++) AbstractFurnaceBlockEntity.serverTick(l, b, l.getBlockState(b), f);
 			}
-			if (i % 10 == 0) tick(l, c, 1.8f);
+			if (i % 5 == 0) tick(l, c, 1.8f);
+			if (i % 6 == 0) Fx.send(l, Fx.opt(ModParticles.GLOW, i % 12 == 0 ? GOLD : CYAN, 0.4f, 16, -0.02f),
+					Vec3.atCenterOf(c).add(l.random.nextGaussian() * r * 0.4, -0.3, l.random.nextGaussian() * r * 0.4), 2, 0.3, 0.02);
 			return true;
 		});
 		return true;
@@ -230,10 +321,13 @@ public final class TimeSkills {
 		ServerLevel l = p.serverLevel();
 		int dur = ti("time_dilation_duration_ticks");
 		float r = v("time_dilation_radius");
-		TimeControl.slowField(l, p.position(), r, dur, p, Config.dmg("time_dilation_speed_factor"));
+		// the field travels with you: everyone else in it crawls
+		TimeControl.slowField(l, p.position(), r, dur, p, Config.dmg("time_dilation_speed_factor"), true);
 		p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, 1, false, false, true));
-		TimeFxEntity.spawn(l, TimeFxEntity.BUBBLE, p.position(), dur, r, p.getId());
-		l.playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 2f, 0.4f);
+		TimeFxEntity.spawn(l, TimeFxEntity.DILATION, p.position(), dur, r, p.getId());
+		TimeFx.send(l, TimeFx.BLAST, p.position(), r * 0.4f);
+		sound(l, p.position(), SoundEvents.BEACON_POWER_SELECT, 2f, 0.4f);
+		sound(l, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.5f, 0.5f);
 		return true;
 	}
 }

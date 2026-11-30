@@ -26,6 +26,7 @@ public class BloodScytheRenderer extends GeoItemRenderer<BloodScytheItem> {
 	public static net.minecraft.world.entity.LivingEntity holder;
 	/** The swinging entity whose blade path is recorded this render, or -1. */
 	private int recordFor = -1;
+	private boolean firstPersonPass;
 	private float frameTime;
 
 	public BloodScytheRenderer() {
@@ -54,6 +55,7 @@ public class BloodScytheRenderer extends GeoItemRenderer<BloodScytheItem> {
 		frameTime = ScytheTrail.now(pt);
 		// blows are body animations (the scythe turns through PAL's right_item bone), also in first person
 		boolean thirdPerson = ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+		firstPersonPass = ctx == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || ctx == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
 		recordFor = thirdPerson && holder != null && com.maxi.client.anim.WeaponSwing.recording(holder, pt) ? holder.getId() : -1;
 		for (MaterialPasses.Pass p : MaterialPasses.Pass.values()) {
 			if (p == MaterialPasses.Pass.GLOW_BLOOM && ctx == ItemDisplayContext.GUI) continue;
@@ -85,6 +87,9 @@ public class BloodScytheRenderer extends GeoItemRenderer<BloodScytheItem> {
 		MaterialPasses.showOnly(model, pass);
 		if (isReRender) return;
 		if (grown) ps.scale(1.45f, 1.45f, 1.45f);
+		// grows out of the hand when it appears, draws back into it before it vanishes
+		var drawnBy = firstPersonPass ? net.minecraft.client.Minecraft.getInstance().player : holder;
+		if (drawnBy != null) { float k = com.maxi.client.WeaponShow.drawn(drawnBy, pt); ps.scale(0.6f + 0.4f * k, k, 0.6f + 0.4f * k); }
 		// record the blade's path once per frame (first pass) for the ribbon trail
 		if (pass == MaterialPasses.Pass.WOOD && recordFor >= 0) ScytheTrail.sampleWorld(recordFor, ps.last().pose(), frameTime);
 	}

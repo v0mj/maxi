@@ -19,6 +19,8 @@ const EASE = {
 	out: u => 1 - Math.pow(1 - u, 3),
 	in: u => u * u * u,
 	cubic: u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2,
+	spring: u => 1 - Math.exp(-5.5 * u) * Math.cos(Math.PI * 2.6 * u),
+	whip: u => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2,
 };
 
 // t: seconds; e: easing INTO this key; yaw/lean/roll: body (deg); lift: body y (px); phi/theta/psi (or face hint): blade;
@@ -31,25 +33,25 @@ const CLIPS = {
 	blade_0: { len: 0.6, keys: [
 		{ t: 0, ...G },
 		{ t: 0.14, e: 'out', yaw: -22, lean: -3, roll: 2, lift: 0.5, phi: -150, theta: 55, face: [-0.5, -0.3, -1], grip: [6, 22, -4], legL: -4, legR: 8, head: 12 },
-		{ t: 0.3, e: 'sine', yaw: 26, lean: 14, roll: -3, lift: -2, phi: 45, theta: -35, face: [-1, -0.6, 0.3], grip: [-2, 11, -8], legL: -10, legR: 18, head: -14 },
-		{ t: 0.38, e: 'out', yaw: 30, lean: 15, lift: -2.2, theta: -39, legL: -11, legR: 19, head: -16 },
-		{ t: 0.6, e: 'sine', ...G },
+		{ t: 0.3, e: 'whip', yaw: 26, lean: 14, roll: -3, lift: -2, phi: 45, theta: -35, face: [-1, -0.6, 0.3], grip: [-2, 11, -8], legL: -10, legR: 18, head: -14 },
+		{ t: 0.38, e: 'spring', yaw: 30, lean: 15, lift: -2.2, theta: -44, phi: 58, legL: -11, legR: 19, head: -16 },
+		{ t: 0.6, e: 'spring', ...G },
 	] },
 	// 1: the reverse diagonal, both hands to the left shoulder, then down through the front to low right
 	blade_1: { len: 0.6, keys: [
 		{ t: 0, ...G },
 		{ t: 0.14, e: 'out', yaw: 22, lean: -3, roll: -2, lift: 0.5, phi: 150, theta: 55, face: [0.5, -0.3, -1], grip: [-3, 22, -4], legL: -4, legR: 8, head: -12 },
-		{ t: 0.3, e: 'sine', yaw: -26, lean: 14, roll: 3, lift: -2, phi: -45, theta: -35, face: [1, -0.6, 0.3], grip: [4, 11, -8], legL: -10, legR: 18, head: 14 },
-		{ t: 0.38, e: 'out', yaw: -30, lean: 15, lift: -2.2, theta: -39, legL: -11, legR: 19, head: 16 },
-		{ t: 0.6, e: 'sine', ...G },
+		{ t: 0.3, e: 'whip', yaw: -26, lean: 14, roll: 3, lift: -2, phi: -45, theta: -35, face: [1, -0.6, 0.3], grip: [4, 11, -8], legL: -10, legR: 18, head: 14 },
+		{ t: 0.38, e: 'spring', yaw: -30, lean: 15, lift: -2.2, theta: -44, phi: -58, legL: -11, legR: 19, head: 16 },
+		{ t: 0.6, e: 'spring', ...G },
 	] },
 	// 2: jodan to men-giri, both hands lift the blade high behind the head, then it comes straight down before you
 	blade_2: { len: 0.75, keys: [
 		{ t: 0, ...G },
 		{ t: 0.15, e: 'out', yaw: 0, lean: -7, lift: 1, phi: 0, theta: 122, psi: -90, grip: [1, 29, -3], legL: -6, legR: 12, head: 12 },
-		{ t: 0.3, e: 'sine', yaw: 0, lean: 16, lift: -2.2, phi: 0, theta: -30, psi: -90, grip: [1, 14, -9], legL: -12, legR: 22, head: -10 },
-		{ t: 0.4, e: 'out', lean: 17, lift: -2.4, theta: -36, legL: -13, legR: 23, head: -12 },
-		{ t: 0.75, e: 'sine', ...G },
+		{ t: 0.3, e: 'whip', yaw: 0, lean: 16, lift: -2.2, phi: 0, theta: -30, psi: -90, grip: [1, 14, -9], legL: -12, legR: 22, head: -10 },
+		{ t: 0.4, e: 'spring', lean: 17, lift: -2.4, theta: -36, legL: -13, legR: 23, head: -12 },
+		{ t: 0.75, e: 'spring', ...G },
 	] },
 };
 
@@ -73,13 +75,22 @@ function prepare(keys) {
 	return keys;
 }
 
-function sample(keys, t) {
+// overlapping action (seconds): the hips lead, the legs follow them, the hands and the blade drag a little behind,
+// the head comes last; so nothing starts or stops all at once
+const LAG = { yaw: -0.03, lean: -0.025, roll: -0.025, lift: -0.02, legL: 0, legR: 0, phi: 0.02, theta: 0.02, psi: 0.03, grip: 0.015, head: 0.06, lfree: 0.02 };
+
+function sampleOne(keys, t, f) {
 	let k = 0;
 	while (k < keys.length - 2 && t > keys[k + 1].t) k++;
 	const a = keys[k], b = keys[k + 1];
 	const u = EASE[b.e || 'sine'](Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))));
-	const out = {};
-	for (const f of Object.keys(G).filter(f => f !== 'face').concat('psi')) out[f] = Array.isArray(a[f]) ? a[f].map((v, i) => v + (b[f][i] - v) * u) : a[f] + (b[f] - a[f]) * u;
+	return Array.isArray(a[f]) ? a[f].map((v, i) => v + (b[f][i] - v) * u) : a[f] + (b[f] - a[f]) * u;
+}
+
+function sample(keys, t) {
+	const len = keys[keys.length - 1].t, out = {};
+	for (const f of Object.keys(G).filter(f => f !== 'face').concat('psi'))
+		out[f] = sampleOne(keys, Math.min(len, Math.max(0, t - (LAG[f] || 0))), f);
 	return out;
 }
 

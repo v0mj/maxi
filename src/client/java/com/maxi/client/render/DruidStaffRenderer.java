@@ -68,5 +68,9 @@ public class DruidStaffRenderer extends GeoItemRenderer<DruidStaffItem> {
 	                      boolean isReRender, float pt, int light, int overlay, int colour) {
 		super.preRender(ps, a, model, buf, vc, isReRender, pt, light, overlay, colour);
 		MaterialPasses.showOnly(model, pass);
+		// grows out of the hand when it appears, draws back into it before it vanishes
+		var who = net.minecraft.client.Minecraft.getInstance().player;
+		var drawnBy = BloodScytheRenderer.holder != null ? BloodScytheRenderer.holder : who;
+		if (!isReRender && drawnBy != null) { float k = com.maxi.client.WeaponShow.drawn(drawnBy, pt); ps.scale(0.6f + 0.4f * k, k, 0.6f + 0.4f * k); }
 	}
 }
