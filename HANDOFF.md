@@ -29,7 +29,8 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
 - **Modelle:** `blockbench/light_sword.bbmodel`, `light_mirror.bbmodel` → `assets/maxi/geo/*.geo.json` und `assets/maxi/animations/*.animation.json`.
   - Textur vorerst Vanilla `textures/misc/white.png`, eingefärbt (Regel 1).
 - **HUD:** `gui/SkillHud.java` als oωo-lib-Layout.
-- **Bibliotheken:** GeckoLib 4.9.5 und owo-lib 0.12.15.4+1.21, beide per `include` im Jar (Spieler brauchen nur das maxi-Jar).
+- **Bibliotheken:** GeckoLib 4.9.5, owo-lib 0.12.15.4+1.21 und Player Animation Library (PAL) 1.1.6, alle per `include` im Jar (Spieler brauchen nur das maxi-Jar).
+- **Spieler-Posen** (seit 0.7.2): `assets/maxi/player_animations/casting.json` (Blockbench/GeckoLib-Format, in Blockbench bearbeitbar), abgespielt von `client/anim/PlayerCasting` über PAL. Der Server schickt weiter `PoseS2C`/`ChargeFxS2C`. Einmalposen sind 1 s lang und werden auf die Server-Dauer skaliert, Sammel-Haltungen (`charge_<pfad>`) laufen in Schleife. `ClientPoses` gilt nur noch für die Bosse.
 
 ## Werkzeuge
 - **Build und Release:**

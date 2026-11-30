@@ -126,6 +126,7 @@ public final class ClientMagic {
 	public static void tick() {
 		if (shakeTicks > 0) shakeTicks--;
 		else shake = 0;
+		com.maxi.client.anim.PlayerCasting.tick();
 		ClientLevel l = Minecraft.getInstance().level;
 		if (l == null) { POSES.clear(); return; }
 		CHARGERS.entrySet().removeIf(en -> {

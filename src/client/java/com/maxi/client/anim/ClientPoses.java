@@ -1,15 +1,13 @@
 package com.maxi.client.anim;
 
 import com.maxi.boss.*;
-import com.maxi.client.ClientMagic;
 import com.maxi.magic.Pose;
-import com.maxi.magic.PathType;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 
-/** Keyframed full-body casting poses layered over the vanilla humanoid animation. */
+/** Keyframed casting poses for the humanoid bosses (players use PlayerCasting + PAL). */
 public final class ClientPoses {
 	private ClientPoses() {}
 
@@ -32,23 +30,6 @@ public final class ClientPoses {
 		part.zRot = Mth.lerp(w, part.zRot, z);
 	}
 
-	public static void applyPlayer(HumanoidModel<?> m, LivingEntity e, float age) {
-		ClientMagic.Charge ch = ClientMagic.CHARGERS.get(e.getId());
-		if (ch != null) {
-			float k = ch.intensity(age);
-			if (k > 0) {
-				PathType[] ps = ch.paths();
-				charge(m, k, age, ps.length == 0 ? PathType.EARTH : ps[0]);
-				return;
-			}
-		}
-		ClientMagic.PoseState s = ClientMagic.POSES.get(e.getId());
-		if (s == null) return;
-		float p = (age - s.startAge()) / Math.max(1, s.ticks());
-		if (p < 0 || p > 1) return;
-		apply(m, s.pose(), p, age);
-	}
-
 	public static void applyBoss(HumanoidModel<?> m, BossBase b, float age) {
 		Pose pose = switch (b) {
 			case Urgrund u -> switch (b.anim()) { case Urgrund.SLAM -> Pose.SLAM; case Urgrund.SUMMON -> Pose.RAISE; case Urgrund.SHIFT -> Pose.CHANNEL; default -> Pose.PUSH; };
@@ -60,78 +41,6 @@ public final class ClientPoses {
 		float p = (b.animAge() + (age - (int) age)) / len;
 		if (b.anim() == 0 || p < 0 || p > 1) return;
 		apply(m, pose, p, age);
-	}
-
-	/** Gathering stances, one per path, each a seamless loop. */
-	static void charge(HumanoidModel<?> m, float w, float age, PathType path) {
-		float br = Mth.sin(age * 0.11f);
-		float slow = (Mth.sin(age * 0.055f) + 1) * 0.5f;
-		float sway = Mth.sin(age * 0.037f);
-		ModelPart ra = m.rightArm, la = m.leftArm;
-		switch (path) {
-			case EARTH -> { // wide low stance, fists pressing down toward the ground
-				blend(ra, w, -0.15f + br * 0.04f, 0.0f, 0.35f + slow * 0.1f);
-				blend(la, w, -0.15f + br * 0.04f, 0.0f, -0.35f - slow * 0.1f);
-				m.body.xRot = Mth.lerp(w, m.body.xRot, 0.32f + br * 0.03f);
-				m.head.xRot = Mth.lerp(w, m.head.xRot, 0.1f);
-				legs(m, w, -0.5f, 0.35f, 0.3f);
-			}
-			case BLOOD -> { // arms crossed tight over the heart, head thrown back on the beat
-				float ph = (age % 24f) / 24f;
-				float beat = (float) Math.exp(-Math.pow((ph - 0.08) * 14, 2));
-				blend(ra, w, -1.55f, -0.85f, 0.1f);
-				blend(la, w, -1.45f, 0.85f, -0.1f);
-				m.body.xRot = Mth.lerp(w, m.body.xRot, -0.06f - beat * 0.08f);
-				m.head.xRot = Mth.lerp(w, m.head.xRot, -0.45f - beat * 0.15f);
-				legs(m, w, -0.1f, 0.1f, 0.08f);
-			}
-			case NECRO -> { // arms raised to the sides, palms up, head tipped back, drifting
-				blend(ra, w, -0.2f, 0.0f, 1.55f + slow * 0.25f);
-				blend(la, w, -0.2f, 0.0f, -1.55f - slow * 0.25f);
-				m.body.yRot = Mth.lerp(w, m.body.yRot, sway * 0.1f);
-				m.head.xRot = Mth.lerp(w, m.head.xRot, -0.55f + br * 0.05f);
-				legs(m, w, 0f, 0f, 0.05f);
-			}
-			case WATER -> { // flowing tai-chi arms, each circling opposite the other
-				float a = age * 0.06f;
-				blend(ra, w, -0.9f + Mth.sin(a) * 0.6f, Mth.cos(a) * 0.35f, 0.35f + Mth.cos(a) * 0.2f);
-				blend(la, w, -0.9f - Mth.sin(a) * 0.6f, -Mth.cos(a) * 0.35f, -0.35f + Mth.cos(a) * 0.2f);
-				m.body.yRot = Mth.lerp(w, m.body.yRot, Mth.sin(a) * 0.15f);
-				m.head.xRot = Mth.lerp(w, m.head.xRot, 0.1f);
-				legs(m, w, -0.25f, 0.2f, 0.12f);
-			}
-			case TIME -> { // one hand raised holding an unseen pocket watch, the other folded behind the back
-				float tick = (float) Math.floor(age / 10) * 0.02f; // a little twitch every half second, like a ticking hand
-				blend(ra, w, -1.65f + br * 0.03f, -0.35f, 0.05f + tick % 0.04f);
-				blend(la, w, 0.55f, 0.6f, 0.35f);
-				m.head.xRot = Mth.lerp(w, m.head.xRot, 0.25f);
-				m.head.yRot = Mth.lerp(w, m.head.yRot, -0.2f);
-				legs(m, w, -0.05f, 0.08f, 0.05f);
-			}
-			case LIGHT -> { // palms open to the sky, chest lifted, slowly drinking in the light
-				float a = age * 0.05f;
-				blend(ra, w, -2.2f + Mth.sin(a) * 0.08f, -0.3f, 0.55f + Mth.sin(a * 0.7f) * 0.05f);
-				blend(la, w, -2.2f + Mth.sin(a + 1.6f) * 0.08f, 0.3f, -0.55f - Mth.sin(a * 0.7f) * 0.05f);
-				m.head.xRot = Mth.lerp(w, m.head.xRot, -0.5f + br * 0.03f);
-				m.body.xRot = Mth.lerp(w, m.body.xRot, -0.08f);
-				legs(m, w, 0f, 0f, 0.05f);
-			}
-			case NATURE -> { // arms lifted overhead like branches, swaying in a breeze
-				blend(ra, w, -2.75f + sway * 0.08f, 0.0f, 0.4f + br * 0.06f);
-				blend(la, w, -2.75f - sway * 0.08f, 0.0f, -0.4f - br * 0.06f);
-				m.body.zRot = Mth.lerp(w, m.body.zRot, sway * 0.06f);
-				m.head.xRot = Mth.lerp(w, m.head.xRot, -0.35f);
-				legs(m, w, 0f, 0f, 0.04f);
-			}
-		}
-		m.hat.copyFrom(m.head);
-	}
-
-	static void legs(HumanoidModel<?> m, float w, float rx, float lx, float spread) {
-		m.rightLeg.xRot = Mth.lerp(w, m.rightLeg.xRot, rx);
-		m.leftLeg.xRot = Mth.lerp(w, m.leftLeg.xRot, lx);
-		m.rightLeg.zRot = Mth.lerp(w, m.rightLeg.zRot, spread);
-		m.leftLeg.zRot = Mth.lerp(w, m.leftLeg.zRot, -spread);
 	}
 
 	public static void apply(HumanoidModel<?> m, Pose pose, float p, float age) {

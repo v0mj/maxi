@@ -10,6 +10,7 @@ repositories {
 	maven { name = 'ParchmentMC'; url = 'https://maven.parchmentmc.org' }
 	maven { name = 'GeckoLib'; url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
 	maven { name = 'wispforest'; url = 'https://maven.wispforest.io/releases/' }
+	maven { name = 'redlance'; url = 'https://repo.redlance.org/public' }
 	mavenCentral()
 }
 
@@ -44,6 +45,8 @@ dependencies {
 	// GeckoLib (animated Blockbench models) and owo-lib (UI layouts), bundled in our jar so players need only maxi
 	modImplementation include("software.bernie.geckolib:geckolib-fabric-${project.minecraft_version}:${project.geckolib_version}")
 	modImplementation include("io.wispforest:owo-lib:${project.owo_version}")
+	// Player Animation Library (PAL): Blockbench keyframe animations on the player model (casting poses)
+	modImplementation include("com.zigythebird.playeranim:PlayerAnimationLibFabric:${project.pal_version}")
 }
 
 processResources {

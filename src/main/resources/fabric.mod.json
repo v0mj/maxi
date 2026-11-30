@@ -20,6 +20,7 @@
 		"java": ">=21",
 		"fabric-api": "*",
 		"geckolib": ">=4.9",
-		"owo": "*"
+		"owo": "*",
+		"player_animation_library": ">=1.1"
 	}
 }

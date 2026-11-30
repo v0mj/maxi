@@ -14,6 +14,7 @@ Fabric 1.21.1 magic mod (mod id `maxi`). Design: `DESIGN.md`. Mappings are **Moj
    - **GeckoLib** for custom mobs/entities, 3D armor, animated 3D items/weapons and animated block entities:
      - Blockbench `.geo.json` + `.animation.json`;
      - `GeoEntity` / `GeoItem` / `GeoBlockEntity` with animation controllers.
+   - **Player Animation Library (PAL)** for animating the player model (casting poses): Blockbench animations in `assets/maxi/player_animations/`, played via `PlayerCasting`. Not playerAnimator (unmaintained), not ModelPart math in mixins.
    - **oωo-lib** for custom screens, machine/shop/quest UIs, HUD overlays and config menus:
      - XML/component layouts (containers, grids, scroll views, buttons);
      - instead of `HandledScreen` (Mojang `AbstractContainerScreen` / `Screen`) coordinate math.
