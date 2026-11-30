@@ -112,15 +112,29 @@ public final class LightDemo {
 		emptyHand(p);
 	}
 
+	/** Gives the player the whole Bone path and full essence. */
+	static void prepareBone(ServerPlayer p) {
+		MagicData d = MagicState.get(p);
+		if (!d.has(PathType.BONE)) d.paths.add(PathType.BONE);
+		for (SkillNode n : Skills.of(PathType.BONE)) d.unlocked.add(n.id());
+		d.essence = d.maxEssence();
+		d.dirty = true;
+		emptyHand(p);
+	}
+
+	static void boneCombo(ServerPlayer p, int delay, int rounds) {
+		for (int i = 0; i < 3 * rounds; i++) Scheduler.after(delay + i * 14, () -> com.maxi.paths.bone.Ossuary.swing(p));
+	}
+
 	static void bloodCombo(ServerPlayer p, int delay, int rounds) {
 		for (int i = 0; i < 3 * rounds; i++) Scheduler.after(delay + i * 15, () -> com.maxi.paths.blood.Vampire.swing(p));
 	}
 
 	public static void show(ServerPlayer p, String what) {
 		ServerLevel l = p.serverLevel();
-		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood");
+		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood"), bone = what.startsWith("bone");
 		if (what.equals("reset") || what.equals("cleanup") || what.startsWith("pose_")) { /* keep the weapon in hand */ }
-		else if (nature) prepareNature(p); else if (blood) prepareBlood(p); else prepare(p);
+		else if (nature) prepareNature(p); else if (blood) prepareBlood(p); else if (bone) prepareBone(p); else prepare(p);
 		p.setGameMode(GameType.CREATIVE);
 		p.getAbilities().flying = false;
 		p.onUpdateAbilities();
@@ -137,9 +151,10 @@ public final class LightDemo {
 		for (HolyEntity h : l.getEntitiesOfClass(HolyEntity.class, p.getBoundingBox().inflate(60))) h.discard();
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.nature.GroveEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.blood.NightEntity.class, p.getBoundingBox().inflate(60))) g.discard();
+		for (var g : l.getEntitiesOfClass(com.maxi.paths.bone.BoneEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		if (what.equals("reset")) return;
 		boolean close = what.equals("m1") || what.equals("nature_rebirth") || what.equals("light_consecrate") || what.equals("light_bastion") || what.equals("light_avatar")
-				|| what.equals("blood_m1") || what.equals("blood_moon") || what.equals("blood_cloak") || what.equals("blood_lord");
+				|| what.equals("blood_m1") || what.equals("bone_m1") || what.equals("bone_armor") || what.equals("bone_sovereign") || what.equals("blood_moon") || what.equals("blood_cloak") || what.equals("blood_lord");
 		List<Mob> foes = foes(l, stage, stageYaw, close, blood ? EntityType.VINDICATOR : EntityType.HUSK);
 		if (what.equals("nature_rebirth")) {
 			// lethal damage a second after the seed is laid: the cocoon (and its cutscene) should catch it
@@ -151,11 +166,13 @@ public final class LightDemo {
 		if (what.equals("blood_chains")) for (Mob m : foes) m.setNoAi(false);
 		if (what.equals("m1")) combo(p, 15);
 		else if (what.equals("blood_m1")) bloodCombo(p, 25, 2);
+		else if (what.equals("bone_m1")) boneCombo(p, 20, 2);
 		else if (what.equals("nature_m1")) for (int i = 0; i < 4; i++) { int k = i; Scheduler.after(15 + i * 12, () -> { p.lookAt(EntityAnchorArgument.Anchor.EYES, foes.get(k % foes.size()).getEyePosition()); com.maxi.paths.nature.Druid.shoot(p); }); }
 		else if (Skills.get(what) != null) {
 			cast(p, blood ? 25 : 15, what, mid);
 			if (what.equals("light_avatar")) combo(p, 60);
 			if (what.equals("blood_moon")) bloodCombo(p, 70, 1);
+			if (what.equals("bone_sovereign")) boneCombo(p, 50, 2);
 			if (what.equals("blood_lord")) {
 				// rise on the new wings and strike from the air
 				Scheduler.after(40, () -> { p.getAbilities().flying = true; p.onUpdateAbilities(); p.teleportTo(p.getX(), p.getY() + 1.6, p.getZ()); });

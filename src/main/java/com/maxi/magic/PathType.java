@@ -7,7 +7,8 @@ public enum PathType {
 	WATER("water", 0x3F9CFF),
 	NATURE("nature", 0x6BD43A),
 	TIME("time", 0xE8C860),
-	LIGHT("light", 0xFFE14A);
+	LIGHT("light", 0xFFE14A),
+	BONE("bone", 0xE8DCC4);
 
 	public final String id;
 	public final int color;

@@ -35,6 +35,7 @@ public final class Skills {
 				new String[]{"time_p_cap1", "time_p_haste", "time_p_regen", "time_p_rewind", "time_p_cap2", "time_p_power"},
 				"time_stop", true, new String[]{"time_accelerate", "time_dilation"}, new boolean[]{true, true});
 		lightTree();
+		boneTree();
 		EarthSkills.register();
 		com.maxi.paths.light.Paladin.register();
 		com.maxi.paths.time.TimeSkills.register();
@@ -42,6 +43,7 @@ public final class Skills {
 		com.maxi.paths.nature.Druid.register();
 		com.maxi.paths.blood.Vampire.register();
 		NecroSkills.register();
+		com.maxi.paths.bone.Ossuary.register();
 	}
 
 	/** Nature (druid): 5 spells, healing passives, mastery at the bottom, two secret scrolls. */
@@ -104,6 +106,26 @@ public final class Skills {
 		node("light_aegis", p, SkillNode.Kind.SECRET, 8, 3, 0, 0, true);
 	}
 
+	/** Bone: the spear first; storm and the marrow on the left, prison and armour on the right; the impaling row leads to the sovereign. */
+	private static void boneTree() {
+		PathType p = PathType.BONE;
+		node("bone_spear", p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
+		node("bone_storm", p, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, "bone_spear");
+		node("bone_p_cap1", p, SkillNode.Kind.PASSIVE, 3, 1, 1, 3, false, "bone_spear");
+		node("bone_prison", p, SkillNode.Kind.ACTIVE, 5, 1, 1, 3, true, "bone_spear");
+		node("bone_p_marrow", p, SkillNode.Kind.PASSIVE, 1, 2, 2, 7, false, "bone_storm");
+		node("bone_p_regen", p, SkillNode.Kind.PASSIVE, 3, 2, 2, 8, false, "bone_p_cap1");
+		node("bone_armor", p, SkillNode.Kind.ACTIVE, 5, 2, 2, 7, true, "bone_prison");
+		node("bone_impale", p, SkillNode.Kind.ACTIVE, 2, 3, 3, 12, true, "bone_p_marrow", "bone_p_regen");
+		node("bone_p_splinter", p, SkillNode.Kind.PASSIVE, 5, 3, 2, 12, false, "bone_armor");
+		node("bone_p_brittle", p, SkillNode.Kind.PASSIVE, 1, 4, 3, 17, false, "bone_p_marrow");
+		node("bone_p_cap2", p, SkillNode.Kind.PASSIVE, 3, 4, 3, 17, false, "bone_p_regen");
+		node("bone_p_power", p, SkillNode.Kind.PASSIVE, 5, 4, 3, 19, false, "bone_p_splinter");
+		node("bone_sovereign", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "bone_impale");
+		node("bone_wings", p, SkillNode.Kind.SECRET, 8, 1, 0, 0, true);
+		node("bone_sentinel", p, SkillNode.Kind.SECRET, 8, 3, 0, 0, true);
+	}
+
 	/** Lays out one path: s1 at the top, two branches, mastery at the bottom, secrets in a side column. */
 	private static void tree(PathType p, String[] s, String[] pa, String mastery, boolean masteryCastable, String[] secrets, boolean[] secretCastable) {
 		node(s[0], p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
@@ -160,6 +182,7 @@ public final class Skills {
 			case NATURE -> "nature_grove";
 			case TIME -> "time_stop";
 			case LIGHT -> "light_avatar";
+			case BONE -> "bone_sovereign";
 		};
 	}
 

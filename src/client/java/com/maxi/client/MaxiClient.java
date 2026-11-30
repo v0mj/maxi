@@ -38,6 +38,7 @@ public class MaxiClient implements ClientModInitializer {
 		com.maxi.client.fx.NatureFxClient.init();
 		com.maxi.client.fx.BloodFxClient.init();
 		com.maxi.client.fx.TimeFxClient.init();
+		com.maxi.client.fx.BoneFxClient.init();
 		TREE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.maxi"));
 		TOGGLE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.maxi"));
 		CHARGE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.charge", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.maxi"));
@@ -81,6 +82,7 @@ public class MaxiClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.NIGHT, com.maxi.client.render.NightRenderer::new);
 		EntityRendererRegistry.register(ModEntities.TIME_FX, com.maxi.client.render.TimeRenderer::new);
 		EntityRendererRegistry.register(ModEntities.HOLY, com.maxi.client.render.HolyRenderer::new);
+		EntityRendererRegistry.register(ModEntities.BONE, com.maxi.client.render.BoneRenderer::new);
 		EntityRendererRegistry.register(ModEntities.FLUID_ORB, com.maxi.client.render.FluidRenderers.Orb::new);
 		EntityRendererRegistry.register(ModEntities.FLUID_FX, com.maxi.client.render.FluidRenderers.Shape::new);
 		EntityRendererRegistry.register(ModEntities.STONE_COLOSSUS, BossRenderers.Colossus::new);
@@ -92,10 +94,14 @@ public class MaxiClient implements ClientModInitializer {
 		com.maxi.client.render.LightHammerRenderer.install();
 		// the awakening of light draws the player's body as light
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
-			if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) helper.register(new com.maxi.client.render.LightBodyLayer(pr));
+			if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) {
+				helper.register(new com.maxi.client.render.LightBodyLayer(pr));
+				helper.register(new com.maxi.client.render.BoneBodyLayer(pr));
+			}
 		});
 		com.maxi.client.render.DruidStaffRenderer.install();
 		com.maxi.client.render.BloodScytheRenderer.install();
+		com.maxi.client.render.BoneGlaiveRenderer.install();
 
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
 			if (mc.player == null) return;

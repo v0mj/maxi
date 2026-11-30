@@ -95,3 +95,17 @@ Technik: Hammer und Effekt-Modelle in Blockbench (GeckoLib), Spieler-Posen über
 - **Meisterschaft – Avatar des Lichts:** Lichtflügel, riesiger Hammer, jeder Treffer ruft ein kleines Urteil.
 - **Skilltree:** die 5 Zauber, Meisterschaft, einige Passive (z. B. Kombo heilt, Urteil trifft zweimal) und 2 geheime Schriftrollen: **Engelssturz** (auf Lichtflügeln hoch, als Komet auf das Ziel) und **Heiliger Schild** (Turmschild aus Licht, wirft 6 s lang Geschosse von vorn zurück).
 Dev: `/maxi demo light`, Filmkamera `cine orbit|side|front|off` über `run/maxi_dev.txt`.
+
+## Knochen – Herrscher der Gebeine (v0.19, Neubau 2026-11-30)
+Ressource **Knochenessenz** (100, +50 +50): lädt langsam (1,5/s), vor allem aber aus dem Kampf: Speer-Treffer +4 (max. 3 Ziele), Zauber-Treffer +2, Kill +8, zerbrochener Knochen (Kerker, Panzerplatte, Wächter) +5.
+Stil: elfenbeinweißer Knochen mit schwarzen Rissen, blasses Leuchten, Karmesin in den Rissen (Veil-Bloom). Alles wächst aus dem Boden (Bodenbrocken als Partikel), zerspringt in Splitter. Modelle: `tools/gen_bone_models.js` → `blockbench/bone_*.bbmodel`, Materialien per Bone-Präfix (`bone*`, `dark*`, `glow*`, `red*`).
+- **Rückgratspeer (Linksklick):** beschworen, 3er-Kombo: Stoß (weit, schmal), Rückhandschwung (breit), Ausfallstoß (ein Pfahl spießt das erste Opfer auf). Kein Trefferstopp, kein Wackeln. Clips `glaive_0..2` (`tools/gen_glaive_anim.js`).
+- **Knochenpfahl:** Riss glüht unter dem Ziel, dann bricht ein gewaltiger Pfahl hervor (Kerker-Ziele: ×1,5, Kerker zerbricht).
+- **Splittersturm:** 8 Splitter kreisen, dann feuern sie nacheinander zielsuchend.
+- **Gebeinkerker:** Rippen schließen sich über dem Ziel, es ist festgehalten; beim Zerbrechen Splitterschaden.
+- **Knochenpanzer:** Resistenz II, 4 Platten; jeder Treffer bricht eine ab, die zurückschlägt und Essenz gibt.
+- **Pfahlreihe:** wachsende Pfähle in einer Linie, stoppt an Wänden.
+- **Passive:** Tiefes Mark I/II, Lebendes Mark (Regen ×2), Markhunger (Speer-Essenz ×2), Morsche Knochen (Speertreffer → +30 % Zauberschaden 4 s), Splitterbruch (Pfähle zerspringen in 3 Suchsplitter), Knochenmacht (+25 %).
+- **Meisterschaft – Aufstieg des Knochenherrschers:** 15 s Knochenkörper, schwebende Krone, Dornenmantel, Schwingen, zwei Knochenringe; Speer wächst und hebt bei jedem Treffer Pfähle, alle Zauber verstärkt, Essenz ×3, alle 1,5 s Knochenkronen unter dem nächsten Gegner.
+- **Schriftrollen:** **Knochenschwingen** (Gleiten, Schleichen = Sturzflug mit Pfahlkranz), **Knochenwächter** (Wirbelsäule mit Schädel, schießt 20 s Splitter).
+Dev: `/maxi demo show bone_<skill>`, `/maxi demo show bone_m1`.

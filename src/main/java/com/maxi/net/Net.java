@@ -183,6 +183,7 @@ public final class Net {
 				case LIGHT -> com.maxi.paths.light.Paladin.swing(pl);
 				case NATURE -> com.maxi.paths.nature.Druid.shoot(pl);
 				case BLOOD -> com.maxi.paths.blood.Vampire.swing(pl);
+				case BONE -> com.maxi.paths.bone.Ossuary.swing(pl);
 				default -> {}
 			}
 		});

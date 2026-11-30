@@ -1,4 +1,4 @@
-# Übergabe – Maxi (Stand 30.11.2026, Version 0.18.0)
+# Übergabe – Maxi (Stand 30.11.2026, Version 0.19.0)
 
 Fabric-1.21.1-Magie-Mod `maxi` (Mojang-Mappings + Parchment), für einen Server mit Freunden.
 Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf) · Antworten an den User auf Deutsch.
@@ -11,7 +11,8 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
 - Alles Neue in Blockbench bauen und dort ansehen, dann im Spiel mit Standbildern prüfen.
 
 ## Stand
-- **Pfade:** Erde, Blut (Vampir-Lord), Nekromantie, Wasser, Leben (interne ID `nature`), Zeit, Licht (Paladin der Lichtklinge).
+- **Pfade:** Erde, Blut (Vampir-Lord), Nekromantie, Wasser, Leben (interne ID `nature`), Zeit, Licht (Paladin der Lichtklinge), Knochen (seit 0.19.0).
+- **Knochen** (`paths/bone/`, Design in `DESIGN.md`, Werte `bone_*` in `Config.BONE`): Ressource Knochenessenz (`MagicData.essence`). Waffe Rückgratspeer (Item `bone_glaive`, nur beim Angreifen, Kombo-Clips `glaive_0..2` aus `tools/gen_glaive_anim.js`, Spur Elfenbein/Karmesin). Skills `Ossuary` (Speer, Kerker, Panzer, Splittersturm, Pfahlreihe, Meisterschaft Knochenherrscher, Geheim: Schwingen, Wächter). Ein `BoneEntity` pro Effekt mit 9 Modellen aus `tools/gen_bone_models.js` (Bone-Präfixe `bone`/`dark`/`glow`/`red`, `client/render/BonePasses`), `BoneRenderer`, `BoneGlaiveRenderer`, `BoneBodyLayer` (Knochenkörper), `BoneFx` → `client/fx/BoneFxClient`, Quasar `bone_{dust,motes,embers,flare,wave}`. Posen `player_animations/bone.json` (Datei `bone` in `tools/gen_poses.js`; mit `const POSE_ONLY = ['bone'];` vorangestellt nur diese Datei). Wichtig: GeckoLib braucht in jedem Clip mindestens einen Keyframe, sonst bleibt das Modell unsichtbar.
 - **Waffen nur beim Angreifen:** Lichtklinge, Druidenstab und Blutsichel sind keine Inventar-Items (`MagicServer.purgeWeapons` entfernt alte). Linksklick mit leerer Hand schickt `WeaponSwingC2S(path)` (Pfad des gewählten Skill-Slots, sonst der erste Waffenpfad). `client/WeaponShow` zeichnet die Waffe in die leere Haupthand, sobald ein Waffen-Pose-Paket kommt (`light_m1_*`, `light_leap*`, `light_consecrate`, `nature_m1`, `blood_m1_*`, Standbilder `sx_`/`bx_`), 8 Ticks Nachlauf; beim Erscheinen wächst sie in 3 Ticks aus dem Griff, vor dem Verschwinden zieht sie sich zurück (`WeaponShow.drawn`, von den Renderern als Skalierung benutzt). Beim Klingenwurf verschwindet die Klinge aus der Hand. Mixins `WeaponLayerMixin` (3. Person), `WeaponFirstPersonMixin`.
 - **Waffenhiebe:** `client/anim/WeaponSwing` spielt Blockbench-Clips auf eigener PAL-Ebene (Priorität 2000): Sense `scythe_0..2` und Lichtklinge `blade_0..2`. Ego-Sicht `THIRD_PERSON_MODEL` ohne Arme. Nach dem Clip bleibt dessen Endhaltung stehen, bis die Waffe verschwindet (`HOLDING`), damit sie nie aufrecht im Körper steckt. Ein Skill-Pose-Paket bricht laufende Hiebe ab. Treffer-Spur: `client/render/ScytheTrail` (Catmull-Rom, rot für die Sense, gold für die Klinge). Trefferstopp (`ScytheHitS2C`) nur noch bei der Sense.
 - **Licht / Paladin der Lichtklinge** (`paths/light/`, Werte in `Config.java`, Keys `light_*`):
@@ -40,6 +41,7 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
 - PNGs nie per Skript erzeugen (CLAUDE.md, Regel 1).
 
 ## Offen / bekannt
+- Knochen: nur kurz im Spiel gesehen (Speer in der Hand, Pfahl). Kerker, Panzer, Splittersturm, Pfahlreihe, Herrscher, Schwingen, Wächter und die Kombo-Posen noch nicht geprüft; Balancing ungetestet. Icons sind Vanilla-Items, Schriftrollen Papier.
 - Icons: eine überarbeitete, ungetestete Fassung der Licht-/Leben-Icons liegt uncommittet in `tools/skill_icons_art.js`. Das Ausführen (Blockbench `eval_code`, schreibt PNGs) wurde vom Berechtigungsfilter blockiert; der User müsste es freigeben. Die alten Icons für Lichtschritt/Klingenwurf zeigen noch einen Hammer.
 - Im Spiel noch nicht angesehen: Nachfedern der Katana-Hiebe, Wachsen/Zurückziehen der Waffen, Ego-Haltung der Klinge.
 - Zeit (laut Subagent): Zeitstillstand-Kuppel und Uhr bei hellem Tag fast weiß; `/maxi demo show` räumt alte Zeit-Effekte nicht weg; letzte Feinheiten (Stase-Scheiben, `time_motes`) nicht im Spiel geprüft.

@@ -26,6 +26,7 @@ public class MagicData {
 	public float sap = 0;
 	public float chronos = 0;
 	public float light = 0;
+	public float essence = 0;
 	public long foresightUntil;
 	public boolean secondHeart;
 	public int minionMode; // 0 follow, 1 attack, 2 stay
@@ -126,6 +127,13 @@ public class MagicData {
 		return m;
 	}
 
+	public float maxEssence() {
+		float m = (float) com.maxi.Config.dmg("bone_essence_max");
+		if (unlocked.contains("bone_p_cap1")) m += (float) com.maxi.Config.dmg("bone_essence_upgrade_1");
+		if (unlocked.contains("bone_p_cap2")) m += (float) com.maxi.Config.dmg("bone_essence_upgrade_2");
+		return m;
+	}
+
 	public float maxSap() {
 		float m = (float) com.maxi.Config.dmg("nature_sap_max");
 		if (unlocked.contains("nature_p_cap1")) m += (float) com.maxi.Config.dmg("nature_sap_upgrade_1");
@@ -148,6 +156,7 @@ public class MagicData {
 			case NATURE -> unlocked.contains("nature_p_power") ? (float) com.maxi.Config.dmg("nature_power_passive_multiplier") : 1f;
 			case TIME -> unlocked.contains("time_p_power") ? (float) com.maxi.Config.dmg("time_power_passive_multiplier") : 1f;
 			case LIGHT -> unlocked.contains("light_p_power") ? (float) com.maxi.Config.dmg("light_power_passive_multiplier") : 1f;
+			case BONE -> unlocked.contains("bone_p_power") ? (float) com.maxi.Config.dmg("bone_power_passive_multiplier") : 1f;
 		};
 	}
 
@@ -158,7 +167,7 @@ public class MagicData {
 		unlocked.clear(); unlocked.addAll(keep);
 		Arrays.fill(bar, null);
 		cooldowns.clear();
-		stamina = 100; blood = 0; souls = 0; water = 0; sap = 0; chronos = 0; light = 0;
+		stamina = 100; blood = 0; souls = 0; water = 0; sap = 0; chronos = 0; light = 0; essence = 0;
 		dirty = true;
 	}
 
@@ -190,6 +199,7 @@ public class MagicData {
 		t.putFloat("sap", sap);
 		t.putFloat("chronos", chronos);
 		t.putFloat("light", light);
+		t.putFloat("essence", essence);
 		t.putLong("foresight", foresightUntil);
 		t.putBoolean("heart2", secondHeart);
 		t.putInt("mmode", minionMode);
@@ -235,6 +245,7 @@ public class MagicData {
 		sap = t.getFloat("sap");
 		chronos = t.getFloat("chronos");
 		light = t.getFloat("light");
+		essence = t.getFloat("essence");
 		foresightUntil = t.getLong("foresight");
 		secondHeart = t.getBoolean("heart2");
 		minionMode = t.getInt("mmode");

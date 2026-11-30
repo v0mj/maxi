@@ -87,6 +87,7 @@ public final class HolyFxClient {
 
 	/** Pose keyframe effects at a hand or foot ("particle_effects" in player_animations/light.json). */
 	public static void keyframe(Level w, String effect, Vec3 at) {
+		if (effect.startsWith("bone_")) { BoneFxClient.keyframe(w, effect, at); return; }
 		switch (effect) {
 			case "flare" -> { emit("holy_flare", at); flash(at, 4, 1.4f, 6); }
 			case "sparks" -> emit("holy_sparks", at);

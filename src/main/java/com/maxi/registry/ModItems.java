@@ -25,6 +25,7 @@ public final class ModItems {
 	public static final Item LIGHT_HAMMER = reg("light_hammer", new com.maxi.paths.light.LightHammerItem(props().rarity(Rarity.EPIC)));
 	public static final Item DRUID_STAFF = reg("druid_staff", new com.maxi.paths.nature.DruidStaffItem(props().rarity(Rarity.EPIC)));
 	public static final Item BLOOD_SCYTHE = reg("blood_scythe", new com.maxi.paths.blood.BloodScytheItem(props().rarity(Rarity.EPIC)));
+	public static final Item BONE_GLAIVE = reg("bone_glaive", new com.maxi.paths.bone.BoneGlaiveItem(props().rarity(Rarity.EPIC)));
 	public static final Item WISDOM_ELIXIR = reg("wisdom_elixir", new com.maxi.item.WisdomElixirItem(props().rarity(Rarity.UNCOMMON), 2));
 	public static final Item GREAT_WISDOM_ELIXIR = reg("great_wisdom_elixir", new com.maxi.item.WisdomElixirItem(props().rarity(Rarity.RARE), 3));
 
@@ -52,7 +53,9 @@ public final class ModItems {
 
 	public static final Item SCROLL_ANGELFALL = reg("scroll_light_angelfall", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.LIGHT, "light_angelfall"));
 	public static final Item SCROLL_AEGIS = reg("scroll_light_aegis", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.LIGHT, "light_aegis"));
-	public static final List<Item> SCROLLS = List.of(SCROLL_ANGELFALL, SCROLL_AEGIS, SCROLL_MAGMA, SCROLL_GRAVITY, SCROLL_SERVANTS, SCROLL_BLOODRAIN, SCROLL_SOULSTORM, SCROLL_LICHVEIL, SCROLL_ICE, SCROLL_STEAM, SCROLL_REBIRTH, SCROLL_SPRING, SCROLL_ACCELERATE, SCROLL_DILATION);
+	public static final Item SCROLL_BONE_WINGS = reg("scroll_bone_wings", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.BONE, "bone_wings"));
+	public static final Item SCROLL_BONE_SENTINEL = reg("scroll_bone_sentinel", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.BONE, "bone_sentinel"));
+	public static final List<Item> SCROLLS = List.of(SCROLL_BONE_WINGS, SCROLL_BONE_SENTINEL, SCROLL_ANGELFALL, SCROLL_AEGIS, SCROLL_MAGMA, SCROLL_GRAVITY, SCROLL_SERVANTS, SCROLL_BLOODRAIN, SCROLL_SOULSTORM, SCROLL_LICHVEIL, SCROLL_ICE, SCROLL_STEAM, SCROLL_REBIRTH, SCROLL_SPRING, SCROLL_ACCELERATE, SCROLL_DILATION);
 
 	private ModItems() {}
 

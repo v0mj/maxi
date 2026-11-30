@@ -42,6 +42,7 @@ public final class MagicServer {
 		if (path == PathType.NATURE) d.sap = d.maxSap();
 		if (path == PathType.TIME) d.chronos = d.maxChronos();
 		if (path == PathType.LIGHT) d.light = d.maxLight();
+		if (path == PathType.BONE) d.essence = d.maxEssence();
 		d.dirty = true;
 		ItemStack stack = p.getItemInHand(hand);
 		if (!p.getAbilities().instabuild) stack.shrink(1);
@@ -131,6 +132,7 @@ public final class MagicServer {
 			case NATURE -> { if (d.sap < amount) return false; d.sap -= amount; }
 			case TIME -> { if (d.chronos < amount) return false; d.chronos -= amount; }
 			case LIGHT -> { if (d.light < amount) return false; d.light -= amount; }
+			case BONE -> { if (d.essence < amount) return false; d.essence -= amount; }
 			case BLOOD -> { if (d.blood + (p.getHealth() - 1f) * 5f < amount) return false; payBlood(p, d, amount); }
 		}
 		d.dirty = true;
@@ -181,6 +183,7 @@ public final class MagicServer {
 			case NATURE -> d.sap >= com.maxi.Config.cost(s);
 			case TIME -> d.chronos >= com.maxi.Config.cost(s);
 			case LIGHT -> d.light >= com.maxi.Config.cost(s);
+			case BONE -> d.essence >= com.maxi.Config.cost(s);
 			case BLOOD -> d.blood + (p.getHealth() - 1f) * 5f >= com.maxi.Config.cost(s);
 		};
 	}
@@ -194,6 +197,7 @@ public final class MagicServer {
 			case NATURE -> d.sap -= com.maxi.Config.cost(s);
 			case TIME -> d.chronos -= com.maxi.Config.cost(s);
 			case LIGHT -> d.light -= com.maxi.Config.cost(s);
+			case BONE -> d.essence -= com.maxi.Config.cost(s);
 			case BLOOD -> payBlood(p, d, com.maxi.Config.cost(s));
 		}
 	}
@@ -261,12 +265,14 @@ public final class MagicServer {
 		if (d.sap > d.maxSap()) { d.sap = d.maxSap(); d.dirty = true; }
 		if (d.chronos > d.maxChronos()) { d.chronos = d.maxChronos(); d.dirty = true; }
 		if (d.light > d.maxLight()) { d.light = d.maxLight(); d.dirty = true; }
+		if (d.essence > d.maxEssence()) { d.essence = d.maxEssence(); d.dirty = true; }
 		if (p.tickCount % 20 == 0) {
 			com.maxi.paths.water.WaterSkills.passive(p, d);
 			com.maxi.paths.nature.Druid.passive(p, d); com.maxi.paths.nature.Druid.seedGlimmer(p);
 			com.maxi.paths.time.TimeSkills.passive(p, d);
 			com.maxi.paths.light.Paladin.passive(p, d);
 			com.maxi.paths.blood.Vampire.passive(p, d);
+			com.maxi.paths.bone.Ossuary.passive(p, d);
 			purgeWeapons(p);
 		}
 		if (d.dirty && p.tickCount % 2 == 0) MagicState.sync(p);
@@ -277,7 +283,7 @@ public final class MagicServer {
 		var inv = p.getInventory();
 		for (int i = 0; i < inv.getContainerSize(); i++) {
 			var st = inv.getItem(i);
-			if (st.is(com.maxi.registry.ModItems.LIGHT_HAMMER) || st.is(com.maxi.registry.ModItems.DRUID_STAFF) || st.is(com.maxi.registry.ModItems.BLOOD_SCYTHE))
+			if (st.is(com.maxi.registry.ModItems.LIGHT_HAMMER) || st.is(com.maxi.registry.ModItems.DRUID_STAFF) || st.is(com.maxi.registry.ModItems.BLOOD_SCYTHE) || st.is(com.maxi.registry.ModItems.BONE_GLAIVE))
 				inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
 		}
 	}

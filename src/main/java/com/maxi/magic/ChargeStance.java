@@ -82,6 +82,7 @@ public final class ChargeStance {
 				case NATURE -> d.sap = Math.min(d.maxSap(), d.sap + (float) Config.dmg("charge_nature_sap_per_second") / 20f);
 				case TIME -> d.chronos = Math.min(d.maxChronos(), d.chronos + (float) Config.dmg("charge_time_chronos_per_second") / 20f);
 				case LIGHT -> d.light = Math.min(d.maxLight(), d.light + (float) Config.dmg("charge_light_per_second") / 20f);
+				case BONE -> d.essence = Math.min(d.maxEssence(), d.essence + (float) Config.dmg("charge_bone_essence_per_second") / 20f);
 				case NECRO -> {
 					float f = SOUL_FRACTION.getOrDefault(p.getUUID(), 0f) + (float) Config.dmg("charge_necro_souls_per_second") / 20f;
 					while (f >= 1) { f -= 1; d.souls = Math.min(d.maxSouls(), d.souls + 1); }
@@ -142,6 +143,12 @@ public final class ChargeStance {
 				double a = t * 0.08;
 				Fx.moving(l, Fx.opt(ModParticles.GLOW, PathType.LIGHT.color, 0.22f, 22, -0.01f), pos.add(Math.cos(a) * 1.5, 0.1, Math.sin(a) * 1.5), new Vec3(0, 0.04, 0));
 				if (t % 4 == 0) Fx.send(l, ParticleTypes.END_ROD, chest, 1, 0.8, 0.01);
+			}
+			case BONE -> { // pale ash rising off the ground, splinters of bone and a crimson glint circling slowly
+				double a = t * 0.07;
+				Fx.moving(l, ParticleTypes.WHITE_ASH, pos.add(Math.cos(a) * 1.6, 0.1, Math.sin(a) * 1.6), new Vec3(0, 0.05, 0));
+				if (t % 5 == 0) Fx.send(l, new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE)), pos.add(0, 0.3, 0), 2, 1.2, 0.05);
+				if (t % 8 == 0) Fx.send(l, new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.62f, 0.08f, 0.1f), 1f), chest, 2, 0.6, 0);
 			}
 			case NATURE -> { // petals drifting down, spores and little sparkles of growth
 				Fx.moving(l, ParticleTypes.CHERRY_LEAVES, pos.add(r.nextGaussian() * 1.4, p.getBbHeight() + 1, r.nextGaussian() * 1.4), Vec3.ZERO);

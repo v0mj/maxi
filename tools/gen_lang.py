@@ -333,6 +333,37 @@ T.update({
     "boss.maxi.arrive.urgrund": ("Der Boden bebt – etwas Uraltes erwacht…", "The ground shakes – something ancient awakens…"),
 })
 
+# Bone: path texts, items, entity and skills
+T.update({
+    "path.maxi.bone": ("Knochen", "Bone"),
+    "gui.maxi.choose.bone": ("Du gebietest über das Gerippe der Welt: ein Speer aus Wirbeln, Pfähle aus dem Boden, Rippenkerker, Knochenpanzer – und die Krone des Knochenherrschers.", "You command the skeleton of the world: a spear of vertebrae, spikes from the ground, rib prisons, bone armour – and the crown of the Bone Sovereign."),
+    "gui.maxi.choose.res.bone": ("Knochenessenz (aus Treffern, Kills und zerbrochenem Knochen)", "Bone essence (from hits, kills and shattered bone)"),
+    "gui.maxi.unit.bone": ("Essenz", "essence"),
+    "msg.maxi.cost.bone": ("Nicht genug Knochenessenz", "Not enough bone essence"),
+    "msg.maxi.bone.no_target": ("Kein Ziel im Blick", "No target in sight"),
+    "item.maxi.bone_glaive": ("Rückgratspeer", "Spine Glaive"),
+    "item.maxi.scroll_bone_wings": ("Schriftrolle: Knochenschwingen", "Scroll: Bone Wings"),
+    "item.maxi.scroll_bone_sentinel": ("Schriftrolle: Knochenwächter", "Scroll: Bone Sentinel"),
+    "entity.maxi.bone": ("Knochenmagie", "Bone Magic"),
+})
+SKILL.update({
+    'bone_spear': ('Knochenpfahl', 'Bone Spear', 'Ein Riss glüht unter dem Ziel auf, dann reißt ein gewaltiger Knochenpfahl aus dem Boden und spießt es auf. Sitzt es in einem Gebeinkerker, trifft er härter und sprengt den Kerker.', 'A crack glows under the target, then a massive spike of bone tears out of the ground and impales it. If it sits in a bone prison, the spike hits harder and bursts the prison.'),
+    'bone_storm': ('Splittersturm', 'Splinter Storm', 'Knochensplitter steigen auf und kreisen um dich, dann schießen sie nacheinander auf die Gegner in der Nähe.', 'Bone shards rise and circle you, then fire one after another at the foes nearby.'),
+    'bone_prison': ('Gebeinkerker', 'Bone Prison', 'Rippen wachsen aus dem Boden und schließen sich über dem Ziel. Es kann sich nicht mehr bewegen; zerbricht der Kerker, splittert er in alles in der Nähe.', 'Ribs grow out of the ground and close over the target. It cannot move; when the prison breaks it splinters into everything nearby.'),
+    'bone_armor': ('Knochenpanzer', 'Bone Armour', 'Knochen fliegen heran und legen sich um deinen Körper: Du nimmst deutlich weniger Schaden. Jeder Treffer eines Gegners bricht eine Platte ab, die ihn trifft und dir Essenz gibt.', 'Bones fly in and lock round your body: you take much less damage. Every blow from a foe breaks off a plate, which strikes it and gives you essence.'),
+    'bone_impale': ('Pfahlreihe', 'Impaling Row', 'Eine Reihe immer größerer Knochenpfähle bricht nacheinander vor dir aus dem Boden. Sie endet an Wänden und Abgründen.', 'A row of ever larger bone spikes bursts from the ground ahead of you, one after another. It stops at walls and drops.'),
+    'bone_sovereign': ('Aufstieg des Knochenherrschers', 'Ascension of the Bone Sovereign', 'MEISTERSCHAFT. 15 Sekunden lang wird dein Körper zu Knochen: eine schwebende Krone aus Reißzähnen, ein Mantel aus Dornen, Knochenschwingen und kreisende Knochen. Der Rückgratspeer wächst und lässt bei jedem Hieb Pfähle aufsteigen, alle Zauber werden stärker, Essenz strömt zurück, und unter deinen Gegnern brechen immer wieder Knochenkronen aus dem Boden.', 'MASTERY. For 15 seconds your body turns to bone: a floating crown of fangs, a mantle of spines, bone wings and orbiting bone. The spine glaive grows and raises spikes with every blow, every spell grows stronger, essence floods back, and crowns of bone keep bursting out of the ground beneath your foes.'),
+    'bone_wings': ('Knochenschwingen', 'Bone Wings', 'GEHEIM. Skelettflügel tragen dich hoch und du gleitest. Schleich in der Luft, um als Pfahl herabzustoßen: ein Einschlag mit einem Kranz aus Knochen.', 'SECRET. Skeletal wings carry you up and you glide. Sneak in the air to dive down like a spike: an impact ringed with bone.'),
+    'bone_sentinel': ('Knochenwächter', 'Bone Sentinel', 'GEHEIM. Eine Säule aus Wirbeln mit gehörntem Schädel reißt aus dem Boden und schießt 20 Sekunden lang Splitter auf deine Gegner.', 'SECRET. A column of vertebrae with a horned skull tears out of the ground and shoots shards at your foes for 20 seconds.'),
+    'bone_p_cap1': ('Tiefes Mark I', 'Deep Marrow I', '+50 maximale Knochenessenz.', '+50 maximum bone essence.'),
+    'bone_p_cap2': ('Tiefes Mark II', 'Deep Marrow II', '+50 maximale Knochenessenz.', '+50 maximum bone essence.'),
+    'bone_p_regen': ('Lebendes Mark', 'Living Marrow', 'Knochenessenz lädt doppelt so schnell.', 'Bone essence refills twice as fast.'),
+    'bone_p_marrow': ('Markhunger', 'Marrow Hunger', 'Treffer mit dem Rückgratspeer geben doppelt so viel Essenz.', 'Spine glaive hits give twice as much essence.'),
+    'bone_p_brittle': ('Morsche Knochen', 'Brittle Bones', 'Wen dein Rückgratspeer trifft, dessen Knochen werden spröde: 4 Sekunden lang nimmt er 30 % mehr Schaden durch Knochenzauber.', 'Whoever your spine glaive strikes, their bones turn brittle: for 4 seconds they take 30% more damage from bone spells.'),
+    'bone_p_splinter': ('Splitterbruch', 'Splintering', 'Zerfällt ein Knochenpfahl, zerspringt er in drei Splitter, die die nächsten Gegner suchen.', 'When a bone spike crumbles, it bursts into three shards that seek the nearest foes.'),
+    'bone_p_power': ('Knochenmacht', 'Might of Bone', 'Knochenmagie verursacht 25 % mehr Schaden.', 'Bone magic deals 25% more damage.'),
+})
+
 for k, (de, en, dd, ed) in SKILL.items():
     T["skill.maxi." + k] = (de, en)
     T["skill.maxi." + k + ".desc"] = (dd, ed)

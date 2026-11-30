@@ -38,7 +38,7 @@ public final class WeaponShow {
 	/** Scythes drawn grown (the vampire lord's), by entity. */
 	private static final Map<Integer, Boolean> GROWN = new HashMap<>();
 	private static final ItemStack HAMMER = new ItemStack(ModItems.LIGHT_HAMMER), STAFF = new ItemStack(ModItems.DRUID_STAFF),
-			SCYTHE = new ItemStack(ModItems.BLOOD_SCYTHE), SCYTHE_GROWN = new ItemStack(ModItems.BLOOD_SCYTHE);
+			SCYTHE = new ItemStack(ModItems.BLOOD_SCYTHE), SCYTHE_GROWN = new ItemStack(ModItems.BLOOD_SCYTHE), GLAIVE = new ItemStack(ModItems.BONE_GLAIVE);
 	static { SCYTHE_GROWN.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(1)); }
 
 	/** Which weapon a pose wields, or null. */
@@ -46,6 +46,7 @@ public final class WeaponShow {
 		if (anim.startsWith("light_m1_") || anim.startsWith("bx_") || anim.equals("light_leap") || anim.equals("light_leap_air") || anim.equals("light_leap_land") || anim.equals("light_consecrate")) return ModItems.LIGHT_HAMMER;
 		if (anim.equals("nature_m1")) return ModItems.DRUID_STAFF;
 		if (anim.startsWith("blood_m1_") || anim.startsWith("sx_")) return ModItems.BLOOD_SCYTHE;
+		if (anim.startsWith("bone_m1_") || anim.startsWith("gx_")) return ModItems.BONE_GLAIVE;
 		return null;
 	}
 
@@ -67,6 +68,7 @@ public final class WeaponShow {
 		if (s == null || e.tickCount > s.until()) return real;
 		if (s.item() == ModItems.LIGHT_HAMMER) return HAMMER;
 		if (s.item() == ModItems.DRUID_STAFF) return STAFF;
+		if (s.item() == ModItems.BONE_GLAIVE) return GLAIVE;
 		return GROWN.getOrDefault(e.getId(), false) ? SCYTHE_GROWN : SCYTHE;
 	}
 
@@ -123,6 +125,7 @@ public final class WeaponShow {
 		Vec3 at = hand(e);
 		if (w == ModItems.LIGHT_HAMMER) HolyFxClient.keyframe(e.level(), "motes", at);
 		else if (w == ModItems.DRUID_STAFF) NatureFxClient.keyframe(e.level(), "growth", at);
+		else if (w == ModItems.BONE_GLAIVE) com.maxi.client.fx.BoneFxClient.keyframe(e.level(), "bone_dust", at);
 		else BloodFxClient.keyframe(e.level(), "mist", at);
 	}
 
@@ -130,6 +133,7 @@ public final class WeaponShow {
 		Vec3 at = hand(e);
 		if (w == ModItems.LIGHT_HAMMER) HolyFxClient.keyframe(e.level(), "motes", at);
 		else if (w == ModItems.DRUID_STAFF) NatureFxClient.keyframe(e.level(), "leaves", at);
+		else if (w == ModItems.BONE_GLAIVE) com.maxi.client.fx.BoneFxClient.keyframe(e.level(), "bone_dust", at);
 		else BloodFxClient.keyframe(e.level(), "drops", at);
 	}
 
@@ -148,5 +152,5 @@ public final class WeaponShow {
 		return null;
 	}
 
-	static boolean armed(PathType p) { return p == PathType.LIGHT || p == PathType.NATURE || p == PathType.BLOOD; }
+	static boolean armed(PathType p) { return p == PathType.LIGHT || p == PathType.NATURE || p == PathType.BLOOD || p == PathType.BONE; }
 }

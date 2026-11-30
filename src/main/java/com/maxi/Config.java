@@ -25,7 +25,7 @@ public final class Config {
 
 	public static class Paths {
 		public String _info = "damage multiplier per path (1.0 = normal)";
-		public double earth = 1, blood = 1, necro = 1, water = 1, nature = 1, time = 1, light = 1;
+		public double earth = 1, blood = 1, necro = 1, water = 1, nature = 1, time = 1, light = 1, bone = 1;
 	}
 
 	public static class Resources {
@@ -294,6 +294,28 @@ public final class Config {
 	));
 	private static final java.util.List<String> ORDER = java.util.List.of("earth_shot", "earth_barrage_per_block", "earth_spike", "earth_leap_landing", "earth_tremor", "earth_meteor", "earth_gravity_tick", "earth_magma_bonus", "blood_bleed_tick_base", "blood_bleed_tick_per_stack", "necro_reap", "necro_bolt", "necro_soulstorm_tick", "necro_curse", "necro_cage", "necro_corpse_burst", "water_bolt", "water_whip_tick", "water_wave", "water_tsunami", "water_bubble_tick", "water_whirlpool_tick", "water_tide", "water_ice", "water_steam", "earth_gravity_range", "earth_gravity_radius", "earth_barrage_range", "earth_skin_duration_ticks", "earth_leap_duration_ticks", "earth_meteor_range", "earth_magma_duration_ticks", "necro_reap_radius", "necro_soulstorm_radius", "necro_sacrifice_absorption_ticks", "necro_call_damage_boost_ticks", "necro_call_movement_speed_ticks", "necro_call_glowing_ticks", "necro_curse_range", "necro_cage_range", "necro_corpse_burst_radius", "necro_try_lich_veil_absorption_ticks", "necro_try_lich_veil_damage_resistance_ticks", "necro_lichveil_cooldown_ticks", "water_whip_range", "water_whip_radius", "water_bubble_range", "water_bubble_duration_ticks", "water_heal_regeneration_ticks", "water_whirlpool_range", "water_whirlpool_radius", "water_tide_range", "water_tide_radius", "water_ice_range", "water_ice_bound_ticks", "water_steam_radius", "water_steam_blindness_ticks", "earth_stamina_max", "earth_stamina_upgrade_1", "earth_stamina_upgrade_2", "earth_stamina_regen_per_tick_upgraded", "earth_stamina_regen_per_tick", "earth_orbit_blocks", "earth_orbit_upgrade_1", "earth_orbit_upgrade_2", "blood_max", "blood_upgrade_1", "blood_upgrade_2", "blood_second_heart_multiplier", "necro_souls_max_upgraded", "necro_souls_max", "necro_minions_base", "necro_minions_upgrade_1", "necro_minions_upgrade_2", "water_max", "water_upgrade_1", "water_upgrade_2", "nature_sap_max", "nature_sap_upgrade_1", "nature_sap_upgrade_2", "earth_power_passive_multiplier", "blood_power_passive_multiplier", "blood_m1", "blood_m1_cooldown_ticks", "blood_m1_wave_cooldown_ticks", "blood_m1_wave", "blood_m1_drain", "blood_wave_speed", "blood_gain_per_hit", "blood_regen", "blood_bats", "blood_bats_ticks", "blood_bats_speed", "blood_drain_tick", "blood_drain_heal", "blood_drain_range", "blood_moon_ticks", "blood_moon_heal", "blood_chains", "blood_chains_radius", "blood_chains_range", "blood_cloak_ticks", "blood_crit_multiplier", "blood_crit_upgraded", "blood_lord_ticks", "blood_lord_multiplier", "blood_servants_ticks", "blood_servant_hit", "blood_rain_ticks", "blood_rain_radius", "blood_rain_heal", "blood_rain_range", "necro_power_passive_multiplier", "water_power_passive_multiplier", "nature_power_passive_multiplier", "charge_move_speed_multiplier", "charge_earth_stamina_per_second", "charge_blood_per_second", "charge_necro_souls_per_second", "charge_water_per_second", "charge_nature_sap_per_second", "time_chronos_max", "time_chronos_upgrade_1", "time_chronos_upgrade_2", "time_chronos_regen", "time_chronos_regen_upgraded", "time_power_passive_multiplier", "charge_time_chronos_per_second", "time_slow_range", "time_slow_radius", "time_slow_duration_ticks", "time_slow_speed_factor", "time_rewind_seconds", "time_rewind_seconds_upgraded", "time_haste_duration_ticks", "time_haste_duration_ticks_upgraded", "time_haste_speed_level", "time_blink_distance", "time_echo_range", "time_echo_delay_ticks", "time_echo_repeat_multiplier", "time_foresight_duration_ticks", "time_age_range", "time_age_duration_ticks", "time_age_tick", "time_stasis_range", "time_stasis_duration_ticks", "time_stasis_release_multiplier", "time_stop_radius", "time_stop_duration_ticks", "time_accelerate_duration_ticks", "time_accelerate_radius", "time_accelerate_furnace_speed", "time_dilation_duration_ticks", "time_dilation_radius", "time_dilation_speed_factor", "light_max", "light_upgrade_1", "light_upgrade_2", "light_regen", "light_regen_upgraded", "light_power_passive_multiplier", "charge_light_per_second", "light_holy_multiplier", "light_m1", "light_m1_slam_radius", "light_blade_cooldown_ticks", "light_blade_spin_cooldown_ticks", "light_step_distance", "light_step_width", "light_combo_heal", "light_leap", "light_leap_radius", "light_leap_up", "light_leap_forward", "light_consecrate_slam", "light_consecrate_tick", "light_consecrate_heal", "light_consecrate_radius", "light_consecrate_ticks", "light_throw", "light_throw_range", "light_judgement", "light_judgement_radius", "light_judgement_range", "light_judgement_stun_ticks", "light_double_multiplier", "light_bastion_radius", "light_bastion_ticks", "light_bastion_burst", "light_bastion_tick", "light_avatar_ticks", "light_avatar_echo", "light_angelfall", "light_angelfall_radius", "light_angelfall_range", "light_aegis_ticks", "xp_booster_ticks", "nature_sap_regen", "nature_sap_regen_per_plant", "nature_heal_multiplier", "nature_seed", "nature_m1_cooldown_ticks", "nature_seed_heal", "nature_seed_speed", "nature_roots", "nature_roots_radius", "nature_roots_range", "nature_roots_ticks", "nature_roots_ticks_upgraded", "nature_tree_heal", "nature_tree_radius", "nature_tree_ticks", "nature_tree_range", "nature_fruit_heal", "nature_wall", "nature_wall_ticks", "nature_blossom_heal", "nature_blossom_radius", "nature_giant", "nature_giant_radius", "nature_giant_range", "nature_grove_ticks", "nature_grove_radius", "nature_grove_heal", "nature_grove_slam", "nature_rebirth_ticks", "nature_rebirth_range", "nature_rebirth_heal", "nature_spring_ticks", "nature_spring_radius");
 
+	/** Bone path values (appended after the older paths, in this order). */
+	static final Map<String, Double> BONE = new LinkedHashMap<>();
+	static {
+		Object[] kv = {
+			"bone_essence_max", 100.0, "bone_essence_upgrade_1", 50.0, "bone_essence_upgrade_2", 50.0,
+			"bone_essence_regen", 1.5, "bone_essence_per_weapon_hit", 4.0, "bone_essence_per_spell_hit", 2.0,
+			"bone_essence_per_kill", 8.0, "bone_essence_per_shard", 5.0, "charge_bone_essence_per_second", 12.0,
+			"bone_power_passive_multiplier", 1.25, "bone_brittle_multiplier", 1.3, "bone_brittle_ticks", 80.0,
+			"bone_m1", 7.0, "bone_m1_spike", 4.0, "bone_m1_cooldown_ticks", 7.0, "bone_m1_lunge_cooldown_ticks", 12.0,
+			"bone_pillar_ticks", 40.0, "bone_spear", 12.0, "bone_spear_range", 24.0, "bone_spear_warn_ticks", 6.0,
+			"bone_prison", 4.0, "bone_prison_range", 20.0, "bone_prison_ticks", 70.0, "bone_prison_burst", 5.0, "bone_prison_spear_multiplier", 1.5,
+			"bone_armor_ticks", 240.0, "bone_armor_plates", 4.0, "bone_armor_retaliate", 4.0,
+			"bone_storm_shards", 8.0, "bone_shard", 4.0, "bone_splinter_multiplier", 0.6,
+			"bone_impale", 9.0, "bone_impale_length", 14.0,
+			"bone_sovereign_ticks", 300.0, "bone_sovereign_formation", 6.0, "bone_sovereign_formation_ticks", 30.0, "bone_sovereign_weapon_multiplier", 1.3,
+			"bone_wings_ticks", 100.0, "bone_wings_dive", 12.0, "bone_wings_dive_radius", 4.0,
+			"bone_sentinel_ticks", 400.0, "bone_sentinel_range", 12.0, "bone_sentinel_radius", 14.0, "bone_sentinel_fire_ticks", 20.0, "bone_sentinel_shot_multiplier", 1.0,
+		};
+		for (int i = 0; i < kv.length; i += 2) BONE.put((String) kv[i], (Double) kv[i + 1]);
+		ABILITY_DEFAULTS.putAll(BONE);
+	}
+
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 	public static Data D = new Data();
 
@@ -311,6 +333,7 @@ public final class Config {
 		if (d.tree == null) d.tree = new LinkedHashMap<>();
 		if (d.abilities == null) d.abilities = new LinkedHashMap<>();
 		for (String k : ORDER) d.abilities.putIfAbsent(k, ABILITY_DEFAULTS.get(k));
+		for (var e : BONE.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
 		for (SkillNode n : Skills.all()) {
 			Skill s = Skills.get(n.id());
 			if (s != null) d.skills.putIfAbsent(n.id(), new SkillValues(s.cost(), s.cooldown()));
@@ -375,6 +398,7 @@ public final class Config {
 			case NATURE -> D.damage.nature;
 			case TIME -> D.damage.time;
 			case LIGHT -> D.damage.light;
+			case BONE -> D.damage.bone;
 		};
 	}
 }

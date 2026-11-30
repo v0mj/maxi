@@ -40,6 +40,12 @@ public final class SkillIcons {
 		put("light_p_cap1", Items.GLOWSTONE_DUST); put("light_p_cap2", Items.GLOWSTONE); put("light_p_regen", Items.SUNFLOWER);
 		put("light_p_combo_heal", Items.GOLDEN_APPLE); put("light_p_double", Items.GOLDEN_SWORD); put("light_p_holy", Items.END_CRYSTAL);
 		put("light_p_power", Items.NETHER_STAR);
+		put("bone_spear", Items.POINTED_DRIPSTONE); put("bone_prison", Items.IRON_BARS); put("bone_armor", Items.SKELETON_SKULL);
+		put("bone_storm", Items.BONE); put("bone_impale", Items.BONE_BLOCK); put("bone_sovereign", Items.WITHER_SKELETON_SKULL);
+		put("bone_wings", Items.PHANTOM_MEMBRANE); put("bone_sentinel", Items.SKELETON_SPAWN_EGG);
+		put("bone_p_cap1", Items.BONE_MEAL); put("bone_p_cap2", Items.BONE_BLOCK); put("bone_p_regen", Items.GLISTERING_MELON_SLICE);
+		put("bone_p_marrow", Items.RABBIT_STEW); put("bone_p_brittle", Items.FLINT); put("bone_p_splinter", Items.ARROW);
+		put("bone_p_power", Items.NETHERITE_SCRAP);
 		put("nature_root_grip", Items.HANGING_ROOTS); put("nature_lifetree", Items.FLOWERING_AZALEA); put("nature_thornwall", Items.CACTUS);
 		put("nature_blossom", Items.PINK_PETALS); put("nature_giant", Items.MOSS_BLOCK); put("nature_grove", Items.OAK_LOG);
 		put("nature_rebirth", Items.SPORE_BLOSSOM); put("nature_spring", Items.CHERRY_SAPLING);
@@ -76,6 +82,7 @@ public final class SkillIcons {
 			case NATURE -> Items.OAK_SAPLING;
 			case TIME -> Items.CLOCK;
 			case LIGHT -> Items.GLOWSTONE_DUST;
+			case BONE -> Items.BONE;
 		});
 	}
 }

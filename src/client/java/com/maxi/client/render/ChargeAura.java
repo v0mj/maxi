@@ -65,7 +65,7 @@ public final class ChargeAura {
 					case WATER -> water(ps, buf, br, e, age, kk, self);
 					case NATURE -> nature(ps, buf, br, e, age, kk, self);
 					case TIME -> TimeVisuals.aura(ps, buf, br, e, age, kk, self);
-					case LIGHT -> {} // the paladin gathers light through the charge stance motes (ChargeStance)
+					case LIGHT, BONE -> {} // the paladin gathers light through the charge stance motes (ChargeStance)
 				}
 				ps.popPose();
 			}

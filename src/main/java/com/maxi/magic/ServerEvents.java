@@ -76,7 +76,7 @@ public final class ServerEvents {
 
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(ServerEvents::allowDamage);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, src, base, taken, blocked) -> {
-			if (e instanceof ServerPlayer hit && taken > 0) ChargeStance.interrupt(hit);
+			if (e instanceof ServerPlayer hit && taken > 0) { ChargeStance.interrupt(hit); com.maxi.paths.bone.Ossuary.onHurt(hit, src, taken); }
 			if (taken > 0) com.maxi.paths.time.TimeControl.recordDamage(e, taken);
 			if (src.getEntity() instanceof ServerPlayer p && src.getDirectEntity() == p && !src.is(SpellDamage.SPELL) && taken > 0)
 				com.maxi.paths.blood.Vampire.onMeleeHit(p, e, taken);
@@ -150,6 +150,9 @@ public final class ServerEvents {
 		SpellDamage.Credit c = SpellDamage.credit(dead);
 		ServerPlayer killer = c != null ? l.getServer().getPlayerList().getPlayer(c.player()) : src.getEntity() instanceof ServerPlayer sp ? sp : null;
 		if (c != null && killer != null) MagicServer.addXp(killer, c.path(), boss ? com.maxi.Config.D.progression.bossKillXp : (int) Math.round((6 + Math.min(25, dead.getMaxHealth() / 5)) * com.maxi.Config.D.progression.killXpMultiplier));
+
+		// bone: every kill feeds the marrow
+		if (killer != null) com.maxi.paths.bone.Ossuary.onKill(killer, dead);
 
 		// blood: killing a bleeding creature floods you with its blood
 		if (killer != null && dead.hasEffect(ModEffects.BLEEDING)) {

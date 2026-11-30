@@ -21,7 +21,7 @@ import java.util.List;
 
 /** /maxi … test helpers for operators, with tab completion everywhere. */
 public final class MaxiCommands {
-	private static final List<String> PATHS = List.of("earth", "blood", "necro", "water", "nature", "time");
+	private static final List<String> PATHS = List.of("earth", "blood", "necro", "water", "nature", "time", "light", "bone");
 	private static final List<String> BOSSES = List.of("colossus", "countess", "king", "urgrund");
 	private static final SuggestionProvider<CommandSourceStack> PATH_S = (c, b) -> SharedSuggestionProvider.suggest(PATHS, b);
 	private static final SuggestionProvider<CommandSourceStack> BOSS_S = (c, b) -> SharedSuggestionProvider.suggest(BOSSES, b);

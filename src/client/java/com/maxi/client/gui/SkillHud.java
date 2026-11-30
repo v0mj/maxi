@@ -166,6 +166,7 @@ public final class SkillHud {
 			case NATURE -> d.sap / d.maxSap();
 			case TIME -> d.chronos / d.maxChronos();
 			case LIGHT -> d.light / d.maxLight();
+			case BONE -> d.essence / d.maxEssence();
 			case NECRO -> d.souls / (float) d.maxSouls();
 		};
 	}
@@ -178,6 +179,7 @@ public final class SkillHud {
 			case NATURE -> String.valueOf((int) d.sap);
 			case TIME -> String.valueOf((int) d.chronos);
 			case LIGHT -> String.valueOf((int) d.light);
+			case BONE -> String.valueOf((int) d.essence);
 			case NECRO -> d.souls + "  ☠" + d.minionCount + "/" + d.minionCap();
 		};
 	}
@@ -190,6 +192,7 @@ public final class SkillHud {
 			case NATURE -> d.sap >= com.maxi.Config.cost(s);
 			case TIME -> d.chronos >= com.maxi.Config.cost(s);
 			case LIGHT -> d.light >= com.maxi.Config.cost(s);
+			case BONE -> d.essence >= com.maxi.Config.cost(s);
 			case BLOOD -> d.blood + (hp - 1) * 5 >= com.maxi.Config.cost(s);
 		};
 	}
