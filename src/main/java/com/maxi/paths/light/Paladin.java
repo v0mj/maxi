@@ -89,7 +89,8 @@ public final class Paladin {
 	private static final Map<UUID, Long> COMBO_AT = new HashMap<>();
 
 	/** Blow lengths and the tick the cut lands, matching the clips blade_0..2 (player_animations/blade.json). */
-	static final int[] BLOW_TICKS = {8, 8, 12}, BLOW_LANDS = {3, 3, 6};
+	// the cuts themselves take their time (smooth); the next one may start long before the last has settled (cooldowns)
+	static final int[] BLOW_TICKS = {12, 12, 18}, BLOW_LANDS = {4, 4, 8};
 
 	/**
 	 * One blow of the light blade's fast three-hit combo: a diagonal cut, a backhand, a whirlwind all round you.

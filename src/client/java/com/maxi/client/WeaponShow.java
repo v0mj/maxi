@@ -68,6 +68,12 @@ public final class WeaponShow {
 		return GROWN.getOrDefault(e.getId(), false) ? SCYTHE_GROWN : SCYTHE;
 	}
 
+	/** Whether this entity has any path weapon out right now. */
+	public static boolean anyShowing(Entity e) {
+		Shown s = SHOWN.get(e.getId());
+		return s != null && showing(e, s.item());
+	}
+
 	/** Whether this entity has this weapon out right now. */
 	public static boolean showing(Entity e, Item item) {
 		Shown s = SHOWN.get(e.getId());

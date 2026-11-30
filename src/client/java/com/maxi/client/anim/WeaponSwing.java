@@ -46,7 +46,7 @@ public final class WeaponSwing {
 	/** One weapon: pose prefix from the server, still prefix (dev checks), clip prefix; per blow in clip ticks: length, impact, trail window. */
 	enum Kind {
 		SCYTHE("blood_m1_", "sx_", "scythe_", new float[]{14, 14, 18}, new float[]{4.9f, 4.9f, 6f}, new float[]{2.6f, 2.6f, 4.6f}, new float[]{8.8f, 8.8f, 9.2f}),
-		BLADE("light_m1_", "bx_", "blade_", new float[]{8, 8, 12}, new float[]{3.2f, 3.4f, 6f}, new float[]{1.4f, 1.4f, 1.8f}, new float[]{5.6f, 5.6f, 10.4f});
+		BLADE("light_m1_", "bx_", "blade_", new float[]{12, 12, 18}, new float[]{3.9f, 4f, 8f}, new float[]{2f, 2f, 2.8f}, new float[]{8f, 8f, 14.5f});
 
 		final String pose, still, clip;
 		final float[] length, impact, trailFrom, trailTo;
@@ -94,7 +94,7 @@ public final class WeaponSwing {
 		if (!(e instanceof AbstractClientPlayer p)) return;
 		if (kind == null) {
 			// a skill pose takes over: a blow still running (or a held still) gives way so the pose shows
-			if (!anim.isEmpty() && SWINGS.remove(e.getId()) != null) fadeOut(p);
+			if (!anim.isEmpty() && (SWINGS.remove(e.getId()) != null | HOLDING.remove(e.getId()))) fadeOut(p);
 			return;
 		}
 		PlayerAnimationController c = controller(p);
@@ -122,6 +122,7 @@ public final class WeaponSwing {
 		c.addModifierLast(sw.mod);
 		c.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn((int) FADE_IN, EasingType.EASE_OUT_SINE), clip);
 		SWINGS.put(e.getId(), sw);
+		HOLDING.remove(e.getId());
 	}
 
 	/** The server says this player's blow connected: freeze for two ticks, with a small kick of the camera for the attacker. */
@@ -158,7 +159,7 @@ public final class WeaponSwing {
 	/** Every client tick: hitstops end, blows throw their effects and fade out. */
 	public static void tick() {
 		var mc = Minecraft.getInstance();
-		if (mc.level == null) { SWINGS.clear(); return; }
+		if (mc.level == null) { SWINGS.clear(); HOLDING.clear(); return; }
 		SWINGS.entrySet().removeIf(en -> {
 			Entity e = mc.level.getEntity(en.getKey());
 			Swing sw = en.getValue();
@@ -181,13 +182,22 @@ public final class WeaponSwing {
 					if (sw.step == 2) BloodFxClient.keyframe(mc.level, "drops", at);
 				}
 			}
-			if (!sw.out && t >= sw.kind.length[sw.step] - FADE_OUT * sw.speed) {
-				sw.out = true;
-				fadeOut(p);
-			}
-			return t >= sw.kind.length[sw.step];
+			// the clip ends in the weapon's resting pose and holds it (never back to the vanilla arm, where the weapon
+			// would stand up through the body) until the weapon vanishes
+			if (t >= sw.kind.length[sw.step]) { HOLDING.add(e.getId()); return true; }
+			return false;
+		});
+		HOLDING.removeIf(id -> {
+			Entity e = mc.level.getEntity(id);
+			if (!(e instanceof AbstractClientPlayer p)) return true;
+			if (WeaponShow.anyShowing(p) && !PlayerCasting.posing(id)) return false;
+			fadeOut(p);
+			return true;
 		});
 	}
+
+	/** Players whose last blow is over and who still hold its end pose while the weapon is out. */
+	private static final java.util.Set<Integer> HOLDING = new java.util.HashSet<>();
 
 	/** PAL cannot fade into nothing, so fade into the empty clip "rest" (every axis vanilla). */
 	private static void fadeOut(AbstractClientPlayer p) {

@@ -30,7 +30,7 @@ public final class ScytheTrail {
 	public static final Vector3f TIP = new Vector3f(0, 20.6f / 16f, -12.5f / 16f), NECK = new Vector3f(0, 39f / 16f, -2.4f / 16f);
 
 	static final float WINDOW = 5f, BREAK = 1f;
-	static final int CONTROL = 12, SUB = 4, MAX = 96;
+	static final int CONTROL = 18, SUB = 8, MAX = 160;
 
 	record Sample(float time, double tx, double ty, double tz, double nx, double ny, double nz) {}
 

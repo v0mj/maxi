@@ -2,7 +2,7 @@
  "format_version": "1.8.0",
  "animations": {
   "scythe_0": {
-   "loop": false,
+   "loop": "hold_on_last_frame",
    "animation_length": 0.7,
    "bones": {
     "body": {
@@ -1894,7 +1894,7 @@
    }
   },
   "scythe_1": {
-   "loop": false,
+   "loop": "hold_on_last_frame",
    "animation_length": 0.7,
    "bones": {
     "body": {
@@ -3786,7 +3786,7 @@
    }
   },
   "scythe_2": {
-   "loop": false,
+   "loop": "hold_on_last_frame",
    "animation_length": 0.9,
    "bones": {
     "body": {

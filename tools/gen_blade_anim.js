@@ -28,28 +28,28 @@ const EASE = {
 const G = { yaw: 0, lean: 0, roll: 0, lift: 0, phi: -18, theta: -32, face: [0, -1, 0], grip: [8, 14, -4], legL: 4, legR: -4, legYaw: 0.75, head: 0, lh: 0, lfree: [12, 0, -14] };
 const CLIPS = {
 	// 0: the diagonal cut, from high over the right shoulder down through the front to low left
-	blade_0: { len: 0.4, keys: [
-		{ t: 0, ...G },
-		{ t: 0.08, e: 'out', yaw: -32, lean: -4, roll: 3, lift: 0.5, phi: -150, theta: 48, face: [-0.4, -0.2, -1], grip: [9, 26, -2], legL: 2, legR: -6, head: 22, lfree: [40, 0, -30] },
-		{ t: 0.17, e: 'cubic', yaw: 36, lean: 14, roll: -4, lift: -2, phi: 52, theta: -36, face: [-1, -0.6, 0.4], grip: [-3, 12, -8], legL: 16, legR: -10, head: -20, lfree: [-25, 0, -30] },
-		{ t: 0.24, e: 'out', yaw: 42, lean: 15, lift: -2.2, phi: 62, theta: -40, legL: 17, legR: -11, head: -22 },
-		{ t: 0.4, e: 'sine', ...G },
+	blade_0: { len: 0.6, keys: [
+		{ t: 0.0, ...G },
+		{ t: 0.12, e: 'out', yaw: -32, lean: -4, roll: 3, lift: 0.75, phi: -150, theta: 48, face: [-0.4, -0.2, -1], grip: [9, 26, -2], legL: 2, legR: -6, head: 22, lfree: [40, 0, -30] },
+		{ t: 0.255, e: 'sine', yaw: 36, lean: 14, roll: -4, lift: -2, phi: 52, theta: -36, face: [-1, -0.6, 0.4], grip: [-3, 12, -8], legL: 16, legR: -10, head: -20, lfree: [-25, 0, -30] },
+		{ t: 0.36, e: 'out', yaw: 42, lean: 15, lift: -2.2, phi: 62, theta: -40, legL: 17, legR: -11, head: -22 },
+		{ t: 0.6, e: 'sine', ...G },
 	] },
 	// 1: the backhand, flat across the chest from left to right
-	blade_1: { len: 0.4, keys: [
-		{ t: 0, ...G },
-		{ t: 0.08, e: 'out', yaw: 42, lean: -2, roll: -3, lift: 0.4, phi: 112, theta: 8, psi: 180, grip: [-2, 18, -6], legL: -4, legR: 6, head: -26, lfree: [-20, 0, -20] },
-		{ t: 0.18, e: 'cubic', yaw: -40, lean: 10, roll: 3, lift: -1.5, phi: -82, theta: 2, psi: 186, grip: [9, 16, -3], legL: -10, legR: 14, head: 26, lfree: [40, 0, -40] },
-		{ t: 0.25, e: 'out', yaw: -47, lean: 11, lift: -1.7, phi: -96, legL: -11, legR: 15, head: 28 },
-		{ t: 0.4, e: 'sine', ...G },
+	blade_1: { len: 0.6, keys: [
+		{ t: 0.0, ...G },
+		{ t: 0.12, e: 'out', yaw: 42, lean: -2, roll: -3, lift: 0.6, phi: 112, theta: 8, psi: 180, grip: [-2, 18, -6], legL: -4, legR: 6, head: -26, lfree: [-20, 0, -20] },
+		{ t: 0.27, e: 'sine', yaw: -40, lean: 10, roll: 3, lift: -1.5, phi: -82, theta: 2, psi: 186, grip: [9, 16, -3], legL: -10, legR: 14, head: 26, lfree: [40, 0, -40] },
+		{ t: 0.375, e: 'out', yaw: -47, lean: 11, lift: -1.7, phi: -96, legL: -11, legR: 15, head: 28 },
+		{ t: 0.6, e: 'sine', ...G },
 	] },
 	// 2: the whirlwind: a full turn on the spot, the blade held out flat, cutting all round you
-	blade_2: { len: 0.6, keys: [
-		{ t: 0, ...G },
-		{ t: 0.1, e: 'out', yaw: 40, lean: 6, lift: -2, phi: 100, theta: -4, psi: 180, grip: [-1, 15, -7], legL: 10, legR: -10, legYaw: 0.75, head: -20, lfree: [-10, 0, -30] },
-		{ t: 0.42, e: 'cubic', yaw: -330, lean: 10, lift: -2.5, phi: -70, theta: -6, psi: 180, grip: [10, 15, -3], legL: 14, legR: -12, legYaw: 0, head: 0, lfree: [40, 0, -60] },
-		{ t: 0.48, e: 'out', yaw: -345, lean: 9, lift: -2.2, phi: -82, legYaw: 0 },
-		{ t: 0.6, e: 'sine', ...G, yaw: -360, legYaw: 0 },
+	blade_2: { len: 0.9, keys: [
+		{ t: 0.0, ...G },
+		{ t: 0.15, e: 'out', yaw: 40, lean: 6, lift: -2, phi: 100, theta: -4, psi: 180, grip: [-1, 15, -7], legL: 10, legR: -10, legYaw: 0.75, head: -20, lfree: [-10, 0, -30] },
+		{ t: 0.63, e: 'sine', yaw: -330, lean: 10, lift: -2.5, phi: -70, theta: -6, psi: 180, grip: [10, 15, -3], legL: 14, legR: -12, legYaw: 0, head: 0, lfree: [40, 0, -60] },
+		{ t: 0.72, e: 'out', yaw: -345, lean: 9, lift: -2.2, phi: -82, legYaw: 0 },
+		{ t: 0.9, e: 'sine', ...G, yaw: -360, legYaw: 0 },
 	] },
 };
 
@@ -167,7 +167,7 @@ for (const [name, clip] of Object.entries(CLIPS)) {
 			bones.body.position[key] = { vector: r3([0, s.body_pos[1], 0]), easing: 'linear' };
 		}
 	}
-	pal.animations[name] = { loop: !!clip.loop, animation_length: clip.len, bones };
+	pal.animations[name] = { loop: clip.loop ? true : 'hold_on_last_frame', animation_length: clip.len, bones };
 }
 Blockbench.writeFile(OUT, { content: JSON.stringify(pal, null, 1) });
 return { written: OUT, clips: Object.keys(pal.animations) };

@@ -165,7 +165,7 @@ for (const [name, blow] of Object.entries(BLOWS)) {
 		group('body') && anim.getBoneAnimator(group('body')).addKeyframe({ channel: 'position', time: t, interpolation: 'linear', data_points: [{ x: 0, y: s.body_pos[1], z: 0 }] });
 		bones.body.position[key] = { vector: r3([0, s.body_pos[1], 0]), easing: 'linear' };
 	}
-	pal.animations[name] = { loop: false, animation_length: blow.len, bones };
+	pal.animations[name] = { loop: 'hold_on_last_frame', animation_length: blow.len, bones };
 }
 Blockbench.writeFile(OUT, { content: JSON.stringify(pal, null, 1) });
 return { written: OUT, clips: Object.keys(pal.animations), worstLeftHandMiss: +worst.toFixed(2) };
