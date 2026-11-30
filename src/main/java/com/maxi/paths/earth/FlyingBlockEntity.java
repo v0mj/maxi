@@ -212,8 +212,8 @@ public class FlyingBlockEntity extends Projectile {
 
 	private void trail() {
 		Vec3 p = position().add(0, size() / 2, 0);
-		level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state()), p.x, p.y, p.z, 0, 0, 0);
-		if (tickCount % 2 == 0) level().addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, state()), p.x, p.y, p.z, 0, 0, 0);
+		if (tickCount % 3 == 0) level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state()), p.x, p.y, p.z, 0, 0, 0);
+		if (tickCount % 4 == 0) level().addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, state()), p.x, p.y, p.z, 0, 0, 0);
 		if (magma()) {
 			level().addParticle(new GlowOptions(ModParticles.GLOW, 0xFF8A2A, 0.5f, 10, 0), p.x, p.y, p.z, 0, 0, 0);
 			if (tickCount % 2 == 0) level().addParticle(ParticleTypes.FLAME, p.x, p.y, p.z, 0, 0.02, 0);

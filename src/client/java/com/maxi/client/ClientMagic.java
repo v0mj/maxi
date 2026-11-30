@@ -98,7 +98,7 @@ public final class ClientMagic {
 		Vec3 a = new Vec3(b.x1(), b.y1(), b.z1()), c = new Vec3(b.x2(), b.y2(), b.z2());
 		Vec3 d = c.subtract(a);
 		double len = d.length();
-		int n = (int) Math.max(3, len * 1.6);
+		int n = (int) Math.min(24, Math.max(3, len * 0.8));
 		Vec3 dir = d.normalize();
 		for (int i = 0; i < n; i++) {
 			double t = i / (double) n;

@@ -22,17 +22,39 @@ public final class Fx {
 		return new GlowOptions(t, color, size, life, gravity);
 	}
 
+	/** Share of every server-sent effect that is actually sent: the effects were tuned far too dense. */
+	private static final float DENSITY = 0.55f;
+	/** Particles per server tick: past SOFT effects thin out, past HARD nothing more is sent this tick. */
+	private static final int SOFT = 100, HARD = 260;
+	private static long budgetTick = Long.MIN_VALUE;
+	private static int used;
+
+	private static boolean allow(ServerLevel l, int n) {
+		long t = l.getGameTime();
+		if (t != budgetTick) { budgetTick = t; used = 0; }
+		if (used >= HARD) return false;
+		if (used > SOFT && l.random.nextFloat() < (used - SOFT) / (float) (HARD - SOFT)) return false;
+		used += n;
+		return true;
+	}
+
+	/** Not forced: clients within 32 blocks get them, and their particle setting (All/Decreased/Minimal) applies. */
+	private static void out(ServerLevel l, ParticleOptions o, Vec3 p, int count, double dx, double dy, double dz, double speed) {
+		for (ServerPlayer pl : l.players()) l.sendParticles(pl, o, false, p.x, p.y, p.z, count, dx, dy, dz, speed);
+	}
+
 	public static void send(ServerLevel l, ParticleOptions o, Vec3 p, int count, double spread, double speed) {
-		for (ServerPlayer pl : l.players())
-			if (pl.distanceToSqr(p) < 96 * 96) l.sendParticles(pl, o, true, p.x, p.y, p.z, count, spread, spread, spread, speed);
+		int n = count <= 1 ? count : Math.max(1, Math.round(count * DENSITY));
+		if (!allow(l, Math.max(1, n))) return;
+		out(l, o, p, n, spread, spread, spread, speed);
 	}
 
 	/** One particle with an exact velocity. */
 	public static void moving(ServerLevel l, ParticleOptions o, Vec3 p, Vec3 v) {
+		if (l.random.nextFloat() > DENSITY || !allow(l, 1)) return;
 		double s = v.length();
-		if (s < 1e-4) { send(l, o, p, 1, 0, 0); return; }
-		for (ServerPlayer pl : l.players())
-			if (pl.distanceToSqr(p) < 96 * 96) l.sendParticles(pl, o, true, p.x, p.y, p.z, 0, v.x / s, v.y / s, v.z / s, s);
+		if (s < 1e-4) out(l, o, p, 1, 0, 0, 0, 0);
+		else out(l, o, p, 0, v.x / s, v.y / s, v.z / s, s);
 	}
 
 	public static void burst(ServerLevel l, Vec3 p, int color, int n, double speed, float size) {

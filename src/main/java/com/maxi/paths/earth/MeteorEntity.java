@@ -76,7 +76,7 @@ public class MeteorEntity extends Projectile {
 	private void trail(Vec3 v) {
 		RandomSource r = random;
 		Vec3 c = position().add(0, 1.5, 0);
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < 3; i++) {
 			Vec3 at = c.add(r.nextGaussian() * 1.2, r.nextGaussian() * 1.2, r.nextGaussian() * 1.2);
 			level().addParticle(new GlowOptions(ModParticles.GLOW, i % 2 == 0 ? 0xFF8A2A : 0xFFD070, 1.2f + r.nextFloat(), 14, 0), at.x, at.y, at.z, -v.x * 0.1, -v.y * 0.1, -v.z * 0.1);
 		}

@@ -96,6 +96,66 @@ const FILES = {
 		] },
 	},
 
+	bone: {
+		// bone spear: crouch with the right palm down toward the ground ahead, then wrench it up, clawed: the spike follows
+		bone_spear: { fx: [[0.44, 'bone_burst', 'right_arm']], keys: [
+			{ t: 0, ...N },
+			{ t: 0.28, e: 'out', yaw: -10, lean: 20, lift: -3, head: -12, ra: [38, 0, -6], la: [-28, 0, -16], rl: [-14, 0, 4], ll: [26, 0, -4] },
+			{ t: 0.46, e: 'back', yaw: 6, lean: -6, lift: 0.6, head: 14, ra: [152, -20, 12], la: [-32, 0, -22], rl: [-6, 0, 4], ll: [12, 0, -4] },
+			{ t: 1, e: 'sine', yaw: 5, lean: -5, lift: 0.5, head: 12, ra: [148, -18, 10], la: [-28, 0, -20], rl: [-5, 0, 4], ll: [10, 0, -4] },
+		] },
+		// bone prison: both hands thrown at the foe, fingers spread, then clenched and pulled in: the ribs close
+		bone_prison: { fx: [[0.46, 'bone_dust', 'hands']], keys: [
+			{ t: 0, ...N },
+			{ t: 0.26, e: 'out', lean: 10, lift: -1, head: -4, ra: [98, 0, -34], la: [98, 0, 34], rl: [-10, 0, 4], ll: [16, 0, -4] },
+			{ t: 0.48, e: 'back', lean: -4, lift: 0, head: 4, ra: [82, 0, -6], la: [82, 0, 6], rl: [-6, 0, 4], ll: [10, 0, -4] },
+			{ t: 1, e: 'sine', lean: -3, head: 3, ra: [78, 0, -5], la: [78, 0, 5], rl: [-5, 0, 4], ll: [8, 0, -4] },
+		] },
+		// bone armour: arms crossed over the chest, curled, then flexed wide as the bones lock on
+		bone_armor: { fx: [[0.5, 'bone_burst', 'torso']], keys: [
+			{ t: 0, ...N },
+			{ t: 0.3, e: 'out', lean: 12, lift: -2, head: -16, ra: [72, 0, -56], la: [72, 0, 56], rl: [0, 0, 6], ll: [0, 0, -6] },
+			{ t: 0.52, e: 'back', lean: -8, lift: 0.6, head: 12, ra: [-12, 0, 42], la: [-12, 0, -42], rl: [0, 0, 12], ll: [0, 0, -12] },
+			{ t: 1, e: 'sine', lean: -6, lift: 0.4, head: 10, ra: [-10, 0, 38], la: [-10, 0, -38], rl: [0, 0, 11], ll: [0, 0, -11] },
+		] },
+		// splinter storm: arms swept wide and low, the shards rising round you, then both palms driven forward
+		bone_storm: { fx: [[0.3, 'bone_dust', 'hands'], [0.6, 'bone_red', 'hands']], keys: [
+			{ t: 0, ...N },
+			{ t: 0.3, e: 'out', yaw: -18, lean: 6, lift: -1.5, head: 6, ra: [24, 0, 72], la: [24, 0, -72], rl: [-8, 15, 4], ll: [14, 15, -4] },
+			{ t: 0.58, e: 'back', yaw: 6, lean: 12, lift: -1, head: -4, ra: [92, -10, -6], la: [92, 10, 6], rl: [-12, -5, 4], ll: [18, -5, -4] },
+			{ t: 1, e: 'sine', yaw: 5, lean: 10, lift: -0.8, head: -3, ra: [88, -8, -5], la: [88, 8, 5], rl: [-10, -4, 4], ll: [16, -4, -4] },
+		] },
+		// impaling row: the right arm raised high behind, then swept down and forward along the ground in a lunge
+		bone_impale: { fx: [[0.5, 'bone_burst', 'right_arm']], keys: [
+			{ t: 0, ...N },
+			{ t: 0.3, e: 'out', yaw: -22, lean: -8, lift: 0.8, head: 10, ra: [165, 0, 22], la: [40, 0, -30], rl: [-6, 10, 4], ll: [10, 10, -4] },
+			{ t: 0.5, e: 'in', yaw: 8, lean: 28, lift: -3.8, head: -10, ra: [38, 0, -4], la: [-30, 0, -24], rl: [-30, 0, 4], ll: [42, 0, -4] },
+			{ t: 1, e: 'sine', yaw: 7, lean: 26, lift: -3.6, head: -8, ra: [42, 0, -4], la: [-26, 0, -22], rl: [-28, 0, 4], ll: [40, 0, -4] },
+		] },
+		// ascension of the bone sovereign: curled in on yourself, then rising into the crown, arms flung out, head back
+		bone_sovereign: { fx: [[0.35, 'bone_dust', 'hands'], [0.62, 'bone_crown', 'hands']], keys: [
+			{ t: 0, ...N },
+			{ t: 0.3, e: 'out', lean: 28, lift: -4.6, head: -32, ra: [66, 0, -58], la: [66, 0, 58], rl: [26, 0, 2], ll: [-8, 0, -2] },
+			{ t: 0.44, e: 'sine', lean: 30, lift: -5, head: -34, ra: [60, 0, -62], la: [60, 0, 62] },
+			{ t: 0.64, e: 'back', lean: -14, lift: 3, head: 30, ra: [112, 0, 82], la: [112, 0, -82], rl: [-10, 0, 7], ll: [-4, 0, -7] },
+			{ t: 1, e: 'sine', lean: -12, lift: 3.4, head: 26, ra: [108, 0, 78], la: [108, 0, -78], rl: [-8, 0, 6], ll: [-3, 0, -6] },
+		] },
+		// bone wings: crouch, then spring up with the arms thrown back like the wings themselves
+		bone_wings: { fx: [[0.42, 'bone_dust', 'right_leg']], keys: [
+			{ t: 0, ...N },
+			{ t: 0.26, e: 'out', lean: 20, lift: -4, head: -8, ra: [-36, 0, 14], la: [-36, 0, -14], rl: [30, 0, 3], ll: [30, 0, -3] },
+			{ t: 0.44, e: 'cubic', lean: -8, lift: 4, head: 22, ra: [-55, 0, 28], la: [-55, 0, -28], rl: [-14, 0, 2], ll: [-6, 0, -2] },
+			{ t: 1, e: 'sine', lean: -6, lift: 4, head: 18, ra: [-50, 0, 26], la: [-50, 0, -26], rl: [-12, 0, 2], ll: [-5, 0, -2] },
+		] },
+		// bone sentinel: the right hand raised high, then slammed down open-palmed: the column tears up out of the earth
+		bone_sentinel: { fx: [[0.48, 'bone_burst', 'right_arm']], keys: [
+			{ t: 0, ...N },
+			{ t: 0.3, e: 'out', lean: -8, lift: 1, head: 16, ra: [166, 0, 10], la: [-10, 0, -20], rl: [-4, 0, 4], ll: [6, 0, -4] },
+			{ t: 0.48, e: 'in', lean: 24, lift: -3.4, head: -12, ra: [48, 0, -6], la: [-24, 0, -22], rl: [-18, 0, 4], ll: [30, 0, -4] },
+			{ t: 1, e: 'sine', lean: 22, lift: -3.2, head: -10, ra: [50, 0, -6], la: [-22, 0, -20], rl: [-16, 0, 4], ll: [28, 0, -4] },
+		] },
+	},
+
 	nature: {
 		// staff shot: a quick jab of the staff toward the target
 		nature_m1: { fx: [[0.3, 'leaves', 'right_arm']], keys: [
@@ -381,6 +441,7 @@ const BONE = { body: 'body', ra: 'right_arm', la: 'left_arm', rl: 'right_leg', l
 
 const done = {};
 for (const [file, clips] of Object.entries(FILES)) {
+	if (typeof POSE_ONLY !== 'undefined' && !POSE_ONLY.includes(file)) continue;
 	const pal = { format_version: '1.8.0', animations: {} };
 	for (const [name, clip] of Object.entries(clips)) {
 		if (clip.raw) { pal.animations[name] = clip.raw; continue; }

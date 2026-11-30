@@ -86,7 +86,27 @@ public class MaxiParticle extends TextureSheetParticle {
 
 		@Override
 		public Particle createParticle(GlowOptions o, ClientLevel level, double x, double y, double z, double vx, double vy, double vz) {
+			if (o.kind() != ModParticles.FLASH && !budget(level)) return null;
 			return new MaxiParticle(level, x, y, z, vx, vy, vz, o, sprites);
 		}
+	}
+
+	/** New Maxi particles per client tick, scaled by the particle setting; past half of it they thin out. */
+	private static final int BUDGET = 90;
+	private static long budgetTick = Long.MIN_VALUE;
+	private static int spawned;
+
+	static boolean budget(ClientLevel level) {
+		long t = level.getGameTime();
+		if (t != budgetTick) { budgetTick = t; spawned = 0; }
+		int cap = switch (net.minecraft.client.Minecraft.getInstance().options.particles().get()) {
+			case ALL -> BUDGET;
+			case DECREASED -> BUDGET / 3;
+			case MINIMAL -> BUDGET / 10;
+		};
+		if (spawned >= cap) return false;
+		if (spawned > cap / 2 && level.random.nextInt(cap) < spawned) return false;
+		spawned++;
+		return true;
 	}
 }

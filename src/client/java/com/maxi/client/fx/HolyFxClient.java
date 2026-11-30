@@ -37,8 +37,18 @@ public final class HolyFxClient {
 
 	// ---------------------------------------------------------------- particles
 
+	/** Quasar emitters started per client tick; more in one tick only adds overdraw nobody can see. */
+	private static final int EMITS_PER_TICK = 10;
+	private static int emits;
+	/** Short light flashes alive at once: every Veil point light costs a full lighting pass over its radius. */
+	private static final int MAX_FLASHES = 10;
+
 	public static void emit(String id, Vec3 at) {
-		if (Minecraft.getInstance().level == null) return;
+		var mc = Minecraft.getInstance();
+		if (mc.level == null) return;
+		int cap = switch (mc.options.particles().get()) { case ALL -> EMITS_PER_TICK; case DECREASED -> EMITS_PER_TICK / 2; case MINIMAL -> 2; };
+		if (emits >= cap) return;
+		emits++;
 		ParticleSystemManager pm = VeilRenderSystem.renderer().getParticleManager();
 		ParticleEmitter e = pm.createEmitter(ResourceLocation.fromNamespaceAndPath("maxi", id));
 		if (e == null) return;
@@ -98,6 +108,7 @@ public final class HolyFxClient {
 	public static void flash(Vec3 at, float radius, float bright, int life) { flash(at, radius, bright, life, R, G, B); }
 
 	public static void flash(Vec3 at, float radius, float bright, int life, float r, float g, float b) {
+		if (FLASHES.size() >= MAX_FLASHES) { Flash old = FLASHES.remove(0); if (old.h().isValid()) old.h().free(); }
 		PointLightData d = new PointLightData().setPosition(at.x, at.y, at.z).setRadius(radius).setColor(r, g, b);
 		d.setBrightness(bright);
 		FLASHES.add(new Flash(VeilRenderSystem.renderer().getLightRenderer().addLight(d), bright, life, new int[]{0}));
@@ -120,6 +131,7 @@ public final class HolyFxClient {
 	/** Every client tick: fade the flashes, drop lights whose entity is gone. */
 	public static void tick() {
 		var level = Minecraft.getInstance().level;
+		emits = 0;
 		for (Iterator<Flash> it = FLASHES.iterator(); it.hasNext(); ) {
 			Flash f = it.next();
 			int a = ++f.age()[0];

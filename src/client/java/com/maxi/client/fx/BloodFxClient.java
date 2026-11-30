@@ -30,12 +30,12 @@ public final class BloodFxClient {
 				case com.maxi.paths.blood.NightEntity.BATS -> { if (e.tickCount < e.life() - 4) HIDDEN.add(e.ownerId()); }
 				case com.maxi.paths.blood.NightEntity.CLOUD -> {
 					float s = e.size() * Math.min(1f, e.tickCount / 20f);
-					for (int i = 0; i < 18; i++) {
+					for (int i = 0; i < 6; i++) {
 						double a = r.nextDouble() * Math.PI * 2, d = Math.sqrt(r.nextDouble()) * s;
 						mc.level.addParticle(new com.maxi.fx.GlowOptions(com.maxi.registry.ModParticles.BLOOD, r.nextBoolean() ? 0xC0101C : 0xE8283A, 0.2f, 12, 1.4f),
 								e.getX() + Math.cos(a) * d, e.getY() - 0.4 - r.nextDouble() * 1.5, e.getZ() + Math.sin(a) * d, 0, -0.75, 0);
 					}
-					if (e.tickCount % 2 == 0) {
+					if (e.tickCount % 5 == 0) {
 						double a = r.nextDouble() * Math.PI * 2, d = Math.sqrt(r.nextDouble()) * s;
 						var g = com.maxi.magic.Targeting.ground(mc.level, e.getX() + Math.cos(a) * d, e.getY() - 2, e.getZ() + Math.sin(a) * d);
 						if (g != null) HolyFxClient.emit("blood_drops", new Vec3(e.getX() + Math.cos(a) * d, g.getY() + 1.05, e.getZ() + Math.sin(a) * d));
