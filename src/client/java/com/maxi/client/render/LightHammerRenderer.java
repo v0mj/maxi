@@ -42,9 +42,18 @@ public class LightHammerRenderer extends GeoItemRenderer<LightHammerItem> {
 		};
 	}
 
+	/** The entity whose blade path is recorded this render (third person, during a blow), or -1. */
+	private int recordFor = -1;
+	private float frameTime;
+
 	@Override
 	public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack ps, MultiBufferSource buf, int light, int overlay) {
 		context = ctx;
+		float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+		frameTime = ScytheTrail.now(pt);
+		var holder = BloodScytheRenderer.holder;
+		boolean third = ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+		recordFor = third && holder != null && com.maxi.client.anim.WeaponSwing.recording(holder, pt) ? holder.getId() : -1;
 		bloomPass = false;
 		super.renderByItem(stack, ctx, ps, buf, light, overlay);
 		if (ctx != ItemDisplayContext.GUI) {
@@ -64,7 +73,7 @@ public class LightHammerRenderer extends GeoItemRenderer<LightHammerItem> {
 		return bloomPass ? Color.ofARGB(255, 170, 125, 45) : Color.ofARGB(220, 230, 180, 80);
 	}
 
-	/** In Avatar form the hammer in your hands grows once more. */
+	/** In Avatar form the blade in your hands grows once more. */
 	static boolean avatar() {
 		var mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null) return false;
@@ -80,5 +89,8 @@ public class LightHammerRenderer extends GeoItemRenderer<LightHammerItem> {
 		if (context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
 			if (avatar()) { ps.translate(0.5, 0, 0.5); ps.scale(1.4f, 1.4f, 1.4f); ps.translate(-0.5, 0, -0.5); }
 		}
+		// the gold ribbon behind the blade, sampled once per frame (first pass)
+		if (!isReRender && !bloomPass && recordFor >= 0)
+			ScytheTrail.sampleWorld(recordFor, ps.last().pose(), frameTime, ScytheTrail.BLADE_TIP, ScytheTrail.BLADE_NECK, true);
 	}
 }

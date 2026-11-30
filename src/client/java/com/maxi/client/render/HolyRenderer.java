@@ -105,7 +105,7 @@ public class HolyRenderer extends GeoEntityRenderer<HolyEntity> {
 				// spinning end over end around its middle
 				ps.translate(0, 0.4, 0);
 				ps.mulPose(Axis.XP.rotationDegrees(t * 48));
-				ps.translate(0, -1.0, 0);
+				ps.translate(0, -0.65, 0); // spins about the middle of the light blade
 			}
 			case HolyEntity.JUDGEMENT -> {
 				boolean struck = e.tickCount >= e.life() - 20;

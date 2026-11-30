@@ -1,19 +1,17 @@
-// Light hammer blows and the drag pose for PAL, built in Blockbench (run inside the open rig
-// blockbench/light_hammer_swing.bbmodel through the Blockbench MCP eval_code, like gen_scythe_anim.js).
-// Writes hammer_0..2 (blows) and hammer_drag (loop: the hammer dragged behind you while it is out) into the
-// Blockbench project and into assets/maxi/player_animations/hammer.json.
-//
-// The hammer is posed in the body frame by its shaft direction (azimuth phi, CCW from above, 0 = forward;
-// elevation theta) and the roll psi of the striking face about the shaft (0 = the face leads a CCW sweep,
-// -90 = it leads a downward chop). Hands are solved onto the shaft every frame (rigid 10.25 px arms); lh blends
-// the left hand between the shaft (1) and a free pose (0). Rig axes and PAL conversion: see gen_scythe_anim.js.
+// Light blade (katana of light) blows for PAL, built in Blockbench: run inside the open rig
+// blockbench/light_blade_swing.bbmodel through the Blockbench MCP eval_code (like gen_scythe_anim.js).
+// Writes blade_0..2 into the Blockbench project and into assets/maxi/player_animations/blade.json.
+// The blade is posed in the body frame by its axis (azimuth phi, CCW from above, 0 = forward; elevation theta) and
+// the roll psi of its edge about the axis (0 = the edge leads a CCW sweep, 180 = a clockwise one, -90 = a downward cut),
+// or a 'face' hint = the direction the edge should point. One-handed (lh 0) unless lh says otherwise.
+// Body yaw may run past +-180 (the whirlwind); the export wraps it without a visible jump.
 
-const OUT = 'C:\\Users\\v0mj\\Pictures\\Magic mod\\src\\main\\resources\\assets\\maxi\\player_animations\\hammer.json';
+const OUT = 'C:\\Users\\v0mj\\Pictures\\Magic mod\\src\\main\\resources\\assets\\maxi\\player_animations\\blade.json';
 const FPS = 40, D = Math.PI / 180;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SH_R = V(5, 22, 0), SH_L = V(-5, 22, 0);
 const HAND_R = V(1, -10, -2), HAND_L = V(-1, -10, -2);
-const REACH = HAND_R.length(), GAP = 7;
+const REACH = HAND_R.length(), GAP = 4;
 
 const EASE = {
 	lin: u => u,
@@ -23,45 +21,35 @@ const EASE = {
 	cubic: u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2,
 };
 
-// t: seconds; e: easing INTO this key; yaw/lean/roll: body (deg); lift: body y (px); phi/theta/psi (or face hint):
-// hammer; grip: preferred right hand point (px, body frame); legL/legR: leg swing; head: head yaw; lh/lfree: left hand
-// G = how the hammer rests between blows: dragged behind on the right, the hand at the hip (same as hammer_drag),
-// so every blow heaves it up off the ground and every blow ends by pulling it back behind you
-const G = { yaw: 0, lean: 0, roll: 0, lift: 0, phi: -160, theta: -14, face: [1, 0, 0], grip: [10, 13, 2], legL: 0, legR: 0, head: 0, lh: 0, lfree: [8, 0, -10] };
+// t: seconds; e: easing INTO this key; yaw/lean/roll: body (deg); lift: body y (px); phi/theta/psi (or face hint): blade;
+// grip: preferred right hand point (px, body frame); legL/legR: leg swing; legYaw: how much the legs turn back against
+// the body yaw (0.75 = feet stay planted, 0 = they spin with it); head: head yaw; lh/lfree: left hand
+// G = ready: the blade held low at the right side, tip forward and down, edge down
+const G = { yaw: 0, lean: 0, roll: 0, lift: 0, phi: -18, theta: -32, face: [0, -1, 0], grip: [8, 14, -4], legL: 4, legR: -4, legYaw: 0.75, head: 0, lh: 0, lfree: [12, 0, -14] };
 const CLIPS = {
-	// 0: overhead smash. Heaved up over the right shoulder one-handed, brought down two-handed onto the ground ahead
-	hammer_0: { len: 0.8, keys: [
-		{ t: 0, ...G, phi: 20, theta: 194 },
-		{ t: 0.2, e: 'sine', yaw: 16, lean: -9, roll: 4, lift: 1, phi: -18, theta: 118, psi: -90, grip: [7, 26, -3], legL: 10, legR: -6, head: -10, lh: 0 },
-		{ t: 0.3, e: 'in', yaw: 0, lean: 20, roll: 0, lift: -3, phi: 0, theta: -21, psi: -90, grip: [1, 13, -8], legL: 24, legR: -14, head: 0, lh: 1 },
-		{ t: 0.35, e: 'out', lean: 17, lift: -2.6, theta: -13 },
-		{ t: 0.48, e: 'sine', lean: 19, lift: -2.8, theta: -19 },
-		{ t: 0.8, e: 'sine', ...G },
-	] },
-	// 1: the giant sweep, right to left at waist height, the whole body turning behind it
-	hammer_1: { len: 0.8, keys: [
+	// 0: the diagonal cut, from high over the right shoulder down through the front to low left
+	blade_0: { len: 0.4, keys: [
 		{ t: 0, ...G },
-		{ t: 0.2, e: 'sine', yaw: -62, lean: -5, roll: 3, lift: 0.8, phi: -72, theta: 12, psi: 0, grip: [5, 16, -3], legL: 4, legR: -8, head: 38, lh: 1 },
-		{ t: 0.42, e: 'cubic', yaw: 56, lean: 9, roll: -4, lift: -2.4, phi: 62, theta: -6, psi: -6, grip: [-2, 14, -7], legL: 16, legR: -12, head: -34 },
-		{ t: 0.52, e: 'out', yaw: 64, lean: 10, roll: -5, lift: -2.8, phi: 72, theta: -9, psi: -10, grip: [-3, 14, -7], legL: 17, legR: -13, head: -36 },
-		{ t: 0.8, e: 'sine', ...G, phi: 200 },
+		{ t: 0.08, e: 'out', yaw: -32, lean: -4, roll: 3, lift: 0.5, phi: -150, theta: 48, face: [-0.4, -0.2, -1], grip: [9, 26, -2], legL: 2, legR: -6, head: 22, lfree: [40, 0, -30] },
+		{ t: 0.17, e: 'cubic', yaw: 36, lean: 14, roll: -4, lift: -2, phi: 52, theta: -36, face: [-1, -0.6, 0.4], grip: [-3, 12, -8], legL: 16, legR: -10, head: -20, lfree: [-25, 0, -30] },
+		{ t: 0.24, e: 'out', yaw: 42, lean: 15, lift: -2.2, phi: 62, theta: -40, legL: 17, legR: -11, head: -22 },
+		{ t: 0.4, e: 'sine', ...G },
 	] },
-	// 2: windmill slam. Swung up from behind in a full arc over the head, a hop, and down with everything
-	hammer_2: { len: 1.1, keys: [
-		{ t: 0, ...G, phi: 20, theta: 194 },
-		{ t: 0.12, e: 'sine', yaw: -10, lean: 8, lift: -2.5, phi: -12, theta: 172, psi: -90, grip: [7, 13, 2], legL: 8, legR: -8, head: 8, lh: 0 },
-		{ t: 0.32, e: 'sine', yaw: 10, lean: -10, roll: 3, lift: 5, phi: -10, theta: 96, psi: -90, grip: [6, 27, -4], legL: 14, legR: 2, head: -6, lh: 0.2 },
-		{ t: 0.5, e: 'in', yaw: 0, lean: 22, roll: 0, lift: -3.6, phi: 0, theta: -22, psi: -90, grip: [1, 13, -8], legL: 26, legR: -16, head: 0, lh: 1 },
-		{ t: 0.56, e: 'out', lean: 19, lift: -3, theta: -13 },
-		{ t: 0.72, e: 'sine', lean: 21, lift: -3.3, theta: -20 },
-		{ t: 1.1, e: 'sine', ...G },
+	// 1: the backhand, flat across the chest from left to right
+	blade_1: { len: 0.4, keys: [
+		{ t: 0, ...G },
+		{ t: 0.08, e: 'out', yaw: 42, lean: -2, roll: -3, lift: 0.4, phi: 112, theta: 8, psi: 180, grip: [-2, 18, -6], legL: -4, legR: 6, head: -26, lfree: [-20, 0, -20] },
+		{ t: 0.18, e: 'cubic', yaw: -40, lean: 10, roll: 3, lift: -1.5, phi: -82, theta: 2, psi: 186, grip: [9, 16, -3], legL: -10, legR: 14, head: 26, lfree: [40, 0, -40] },
+		{ t: 0.25, e: 'out', yaw: -47, lean: 11, lift: -1.7, phi: -96, legL: -11, legR: 15, head: 28 },
+		{ t: 0.4, e: 'sine', ...G },
 	] },
-	// dragged behind you while it is out: only the right arm and the hammer (legs, head and left arm stay vanilla)
-	hammer_drag: { len: 1.0, loop: true, bones: ['right_arm', 'right_item'], keys: [
-		// the hand hangs out at the right hip (never behind the back), the hammer trails back and to the right on its side
-		{ t: 0, ...G, phi: -160, theta: -14, face: [1, 0, 0], grip: [10, 13, 2] },
-		{ t: 0.5, e: 'sine', theta: -12.8, grip: [10, 13.5, 2] },
-		{ t: 1.0, e: 'sine', theta: -14, grip: [10, 13, 2] },
+	// 2: the whirlwind: a full turn on the spot, the blade held out flat, cutting all round you
+	blade_2: { len: 0.6, keys: [
+		{ t: 0, ...G },
+		{ t: 0.1, e: 'out', yaw: 40, lean: 6, lift: -2, phi: 100, theta: -4, psi: 180, grip: [-1, 15, -7], legL: 10, legR: -10, legYaw: 0.75, head: -20, lfree: [-10, 0, -30] },
+		{ t: 0.42, e: 'cubic', yaw: -330, lean: 10, lift: -2.5, phi: -70, theta: -6, psi: 180, grip: [10, 15, -3], legL: 14, legR: -12, legYaw: 0, head: 0, lfree: [40, 0, -60] },
+		{ t: 0.48, e: 'out', yaw: -345, lean: 9, lift: -2.2, phi: -82, legYaw: 0 },
+		{ t: 0.6, e: 'sine', ...G, yaw: -360, legYaw: 0 },
 	] },
 };
 
@@ -117,7 +105,7 @@ function solve(p) {
 	const mR = new THREE.Matrix4().makeRotationFromQuaternion(qR);
 	const item = mR.clone().transpose().multiply(ham);
 	const eul = m => { const e = new THREE.Euler().setFromRotationMatrix(m, 'ZYX'); return [e.x / D, e.y / D, e.z / D]; };
-	const leg = v => [v + p.lean * 0.9, -p.yaw * 0.75, 0];
+	const leg = v => [v + p.lean * 0.9, -p.yaw * p.legYaw, 0];
 	return {
 		body: [-p.lean, p.yaw, p.roll], body_pos: [0, p.lift, 0],
 		right_arm: eul(mR), left_arm: eul(new THREE.Matrix4().makeRotationFromQuaternion(qL)),
@@ -150,6 +138,7 @@ for (const [name, clip] of Object.entries(CLIPS)) {
 	for (const bn of use) bones[bn] = { rotation: {} };
 	if (use.includes('body')) bones.body.position = {};
 	const frames = Math.round(clip.len * FPS);
+	let lastYaw = null;
 	for (let f = 0; f <= frames; f++) {
 		// keys always carry a decimal point: an integer-like key ("1") would be listed first by JS and break PAL's order
 		const t = f / FPS, key = Number.isInteger(t) ? t.toFixed(1) : String(+t.toFixed(4));
@@ -161,6 +150,16 @@ for (const [name, clip] of Object.entries(CLIPS)) {
 			if (bn === 'right_item') pv = r3(toPalItem(s.itemMatrix));
 			else if (bn === 'head') pv = ['pal.disabled', r3([-v[1]])[0], 'pal.disabled'];
 			else pv = palLimb(v);
+			if (bn === 'body') {
+				// keep the yaw in -180..180: where it wraps, a key a hair earlier carries on unwrapped, so nothing jumps
+				let y = ((pv[1] + 180) % 360 + 360) % 360 - 180;
+				if (lastYaw !== null && Math.abs(y - lastYaw) > 180) {
+					const before = String(+(t - 0.0005).toFixed(4));
+					bones.body.rotation[before] = { vector: r3([pv[0], y + (y < lastYaw ? 360 : -360), pv[2]]), easing: 'linear' };
+				}
+				pv = r3([pv[0], y, pv[2]]);
+				lastYaw = y;
+			}
 			bones[bn].rotation[key] = { vector: pv, easing: 'linear' };
 		}
 		if (use.includes('body')) {

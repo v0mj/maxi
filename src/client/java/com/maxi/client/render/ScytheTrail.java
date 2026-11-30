@@ -42,9 +42,17 @@ public final class ScytheTrail {
 		return l == null ? 0 : (l.getGameTime() % 100000L) + pt;
 	}
 
+	/** The light blade's tip and the middle of its edge, in its model space (tools/gen_blade_anim.js, blockbench/light_blade.bbmodel). */
+	public static final Vector3f BLADE_TIP = new Vector3f(0, 29f / 16f, 0), BLADE_NECK = new Vector3f(0, 14f / 16f, 0);
+	/** Entities whose ribbon is gold (the light blade) instead of blood red. */
+	private static final java.util.Set<Integer> GOLD = new java.util.HashSet<>();
+
 	/** Third person: pose is the entity render pose (camera-relative, world axes) at the scythe model's origin. */
-	public static void sampleWorld(int entityId, Matrix4f pose, float time) {
-		Vector3f t = pose.transformPosition(TIP, new Vector3f()), n = pose.transformPosition(NECK, new Vector3f());
+	public static void sampleWorld(int entityId, Matrix4f pose, float time) { sampleWorld(entityId, pose, time, TIP, NECK, false); }
+
+	public static void sampleWorld(int entityId, Matrix4f pose, float time, Vector3f tip, Vector3f neck, boolean gold) {
+		if (gold) GOLD.add(entityId); else GOLD.remove(entityId);
+		Vector3f t = pose.transformPosition(tip, new Vector3f()), n = pose.transformPosition(neck, new Vector3f());
 		Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
 		add(WORLD.computeIfAbsent(entityId, k -> new ArrayDeque<>()),
 				new Sample(time, cam.x + t.x, cam.y + t.y, cam.z + t.z, cam.x + n.x, cam.y + n.y, cam.z + n.z));
@@ -80,11 +88,11 @@ public final class ScytheTrail {
 		Vec3 cam = ctx.camera().getPosition();
 		// your own ribbon in first person runs right past the eye: dimmer, so it reads as a streak and not a sheet
 		int self = mc.player != null && mc.options.getCameraType().isFirstPerson() ? mc.player.getId() : Integer.MIN_VALUE;
-		for (var en : WORLD.entrySet()) draw(en.getValue(), now, ps.last().pose(), buf, cam.x, cam.y, cam.z, en.getKey() == self ? 0.4f : 1f);
+		for (var en : WORLD.entrySet()) draw(en.getValue(), now, ps.last().pose(), buf, cam.x, cam.y, cam.z, en.getKey() == self ? 0.4f : 1f, GOLD.contains(en.getKey()));
 	}
 
 
-	private static void draw(ArrayDeque<Sample> q, float now, Matrix4f m, MultiBufferSource buf, double ox, double oy, double oz, float strength) {
+	private static void draw(ArrayDeque<Sample> q, float now, Matrix4f m, MultiBufferSource buf, double ox, double oy, double oz, float strength, boolean gold) {
 		if (q.size() < 2) return;
 		Sample[] arr = q.toArray(new Sample[0]);
 		float lo = Math.max(now - WINDOW, arr[0].time()), hi = Math.min(now, arr[arr.length - 1].time());
@@ -128,9 +136,9 @@ public final class ScytheTrail {
 		}
 
 		VertexConsumer glow = buf.getBuffer(HolyRenderTypes.glow(HolyRenderTypes.WHITE));
-		for (int i = 0; i < n - 1; i++) quad(glow, m, pt, pn, bright, i, 1f);
+		for (int i = 0; i < n - 1; i++) quad(glow, m, pt, pn, bright, i, 1f, gold);
 		VertexConsumer bloom = buf.getBuffer(HolyRenderTypes.bloom(HolyRenderTypes.WHITE));
-		for (int i = 0; i < n - 1; i++) quad(bloom, m, pt, pn, bright, i, 0.4f);
+		for (int i = 0; i < n - 1; i++) quad(bloom, m, pt, pn, bright, i, 0.4f, gold);
 	}
 
 	/** Sample positions at time t (linear between the two recorded frames around it), relative to (ox, oy, oz). */
@@ -157,12 +165,15 @@ public final class ScytheTrail {
 	}
 
 	/** One ribbon quad from point i to i+1: bright blood red along the tip, deep and dim toward the inside (additive: brightness is the fade). */
-	private static void quad(VertexConsumer vc, Matrix4f m, float[][] pt, float[][] pn, float[] bright, int i, float k) {
+	private static void quad(VertexConsumer vc, Matrix4f m, float[][] pt, float[][] pn, float[] bright, int i, float k, boolean gold) {
 		float b0 = bright[i] * k, b1 = bright[i + 1] * k;
-		vertex(vc, m, pn[i], 0.30f * 0.3f * b0, 0f, 0.02f * 0.3f * b0);
-		vertex(vc, m, pt[i], 0.90f * b0, 0.10f * b0, 0.14f * b0);
-		vertex(vc, m, pt[i + 1], 0.90f * b1, 0.10f * b1, 0.14f * b1);
-		vertex(vc, m, pn[i + 1], 0.30f * 0.3f * b1, 0f, 0.02f * 0.3f * b1);
+		// tip colour and inner colour: blood red for the scythe, white-gold for the light blade
+		float r = gold ? 1f : 0.90f, g = gold ? 0.85f : 0.10f, b = gold ? 0.45f : 0.14f;
+		float ir = gold ? 0.30f : 0.09f, ig = gold ? 0.20f : 0f, ib = gold ? 0.04f : 0.006f;
+		vertex(vc, m, pn[i], ir * b0, ig * b0, ib * b0);
+		vertex(vc, m, pt[i], r * b0, g * b0, b * b0);
+		vertex(vc, m, pt[i + 1], r * b1, g * b1, b * b1);
+		vertex(vc, m, pn[i + 1], ir * b1, ig * b1, ib * b1);
 	}
 
 	private static void vertex(VertexConsumer vc, Matrix4f m, float[] p, float r, float g, float b) {

@@ -22,42 +22,35 @@ const EASE = {
 // neutral pose: every field a key may give
 const N = { lean: 0, yaw: 0, roll: 0, lift: 0, head: 0, ra: [0, 0, 6], la: [0, 0, -6], rl: [0, 0, 0], ll: [0, 0, 0] };
 // the hammer held ready (only for hammer clips)
-// the hammer at rest = dragged behind you on the right (see gen_hammer_anim.js)
-const HG = { phi: -160, theta: -14, face: [1, 0, 0], grip: [10, 13, 2], lh: 0, lfree: [8, 0, -10] };
+// the light blade held ready: low at the right side, tip forward and down (see gen_blade_anim.js)
+const HG = { phi: -18, theta: -32, face: [0, -1, 0], grip: [8, 14, -4], lh: 0, lfree: [12, 0, -14] };
 
 const FILES = {
 	light: {
-		// hammer leap: sink, swing the hammer up from behind and launch, hammer raised overhead in the air (the slam is light_leap_land)
-		light_leap: { hammer: true, fx: [[0.4, 'flare', 'right_arm']], keys: [
-			{ t: 0, ...N, ...HG, phi: 200 },
-			{ t: 0.25, e: 'out', lean: 18, lift: -3.5, head: -5, rl: [-14, 0, 4], ll: [30, 0, -4], phi: 178, theta: -28, face: [0, -1, 0], grip: [7, 13, 4], lh: 0 },
-			{ t: 0.5, e: 'cubic', lean: -10, lift: 4, head: 22, rl: [-18, 0, 4], ll: [-6, 0, -4], phi: 0, theta: 100, psi: -90, grip: [3, 30, -5], lh: 1 },
-			{ t: 0.62, e: 'out', lean: -12, lift: 4.5, head: 25, theta: 112, grip: [3, 31, -4] },
-			{ t: 1, e: 'sine', lean: -9, lift: 4, head: 20, theta: 108, grip: [3, 30.5, -4] },
-		] },
-		// in the air after the take-off, until the landing: the hammer held high, ready to come down
-		light_leap_air: { hammer: true, keys: [
-			{ t: 0, ...N, lean: -9, lift: 4, head: 20, rl: [-18, 0, 4], ll: [-6, 0, -4], phi: 0, theta: 108, psi: -90, grip: [3, 30.5, -4], lh: 1, lfree: HG.lfree },
-			{ t: 0.5, e: 'sine', lean: -11, lift: 4.3, head: 22, rl: [-20, 0, 4], ll: [-10, 0, -4], theta: 112, grip: [3, 31, -4] },
-			{ t: 1, e: 'sine', lean: -9, lift: 4, head: 20, rl: [-18, 0, 4], ll: [-6, 0, -4], theta: 108, grip: [3, 30.5, -4] },
-		] },
-		// landing: the hammer comes down from overhead into the ground ahead, knees deep
-		light_leap_land: { hammer: true, fx: [[0.25, 'flare', 'hands']], keys: [
-			{ t: 0, ...N, lean: -9, lift: 3, head: 18, rl: [-10, 0, 3], ll: [6, 0, -3], phi: 0, theta: 108, psi: -90, grip: [3, 30, -4], lh: 1, lfree: HG.lfree },
-			{ t: 0.22, e: 'in', lean: 26, lift: -5, head: -8, rl: [-24, 0, 6], ll: [34, 0, -6], theta: -24, grip: [1, 13, -8] },
-			{ t: 0.3, e: 'out', lean: 22, lift: -4.4, head: -4, theta: -15 },
-			{ t: 0.5, e: 'sine', lean: 24, lift: -4.6, head: -6, theta: -21 },
-			{ t: 1, e: 'sine', lean: 22, lift: -4.2, head: -4, theta: -19 },
-		] },
-		// consecrate: the hammer raised high with both hands, brought down on its head before you, one knee on the ground
-		light_consecrate: { hammer: true, fx: [[0.6, 'motes', 'hands']], keys: [
+		// flash step: you are already through them: a low lunge, the blade swept out behind after the cut
+		light_leap: { hammer: true, fx: [[0.15, 'flare', 'right_arm']], keys: [
 			{ t: 0, ...N, ...HG },
-			{ t: 0.3, e: 'sine', lean: -8, lift: 1.5, head: 28, rl: [-4, 0, 3], ll: [8, 0, -3], phi: 0, theta: 92, face: [1, 0, 0], grip: [1, 29, -7] },
-			{ t: 0.5, e: 'in', lean: 16, lift: -6.5, head: -18, rl: [-72, 0, 4], ll: [78, 0, -3], phi: 0, theta: -30, psi: -90, grip: [1, 11, -9] },
-			{ t: 0.58, e: 'out', lean: 13, lift: -6, head: -14, theta: -24 },
-			{ t: 1, e: 'sine', lean: 15, lift: -6.3, head: -20, theta: -27 },
+			{ t: 0.14, e: 'out', yaw: -12, lean: 22, lift: -3.5, head: -4, rl: [-34, 0, 4], ll: [42, 0, -4], phi: -150, theta: -12, face: [0, 0, 1], grip: [9, 13, 3], lfree: [72, 0, -12] },
+			{ t: 0.5, e: 'sine', yaw: -10, lean: 20, lift: -3.2, head: -3, rl: [-32, 0, 4], ll: [40, 0, -4], theta: -10, grip: [9, 13.4, 3] },
+			{ t: 1, e: 'sine', yaw: -10, lean: 19, lift: -3, head: -2, rl: [-30, 0, 4], ll: [38, 0, -4], theta: -11, grip: [9, 13.2, 3] },
 		] },
-		// hammer throw: coil to the right with the arm far back, unwind and hurl it overhand, step through
+		// landing from the sky (angelfall): the blade driven point first into the ground, on one knee
+		light_leap_land: { hammer: true, fx: [[0.25, 'flare', 'hands']], keys: [
+			{ t: 0, ...N, lean: -6, lift: 2, head: 14, phi: 0, theta: 80, face: [0, 0, -1], grip: [3, 30, -4], lh: 1, lfree: HG.lfree },
+			{ t: 0.22, e: 'in', lean: 18, lift: -6.2, head: -16, rl: [-70, 0, 4], ll: [76, 0, -3], phi: 0, theta: -80, face: [0, 0, -1], grip: [2, 15, -8] },
+			{ t: 0.3, e: 'out', lean: 16, lift: -5.8, head: -12 },
+			{ t: 1, e: 'sine', lean: 17, lift: -6, head: -14 },
+		] },
+		// circle of light: the blade drawn right round you, then planted point down before you, on one knee
+		light_consecrate: { hammer: true, fx: [[0.45, 'motes', 'hands']], keys: [
+			{ t: 0, ...N, ...HG },
+			{ t: 0.18, e: 'out', yaw: -35, lean: 6, lift: -1.5, head: 10, phi: -95, theta: 2, psi: 180, grip: [10, 16, -2], rl: [-8, 25, 3], ll: [16, 25, -3] },
+			{ t: 0.38, e: 'cubic', yaw: 45, lean: 10, lift: -2, head: -10, phi: 100, theta: -2, psi: 180, grip: [-1, 15, -7], rl: [-8, -30, 3], ll: [16, -30, -3] },
+			{ t: 0.56, e: 'in', yaw: 0, lean: 16, lift: -6.2, head: -18, rl: [-70, 0, 4], ll: [76, 0, -3], phi: 0, theta: -82, face: [0, 0, -1], grip: [2, 15, -8], lh: 1 },
+			{ t: 0.64, e: 'out', lean: 14, lift: -5.8, head: -14 },
+			{ t: 1, e: 'sine', lean: 15, lift: -6, head: -18 },
+		] },
+		// blade throw: coil to the right with the arm far back, unwind and hurl it overhand, step through
 		light_throw: { fx: [[0.55, 'sparks', 'right_arm']], keys: [
 			{ t: 0, ...N },
 			{ t: 0.32, e: 'out', yaw: -40, lean: -6, roll: -4, head: 6, ra: [-60, 0, 35], la: [80, 10, -10], rl: [-8, 25, 3], ll: [20, 25, -3] },

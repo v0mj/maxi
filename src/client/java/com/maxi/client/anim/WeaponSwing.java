@@ -33,10 +33,10 @@ import java.util.Set;
 
 /**
  * The path weapons' blows, as Blockbench clips on their own Player Animation Library layer:
- * the blood scythe (scythe_0..2, tools/gen_scythe_anim.js) and the light hammer (hammer_0..2, tools/gen_hammer_anim.js).
+ * the blood scythe (scythe_0..2, tools/gen_scythe_anim.js) and the light blade (blade_0..2, tools/gen_blade_anim.js).
  * Both hands stay on the shaft and the right_item bone turns the weapon in the hand. In first person the same body
  * model is shown (FirstPersonMode.THIRD_PERSON_MODEL). A hit reported by the server freezes the clip for two ticks
- * (hitstop). While the light hammer is out between blows it is dragged behind you (hammer_drag, looping), scraping sparks.
+ * (hitstop). Both leave a ribbon of light behind the blade (ScytheTrail): red for the scythe, gold for the light blade.
  */
 public final class WeaponSwing {
 	private WeaponSwing() {}
@@ -46,7 +46,7 @@ public final class WeaponSwing {
 	/** One weapon: pose prefix from the server, still prefix (dev checks), clip prefix; per blow in clip ticks: length, impact, trail window. */
 	enum Kind {
 		SCYTHE("blood_m1_", "sx_", "scythe_", new float[]{14, 14, 18}, new float[]{4.9f, 4.9f, 6f}, new float[]{2.6f, 2.6f, 4.6f}, new float[]{8.8f, 8.8f, 9.2f}),
-		HAMMER("light_m1_", "hx_", "hammer_", new float[]{16, 16, 22}, new float[]{6f, 6.2f, 10f}, new float[]{0, 0, 0}, new float[]{0, 0, 0});
+		BLADE("light_m1_", "bx_", "blade_", new float[]{8, 8, 12}, new float[]{3.2f, 3.4f, 6f}, new float[]{1.4f, 1.4f, 1.8f}, new float[]{5.6f, 5.6f, 10.4f});
 
 		final String pose, still, clip;
 		final float[] length, impact, trailFrom, trailTo;
@@ -62,8 +62,6 @@ public final class WeaponSwing {
 	}
 
 	static final float HITSTOP_TICKS = 2f, FADE_IN = 2, FADE_OUT = 4;
-	/** Where the dragged hammer's head scrapes the ground, from the body (blocks): right, back. */
-	static final double DRAG_RIGHT = 0.3, DRAG_BACK = 1.9;
 
 	static final class Swing {
 		Kind kind;
@@ -74,8 +72,6 @@ public final class WeaponSwing {
 	}
 
 	private static final Map<Integer, Swing> SWINGS = new HashMap<>();
-	/** Players dragging the light hammer behind them right now. */
-	private static final Set<Integer> DRAGGING = new HashSet<>();
 
 	/** Poses this class plays instead of a casting animation: the weapon blows, and <still>_<step>_<percent> stills for checks. */
 	public static boolean handles(String anim) { return Kind.of(anim) != null; }
@@ -85,8 +81,7 @@ public final class WeaponSwing {
 	public static void init() {
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, 2000, player -> {
 			PlayerAnimationController c = new PlayerAnimationController(player, (ctl, state, set) -> PlayState.STOP);
-			// the id is read each time: the local player gets its real id only after this layer is made. Only blows show the
-			// body in first person; while the hammer is dragged you keep your own hand (holding it) in view
+			// the id is read each time: the local player gets its real id only after this layer is made
 			c.setFirstPersonModeHandler(ctl -> SWINGS.containsKey(player.getId()) ? FirstPersonMode.THIRD_PERSON_MODEL : FirstPersonMode.NONE);
 			// first person: only the weapon is shown during a blow, never the arms
 			c.setFirstPersonConfiguration(new FirstPersonConfiguration(false, false, true, false));
@@ -127,7 +122,6 @@ public final class WeaponSwing {
 		c.addModifierLast(sw.mod);
 		c.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn((int) FADE_IN, EasingType.EASE_OUT_SINE), clip);
 		SWINGS.put(e.getId(), sw);
-		DRAGGING.remove(e.getId());
 	}
 
 	/** The server says this player's blow connected: freeze for two ticks, with a small kick of the camera for the attacker. */
@@ -140,8 +134,8 @@ public final class WeaponSwing {
 		sw.hitAt = e.tickCount;
 		sw.mod.speed = 0;
 		if (e == mc.player && ClientMagic.shakeTicks <= 0) {
-			ClientMagic.shake = sw.kind == Kind.HAMMER ? 0.8f : 0.45f;
-			ClientMagic.shakeTicks = ClientMagic.shakeMax = sw.kind == Kind.HAMMER ? 5 : 3;
+			ClientMagic.shake = 0.45f;
+			ClientMagic.shakeTicks = ClientMagic.shakeMax = 3;
 		}
 	}
 
@@ -153,18 +147,18 @@ public final class WeaponSwing {
 		return t * sw.speed;
 	}
 
-	/** Whether the scythe's path should be recorded for the ribbon trail right now. */
+	/** Whether the weapon's path should be recorded for the ribbon trail right now. */
 	public static boolean recording(Entity holder, float pt) {
 		Swing sw = SWINGS.get(holder.getId());
-		if (sw == null || sw.stillAt >= 0 || sw.kind != Kind.SCYTHE) return false;
+		if (sw == null || sw.stillAt >= 0) return false;
 		float t = clipTime(sw, holder.tickCount + pt);
 		return t >= sw.kind.trailFrom[sw.step] && t <= sw.kind.trailTo[sw.step];
 	}
 
-	/** Every client tick: hitstops end, blows throw their effects and fade out, the hammer is dragged while it is out. */
+	/** Every client tick: hitstops end, blows throw their effects and fade out. */
 	public static void tick() {
 		var mc = Minecraft.getInstance();
-		if (mc.level == null) { SWINGS.clear(); DRAGGING.clear(); return; }
+		if (mc.level == null) { SWINGS.clear(); return; }
 		SWINGS.entrySet().removeIf(en -> {
 			Entity e = mc.level.getEntity(en.getKey());
 			Swing sw = en.getValue();
@@ -189,43 +183,10 @@ public final class WeaponSwing {
 			}
 			if (!sw.out && t >= sw.kind.length[sw.step] - FADE_OUT * sw.speed) {
 				sw.out = true;
-				if (sw.kind == Kind.HAMMER && WeaponShow.showing(p, ModItems.LIGHT_HAMMER) && !PlayerCasting.posing(p.getId())) drag(p);
-				else fadeOut(p);
+				fadeOut(p);
 			}
 			return t >= sw.kind.length[sw.step];
 		});
-		for (AbstractClientPlayer p : mc.level.players()) {
-			int id = p.getId();
-			// a skill pose that wields the hammer (leap, consecration) shows it its own way: no dragging meanwhile
-			boolean out = WeaponShow.showing(p, ModItems.LIGHT_HAMMER) && !PlayerCasting.posing(id);
-			if (SWINGS.containsKey(id)) continue;
-			if (out && !DRAGGING.contains(id)) drag(p);
-			else if (!out && DRAGGING.remove(id)) fadeOut(p);
-			if (out) scrape(p);
-		}
-		DRAGGING.removeIf(id -> mc.level.getEntity(id) == null);
-	}
-
-	/** Lets the light hammer hang from the right hand, its head dragged along the ground behind. */
-	private static void drag(AbstractClientPlayer p) {
-		PlayerAnimationController c = controller(p);
-		Animation clip = get("hammer_drag");
-		if (c == null || clip == null) return;
-		c.removeModifierIf(m -> m instanceof SpeedModifier);
-		c.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(5, EasingType.EASE_IN_OUT_SINE), clip);
-		DRAGGING.add(p.getId());
-	}
-
-	/** Sparks and a grinding scrape where the dragged hammer's head meets the ground, while you move. */
-	private static void scrape(AbstractClientPlayer p) {
-		double moved = Math.hypot(p.getX() - p.xo, p.getZ() - p.zo);
-		if (moved < 0.03 || !p.onGround()) return;
-		float yaw = p.yBodyRot * Mth.DEG_TO_RAD;
-		Vec3 back = new Vec3(Mth.sin(yaw), 0, -Mth.cos(yaw)), right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
-		Vec3 at = p.position().add(back.scale(DRAG_BACK)).add(right.scale(DRAG_RIGHT)).add(0, 0.05, 0);
-		if (p.tickCount % 3 == 0) HolyFxClient.keyframe(p.level(), "sparks", at);
-		if (p.tickCount % 7 == 0)
-			p.level().playLocalSound(at.x, at.y, at.z, SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 0.18f, 1.6f + p.getRandom().nextFloat() * 0.3f, false);
 	}
 
 	/** PAL cannot fade into nothing, so fade into the empty clip "rest" (every axis vanilla). */

@@ -289,16 +289,16 @@ SKILL.update({
     'nature_p_power': ('Wildheit', 'Wildness', 'Lebensmagie verursacht 25 % mehr Schaden.', 'Life magic deals 25% more damage.'),
 })
 SKILL.update({
-    'light_leap': ('Hammersprung', 'Hammer Leap', 'Du springst hoch und schlägst mit dem Hammer auf: eine Schockwelle wirft alles um dich weg und reißt goldene Risse in den Boden.', 'You leap high and come down hammer first: a shockwave throws everything around you away and tears golden cracks into the ground.'),
-    'light_consecrate': ('Weihe', 'Consecrate', 'Dein Hammer schlägt in den Boden und legt einen Runenkreis: Verbündete darin heilen, Gegner brennen, Untote doppelt.', 'Your hammer strikes the ground and lays a circle of runes: allies inside heal, foes burn, undead twice as much.'),
-    'light_throw': ('Hammerwurf', 'Hammer Throw', 'Du wirfst den Hammer: Er fliegt rotierend hin, kommt zurück und trifft auf beiden Wegen.', 'You hurl the hammer: it spins out, comes back and hits on both ways.'),
+    'light_leap': ('Lichtschritt', 'Flash Step', 'Du überquerst mit Lichtgeschwindigkeit ein Stück in Blickrichtung. Jeder Gegner auf dem Weg wird geschnitten und geblendet.', 'You cross a stretch ahead of you at the speed of light. Every foe along the way is cut and blinded.'),
+    'light_consecrate': ('Lichtkreis', 'Circle of Light', 'Du ziehst die Klinge einmal rund um dich und stößt sie in den Boden: Alles nah wird geschnitten, ein Runenkreis bleibt. Verbündete darin heilen, Gegner brennen, Untote doppelt.', 'You draw the blade once round you and drive it into the ground: everything near is cut and a circle of runes remains. Allies inside heal, foes burn, undead twice as much.'),
+    'light_throw': ('Klingenwurf', 'Blade Throw', 'Du wirfst die Lichtklinge: Sie fliegt rotierend hin, kommt zurück und trifft auf beiden Wegen.', 'You hurl the light blade: it spins out, comes back and hits on both ways.'),
     'light_judgement': ('Urteil', 'Judgement', 'Ein Kreis warnt, dann schlägt eine Lichtsäule vom Himmel ein: schwerer Schaden, Getroffene sind kurz gelähmt.', 'A circle warns, then a pillar of light strikes from the sky: heavy damage, and whoever it hits is briefly stunned.'),
     'light_bastion': ('Bastion', 'Bastion', 'Eine Kuppel aus Licht schützt dich und Mitspieler (Absorption, Resistenz), hält Gegner draußen und stößt am Ende alles weg.', 'A dome of light shields you and nearby players (absorption, resistance), keeps foes out and throws everything back when it ends.'),
-    'light_avatar': ('Avatar des Lichts', 'Avatar of Light', 'MEISTERSCHAFT. 15 Sekunden lang: Flügel aus Licht, ein riesiger Hammer, Stärke und Tempo, und jeder Treffer ruft ein kleines Urteil.', 'MASTERY. For 15 seconds: wings of light, a giant hammer, strength and speed, and every hit calls a small judgement.'),
+    'light_avatar': ('Avatar des Lichts', 'Avatar of Light', 'MEISTERSCHAFT. 15 Sekunden lang: Flügel aus Licht, eine riesige Klinge, Stärke und Tempo, und jeder Treffer ruft ein kleines Urteil.', 'MASTERY. For 15 seconds: wings of light, a giant blade, strength and speed, and every hit calls a small judgement.'),
     'light_p_cap1': ('Glanz I', 'Radiance I', '+50 maximales Licht.', '+50 maximum light.'),
     'light_p_cap2': ('Glanz II', 'Radiance II', '+50 maximales Licht.', '+50 maximum light.'),
     'light_p_regen': ('Sonnenkind', 'Child of the Sun', 'Licht lädt doppelt so schnell.', 'Light refills twice as fast.'),
-    'light_p_combo_heal': ('Gesegnete Kombo', 'Blessed Combo', 'Trifft der dritte Hammerschlag der Kombo, heilt er dich.', 'When the third blow of the hammer combo lands, it heals you.'),
+    'light_p_combo_heal': ('Gesegnete Kombo', 'Blessed Combo', 'Trifft der Wirbel am Ende der Kombo, heilt er dich.', 'When the whirlwind at the end of the combo lands, it heals you.'),
     'light_p_double': ('Doppeltes Urteil', 'Twofold Judgement', 'Jedes Urteil schlägt kurz darauf ein zweites Mal ein.', 'Every judgement strikes a second time shortly after.'),
     'light_p_holy': ('Heiliger Zorn', 'Holy Wrath', 'Untote nehmen 50 % mehr Schaden durch Licht.', 'Undead take 50% more damage from light.'),
     'light_angelfall': ('Engelssturz', 'Angelfall', 'GEHEIM. Auf Flügeln aus Licht steigst du in den Himmel und stürzt als Lichtkomet auf die Stelle, auf die du schaust: ein riesiger Einschlag.', 'SECRET. On wings of light you rise into the sky and fall as a comet of light where you looked: a huge impact.'),
@@ -322,11 +322,11 @@ SKILL.update({
 
 # Light: path texts, items and entities that were missing
 T.update({
-    "gui.maxi.choose.light": ("Du bist ein heiliger Paladin: ein riesiger Lichthammer, Sprünge mit Schockwelle, Weihe, Urteil und ein Avatar aus Licht.", "You are a holy paladin: a giant hammer of light, leaps with shockwaves, consecration, judgement and an avatar of light."),
+    "gui.maxi.choose.light": ("Du bist ein Paladin der Lichtklinge: eine Klinge aus Licht, schneller als das Auge, Lichtschritte, Runenkreise, Urteil und ein Avatar aus Licht.", "You are a paladin of the light blade: a sword of light faster than the eye, flash steps, rune circles, judgement and an avatar of light."),
     "gui.maxi.choose.res.light": ("Licht (lädt im Hellen schneller)", "Light (refills faster in bright places)"),
     "gui.maxi.unit.light": ("Licht", "light"),
     "msg.maxi.cost.light": ("Nicht genug Licht", "Not enough light"),
-    "item.maxi.light_hammer": ("Lichthammer", "Light Hammer"),
+    "item.maxi.light_hammer": ("Lichtklinge", "Light Blade"),
     "item.maxi.scroll_light_angelfall": ("Schriftrolle: Engelssturz", "Scroll: Angelfall"),
     "item.maxi.scroll_light_aegis": ("Schriftrolle: Heiliger Schild", "Scroll: Holy Aegis"),
     "entity.maxi.holy": ("Lichtmagie", "Light Magic"),

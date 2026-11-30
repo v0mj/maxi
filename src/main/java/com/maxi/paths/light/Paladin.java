@@ -88,13 +88,12 @@ public final class Paladin {
 	private static final Map<UUID, Integer> COMBO = new HashMap<>();
 	private static final Map<UUID, Long> COMBO_AT = new HashMap<>();
 
-	/** Blow lengths and the tick the hammer lands, matching the clips hammer_0..2 (player_animations/hammer.json). */
-	static final int[] BLOW_TICKS = {16, 16, 22}, BLOW_LANDS = {6, 6, 10};
+	/** Blow lengths and the tick the cut lands, matching the clips blade_0..2 (player_animations/blade.json). */
+	static final int[] BLOW_TICKS = {8, 8, 12}, BLOW_LANDS = {3, 3, 6};
 
 	/**
-	 * One blow of the three-hit combo with the huge light hammer, each one hits an area: an overhead smash onto the
-	 * ground ahead, a sweep all round your front, a windmill slam with a shockwave. Many foes at once, so each blow
-	 * hits a bit softer than a single strike would (light_m1 x 0.8 / 0.7 / 1.0, the slam's ring x 0.55).
+	 * One blow of the light blade's fast three-hit combo: a diagonal cut, a backhand, a whirlwind all round you.
+	 * Every cut hits everything in its arc, a little softer than one heavy blow (light_m1 x 0.55 / 0.55 / 0.7).
 	 */
 	public static void swing(ServerPlayer p) {
 		MagicData d = MagicState.get(p);
@@ -102,75 +101,73 @@ public final class Paladin {
 		ServerLevel l = p.serverLevel();
 		long now = l.getGameTime();
 		if (SWING_READY.getOrDefault(p.getUUID(), 0L) > now) return;
-		int step = now - COMBO_AT.getOrDefault(p.getUUID(), 0L) > 40 ? 0 : COMBO.getOrDefault(p.getUUID(), 0);
+		int step = now - COMBO_AT.getOrDefault(p.getUUID(), 0L) > 24 ? 0 : COMBO.getOrDefault(p.getUUID(), 0);
 		COMBO.put(p.getUUID(), (step + 1) % 3);
 		COMBO_AT.put(p.getUUID(), now);
-		SWING_READY.put(p.getUUID(), now + ti(step == 2 ? "light_m1_slam_cooldown_ticks" : "light_m1_cooldown_ticks"));
-		Pose pose = step == 1 ? Pose.SWEEP : Pose.SLAM;
-		Net.pose(p, pose.ordinal(), BLOW_TICKS[step], "light_m1_" + step);
-		sound(l, p.position(), SoundEvents.MACE_SMASH_AIR, 0.9f, 0.6f + step * 0.1f);
+		SWING_READY.put(p.getUUID(), now + ti(step == 2 ? "light_blade_spin_cooldown_ticks" : "light_blade_cooldown_ticks"));
+		Net.pose(p, (step == 1 ? Pose.SWEEP : Pose.SLAM).ordinal(), BLOW_TICKS[step], "light_m1_" + step);
+		sound(l, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.5f + step * 0.15f);
 
-		float dmg = v("light_m1") * d.power(PathType.LIGHT);
+		float dmg = v("light_m1") * d.power(PathType.LIGHT) * (step == 2 ? 0.7f : 0.55f);
 		Scheduler.after(BLOW_LANDS[step], () -> {
 			if (!p.isAlive()) return;
 			Vec3 fwd = Targeting.flat(p.getLookAngle());
-			Vec3 at = groundUnder(l, p.position().add(fwd.scale(2.3)));
+			float reach = step == 2 ? 3.8f : 3.6f;
 			boolean any = false;
-			if (step == 1) {
-				// the sweep: everything round your front within the hammer's reach
-				for (LivingEntity v : Targeting.around(p, p.position().add(0, 1, 0), 4.2)) {
-					Vec3 to = Targeting.flat(v.position().subtract(p.position()));
-					if (to.lengthSqr() > 0.01 && to.normalize().dot(fwd) < -0.45) continue;
-					smite(v, p, p, dmg * 0.7f, true);
-					Vec3 side = to.lengthSqr() > 0.01 ? to.normalize() : fwd;
-					SpellDamage.knock(v, p.position().subtract(side), 0.9, 0.3);
-					LightFx.impact(l, v.position().add(0, v.getBbHeight() * 0.5, 0), 0.6f);
-					any = true;
-				}
-				Net.shake(l, p.position(), 10, 0.25f, 6);
-				sound(l, p.position(), any ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.PLAYER_ATTACK_NODAMAGE, 1.2f, 0.6f);
-			} else {
-				// smash and slam: a crater where the head lands, a ring of light round it
-				float r = step == 0 ? 2.6f : v("light_m1_slam_radius") + 2f;
-				for (LivingEntity v : Targeting.around(p, at, r)) {
-					double k = 1 - 0.45 * v.position().distanceTo(at) / r;
-					smite(v, p, p, dmg * (step == 0 ? 0.8f : 1f) * (float) k, true);
-					SpellDamage.knock(v, at, step == 0 ? 0.6 : 1.1, step == 0 ? 0.55 : 0.5);
-					any = true;
-				}
-				if (step == 2) shockwave(l, p, at, r + 1.5f, dmg * 0.55f, false);
-				LightFx.impact(l, at, r);
-				HolyEntity.spawn(l, HolyEntity.CRACKS, p, at, r, step == 0 ? 35 : 60);
-				Net.shake(l, at, 14 + r * 3, step == 0 ? 0.35f : 0.6f, step == 0 ? 7 : 11);
-				sound(l, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, step == 0 ? 1.1f : 1.6f, step == 0 ? 0.9f : 0.7f);
-				if (step == 2) sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.1f);
-				if (step == 2 && any && d.unlocked.contains("light_p_combo_heal")) { p.heal(v("light_combo_heal")); LightFx.heal(l, p.position().add(0, 1, 0), 0.8f); }
+			for (LivingEntity v : Targeting.around(p, p.position().add(0, 1, 0), reach)) {
+				Vec3 to = Targeting.flat(v.position().subtract(p.position()));
+				// the cuts sweep a wide arc in front, the whirlwind all round
+				if (step < 2 && to.lengthSqr() > 0.01 && to.normalize().dot(fwd) < -0.2) continue;
+				smite(v, p, p, dmg, true);
+				SpellDamage.knock(v, p.position(), step == 2 ? 0.7 : 0.35, 0.15);
+				LightFx.impact(l, v.position().add(0, v.getBbHeight() * 0.5, 0), 0.35f);
+				any = true;
 			}
 			if (any) Net.scytheHit(p);
-			sound(l, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.6f, 0.6f + step * 0.15f);
+			if (step == 2) { LightFx.impact(l, p.position().add(0, 1, 0), 1.2f); Net.shake(l, p.position(), 8, 0.2f, 5); }
+			if (step == 2 && any && d.unlocked.contains("light_p_combo_heal")) { p.heal(v("light_combo_heal")); LightFx.heal(l, p.position().add(0, 1, 0), 0.8f); }
+			sound(l, p.position(), any ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_NODAMAGE, 0.8f, 1.4f);
+			sound(l, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.5f, 1.4f + step * 0.2f);
 		});
 	}
 
 	// ---------------------------------------------------------------- spells
 
-	/** Hammer leap: up and forward, then down hard: a shockwave and golden cracks where you land. */
+	/**
+	 * Flash step: you cross light_step_distance blocks in the blink of an eye (stopping short of walls) and every foe
+	 * along the line is cut; a trail of light hangs where you were, a small sigil where you stop.
+	 */
 	static boolean leap(ServerPlayer p, MagicData d, float power) {
 		ServerLevel l = p.serverLevel();
-		Vec3 look = Targeting.flat(p.getLookAngle());
-		p.setDeltaMovement(look.scale(v("light_leap_forward")).add(0, v("light_leap_up"), 0));
-		p.hurtMarked = true;
-		LightFx.impact(l, p.position(), 0.8f);
-		sound(l, p.position(), SoundEvents.MACE_SMASH_AIR, 1.2f, 0.7f);
-		sound(l, p.position(), SoundEvents.BEACON_ACTIVATE, 0.8f, 1.6f);
-		// the take-off pose is short: hold the hammer overhead for the rest of the flight (light_leap_land takes over on landing)
-		Scheduler.after(8, () -> { if (p.isAlive() && !p.onGround()) Net.pose(p, Pose.LEAP.ordinal(), 80, "light_leap_air"); });
-		Scheduler.repeat(5, 1, 80, i -> {
-			if (!p.isAlive()) return false;
-			p.fallDistance = 0;
-			if (p.onGround() || i == 79) { land(p, power); return false; }
-			if (p.getDeltaMovement().y < 0) { p.setDeltaMovement(p.getDeltaMovement().add(0, -0.1, 0)); p.hurtMarked = true; }
-			return true;
-		});
+		Vec3 from = p.position(), look = Targeting.flat(p.getLookAngle());
+		if (look.lengthSqr() < 1e-4) return false;
+		double dist = v("light_step_distance"), w = v("light_step_width");
+		Vec3 to = from;
+		for (double s = 0.5; s <= dist; s += 0.5) {
+			Vec3 t = from.add(look.scale(s));
+			if (!l.noCollision(p, p.getBoundingBox().move(t.subtract(from)))) break;
+			to = t;
+		}
+		Vec3 path = to.subtract(from);
+		double len = path.length();
+		for (LivingEntity v : Targeting.around(p, from.add(path.scale(0.5)).add(0, 1, 0), len / 2 + w + 1)) {
+			// distance of the foe from the line you crossed
+			Vec3 rel = v.position().subtract(from);
+			double along = len < 1e-3 ? 0 : Math.max(0, Math.min(len, rel.dot(path) / len));
+			Vec3 near = len < 1e-3 ? from : from.add(path.scale(along / len));
+			if (Targeting.flat(v.position().subtract(near)).length() > w) continue;
+			smite(v, p, p, v("light_leap") * power, true);
+			v.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0));
+			LightFx.impact(l, v.position().add(0, v.getBbHeight() * 0.5, 0), 0.5f);
+		}
+		for (double s = 0; s <= len; s += 1.2) LightFx.impact(l, from.add(look.scale(s)).add(0, 1, 0), 0.25f);
+		sound(l, from, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.2f, 1.6f);
+		p.teleportTo(to.x, to.y, to.z);
+		p.fallDistance = 0;
+		Vec3 at = groundUnder(l, to);
+		HolyEntity.spawn(l, HolyEntity.CRACKS, p, at, 1.4f, 30);
+		sound(l, to, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 1.7f);
+		sound(l, to, SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 1.8f);
 		return true;
 	}
 
@@ -192,7 +189,11 @@ public final class Paladin {
 		Vec3 at = groundUnder(l, p.position().add(Targeting.flat(p.getLookAngle()).scale(1.2)));
 		HolyEntity e = HolyEntity.spawn(l, HolyEntity.CONSECRATE, p, at, v("light_consecrate_radius"), ti("light_consecrate_ticks"));
 		e.power = power;
-		shockwave(l, p, at, 3f, v("light_consecrate_slam") * power, true);
+		// the blade drawn in a full circle round you: everything near is cut before the runes settle
+		Vec3 feet = groundUnder(l, p.position());
+		shockwave(l, p, feet, 4.5f, v("light_consecrate_slam") * power, true);
+		HolyEntity.spawn(l, HolyEntity.CRACKS, p, feet, 4.5f, 40);
+		sound(l, feet, SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, 0.9f);
 		sound(l, at, SoundEvents.MACE_SMASH_GROUND, 1.5f, 0.8f);
 		sound(l, at, SoundEvents.BELL_RESONATE, 1.5f, 1.2f);
 		return true;

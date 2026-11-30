@@ -29,8 +29,8 @@ import java.util.Map;
 public final class WeaponShow {
 	private WeaponShow() {}
 
-	/** Ticks a weapon stays after the pose ends, so a chained combo never blinks it away; the hammer is dragged along a while longer. */
-	static int linger(Item w) { return w == ModItems.LIGHT_HAMMER ? 100 : 8; }
+	/** Ticks a weapon stays after the pose ends, so a chained combo never blinks it away. */
+	static int linger(Item w) { return 8; }
 
 	private record Shown(Item item, int until) {}
 	private static final Map<Integer, Shown> SHOWN = new HashMap<>();
@@ -42,14 +42,14 @@ public final class WeaponShow {
 
 	/** Which weapon a pose wields, or null. */
 	static Item weaponFor(String anim) {
-		if (anim.startsWith("light_m1_") || anim.startsWith("hx_") || anim.equals("light_leap") || anim.equals("light_leap_air") || anim.equals("light_leap_land") || anim.equals("light_consecrate")) return ModItems.LIGHT_HAMMER;
+		if (anim.startsWith("light_m1_") || anim.startsWith("bx_") || anim.equals("light_leap") || anim.equals("light_leap_air") || anim.equals("light_leap_land") || anim.equals("light_consecrate")) return ModItems.LIGHT_HAMMER;
 		if (anim.equals("nature_m1")) return ModItems.DRUID_STAFF;
 		if (anim.startsWith("blood_m1_") || anim.startsWith("sx_")) return ModItems.BLOOD_SCYTHE;
 		return null;
 	}
 
 	public static void onPose(Entity e, String anim, int ticks) {
-		// the hammer leaves your hand when you throw it (it flies as its own effect)
+		// the blade leaves your hand when you throw it (it flies as its own effect)
 		if (anim.equals("light_throw")) { Shown s = SHOWN.remove(e.getId()); if (s != null) vanish(e, s.item()); return; }
 		Item w = weaponFor(anim);
 		if (w == null) return;
