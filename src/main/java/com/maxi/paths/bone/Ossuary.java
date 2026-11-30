@@ -5,7 +5,6 @@ import com.maxi.magic.*;
 import com.maxi.net.Net;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -13,34 +12,32 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.*;
 
 /**
- * Bone: you command the skeleton of the world. The spine glaive (a three-blow combo of thrust, sweep and impaling
- * lunge), five spells (bone spear, bone prison, bone armour, splinter storm, impaling row), the mastery Ascension of the
- * Bone Sovereign and two secret scrolls (bone wings, bone sentinel). Resource: bone essence, won back by hitting with
- * bone, by kills and by bone that shatters. Visuals: BoneEntity (Blockbench models) + BoneFx events + vanilla debris.
- * Everything that hurts, costs or lasts is decided here on the server.
+ * Bone: you command the skeleton of the world, in plain vanilla bone. Left click throws small bone spears (every third
+ * throw a fan of three); five spells (bone spear, skeleton rip, bone prison, bone wall, impaling row), the mastery
+ * Bone Sovereign and two secret scrolls (bone vault, bone sentinel). Resource: bone essence, won back by hitting with
+ * bone, by kills and by bone that breaks. Visuals: BoneEntity (vanilla-style Blockbench models) + vanilla particles and
+ * sounds. Everything that hurts, costs or lasts is decided here on the server.
  */
 public final class Ossuary {
 	private Ossuary() {}
 
-	static final int IVORY = PathType.BONE.color;
-	static final DustParticleOptions CRIMSON = new DustParticleOptions(new Vector3f(0.62f, 0.08f, 0.1f), 1.1f);
 	static final ItemParticleOption BONE_BITS = new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.BONE));
 	static final BlockParticleOption BONE_BLOCK = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState());
 
@@ -50,11 +47,11 @@ public final class Ossuary {
 	public static void register() {
 		Skills.skill("bone_spear", 18, 100, Pose.RAISE, 14, Ossuary::spear);
 		Skills.skill("bone_prison", 25, 260, Pose.PULL, 14, Ossuary::prison);
-		Skills.skill("bone_armor", 30, 500, Pose.SELF, 14, Ossuary::armor);
-		Skills.skill("bone_storm", 22, 180, Pose.PUSH, 16, Ossuary::storm);
+		Skills.skill("bone_armor", 25, 300, Pose.SLAM, 14, Ossuary::wall);
+		Skills.skill("bone_storm", 30, 400, Pose.NONE, 36, Ossuary::rip);
 		Skills.skill("bone_impale", 35, 240, Pose.SLAM, 16, Ossuary::impale);
 		Skills.skill("bone_sovereign", 80, 2400, Pose.RAISE, 30, Ossuary::sovereign);
-		Skills.skill("bone_wings", 30, 400, Pose.LEAP, 12, Ossuary::wings);
+		Skills.skill("bone_wings", 30, 300, Pose.LEAP, 12, Ossuary::vault);
 		Skills.skill("bone_sentinel", 40, 900, Pose.SLAM, 16, Ossuary::sentinel);
 	}
 
@@ -72,6 +69,12 @@ public final class Ossuary {
 		return g == null ? at : new Vec3(at.x, g.getY() + 1.0, at.z);
 	}
 
+	static List<LivingEntity> foes(ServerPlayer p, Vec3 c, double r) {
+		List<LivingEntity> out = new ArrayList<>(Targeting.around(p, c, r));
+		out.removeIf(e -> friend(p, e));
+		return out;
+	}
+
 	// ---------------------------------------------------------------- essence
 
 	/** Adds bone essence (only for someone on the bone path). */
@@ -86,11 +89,10 @@ public final class Ossuary {
 	public static void onKill(ServerPlayer killer, LivingEntity dead) {
 		if (!MagicState.get(killer).has(PathType.BONE)) return;
 		gain(killer, v("bone_essence_per_kill"));
-		BoneFx.send(killer.serverLevel(), BoneFx.ESSENCE, killer.position().add(0, 1, 0), 0.8f);
-		BoneFx.send(killer.serverLevel(), BoneFx.SHATTER, mid(dead), 0.5f);
+		killer.serverLevel().sendParticles(BONE_BITS, dead.getX(), dead.getY() + dead.getBbHeight() * 0.5, dead.getZ(), 8, 0.25, 0.3, 0.25, 0.08);
 	}
 
-	// ---------------------------------------------------------------- brittle bones (passive): glaive hits make the next spells cut deeper
+	// ---------------------------------------------------------------- brittle bones (passive): spear hits make the next spells cut deeper
 
 	private static final Map<Integer, Long> BRITTLE = new HashMap<>();
 
@@ -102,113 +104,143 @@ public final class Ossuary {
 		return hit;
 	}
 
-	// ---------------------------------------------------------------- the look of bone breaking ground and breaking apart
+	// ---------------------------------------------------------------- the look of bone breaking ground and breaking apart (vanilla particles)
 
-	/** Bone tearing out of the ground: chunks of the ground itself, bone splinters, a crimson glint, a deep crack. */
+	/** Bone tearing out of the ground: chunks of the ground itself and of bone, a puff of ash. */
 	static void erupt(ServerLevel l, Vec3 at, float size) {
 		BlockState under = l.getBlockState(BlockPos.containing(at.x, at.y - 0.5, at.z));
-		if (!under.isAir()) l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, under), at.x, at.y + 0.2, at.z, (int) (14 + size * 16), 0.5 * size, 0.2, 0.5 * size, 0.15);
+		if (!under.isAir()) l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, under), at.x, at.y + 0.2, at.z, (int) (12 + size * 14), 0.5 * size, 0.2, 0.5 * size, 0.15);
 		l.sendParticles(BONE_BLOCK, at.x, at.y + 0.6 * size, at.z, (int) (6 + size * 8), 0.3 * size, 0.6 * size, 0.3 * size, 0.1);
-		l.sendParticles(ParticleTypes.WHITE_ASH, at.x, at.y + 0.5, at.z, (int) (10 + size * 10), 0.6 * size, 0.5, 0.6 * size, 0.02);
-		BoneFx.send(l, BoneFx.ERUPT, at, size);
+		l.sendParticles(ParticleTypes.WHITE_ASH, at.x, at.y + 0.5, at.z, (int) (6 + size * 8), 0.6 * size, 0.5, 0.6 * size, 0.02);
 		sound(l, at, SoundEvents.BONE_BLOCK_BREAK, 1.2f, 0.55f + l.random.nextFloat() * 0.15f);
 		sound(l, at, SoundEvents.POINTED_DRIPSTONE_LAND, 0.9f, 0.6f);
-		if (size > 0.8f) sound(l, at, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 0.5f * size, 1.4f);
+		if (size > 0.8f) sound(l, at, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 0.4f * size, 1.4f);
 	}
 
-	/** Bone breaking apart into splinters. */
+	/** Bone breaking apart. */
 	static void shatter(ServerLevel l, Vec3 at, float size) {
-		l.sendParticles(BONE_BITS, at.x, at.y, at.z, (int) (6 + size * 10), 0.25 * size, 0.25 * size, 0.25 * size, 0.18);
-		l.sendParticles(BONE_BLOCK, at.x, at.y, at.z, (int) (4 + size * 8), 0.3 * size, 0.3 * size, 0.3 * size, 0.12);
-		l.sendParticles(CRIMSON, at.x, at.y, at.z, (int) (2 + size * 4), 0.2 * size, 0.2 * size, 0.2 * size, 0.01);
-		BoneFx.send(l, BoneFx.SHATTER, at, size);
-		sound(l, at, SoundEvents.DECORATED_POT_SHATTER, 0.7f + size * 0.3f, 0.7f + l.random.nextFloat() * 0.2f);
-		sound(l, at, SoundEvents.SKELETON_HURT, 0.5f, 0.5f);
+		l.sendParticles(BONE_BITS, at.x, at.y, at.z, (int) (5 + size * 8), 0.25 * size, 0.25 * size, 0.25 * size, 0.15);
+		l.sendParticles(BONE_BLOCK, at.x, at.y, at.z, (int) (4 + size * 8), 0.3 * size, 0.3 * size, 0.3 * size, 0.1);
+		sound(l, at, SoundEvents.BONE_BLOCK_BREAK, 0.7f + size * 0.3f, 0.9f + l.random.nextFloat() * 0.2f);
+		sound(l, at, SoundEvents.SKELETON_HURT, 0.4f, 0.6f);
 	}
 
-	// ---------------------------------------------------------------- the spine glaive
+	// ---------------------------------------------------------------- left click: thrown bone spears
 
-	private static final Map<UUID, Long> SWING_READY = new HashMap<>(), COMBO_AT = new HashMap<>();
+	private static final Map<UUID, Long> THROW_READY = new HashMap<>(), COMBO_AT = new HashMap<>();
 	private static final Map<UUID, Integer> COMBO = new HashMap<>();
-	/** Blow lengths and the tick each one lands, matching the clips glaive_0..2 (player_animations/glaive.json). */
-	static final int[] BLOW_TICKS = {11, 12, 15}, BLOW_LANDS = {4, 5, 6};
+
+	/** Game time each player started drawing back a throw (left click held). */
+	private static final Map<UUID, Long> CHARGE_AT = new HashMap<>();
+
+	static Vec3 hand(ServerPlayer p) {
+		Vec3 look = p.getLookAngle();
+		return p.getEyePosition().add(look.scale(0.5)).subtract(0, 0.3, 0).add(new Vec3(-look.z, 0, look.x).normalize().scale(0.4));
+	}
 
 	/**
-	 * One blow of the glaive's combo: a straight thrust (long and narrow, through everything in line), a wide sweep,
-	 * then an impaling lunge whose first victim is skewered by a spike from below. No hitstop, no shake, a nudge at most.
+	 * Left click pressed: the arm draws back with a bone spear. Held, the throw charges (bone gathers in the hand); let go
+	 * (release) to throw. A tap is a quick throw.
 	 */
-	public static void swing(ServerPlayer p) {
+	public static void startCharge(ServerPlayer p) {
 		MagicData d = MagicState.get(p);
-		if (!d.has(PathType.BONE) || !p.getMainHandItem().isEmpty() || p.isSpectator()) return;
+		if (!d.has(PathType.BONE) || !p.getMainHandItem().isEmpty() || p.isSpectator() || ripped(p)) return;
+		ServerLevel l = p.serverLevel();
+		UUID id = p.getUUID();
+		if (THROW_READY.getOrDefault(id, 0L) > l.getGameTime() || CHARGE_AT.containsKey(id)) return;
+		CHARGE_AT.put(id, l.getGameTime());
+		int max = ti("bone_m1_charge_max_ticks");
+		Scheduler.repeat(0, 1, max + 60, i -> {
+			Long at = CHARGE_AT.get(id);
+			if (at == null || !p.isAlive()) { CHARGE_AT.remove(id); return false; }
+			long held = l.getGameTime() - at;
+			if (held >= 5 && held % 8 == 5) Net.pose(p, Pose.THRUST.ordinal(), 12, "bone_m1_charge");
+			if (held >= 5 && held % 3 == 0) {
+				Vec3 h = hand(p);
+				l.sendParticles(BONE_BITS, h.x, h.y, h.z, 1 + (int) Math.min(3, held / 10), 0.05, 0.05, 0.05, 0.02);
+			}
+			if (held == max) {
+				sound(l, p.position(), SoundEvents.BONE_BLOCK_HIT, 1f, 1.8f);
+				sound(l, p.position(), SoundEvents.SKELETON_STEP, 1f, 0.6f);
+			}
+			if (held >= max + 50) { release(p); return false; } // held far too long: it flies anyway
+			return true;
+		});
+	}
+
+	/** Left click let go: the throw, stronger the longer it was charged. */
+	public static void release(ServerPlayer p) {
+		Long at = CHARGE_AT.remove(p.getUUID());
+		if (at == null || !p.isAlive()) return;
+		int max = ti("bone_m1_charge_max_ticks");
+		long held = p.serverLevel().getGameTime() - at;
+		throwSpears(p, held < 6 ? 0f : Math.min(1f, (held - 6) / (float) Math.max(1, max - 6)));
+	}
+
+
+	/**
+	 * One throw. Quick (charge 0): one small bone spear, every third throw a fan of three. Charged (0..1): up to five spears
+	 * in a fan, harder, faster and further, the full charge piercing. The sovereign's spears pierce more.
+	 */
+	public static void throwSpears(ServerPlayer p, float charge) {
+		MagicData d = MagicState.get(p);
+		if (!d.has(PathType.BONE) || p.isSpectator()) return;
 		ServerLevel l = p.serverLevel();
 		long now = l.getGameTime();
-		if (SWING_READY.getOrDefault(p.getUUID(), 0L) > now) return;
-		int step = now - COMBO_AT.getOrDefault(p.getUUID(), 0L) > 24 ? 0 : COMBO.getOrDefault(p.getUUID(), 0);
+		int step = now - COMBO_AT.getOrDefault(p.getUUID(), 0L) > 30 ? 0 : COMBO.getOrDefault(p.getUUID(), 0);
 		COMBO.put(p.getUUID(), (step + 1) % 3);
 		COMBO_AT.put(p.getUUID(), now);
-		SWING_READY.put(p.getUUID(), now + ti(step == 2 ? "bone_m1_lunge_cooldown_ticks" : "bone_m1_cooldown_ticks"));
-		Net.pose(p, (step == 1 ? Pose.SWEEP : Pose.THRUST).ordinal(), BLOW_TICKS[step], "bone_m1_" + step);
-		sound(l, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.6f, 1.2f + step * 0.12f);
 		boolean sov = sovereign(p);
-		float dmg = v("bone_m1") * d.power(PathType.BONE) * (step == 0 ? 0.6f : step == 1 ? 0.55f : 0.85f) * (sov ? v("bone_sovereign_weapon_multiplier") : 1f);
-		if (step == 2) Scheduler.after(2, () -> {
-			// the lunge carries you a step forward
-			Vec3 f = Targeting.flat(p.getLookAngle()).normalize().scale(0.6);
-			p.setDeltaMovement(f.x, p.getDeltaMovement().y, f.z);
-			p.hurtMarked = true;
-		});
-		Scheduler.after(BLOW_LANDS[step], () -> {
+		int count = charge > 0 ? 1 + Math.round(charge * 4) : (step == 2 || sov ? 3 : 1);
+		THROW_READY.put(p.getUUID(), now + ti(count > 1 ? "bone_m1_fan_cooldown_ticks" : "bone_m1_cooldown_ticks"));
+		Net.pose(p, Pose.THRUST.ordinal(), 9, "bone_m1");
+		float dmg = v("bone_m1") * d.power(PathType.BONE) * (1 + charge * 1.5f) * (sov ? v("bone_sovereign_weapon_multiplier") : 1f) * (charge == 0 && count > 1 ? 0.8f : 1f);
+		float speed = v("bone_javelin_speed") * (1 + charge * 0.8f);
+		int pierce = (charge >= 1 ? 2 : 0) + (sov ? 2 : 0);
+		// the spears leave the hand a few ticks into the throw
+		Scheduler.after(3, () -> {
 			if (!p.isAlive()) return;
-			Vec3 fwd = Targeting.flat(p.getLookAngle());
-			float reach = (step == 1 ? 4.0f : step == 0 ? 4.8f : 5.2f) + (sov ? 1.2f : 0f);
-			double cone = step == 1 ? -0.25 : 0.72;
-			List<LivingEntity> hits = new ArrayList<>();
-			for (LivingEntity v : Targeting.around(p, p.position().add(0, 1, 0), reach)) {
-				Vec3 to = Targeting.flat(v.position().subtract(p.position()));
-				if (to.lengthSqr() > 0.01 && to.normalize().dot(fwd) < cone) continue;
-				if (!SpellDamage.hurt(v, p, p, PathType.BONE, dmg)) continue;
-				hits.add(v);
-				SpellDamage.knock(v, p.position(), 0.1, 0.04);
-				BoneFx.send(l, BoneFx.CUT, mid(v), 0.4f);
-				l.sendParticles(CRIMSON, v.getX(), v.getY() + v.getBbHeight() * 0.6, v.getZ(), 4, 0.2, 0.2, 0.2, 0.01);
-				if (d.unlocked.contains("bone_p_brittle")) BRITTLE.put(v.getId(), l.getGameTime() + ti("bone_brittle_ticks"));
+			Vec3 look = p.getLookAngle();
+			// an arm's length ahead, a little right and low: never inside the thrower's own view
+			Vec3 from = p.getEyePosition().add(look.scale(1.1)).subtract(0, 0.2, 0).add(new Vec3(-look.z, 0, look.x).normalize().scale(0.3));
+			for (int k = 0; k < count; k++) {
+				float off = (k - (count - 1) / 2f) * (charge > 0 ? 7 : 9);
+				BoneEntity j = BoneEntity.spawn(l, BoneEntity.JAVELIN, p, from, 1f + charge * 0.3f, 60 + (int) (charge * 30));
+				j.velocity = look.yRot((float) Math.toRadians(-off)).scale(speed);
+				aim(j);
+				j.power = dmg;
+				j.pierce = pierce;
+				j.echo = true; // thrown: feeds the spear-hit essence and brittleness
 			}
-			hits.sort(Comparator.comparingDouble(v -> v.distanceToSqr(p)));
-			float per = v("bone_essence_per_weapon_hit") * (d.unlocked.contains("bone_p_marrow") ? 2f : 1f);
-			gain(p, per * Math.min(3, hits.size()));
-			// the lunge skewers its first victim on a spike from below; the sovereign's every blow raises spikes
-			if (step == 2 && !hits.isEmpty()) pillar(l, p, hits.get(0).position(), 0.5f, v("bone_m1_spike") * d.power(PathType.BONE), true, 1, false);
-			if (sov) for (LivingEntity v : hits.subList(0, Math.min(3, hits.size()))) if (step != 2 || v != hits.get(0))
-				pillar(l, p, v.position(), 0.45f, v("bone_m1_spike") * 0.6f * d.power(PathType.BONE), true, 2, false);
-			if (!hits.isEmpty()) {
-				sound(l, p.position(), SoundEvents.BONE_BLOCK_HIT, 1f, 0.8f + step * 0.1f);
-				sound(l, p.position(), SoundEvents.TRIDENT_HIT, 0.8f, 0.9f + step * 0.1f);
-			}
+			sound(l, from, SoundEvents.TRIDENT_THROW.value(), 0.6f + charge * 0.5f, 1.5f - charge * 0.4f + l.random.nextFloat() * 0.2f);
+			sound(l, from, SoundEvents.SKELETON_SHOOT, 0.5f, 1.3f);
 		});
 	}
 
 	// ---------------------------------------------------------------- pillars
 
 	/**
-	 * A bone pillar erupting at a point after warn ticks (with a fissure glowing as warning when cracks is set): everything
-	 * standing on it is impaled and thrown up. A foe in a bone prison takes the spear's bonus and the prison breaks.
+	 * A bone pillar erupting at a point after warn ticks (the ground crumbles there as a warning): everything standing on
+	 * it is impaled and thrown up. A foe in a bone prison takes the spear's bonus and the prison breaks.
 	 */
-	static void pillar(ServerLevel l, ServerPlayer p, Vec3 at, float size, float dmg, boolean echo, int warn, boolean cracks) {
+	static void pillar(ServerLevel l, ServerPlayer p, Vec3 at, float size, float dmg, boolean echo, int warn) {
 		Vec3 g = ground(l, at);
-		if (cracks) {
-			BoneEntity c = BoneEntity.spawn(l, BoneEntity.CRACKS, p, g, size * 1.5f, warn + ti("bone_pillar_ticks"));
-			c.setYRot(l.random.nextFloat() * 360);
-			sound(l, g, SoundEvents.SCULK_BLOCK_SPREAD, 1f, 0.6f);
+		BlockState under = l.getBlockState(BlockPos.containing(g.x, g.y - 0.5, g.z));
+		if (warn > 2 && !under.isAir()) {
+			Scheduler.repeat(0, 2, warn / 2, i -> {
+				l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, under), g.x, g.y + 0.1, g.z, 4, 0.35 * size, 0.05, 0.35 * size, 0.05);
+				return true;
+			});
+			sound(l, g, SoundEvents.GRAVEL_BREAK, 0.8f, 0.6f);
 		}
 		Scheduler.after(Math.max(0, warn), () -> {
 			if (!p.isAlive()) return;
 			BoneEntity e = BoneEntity.spawn(l, BoneEntity.PILLAR, p, g, size, ti("bone_pillar_ticks"));
-			e.setYRot(l.random.nextFloat() * 360);
+			e.setYRot(Math.round(l.random.nextFloat() * 4) * 90f + (l.random.nextBoolean() ? 0 : 22.5f));
 			e.yRotO = e.getYRot();
 			e.echo = echo;
 			e.power = dmg;
-			float r = 0.9f + size * 0.9f;
-			for (LivingEntity v : Targeting.around(p, g.add(0, 0.8, 0), r)) {
+			for (LivingEntity v : foes(p, g.add(0, 0.8, 0), 0.9f + size * 0.9f)) {
 				float k = 1f;
 				BoneEntity cage = PRISONS.get(v.getId());
 				if (cage != null && cage.isAlive()) { k = v("bone_prison_spear_multiplier"); cage.fadeOut(1); }
@@ -216,7 +248,6 @@ public final class Ossuary {
 				v.setDeltaMovement(v.getDeltaMovement().x * 0.3, 0.35 + size * 0.45, v.getDeltaMovement().z * 0.3);
 				v.hurtMarked = true;
 				v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 2));
-				l.sendParticles(CRIMSON, v.getX(), v.getY() + 0.4, v.getZ(), 8, 0.25, 0.4, 0.25, 0.01);
 			}
 			erupt(l, g, size);
 		});
@@ -224,16 +255,16 @@ public final class Ossuary {
 
 	// ---------------------------------------------------------------- spells
 
-	/** Bone spear: a massive spike of bone tears out of the ground under the foe you look at (or the spot). */
+	/** Bone spear: a pillar of bone tears out of the ground under the foe you look at (or the spot). */
 	static boolean spear(ServerPlayer p, MagicData d, float power) {
 		ServerLevel l = p.serverLevel();
 		float range = v("bone_spear_range");
 		LivingEntity t = Targeting.lookEntity(p, range);
 		Vec3 at = t != null && !friend(p, t) ? t.position() : Targeting.lookPoint(p, range);
-		pillar(l, p, at, 1f, v("bone_spear") * power, false, ti("bone_spear_warn_ticks"), true);
+		pillar(l, p, at, 1f, v("bone_spear") * power, false, ti("bone_spear_warn_ticks"));
 		if (sovereign(p)) for (int k = 0; k < 3; k++) {
 			double a = k * Math.PI * 2 / 3 + l.random.nextDouble() * 0.5;
-			pillar(l, p, at.add(Math.cos(a) * 2.2, 0, Math.sin(a) * 2.2), 0.65f, v("bone_spear") * power * 0.5f, true, ti("bone_spear_warn_ticks") + 3 + k * 2, false);
+			pillar(l, p, at.add(Math.cos(a) * 2.2, 0, Math.sin(a) * 2.2), 0.65f, v("bone_spear") * power * 0.5f, true, ti("bone_spear_warn_ticks") + 3 + k * 2);
 		}
 		sound(l, p.position(), SoundEvents.SKELETON_AMBIENT, 1f, 0.5f);
 		return true;
@@ -242,14 +273,13 @@ public final class Ossuary {
 	/** Foes held in a bone prison, by entity id. */
 	private static final Map<Integer, BoneEntity> PRISONS = new HashMap<>();
 
-	/** Bone prison: ribs curl up out of the ground and close over the foe you look at; it cannot move until they break. */
+	/** Bone prison: ribs of bone curl up out of the ground and close over the foe you look at; it cannot move until they break. */
 	static boolean prison(ServerPlayer p, MagicData d, float power) {
 		ServerLevel l = p.serverLevel();
 		LivingEntity t = Targeting.lookEntity(p, v("bone_prison_range"));
 		if (t == null || friend(p, t)) { MagicServer.tell(p, "msg.maxi.bone.no_target"); return false; }
 		List<LivingEntity> victims = new ArrayList<>(List.of(t));
-		// the sovereign cages everything standing close to it too
-		if (sovereign(p)) for (LivingEntity o : Targeting.around(p, t.position(), 4)) if (o != t && !friend(p, o) && victims.size() < 3) victims.add(o);
+		if (sovereign(p)) for (LivingEntity o : foes(p, t.position(), 4)) if (o != t && victims.size() < 3) victims.add(o);
 		for (LivingEntity v : victims) cage(l, p, v, power);
 		sound(l, p.position(), SoundEvents.WITHER_SKELETON_AMBIENT, 1f, 0.6f);
 		return true;
@@ -260,6 +290,7 @@ public final class Ossuary {
 		if (old != null && old.isAlive()) old.discard();
 		Vec3 g = ground(l, v.position());
 		BoneEntity e = BoneEntity.spawn(l, BoneEntity.PRISON, p, g, Math.max(1f, v.getBbWidth() * 1.4f), ti("bone_prison_ticks"));
+		e.setYRot(0);
 		e.setTarget(v);
 		e.power = power;
 		e.velocity = g;
@@ -268,74 +299,94 @@ public final class Ossuary {
 		v.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ti("bone_prison_ticks"), 1));
 		erupt(l, g, 0.8f);
 		sound(l, g, SoundEvents.BONE_BLOCK_PLACE, 1.5f, 0.5f);
-		sound(l, g, SoundEvents.CHAIN_PLACE, 1f, 0.5f);
 	}
 
-	/** Bone armour, by player. */
-	private static final Map<UUID, BoneEntity> ARMORS = new HashMap<>();
-
-	/** Bone armour: bones fly in and lock round your body. Each blow from a foe breaks a plate, which bursts into it. */
-	static boolean armor(ServerPlayer p, MagicData d, float power) {
+	/**
+	 * Bone wall: a curved wall of bone tears up out of the ground a few steps before you. Foes standing there are thrown
+	 * back, projectiles from the front break on it (each one feeds essence), it crumbles after a few seconds.
+	 */
+	static boolean wall(ServerPlayer p, MagicData d, float power) {
 		ServerLevel l = p.serverLevel();
-		int life = ti("bone_armor_ticks");
-		BoneEntity old = ARMORS.remove(p.getUUID());
-		if (old != null && old.isAlive()) old.discard();
-		BoneEntity e = BoneEntity.spawn(l, BoneEntity.ARMOR, p, p.position(), 1f, life);
-		e.follow = true;
-		e.power = power;
-		e.slot = ti("bone_armor_plates") + (sovereign(p) ? 2 : 0);
-		ARMORS.put(p.getUUID(), e);
-		p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, life, 1, false, false, true));
-		BoneFx.send(l, BoneFx.SUMMON, p.position().add(0, 1.2, 0), 1f);
-		sound(l, p.position(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.2f, 0.6f);
-		sound(l, p.position(), SoundEvents.BONE_BLOCK_PLACE, 1.4f, 0.7f);
-		sound(l, p.position(), SoundEvents.SKELETON_STEP, 1f, 0.5f);
+		Vec3 look = Targeting.flat(p.getLookAngle());
+		if (look.lengthSqr() < 1e-4) return false;
+		look = look.normalize();
+		int half = sovereign(p) ? 3 : 2;
+		float yaw = p.getYRot();
+		for (int k = -half; k <= half; k++) {
+			Vec3 dir = look.yRot((float) Math.toRadians(-k * 17));
+			Vec3 at = ground(l, p.position().add(dir.scale(v("bone_wall_distance"))));
+			float segYaw = yaw + k * 17;
+			int delay = Math.abs(k) * 2;
+			Scheduler.after(delay, () -> {
+				if (!p.isAlive()) return;
+				BoneEntity e = BoneEntity.spawn(l, BoneEntity.WALL, p, at, 1f, ti("bone_wall_ticks"));
+				e.setYRot(segYaw);
+				e.yRotO = segYaw;
+				e.power = power;
+				for (LivingEntity v : foes(p, at.add(0, 0.8, 0), 1.3)) {
+					hurt(p, v, e, v("bone_wall") * power);
+					SpellDamage.knock(v, p.position(), 0.9, 0.35);
+				}
+				erupt(l, at, 0.9f);
+			});
+		}
+		sound(l, p.position(), SoundEvents.BONE_BLOCK_PLACE, 1.6f, 0.6f);
 		return true;
 	}
 
-	private static final Map<UUID, Long> PLATE_BROKEN = new HashMap<>();
+	/** Game time until which each entity has no skeleton (bone_storm: skeleton rip), by entity id. */
+	private static final Map<Integer, Long> RIPPED = new HashMap<>();
 
-	/** A foe's blow on someone in bone armour: a plate breaks off and bursts into the attacker. */
-	public static void onHurt(ServerPlayer p, DamageSource src, float taken) {
-		BoneEntity a = ARMORS.get(p.getUUID());
-		if (a == null || !a.isAlive() || !(src.getEntity() instanceof LivingEntity att) || att == p) return;
-		long now = p.serverLevel().getGameTime();
-		if (PLATE_BROKEN.getOrDefault(p.getUUID(), 0L) + 6 > now) return;
-		PLATE_BROKEN.put(p.getUUID(), now);
-		ServerLevel l = p.serverLevel();
-		a.slot--;
-		Vec3 chest = p.position().add(0, 1.2, 0).add(att.position().subtract(p.position()).normalize().scale(0.5));
-		shatter(l, chest, 0.7f);
-		if (att.distanceTo(p) < 6) {
-			hurt(p, att, a, v("bone_armor_retaliate") * a.power);
-			SpellDamage.knock(att, p.position(), 0.35, 0.1);
-		}
-		gain(p, v("bone_essence_per_shard"));
-		if (a.slot <= 0) {
-			p.removeEffect(MobEffects.DAMAGE_RESISTANCE);
-			a.fadeOut(3);
-			sound(l, p.position(), SoundEvents.SHIELD_BREAK, 1f, 0.6f);
-		}
-	}
+	/** Whether this player has had their skeleton ripped out and is still helpless. */
+	public static boolean ripped(ServerPlayer p) { return RIPPED.getOrDefault(p.getId(), 0L) > p.serverLevel().getGameTime(); }
 
-	/** Splinter storm: bone shards rise and circle you, then fire one after another at the foes around. */
-	static boolean storm(ServerPlayer p, MagicData d, float power) {
+	/**
+	 * Skeleton rip: you reach out to the foe you look at and tear its skeleton out of it, a short cutscene circling it.
+	 * The skeleton (a real skeleton model, tools/gen_bone_models.js) is dragged out to you, twitches and collapses into
+	 * bones; the foe, its skeleton gone, is helpless for a while: it cannot move or fight (a player also cannot cast, sees
+	 * red at the edges of the screen and "Skeleton removed").
+	 */
+	static boolean rip(ServerPlayer p, MagicData d, float power) {
 		ServerLevel l = p.serverLevel();
-		int n = ti("bone_storm_shards") * (sovereign(p) ? 2 : 1);
-		for (int i = 0; i < n; i++) {
-			BoneEntity s = BoneEntity.spawn(l, BoneEntity.SHARD, p, p.position().add(0, 1.2, 0), 1f, 160);
-			s.setYRot(0);
-			s.slot = i;
-			s.wait = 14 + i * (n > 10 ? 2 : 3);
-			s.power = power;
+		LivingEntity t = Targeting.lookEntity(p, v("bone_rip_range"));
+		if (t == null || friend(p, t)) { MagicServer.tell(p, "msg.maxi.bone.no_target"); return false; }
+		boolean boss = t instanceof com.maxi.boss.BossBase;
+		int ticks = (int) (ti("bone_rip_ticks") * (sovereign(p) ? 1.5f : 1f) * (boss ? 0.4f : 1f));
+		Net.pose(p, Pose.PULL.ordinal(), 36, "bone_rip");
+		// the camera circles the space between you and the foe: the skeleton's way to you is in view
+		Net.cutscene(p, p.position().add(t.position()).scale(0.5), 46);
+		RIPPED.put(t.getId(), l.getGameTime() + ticks + 12);
+		// frozen the moment the hand closes on it
+		t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 12 + ticks, 9, false, false, true));
+		t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 12 + ticks, 9, false, false, true));
+		t.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 12 + ticks, 4, false, false, true));
+		if (t instanceof net.minecraft.world.entity.Mob m && !boss && !m.isNoAi()) {
+			m.setNoAi(true);
+			Scheduler.after(12 + ticks, () -> { if (m.isAlive()) m.setNoAi(false); });
 		}
-		BoneFx.send(l, BoneFx.SUMMON, p.position().add(0, 1, 0), 0.8f);
-		sound(l, p.position(), SoundEvents.BONE_BLOCK_BREAK, 1.2f, 1.2f);
-		sound(l, p.position(), SoundEvents.SKELETON_AMBIENT, 1f, 1.4f);
+		if (t instanceof ServerPlayer vp) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(vp, new Net.RippedS2C(12 + ticks));
+		sound(l, t.position(), SoundEvents.WARDEN_HEARTBEAT, 1.5f, 0.6f);
+		// the yank: the skeleton tears out and is dragged to you
+		Scheduler.after(12, () -> {
+			if (!p.isAlive() || !t.isAlive()) return;
+			Vec3 to = p.position().add(Targeting.flat(p.getLookAngle()).normalize().scale(1.7)).add(0, 0.15, 0);
+			BoneEntity e = BoneEntity.spawn(l, BoneEntity.RIP, p, t.position(), Math.max(0.8f, t.getBbHeight() / 1.95f), 62);
+			Vec3 face = p.position().subtract(t.position());
+			e.setYRot((float) (Math.atan2(-face.x, face.z) * 180 / Math.PI));
+			e.yRotO = e.getYRot();
+			e.from = t.position();
+			e.to = to;
+			hurt(p, t, e, v("bone_rip") * power);
+			l.sendParticles(BONE_BITS, t.getX(), t.getY() + t.getBbHeight() * 0.6, t.getZ(), 24, 0.3, 0.5, 0.3, 0.15);
+			l.sendParticles(ParticleTypes.CRIT, t.getX(), t.getY() + t.getBbHeight() * 0.6, t.getZ(), 16, 0.3, 0.4, 0.3, 0.3);
+			sound(l, t.position(), SoundEvents.SKELETON_HURT, 2f, 0.5f);
+			sound(l, t.position(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 1f, 0.7f);
+			sound(l, t.position(), SoundEvents.BONE_BLOCK_BREAK, 1.5f, 0.5f);
+		});
 		return true;
 	}
 
-	/** Impaling row: spikes of bone burst out of the ground one after another along a line ahead of you. */
+	/** Impaling row: pillars of bone burst out of the ground one after another along a line ahead of you. */
 	static boolean impale(ServerPlayer p, MagicData d, float power) {
 		ServerLevel l = p.serverLevel();
 		Vec3 dir = Targeting.flat(p.getLookAngle());
@@ -350,74 +401,116 @@ public final class Ossuary {
 			if (g == null || Math.abs(g.getY() + 1 - y) > 2.5) break; // a wall or a drop: the row stops there
 			y = g.getY() + 1;
 			float size = 0.55f + 0.5f * k / Math.max(1, count - 1);
-			Vec3 side = new Vec3(-dir.z, 0, dir.x).scale((l.random.nextDouble() - 0.5) * 0.6);
-			pillar(l, p, new Vec3(at.x, y, at.z).add(side), size, v("bone_impale") * power, false, 3 + k * 2, false);
+			pillar(l, p, new Vec3(at.x, y, at.z), size, v("bone_impale") * power, false, 3 + k * 2);
 		}
 		sound(l, p.position(), SoundEvents.WARDEN_SONIC_CHARGE, 0.5f, 1.6f);
 		return true;
 	}
 
-	/** Sovereigns, by player. */
-	private static final Map<UUID, BoneEntity> SOVEREIGNS = new HashMap<>();
+	/** Game time until which each player is the bone sovereign. */
+	private static final Map<UUID, Long> SOVEREIGNS = new HashMap<>();
 
-	public static boolean sovereign(ServerPlayer p) {
-		BoneEntity e = SOVEREIGNS.get(p.getUUID());
-		return e != null && e.isAlive();
-	}
+	public static boolean sovereign(ServerPlayer p) { return SOVEREIGNS.getOrDefault(p.getUUID(), 0L) > p.serverLevel().getGameTime(); }
 
 	/**
-	 * Ascension of the Bone Sovereign (mastery): for bone_sovereign_ticks your body turns to bone (BoneBodyLayer): a crown
-	 * of floating fangs, a mantle of spines, skeletal wings, two rings of orbiting bone. The glaive grows and every blow
-	 * raises spikes, every spell is greater, essence floods back, and bone formations keep erupting under your foes.
+	 * Bone Sovereign (mastery): for bone_sovereign_ticks bone answers you. A ring of pillars tears out of the ground round
+	 * you; every throw is a fan of three that pierces, every spell is greater, essence flows back three times as fast, and
+	 * pillars keep bursting up under the nearest foe.
 	 */
 	static boolean sovereign(ServerPlayer p, MagicData d, float power) {
 		ServerLevel l = p.serverLevel();
 		int life = ti("bone_sovereign_ticks");
-		BoneEntity old = SOVEREIGNS.remove(p.getUUID());
-		if (old != null && old.isAlive()) old.discard();
-		BoneEntity e = BoneEntity.spawn(l, BoneEntity.SOVEREIGN, p, p.position(), 1f, life);
-		e.follow = true;
-		e.power = power;
-		SOVEREIGNS.put(p.getUUID(), e);
-		p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, life, 0, false, false, true));
-		p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, life, 1, false, false, true));
-		p.setDeltaMovement(p.getDeltaMovement().add(0, 0.35, 0));
-		p.hurtMarked = true;
+		UUID id = p.getUUID();
+		long until = l.getGameTime() + life;
+		SOVEREIGNS.put(id, until);
+		p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, life, 0, false, true, true));
+		p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, life, 1, false, true, true));
 		Vec3 at = ground(l, p.position());
-		// the ascension tears a ring of bone out of the ground round you
 		for (int k = 0; k < 8; k++) {
 			double a = k * Math.PI / 4;
-			pillar(l, p, at.add(Math.cos(a) * 3.4, 0, Math.sin(a) * 3.4), 0.75f, v("bone_sovereign_formation") * power, true, 8 + (k % 2) * 3, false);
+			pillar(l, p, at.add(Math.cos(a) * 3.4, 0, Math.sin(a) * 3.4), 0.8f, v("bone_sovereign_formation") * power, true, 6 + (k % 2) * 3);
 		}
-		BoneEntity cr = BoneEntity.spawn(l, BoneEntity.CRACKS, p, at, 3.5f, 80);
-		cr.setYRot(l.random.nextFloat() * 360);
-		BoneFx.send(l, BoneFx.CROWN, p.position().add(0, 2.2, 0), 1.6f);
-		Net.shake(l, p.position(), 20, 0.25f, 10);
-		sound(l, p.position(), SoundEvents.WITHER_SPAWN, 0.6f, 0.6f);
-		sound(l, p.position(), SoundEvents.BELL_RESONATE, 1.5f, 0.5f);
-		sound(l, p.position(), SoundEvents.SCULK_SHRIEKER_SHRIEK, 0.8f, 0.5f);
+		l.sendParticles(BONE_BLOCK, p.getX(), p.getY() + 0.2, p.getZ(), 40, 2, 0.2, 2, 0.15);
+		sound(l, p.position(), SoundEvents.WITHER_SPAWN, 0.5f, 0.7f);
 		sound(l, p.position(), SoundEvents.BONE_BLOCK_BREAK, 2f, 0.4f);
+		// pillars keep bursting up under the nearest foe while it lasts
+		int every = Math.max(10, ti("bone_sovereign_formation_ticks"));
+		Scheduler.repeat(every, every, life / every, i -> {
+			if (!p.isAlive() || SOVEREIGNS.getOrDefault(id, 0L) != until) return false;
+			LivingEntity f = foes(p, p.position(), 12).stream().min(Comparator.comparingDouble(x -> x.distanceToSqr(p))).orElse(null);
+			if (f != null) {
+				pillar(l, p, f.position(), 0.8f, v("bone_sovereign_formation") * power, true, 4);
+				for (int k = 0; k < 3; k++) {
+					double a = k * Math.PI * 2 / 3 + l.random.nextDouble() * 0.6;
+					pillar(l, p, f.position().add(Math.cos(a) * 1.7, 0, Math.sin(a) * 1.7), 0.55f, v("bone_sovereign_formation") * 0.5f * power, true, 6 + k);
+				}
+			}
+			return true;
+		});
 		return true;
 	}
 
-	/** Bone wings (secret): skeletal wings carry you up and let you glide; sneak in the air to dive down as a spike. */
-	static boolean wings(ServerPlayer p, MagicData d, float power) {
+	/**
+	 * Bone vault (secret): a pillar of bone bursts up under your feet and throws you high into the air; you fall slowly,
+	 * and sneaking in the air drives you down like a spike, with a ring of pillars where you land.
+	 */
+	static boolean vault(ServerPlayer p, MagicData d, float power) {
 		ServerLevel l = p.serverLevel();
-		int life = ti("bone_wings_ticks");
-		BoneEntity e = BoneEntity.spawn(l, BoneEntity.WINGS, p, p.position(), 1f, life);
-		e.follow = true;
-		e.power = power;
-		Vec3 f = Targeting.flat(p.getLookAngle()).normalize().scale(0.7);
-		p.setDeltaMovement(f.x, 1.15, f.z);
+		Vec3 at = ground(l, p.position());
+		BoneEntity e = BoneEntity.spawn(l, BoneEntity.PILLAR, p, at, 0.9f, 30);
+		e.echo = true;
+		erupt(l, at, 1f);
+		Vec3 f = Targeting.flat(p.getLookAngle()).normalize().scale(0.6);
+		p.setDeltaMovement(f.x, v("bone_vault_up"), f.z);
 		p.hurtMarked = true;
-		p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, life, 0, false, false, true));
-		BoneFx.send(l, BoneFx.SUMMON, p.position().add(0, 1.4, 0), 0.9f);
-		sound(l, p.position(), SoundEvents.ENDER_DRAGON_FLAP, 1.2f, 1.2f);
-		sound(l, p.position(), SoundEvents.BONE_BLOCK_PLACE, 1.2f, 0.8f);
+		p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, ti("bone_vault_ticks"), 0, false, false, true));
+		sound(l, p.position(), SoundEvents.BONE_BLOCK_PLACE, 1.5f, 0.6f);
+		int[] state = {0};
+		Scheduler.repeat(1, 1, ti("bone_vault_ticks"), i -> {
+			if (!p.isAlive()) return false;
+			p.fallDistance = 0;
+			if (state[0] == 0) {
+				if (i > 8 && p.isShiftKeyDown() && !p.onGround()) {
+					state[0] = 1;
+					p.removeEffect(MobEffects.SLOW_FALLING);
+					sound(l, p.position(), SoundEvents.PHANTOM_SWOOP, 1.5f, 0.6f);
+					Net.pose(p, Pose.THRUST.ordinal(), 30, "bone_impale");
+					return true;
+				}
+				return !(i > 12 && p.onGround());
+			}
+			Vec3 look = p.getLookAngle();
+			Vec3 dir = new Vec3(look.x, Math.min(look.y, -0.65), look.z).normalize();
+			p.setDeltaMovement(dir.scale(1.8));
+			p.hurtMarked = true;
+			l.sendParticles(ParticleTypes.WHITE_ASH, p.getX(), p.getY() + 1, p.getZ(), 4, 0.3, 0.5, 0.3, 0.02);
+			if (p.onGround() || p.horizontalCollision) { dive(l, p, power); return false; }
+			return true;
+		});
 		return true;
 	}
 
-	/** Bone sentinel (secret): a spine column with a horned skull tears up out of the ground and shoots shards at your foes. */
+	/** The vault's dive lands: a blast of bone and a ring of pillars where you struck. */
+	static void dive(ServerLevel l, ServerPlayer p, float power) {
+		Vec3 at = ground(l, p.position());
+		p.setDeltaMovement(Vec3.ZERO);
+		p.hurtMarked = true;
+		float r = v("bone_wings_dive_radius");
+		for (LivingEntity v : foes(p, at.add(0, 0.5, 0), r)) {
+			hurt(p, v, p, v("bone_wings_dive") * power);
+			SpellDamage.knock(v, at, 0.6, 0.45);
+		}
+		for (int k = 0; k < 6; k++) {
+			double a = k * Math.PI / 3;
+			pillar(l, p, at.add(Math.cos(a) * 2.6, 0, Math.sin(a) * 2.6), 0.6f, v("bone_wings_dive") * 0.4f * power, true, 1 + k);
+		}
+		erupt(l, at, 1.5f);
+		Net.pose(p, Pose.SLAM.ordinal(), 12, "bone_sentinel");
+		Net.shake(l, at, 20, 0.3f, 8);
+		sound(l, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.6f, 0.7f);
+	}
+
+	/** Bone sentinel (secret): a column of bone with a skeleton skull tears up out of the ground and shoots bone spears at your foes. */
 	static boolean sentinel(ServerPlayer p, MagicData d, float power) {
 		ServerLevel l = p.serverLevel();
 		Vec3 at = ground(l, Targeting.lookPoint(p, v("bone_sentinel_range")));
@@ -426,59 +519,78 @@ public final class Ossuary {
 		e.yRotO = e.getYRot();
 		e.power = power;
 		e.wait = 20;
-		BoneEntity cr = BoneEntity.spawn(l, BoneEntity.CRACKS, p, at, 2f, 60);
-		cr.setYRot(l.random.nextFloat() * 360);
-		erupt(l, at, 1.4f);
+		erupt(l, at, 1.3f);
 		sound(l, at, SoundEvents.WITHER_SKELETON_AMBIENT, 1.5f, 0.5f);
 		return true;
 	}
 
-	// ---------------------------------------------------------------- shards
+	// ---------------------------------------------------------------- javelins
 
-	/** Fires a shard from where it is toward the nearest foe it can find (or along dir when there is none). */
+	/** Aims a javelin from where it is at the nearest foe it can find (or along dir when there is none). */
 	static void fire(ServerLevel l, ServerPlayer p, BoneEntity s, Vec3 dir, double range) {
-		LivingEntity prey = Targeting.around(p, s.position(), range).stream().filter(x -> !friend(p, x))
-				.min(Comparator.comparingDouble(x -> x.distanceToSqr(s))).orElse(null);
+		LivingEntity prey = foes(p, s.position(), range).stream().min(Comparator.comparingDouble(x -> x.distanceToSqr(s))).orElse(null);
 		s.prey = prey == null ? -1 : prey.getId();
 		Vec3 to = prey == null ? dir : mid(prey).subtract(s.position());
 		s.velocity = to.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : to.normalize().scale(1.3);
 		s.wait = 0;
+		aim(s);
 		sound(l, s.position(), SoundEvents.SKELETON_SHOOT, 0.8f, 1.2f + l.random.nextFloat() * 0.3f);
 	}
 
-	static BoneEntity shot(ServerLevel l, ServerPlayer p, Vec3 from, float power, double range) {
-		BoneEntity s = BoneEntity.spawn(l, BoneEntity.SHARD, p, from, 1f, 80);
-		s.setYRot(0);
-		s.power = power;
+	/** A homing javelin fired from a point (sentinel shots, splinters). */
+	static BoneEntity shot(ServerLevel l, ServerPlayer p, Vec3 from, float dmg, double range) {
+		BoneEntity s = BoneEntity.spawn(l, BoneEntity.JAVELIN, p, from, 0.8f, 80);
+		s.homing = true;
+		s.power = dmg;
 		fire(l, p, s, p.getLookAngle(), range);
 		return s;
 	}
 
-	static void shardTick(ServerLevel l, BoneEntity e, ServerPlayer p, int t) {
+	/** Points a javelin along its velocity (synced rotation: the client draws it point first, steady, without guessing). */
+	static void aim(BoneEntity e) {
+		Vec3 v = e.velocity;
+		if (v.lengthSqr() < 1e-6) return;
+		e.setYRot((float) (Math.atan2(-v.x, v.z) * 180 / Math.PI));
+		e.setXRot((float) (-Math.atan2(v.y, v.horizontalDistance()) * 180 / Math.PI));
+	}
+
+	static void javelinTick(ServerLevel l, BoneEntity e, ServerPlayer p, int t) {
 		if (e.wait > 0) {
-			// circling the caster, a ring that tightens and rises before it fires
-			double a = t * 0.32 + e.slot * Math.PI * 2 / 8, r = 1.7 - Math.min(0.4, t * 0.01), h = 1.1 + (e.slot % 2) * 0.45 + Math.sin(t * 0.3 + e.slot) * 0.12;
+			// a storm spear circling the caster, a ring that tightens and rises before it fires
+			double a = t * 0.32 + e.slot * Math.PI * 2 / 8, r = 1.7 - Math.min(0.4, t * 0.01), h = 1.1 + (e.slot % 2) * 0.45;
 			e.setPos(p.position().add(Math.cos(a) * r, h, Math.sin(a) * r));
 			if (--e.wait == 0) fire(l, p, e, p.getLookAngle(), 18);
 			return;
 		}
 		if (e.velocity.lengthSqr() < 1e-4) fire(l, p, e, p.getLookAngle(), 18);
 		Entity prey = e.prey >= 0 ? l.getEntity(e.prey) : null;
-		if (prey instanceof LivingEntity pl && pl.isAlive()) {
+		if (e.homing && prey instanceof LivingEntity pl && pl.isAlive()) {
 			Vec3 want = mid(pl).subtract(e.position()).normalize().scale(1.3);
 			e.velocity = e.velocity.scale(0.7).add(want.scale(0.3)).normalize().scale(1.3);
-		}
+		} else if (!e.homing) e.velocity = e.velocity.add(0, -0.03, 0); // a thrown spear drops a little
+		aim(e);
 		Vec3 pos = e.position(), next = pos.add(e.velocity);
-		for (LivingEntity v : Targeting.around(p, pos.add(e.velocity.scale(0.5)), 1.0)) {
-			if (friend(p, v) || !e.hit.add(v.getId())) continue;
-			hurt(p, v, e, v("bone_shard") * e.power);
-			SpellDamage.knock(v, pos, 0.15, 0.05);
-			shatter(l, mid(v), 0.35f);
-			e.discard();
-			return;
+		// a charged spear covers several blocks a tick: test the whole way it flies this tick against every hitbox, in order
+		List<LivingEntity> struck = new ArrayList<>(l.getEntitiesOfClass(LivingEntity.class, new AABB(pos, next).inflate(1.0),
+				x -> x.isAlive() && !friend(p, x) && SpellDamage.canHit(p, x) && !e.hit.contains(x.getId())
+						&& (x.getBoundingBox().inflate(0.3).contains(pos) || x.getBoundingBox().inflate(0.3).clip(pos, next).isPresent())));
+		struck.sort(Comparator.comparingDouble(x -> x.distanceToSqr(pos)));
+		for (LivingEntity v : struck) {
+			e.hit.add(v.getId());
+			if (e.echo) {
+				// a thrown spear: spear-hit essence (twice with the marrow passive), brittle bones
+				MagicData d = MagicState.get(p);
+				if (SpellDamage.hurt(v, e, p, PathType.BONE, e.power)) {
+					gain(p, v("bone_essence_per_weapon_hit") * (d.unlocked.contains("bone_p_marrow") ? 2f : 1f));
+					if (d.unlocked.contains("bone_p_brittle")) BRITTLE.put(v.getId(), l.getGameTime() + ti("bone_brittle_ticks"));
+				}
+			} else hurt(p, v, e, e.power);
+			SpellDamage.knock(v, pos, 0.15 + e.velocity.length() * 0.05, 0.05);
+			shatter(l, mid(v), 0.3f);
+			if (e.pierce-- <= 0) { e.discard(); return; }
 		}
 		if (l.clip(new ClipContext(pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, e)).getType() != HitResult.Type.MISS) {
-			shatter(l, pos, 0.3f);
+			shatter(l, pos, 0.25f);
 			e.discard();
 			return;
 		}
@@ -491,7 +603,7 @@ public final class Ossuary {
 		if (!(owner instanceof ServerPlayer p)) return;
 		int t = e.tickCount;
 		switch (e.kind()) {
-			case BoneEntity.SHARD -> shardTick(l, e, p, t);
+			case BoneEntity.JAVELIN -> javelinTick(l, e, p, t);
 			case BoneEntity.PRISON -> {
 				if (!(e.target() instanceof LivingEntity v) || !v.isAlive()) { e.fadeOut(2); return; }
 				// held in the middle of the cage: pulled back whenever it tries to leave
@@ -502,92 +614,39 @@ public final class Ossuary {
 				}
 				v.setDeltaMovement(0, Math.min(0, v.getDeltaMovement().y), 0);
 				v.hurtMarked = true;
-				if (t % 20 == 0) l.sendParticles(CRIMSON, c.x, c.y + 1.5, c.z, 3, 0.4, 0.6, 0.4, 0.01);
 			}
-			case BoneEntity.ARMOR -> {
-				if (ARMORS.get(p.getUUID()) != e) e.discard();
-			}
-			case BoneEntity.SOVEREIGN -> {
-				p.fallDistance = 0;
-				int every = Math.max(10, ti("bone_sovereign_formation_ticks"));
-				if (t > 20 && t % every == 0) {
-					// bone formations: a crown of spikes erupts round the nearest foe
-					LivingEntity f = Targeting.around(p, p.position(), 12).stream().filter(x -> !friend(p, x))
-							.min(Comparator.comparingDouble(x -> x.distanceToSqr(p))).orElse(null);
-					if (f != null) {
-						pillar(l, p, f.position(), 0.8f, v("bone_sovereign_formation") * e.power, true, 4, true);
-						for (int k = 0; k < 4; k++) {
-							double a = k * Math.PI / 2 + l.random.nextDouble() * 0.6;
-							pillar(l, p, f.position().add(Math.cos(a) * 1.7, 0, Math.sin(a) * 1.7), 0.55f, v("bone_sovereign_formation") * 0.5f * e.power, true, 6 + k, false);
-						}
-					}
+			case BoneEntity.WALL -> {
+				// projectiles from foes break on the wall; foes are kept out
+				AABB box = e.getBoundingBox().inflate(0.9, 1.4, 0.9).move(0, 0.8, 0);
+				for (Projectile pr : l.getEntitiesOfClass(Projectile.class, box)) {
+					if (pr.getOwner() == p || pr.getOwner() instanceof LivingEntity o && friend(p, o)) continue;
+					shatter(l, pr.position(), 0.3f);
+					pr.discard();
+					gain(p, v("bone_essence_per_shard") * 0.5f);
+					sound(l, pr.position(), SoundEvents.SHIELD_BLOCK, 1f, 0.8f);
 				}
-				if (t % 40 == 0) sound(l, p.position(), SoundEvents.SKELETON_AMBIENT, 0.5f, 0.4f);
+				if (t % 4 == 0) for (LivingEntity v : foes(p, e.position().add(0, 0.8, 0), 1.0)) SpellDamage.knock(v, p.position(), 0.4, 0.1);
 			}
-			case BoneEntity.WINGS -> wingsTick(l, e, p, t);
+			case BoneEntity.RIP -> {
+				float u = Math.min(1f, t / 16f), k = 1 - (1 - u) * (1 - u) * (1 - u);
+				e.setPos(e.from.lerp(e.to, k).add(0, Math.sin(u * Math.PI) * 0.6, 0));
+				if (t == 16) sound(l, e.position(), SoundEvents.SKELETON_AMBIENT, 1.5f, 0.5f);
+				if (t == 46) sound(l, e.position(), SoundEvents.SKELETON_DEATH, 1.5f, 0.7f);
+			}
 			case BoneEntity.SENTINEL -> {
 				if (t < 14) return; // still rising
 				if (--e.wait > 0) return;
-				LivingEntity f = Targeting.around(p, e.position(), v("bone_sentinel_radius")).stream().filter(x -> !friend(p, x))
-						.min(Comparator.comparingDouble(x -> x.distanceToSqr(e))).orElse(null);
+				LivingEntity f = foes(p, e.position(), v("bone_sentinel_radius")).stream().min(Comparator.comparingDouble(x -> x.distanceToSqr(e))).orElse(null);
 				if (f == null) { e.wait = 10; return; }
 				e.wait = ti("bone_sentinel_fire_ticks");
-				Vec3 skull = e.position().add(0, 2.7, 0);
 				Vec3 to = f.position().subtract(e.position());
 				e.setYRot((float) (Math.atan2(-to.x, to.z) * 180 / Math.PI));
-				BoneEntity s = shot(l, p, skull.add(to.normalize().scale(0.6)), e.power * v("bone_sentinel_shot_multiplier"), v("bone_sentinel_radius") + 2);
+				Vec3 skull = e.position().add(0, 2.2, 0);
+				BoneEntity s = shot(l, p, skull.add(Targeting.flat(to).normalize().scale(0.5)), v("bone_shard") * e.power * v("bone_sentinel_shot_multiplier"), v("bone_sentinel_radius") + 2);
 				s.prey = f.getId();
-				l.sendParticles(CRIMSON, skull.x, skull.y, skull.z, 4, 0.2, 0.2, 0.2, 0.01);
 			}
 			default -> {}
 		}
-	}
-
-	static void wingsTick(ServerLevel l, BoneEntity e, ServerPlayer p, int t) {
-		p.fallDistance = 0;
-		switch (e.wait) {
-			case 0 -> { // gliding
-				if (t > 8 && p.isShiftKeyDown() && !p.onGround()) {
-					e.wait = 1;
-					p.removeEffect(MobEffects.SLOW_FALLING);
-					sound(l, p.position(), SoundEvents.PHANTOM_SWOOP, 1.5f, 0.6f);
-					Net.pose(p, Pose.THRUST.ordinal(), 30, "bone_impale");
-				} else if (t > 12 && p.onGround()) e.fadeOut(4);
-				else if (t % 14 == 0) sound(l, p.position(), SoundEvents.ENDER_DRAGON_FLAP, 0.5f, 1.4f);
-			}
-			case 1 -> { // diving, point first
-				Vec3 look = p.getLookAngle();
-				Vec3 dir = new Vec3(look.x, Math.min(look.y, -0.65), look.z).normalize();
-				p.setDeltaMovement(dir.scale(1.8));
-				p.hurtMarked = true;
-				l.sendParticles(ParticleTypes.WHITE_ASH, p.getX(), p.getY() + 1, p.getZ(), 6, 0.3, 0.5, 0.3, 0.02);
-				if (p.onGround() || p.horizontalCollision || t >= e.life() - 2) { dive(l, p, e.power); e.wait = 2; e.fadeOut(3); }
-			}
-			default -> {}
-		}
-	}
-
-	/** The wings' dive lands: a blast of bone and a ring of spikes where you struck. */
-	static void dive(ServerLevel l, ServerPlayer p, float power) {
-		Vec3 at = ground(l, p.position());
-		p.setDeltaMovement(Vec3.ZERO);
-		p.hurtMarked = true;
-		float r = v("bone_wings_dive_radius");
-		for (LivingEntity v : Targeting.around(p, at.add(0, 0.5, 0), r)) {
-			if (friend(p, v)) continue;
-			hurt(p, v, p, v("bone_wings_dive") * power);
-			SpellDamage.knock(v, at, 0.6, 0.45);
-		}
-		BoneEntity cr = BoneEntity.spawn(l, BoneEntity.CRACKS, p, at, r * 0.7f, 70);
-		cr.setYRot(l.random.nextFloat() * 360);
-		for (int k = 0; k < 6; k++) {
-			double a = k * Math.PI / 3;
-			pillar(l, p, at.add(Math.cos(a) * 2.6, 0, Math.sin(a) * 2.6), 0.6f, v("bone_wings_dive") * 0.4f * power, true, 2 + k, false);
-		}
-		erupt(l, at, 1.5f);
-		Net.pose(p, Pose.SLAM.ordinal(), 12, "bone_sentinel");
-		Net.shake(l, at, 20, 0.35f, 10);
-		sound(l, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.6f, 0.7f);
 	}
 
 	static void onEnd(ServerLevel l, BoneEntity e, Entity owner) {
@@ -595,34 +654,32 @@ public final class Ossuary {
 		switch (e.kind()) {
 			case BoneEntity.PILLAR -> {
 				shatter(l, e.position().add(0, 1.2 * e.size(), 0), e.size());
-				// splintering bone (passive): the spike bursts into shards that seek the foes around
+				// splintering bone (passive): the pillar bursts into spears that seek the foes around
 				if (p != null && !e.echo && MagicState.get(p).unlocked.contains("bone_p_splinter"))
-					for (int k = 0; k < 3; k++) shot(l, p, e.position().add(0, 1.5 * e.size() + k * 0.3, 0), v("bone_splinter_multiplier"), 10);
+					for (int k = 0; k < 3; k++) shot(l, p, e.position().add(0, 1.5 * e.size() + k * 0.3, 0), v("bone_shard") * v("bone_splinter_multiplier") * MagicState.get(p).power(PathType.BONE), 10);
 			}
 			case BoneEntity.PRISON -> {
 				if (e.target() != null) PRISONS.remove(e.target().getId(), e);
 				Vec3 c = e.position().add(0, 1.2, 0);
 				shatter(l, c, 1.2f);
 				if (p != null) {
-					for (LivingEntity v : Targeting.around(p, c, 3)) if (!friend(p, v)) hurt(p, v, e, v("bone_prison_burst") * e.power);
+					for (LivingEntity v : foes(p, c, 3)) hurt(p, v, e, v("bone_prison_burst") * e.power);
 					gain(p, v("bone_essence_per_shard"));
 				}
 			}
-			case BoneEntity.ARMOR -> {
-				if (p != null) ARMORS.remove(p.getUUID(), e);
-				shatter(l, e.position().add(0, 1.2, 0), 1f);
-			}
-			case BoneEntity.SOVEREIGN -> {
-				if (p != null) SOVEREIGNS.remove(p.getUUID(), e);
-				shatter(l, e.position().add(0, 1.5, 0), 1.8f);
-				sound(l, e.position(), SoundEvents.SKELETON_DEATH, 1.5f, 0.5f);
-			}
-			case BoneEntity.WINGS -> {
-				if (p != null && e.wait == 0 && !p.onGround()) p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0, false, false, true));
-				shatter(l, e.position().add(0, 1.5, 0), 0.8f);
+			case BoneEntity.WALL -> shatter(l, e.position().add(0, 0.8, 0), 0.9f);
+			case BoneEntity.RIP -> {
+				shatter(l, e.position().add(0, 0.4, 0), 1.2f);
+				// what is left of it: a few bones on the ground
+				for (int k = 0; k < 3; k++) {
+					var it = new net.minecraft.world.entity.item.ItemEntity(l, e.getX(), e.getY() + 0.3, e.getZ(), new ItemStack(Items.BONE));
+					it.setDeltaMovement((l.random.nextDouble() - 0.5) * 0.2, 0.2, (l.random.nextDouble() - 0.5) * 0.2);
+					l.addFreshEntity(it);
+				}
+				if (p != null) gain(p, v("bone_essence_per_shard"));
 			}
 			case BoneEntity.SENTINEL -> {
-				shatter(l, e.position().add(0, 1.5, 0), 1.6f);
+				shatter(l, e.position().add(0, 1.5, 0), 1.4f);
 				if (p != null) gain(p, v("bone_essence_per_shard") * 2);
 				sound(l, e.position(), SoundEvents.SKELETON_DEATH, 1.2f, 0.6f);
 			}
@@ -638,8 +695,8 @@ public final class Ossuary {
 		d.dirty = true;
 		long now = p.serverLevel().getGameTime();
 		BRITTLE.values().removeIf(u -> u < now);
+		RIPPED.values().removeIf(u -> u < now);
 		PRISONS.values().removeIf(e -> !e.isAlive());
-		ARMORS.values().removeIf(e -> !e.isAlive());
-		SOVEREIGNS.values().removeIf(e -> !e.isAlive());
+		SOVEREIGNS.values().removeIf(u -> u < now);
 	}
 }

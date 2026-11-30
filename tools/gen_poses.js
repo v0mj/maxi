@@ -111,12 +111,33 @@ const FILES = {
 			{ t: 0.48, e: 'back', lean: -4, lift: 0, head: 4, ra: [82, 0, -6], la: [82, 0, 6], rl: [-6, 0, 4], ll: [10, 0, -4] },
 			{ t: 1, e: 'sine', lean: -3, head: 3, ra: [78, 0, -5], la: [78, 0, 5], rl: [-5, 0, 4], ll: [8, 0, -4] },
 		] },
-		// bone armour: arms crossed over the chest, curled, then flexed wide as the bones lock on
-		bone_armor: { fx: [[0.5, 'bone_burst', 'torso']], keys: [
+		// bone wall: crouched, both hands low with the palms up, then heaved up high: the wall rises before you
+		bone_armor: { fx: [[0.45, 'bone_burst', 'hands']], keys: [
 			{ t: 0, ...N },
-			{ t: 0.3, e: 'out', lean: 12, lift: -2, head: -16, ra: [72, 0, -56], la: [72, 0, 56], rl: [0, 0, 6], ll: [0, 0, -6] },
-			{ t: 0.52, e: 'back', lean: -8, lift: 0.6, head: 12, ra: [-12, 0, 42], la: [-12, 0, -42], rl: [0, 0, 12], ll: [0, 0, -12] },
-			{ t: 1, e: 'sine', lean: -6, lift: 0.4, head: 10, ra: [-10, 0, 38], la: [-10, 0, -38], rl: [0, 0, 11], ll: [0, 0, -11] },
+			{ t: 0.28, e: 'out', lean: 22, lift: -3.5, head: -10, ra: [35, 0, -14], la: [35, 0, 14], rl: [-18, 0, 6], ll: [26, 0, -6] },
+			{ t: 0.48, e: 'back', lean: -6, lift: 0.5, head: 10, ra: [150, 0, -8], la: [150, 0, 8], rl: [-6, 0, 5], ll: [10, 0, -5] },
+			{ t: 1, e: 'sine', lean: -5, lift: 0.4, head: 8, ra: [146, 0, -8], la: [146, 0, 8], rl: [-5, 0, 5], ll: [9, 0, -5] },
+		] },
+		// thrown bone spear: the right arm cocked back past the shoulder, then whipped over and forward, a step into it
+		bone_m1: { fx: [[0.44, 'bone_dust', 'right_arm']], keys: [
+			{ t: 0, ...N },
+			{ t: 0.2, e: 'out', yaw: -24, lean: -4, head: 14, ra: [150, 0, 30], la: [40, 0, -20], rl: [-6, 12, 4], ll: [12, 12, -4] },
+			{ t: 0.44, e: 'cubic', yaw: 16, lean: 12, head: -4, ra: [70, 0, -8], la: [-20, 0, -20], rl: [-14, -10, 4], ll: [20, -10, -4] },
+			{ t: 1, e: 'sine', yaw: 12, lean: 9, head: -2, ra: [60, 0, -6], la: [-15, 0, -18], rl: [-12, -8, 4], ll: [18, -8, -4] },
+		] },
+		// drawing back a bone throw (held while left click is held): the right arm cocked far back past the shoulder
+		bone_m1_charge: { fx: [], keys: [
+			{ t: 0, ...N },
+			{ t: 0.3, e: 'out', yaw: -30, lean: -6, head: 16, ra: [160, 0, 35], la: [50, 0, -24], rl: [-6, 14, 4], ll: [14, 14, -4] },
+			{ t: 1, e: 'sine', yaw: -32, lean: -7, head: 17, ra: [164, 0, 36], la: [52, 0, -25], rl: [-6, 14, 4], ll: [14, 14, -4] },
+		] },
+		// skeleton rip: the right hand reaches out at the foe, clawed, closes, then wrenches back hard to the hip
+		bone_rip: { fx: [[0.42, 'bone_burst', 'right_arm']], keys: [
+			{ t: 0, ...N },
+			{ t: 0.22, e: 'out', yaw: -10, lean: 12, lift: -1, head: -4, ra: [96, 0, -6], la: [-20, 0, -24], rl: [-12, 0, 4], ll: [18, 0, -4] },
+			{ t: 0.32, e: 'sine', yaw: -12, lean: 14, lift: -1.2, head: -5, ra: [100, 0, -4], la: [-22, 0, -24], rl: [-14, 0, 4], ll: [20, 0, -4] },
+			{ t: 0.44, e: 'in', yaw: 18, lean: -10, lift: 0.4, head: 8, ra: [-40, 0, 30], la: [30, 0, -30], rl: [10, 0, 4], ll: [-6, 0, -4] },
+			{ t: 1, e: 'sine', yaw: 16, lean: -8, lift: 0.3, head: 6, ra: [-36, 0, 28], la: [26, 0, -28], rl: [8, 0, 4], ll: [-5, 0, -4] },
 		] },
 		// splinter storm: arms swept wide and low, the shards rising round you, then both palms driven forward
 		bone_storm: { fx: [[0.3, 'bone_dust', 'hands'], [0.6, 'bone_red', 'hands']], keys: [
@@ -352,8 +373,11 @@ const FILES = {
 		charge_necro: { len: 2, loop: true, keys: chargeLoop({ lean: -4, head: 8, ra: [150, 0, 10], la: [40, 0, -30], rl: [-4, 0, 3], ll: [6, 0, -3] }) },
 		charge_water: { len: 2, loop: true, keys: chargeLoop({ lean: 4, head: 0, ra: [70, 0, 40], la: [70, 0, -40], rl: [-4, 0, 4], ll: [8, 0, -4] }) },
 		charge_time: { len: 2, loop: true, keys: chargeLoop({ lean: 2, head: -4, ra: [80, 0, -35], la: [80, 0, 35], rl: [0, 0, 3], ll: [0, 0, -3] }) },
-		// bone: hunched low, both hands clawed wide and down, drawing bone up out of the ground
-		charge_bone: { len: 2, loop: true, keys: chargeLoop({ lean: 18, lift: -2.6, head: -14, ra: [34, 0, 42], la: [34, 0, -42], rl: [-10, 0, 9], ll: [14, 0, -9] }) },
+		// bone: a fighter's lunge on bent knees (PAL's bend): the front thigh forward with the knee bent so the shin stands
+		// upright, the back leg long behind, the hips low, leaning well forward with the head up, one clawed hand forward
+		// over the ground, the other back: drawing bone up out of the earth
+		charge_bone: { len: 2, loop: true, bend: { right_leg: -62, left_leg: -18 },
+			keys: chargeLoop({ lean: 30, lift: -3.2, head: 24, yaw: -12, ra: [70, 0, 18], la: [20, 0, -40], rl: [48, 0, 6], ll: [-26, 0, -6] }) },
 		charge_light: { len: 2, loop: true, keys: chargeLoop({ lean: -8, lift: 0.5, head: 20, ra: [120, 30, 30], la: [120, -30, -30], rl: [0, 0, 4], ll: [0, 0, -4] }) },
 		charge_nature: { len: 2, loop: true, keys: chargeLoop({ lean: 16, lift: -2, head: -12, ra: [35, 0, 22], la: [35, 0, -22], rl: [-8, 0, 6], ll: [12, 0, -6] }) },
 		rest: { raw: { loop: false, animation_length: 2.0, bones: {} } },
@@ -469,6 +493,8 @@ for (const [file, clips] of Object.entries(FILES)) {
 			bones.body.position[key] = { vector: r3([0, s.lift, 0]), easing: 'linear' };
 		}
 		const out = { loop: clip.loop ? true : 'hold_on_last_frame', animation_length: len, bones };
+		// bends (knees, elbows, the torso) are PAL-only and held for the whole clip; Blockbench does not show them
+		if (clip.bend) for (const [bn, v] of Object.entries(clip.bend)) { bones[bn] = bones[bn] || {}; bones[bn].bend = v; }
 		if (clip.fx) out.particle_effects = Object.fromEntries(clip.fx.map(([t, effect, locator]) => [t.toFixed(2), { effect, locator }]));
 		pal.animations[name] = out;
 	}

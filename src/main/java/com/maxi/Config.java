@@ -302,14 +302,14 @@ public final class Config {
 			"bone_essence_regen", 1.5, "bone_essence_per_weapon_hit", 4.0, "bone_essence_per_spell_hit", 2.0,
 			"bone_essence_per_kill", 8.0, "bone_essence_per_shard", 5.0, "charge_bone_essence_per_second", 12.0,
 			"bone_power_passive_multiplier", 1.25, "bone_brittle_multiplier", 1.3, "bone_brittle_ticks", 80.0,
-			"bone_m1", 7.0, "bone_m1_spike", 4.0, "bone_m1_cooldown_ticks", 7.0, "bone_m1_lunge_cooldown_ticks", 12.0,
+			"bone_m1", 6.0, "bone_javelin_speed", 2.0, "bone_m1_cooldown_ticks", 8.0, "bone_m1_fan_cooldown_ticks", 12.0,
 			"bone_pillar_ticks", 40.0, "bone_spear", 12.0, "bone_spear_range", 24.0, "bone_spear_warn_ticks", 6.0,
 			"bone_prison", 4.0, "bone_prison_range", 20.0, "bone_prison_ticks", 70.0, "bone_prison_burst", 5.0, "bone_prison_spear_multiplier", 1.5,
-			"bone_armor_ticks", 240.0, "bone_armor_plates", 4.0, "bone_armor_retaliate", 4.0,
-			"bone_storm_shards", 8.0, "bone_shard", 4.0, "bone_splinter_multiplier", 0.6,
+			"bone_wall", 4.0, "bone_wall_ticks", 120.0, "bone_wall_distance", 2.8,
+			"bone_rip", 8.0, "bone_rip_range", 12.0, "bone_rip_ticks", 100.0, "bone_m1_charge_max_ticks", 30.0, "bone_shard", 4.0, "bone_splinter_multiplier", 0.6,
 			"bone_impale", 9.0, "bone_impale_length", 14.0,
 			"bone_sovereign_ticks", 300.0, "bone_sovereign_formation", 6.0, "bone_sovereign_formation_ticks", 30.0, "bone_sovereign_weapon_multiplier", 1.3,
-			"bone_wings_ticks", 100.0, "bone_wings_dive", 12.0, "bone_wings_dive_radius", 4.0,
+			"bone_vault_ticks", 100.0, "bone_vault_up", 1.3, "bone_wings_dive", 12.0, "bone_wings_dive_radius", 4.0,
 			"bone_sentinel_ticks", 400.0, "bone_sentinel_range", 12.0, "bone_sentinel_radius", 14.0, "bone_sentinel_fire_ticks", 20.0, "bone_sentinel_shot_multiplier", 1.0,
 		};
 		for (int i = 0; i < kv.length; i += 2) BONE.put((String) kv[i], (Double) kv[i + 1]);

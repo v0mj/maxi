@@ -164,22 +164,10 @@ public final class ChargeAura {
 	// ------------------------------------------------------------------ Bone
 
 	/**
-	 * Bone: dark fissures with crimson in them, a ring of bone pushing up out of the ground in a slow wave like ribs
-	 * breathing, and splinters of bone drawn up out of the earth in a spiral to the hands.
+	 * Bone: a ring of bone pushing up out of the ground in a slow wave like ribs breathing, and splinters of bone drawn up
+	 * out of the earth in a spiral to the hands. Plain bone blocks, no glow.
 	 */
 	static void bone(PoseStack ps, MultiBufferSource buf, BlockRenderDispatcher br, Entity e, float age, float k, boolean self) {
-		Matrix4f m = ps.last().pose();
-		VertexConsumer vc = glow(buf);
-		float pulse = 0.6f + 0.4f * Mth.sin(age * 0.12f);
-		for (int i = 0; i < 8; i++) {
-			float a = i * Mth.TWO_PI / 8 + 0.2f, r1 = 0.5f, r2 = 1.25f + (i % 3) * 0.12f, r3 = (2.2f + (i % 2) * 0.3f) * k;
-			float kink = a + ((i * 29) % 7 - 3) * 0.07f;
-			int al = (int) (170 * k * pulse);
-			groundLine(vc, m, Mth.cos(a) * r1, Mth.sin(a) * r1, Mth.cos(kink) * r2, Mth.sin(kink) * r2, 0.04f, 0.03f, 0xB81C22, al, al);
-			groundLine(vc, m, Mth.cos(kink) * r2, Mth.sin(kink) * r2, Mth.cos(a - 0.08f) * r3, Mth.sin(a - 0.08f) * r3, 0.028f, 0.03f, 0x7A0A10, al, 0);
-		}
-		disc(vc, m, 0.8f, 0.025f, 0x6A0A0E, (int) (90 * k * pulse));
-		ring(vc, m, 1.9f * k, 0.03f, 0.03f, 0, 0xE8DCC4, (int) (90 * k * pulse), 40);
 		BlockState bone = Blocks.BONE_BLOCK.defaultBlockState();
 		// the ring of ribs: bone pushing up out of the ground and sinking back, a wave running round
 		int n = 12;

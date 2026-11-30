@@ -29,6 +29,8 @@ import org.lwjgl.glfw.GLFW;
 public class MaxiClient implements ClientModInitializer {
 	public static KeyMapping TREE, TOGGLE, MINIONS, CHARGE;
 	private static boolean charging;
+	/** A bone throw is being drawn back (attack key held); let go sends the throw. */
+	private static boolean boneThrow;
 
 	@Override
 	public void onInitializeClient() {
@@ -38,7 +40,6 @@ public class MaxiClient implements ClientModInitializer {
 		com.maxi.client.fx.NatureFxClient.init();
 		com.maxi.client.fx.BloodFxClient.init();
 		com.maxi.client.fx.TimeFxClient.init();
-		com.maxi.client.fx.BoneFxClient.init();
 		TREE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.maxi"));
 		TOGGLE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.maxi"));
 		CHARGE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.charge", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.maxi"));
@@ -55,6 +56,7 @@ public class MaxiClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Net.ScytheHitS2C.TYPE, (p, c) -> com.maxi.client.anim.WeaponSwing.onHit(p.entity()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.CutsceneS2C.TYPE, (p, c) -> Cutscene.start(new net.minecraft.world.phys.Vec3(p.x(), p.y(), p.z()), p.ticks()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.BeamS2C.TYPE, (p, c) -> ClientMagic.onBeam(p));
+		ClientPlayNetworking.registerGlobalReceiver(Net.RippedS2C.TYPE, (p, c) -> com.maxi.client.gui.RipOverlay.start(p.ticks()));
 		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> {
 			ClientMagic.DATA.resetPaths();
 			ClientMagic.DATA.secondHeart = false;
@@ -91,17 +93,14 @@ public class MaxiClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.URGRUND, BossRenderers.Urgrund::new);
 
 		SkillHud.init();
+		com.maxi.client.gui.RipOverlay.init();
 		com.maxi.client.render.LightHammerRenderer.install();
 		// the awakening of light draws the player's body as light
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
-			if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) {
-				helper.register(new com.maxi.client.render.LightBodyLayer(pr));
-				helper.register(new com.maxi.client.render.BoneBodyLayer(pr));
-			}
+			if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) helper.register(new com.maxi.client.render.LightBodyLayer(pr));
 		});
 		com.maxi.client.render.DruidStaffRenderer.install();
 		com.maxi.client.render.BloodScytheRenderer.install();
-		com.maxi.client.render.BoneGlaiveRenderer.install();
 
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
 			if (mc.player == null) return;
@@ -129,6 +128,11 @@ public class MaxiClient implements ClientModInitializer {
 					&& (mc.hitResult == null || mc.hitResult.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK)) {
 				com.maxi.magic.PathType w = WeaponShow.attackPath();
 				if (w != null) ClientPlayNetworking.send(new Net.WeaponSwingC2S(w.ordinal()));
+				if (w == com.maxi.magic.PathType.BONE) boneThrow = true;
+			}
+			if (boneThrow && (!mc.options.keyAttack.isDown() || mc.screen != null)) {
+				boneThrow = false;
+				ClientPlayNetworking.send(new Net.ThrowReleaseC2S(0));
 			}
 			if (ClientMagic.channelSlot >= 0 && (!mc.options.keyUse.isDown() || !ClientMagic.skillMode || mc.screen != null || ClientMagic.selected != ClientMagic.channelSlot)) {
 				ClientMagic.channelSlot = -1;

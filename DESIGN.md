@@ -96,16 +96,16 @@ Technik: Hammer und Effekt-Modelle in Blockbench (GeckoLib), Spieler-Posen über
 - **Skilltree:** die 5 Zauber, Meisterschaft, einige Passive (z. B. Kombo heilt, Urteil trifft zweimal) und 2 geheime Schriftrollen: **Engelssturz** (auf Lichtflügeln hoch, als Komet auf das Ziel) und **Heiliger Schild** (Turmschild aus Licht, wirft 6 s lang Geschosse von vorn zurück).
 Dev: `/maxi demo light`, Filmkamera `cine orbit|side|front|off` über `run/maxi_dev.txt`.
 
-## Knochen – Herrscher der Gebeine (v0.19, Neubau 2026-11-30)
-Ressource **Knochenessenz** (100, +50 +50): lädt langsam (1,5/s), vor allem aber aus dem Kampf: Speer-Treffer +4 (max. 3 Ziele), Zauber-Treffer +2, Kill +8, zerbrochener Knochen (Kerker, Panzerplatte, Wächter) +5.
-Stil: elfenbeinweißer Knochen mit schwarzen Rissen, blasses Leuchten, Karmesin in den Rissen (Veil-Bloom). Alles wächst aus dem Boden (Bodenbrocken als Partikel), zerspringt in Splitter. Modelle: `tools/gen_bone_models.js` → `blockbench/bone_*.bbmodel`, Materialien per Bone-Präfix (`bone*`, `dark*`, `glow*`, `red*`).
-- **Rückgratspeer (Linksklick):** beschworen, 3er-Kombo: Stoß (weit, schmal), Rückhandschwung (breit), Ausfallstoß (ein Pfahl spießt das erste Opfer auf). Kein Trefferstopp, kein Wackeln. Clips `glaive_0..2` (`tools/gen_glaive_anim.js`).
-- **Knochenpfahl:** Riss glüht unter dem Ziel, dann bricht ein gewaltiger Pfahl hervor (Kerker-Ziele: ×1,5, Kerker zerbricht).
-- **Splittersturm:** 8 Splitter kreisen, dann feuern sie nacheinander zielsuchend.
-- **Gebeinkerker:** Rippen schließen sich über dem Ziel, es ist festgehalten; beim Zerbrechen Splitterschaden.
-- **Knochenpanzer:** Resistenz II, 4 Platten; jeder Treffer bricht eine ab, die zurückschlägt und Essenz gibt.
-- **Pfahlreihe:** wachsende Pfähle in einer Linie, stoppt an Wänden.
-- **Passive:** Tiefes Mark I/II, Lebendes Mark (Regen ×2), Markhunger (Speer-Essenz ×2), Morsche Knochen (Speertreffer → +30 % Zauberschaden 4 s), Splitterbruch (Pfähle zerspringen in 3 Suchsplitter), Knochenmacht (+25 %).
-- **Meisterschaft – Aufstieg des Knochenherrschers:** 15 s Knochenkörper, schwebende Krone, Dornenmantel, Schwingen, zwei Knochenringe; Speer wächst und hebt bei jedem Treffer Pfähle, alle Zauber verstärkt, Essenz ×3, alle 1,5 s Knochenkronen unter dem nächsten Gegner.
-- **Schriftrollen:** **Knochenschwingen** (Gleiten, Schleichen = Sturzflug mit Pfahlkranz), **Knochenwächter** (Wirbelsäule mit Schädel, schießt 20 s Splitter).
-Dev: `/maxi demo show bone_<skill>`, `/maxi demo show bone_m1`.
+## Knochen – Herrscher der Gebeine (v0.20, Vanilla-Stil)
+Ressource **Knochenessenz** (100, +50 +50): lädt langsam (1,5/s), vor allem aus dem Kampf: Speertreffer +4, Zaubertreffer +2, Kill +8, zerbrochener Knochen +5.
+Stil: Vanilla. Alle Modelle klotzig aus Knochenblock-Textur (Seite, oben die Ringe), kein Glühen, keine Lichter, nur Vanilla-Partikel und -Sounds. Kein Zubehör am Spieler. Modelle `tools/gen_bone_models.js` (Bone-Präfixe `bone`/`end`), Icons `tools/bone_icons_art.js`.
+- **Linksklick – Knochenspeer werfen:** kleiner Speer fliegt mit der Spitze voran. Tippen = ein Speer (jeder dritte ein Fächer aus drei). Gedrückt halten lädt auf (1,5 s): bis zu 5 Speere, ×2,5 Schaden, schneller und weiter, voll geladen durchschlagend.
+- **Knochenpfahl:** Boden bröckelt, dann bricht ein Pfahl unter dem Ziel hervor (Kerker-Ziele ×1,5).
+- **Skelettraub** (ID `bone_storm`): Cutscene, du reißt dem Ziel das Skelett heraus (echtes Vanilla-Skelett-Modell, zappelt, zerfällt zu Knochen, lässt 3 Knochen fallen). Opfer 5 s wehrlos (keine Bewegung, kein Kampf, keine Zauber); Spieler sehen rote Bildschirmecken und „Skelett entfernt“.
+- **Gebeinkerker:** Brustkorb (Wirbelsäule, Rippen, Brustbein) schließt sich um das Ziel, passt sich der Größe des Mobs an.
+- **Knochenwall** (ID `bone_armor`): gebogener Wall vor dir, wirft Gegner zurück, Geschosse zerbrechen daran.
+- **Pfahlreihe:** wachsende Pfähle in einer Linie.
+- **Passive:** Tiefes Mark I/II, Lebendes Mark, Markhunger, Morsche Knochen, Splitterbruch, Knochenmacht.
+- **Meisterschaft – Knochenherrscher:** Ring aus Pfählen, 15 s Fächerwürfe die durchschlagen, stärkere Zauber, Essenz ×3, Pfähle unter dem nächsten Gegner.
+- **Schriftrollen:** **Knochensprung** (ID `bone_wings`: Pfahl schleudert dich hoch, Schleichen = Sturzflug) und **Knochenwächter** (Säule mit Skelettschädel, wirft Speere).
+Dev: `/maxi demo show bone_<skill>`, `bone_m1`, `ripped` (Opfer-Bildschirm).

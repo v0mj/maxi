@@ -123,7 +123,7 @@ public final class LightDemo {
 	}
 
 	static void boneCombo(ServerPlayer p, int delay, int rounds) {
-		for (int i = 0; i < 3 * rounds; i++) Scheduler.after(delay + i * 14, () -> com.maxi.paths.bone.Ossuary.swing(p));
+		for (int i = 0; i < 3 * rounds; i++) Scheduler.after(delay + i * 14, () -> com.maxi.paths.bone.Ossuary.throwSpears(p, 0));
 	}
 
 	static void bloodCombo(ServerPlayer p, int delay, int rounds) {
@@ -131,6 +131,8 @@ public final class LightDemo {
 	}
 
 	public static void show(ServerPlayer p, String what) {
+		// how a player whose skeleton was ripped out sees the screen
+		if (what.equals("ripped")) { net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new Net.RippedS2C(100)); return; }
 		ServerLevel l = p.serverLevel();
 		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood"), bone = what.startsWith("bone");
 		if (what.equals("reset") || what.equals("cleanup") || what.startsWith("pose_")) { /* keep the weapon in hand */ }

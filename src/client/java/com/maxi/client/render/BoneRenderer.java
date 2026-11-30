@@ -1,137 +1,130 @@
 package com.maxi.client.render;
 
 import com.maxi.Maxi;
-import com.maxi.client.fx.BoneFxClient;
-import com.maxi.client.fx.HolyFxClient;
 import com.maxi.paths.bone.BoneEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
-import software.bernie.geckolib.util.Color;
+
+import java.util.Map;
 
 /**
- * Draws every BoneEntity from its Blockbench model (geo/bone_<model>.geo.json) in six material passes (BonePasses).
- * Pillars burst up out of the ground with an overshoot and sink back at the end; the shard points along its flight;
- * armour, wings and the sovereign sit on their owner's interpolated body (no lag a tick behind) and are not drawn for
- * yourself in first person. Lasting effects carry a Veil light.
+ * Draws every BoneEntity from its vanilla-style Blockbench model (geo/bone_<model>.geo.json) with the bone block's side
+ * and top textures, lit by the world like any block. Pillars and wall pieces burst up out of the ground and sink back at
+ * the end; a javelin flies point first, steady; the sentinel wears a vanilla skeleton skull, drawn by the skull renderer.
  */
 public class BoneRenderer extends GeoEntityRenderer<BoneEntity> {
-	private BonePasses.Pass pass = BonePasses.Pass.BONE;
+	private BonePasses.Pass pass = BonePasses.Pass.SIDE;
+	private final Map<SkullBlock.Type, SkullModelBase> skulls;
 
 	public BoneRenderer(EntityRendererProvider.Context ctx) {
 		super(ctx, new GeoModel<BoneEntity>() {
 			private String file(BoneEntity e) { return "bone_" + BoneEntity.MODEL[Mth.clamp(e.kind(), 0, BoneEntity.MODEL.length - 1)]; }
 			@Override public ResourceLocation getModelResource(BoneEntity e) { return Maxi.id("geo/" + file(e) + ".geo.json"); }
-			@Override public ResourceLocation getTextureResource(BoneEntity e) { return BonePasses.TEX; }
+			@Override public ResourceLocation getTextureResource(BoneEntity e) { return BonePasses.SIDE; }
 			@Override public ResourceLocation getAnimationResource(BoneEntity e) { return Maxi.id("animations/" + file(e) + ".animation.json"); }
 		});
 		this.shadowRadius = 0;
-	}
-
-	static boolean onBody(BoneEntity e) {
-		return e.kind() == BoneEntity.ARMOR || e.kind() == BoneEntity.WINGS || e.kind() == BoneEntity.SOVEREIGN;
+		this.skulls = SkullBlockRenderer.createSkullRenderers(ctx.getModelSet());
 	}
 
 	@Override
 	public void render(BoneEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
-		var mc = Minecraft.getInstance();
-		Entity owner = e.owner();
-		if (onBody(e) && owner == mc.player && mc.options.getCameraType().isFirstPerson()) return;
-		if (onBody(e) && owner != null && owner.isInvisible()) return;
+		// your own spear right after it leaves the hand would fill your view in first person
+		var mc = net.minecraft.client.Minecraft.getInstance();
+		if (e.kind() == BoneEntity.JAVELIN && e.tickCount < 2 && e.ownerId() == (mc.player == null ? -1 : mc.player.getId()) && mc.options.getCameraType().isFirstPerson()) return;
+		// the ripped skeleton is a plain vanilla skeleton: one pass with its own texture
+		if (e.kind() == BoneEntity.RIP) { pass = BonePasses.Pass.SIDE; super.render(e, yaw, pt, ps, buf, light); return; }
 		for (BonePasses.Pass p : BonePasses.Pass.values()) {
 			pass = p;
-			super.render(e, yaw, pt, ps, buf, p == BonePasses.Pass.BONE || p == BonePasses.Pass.DARK ? BonePasses.lit(light) : light);
+			super.render(e, yaw, pt, ps, buf, light);
 		}
-		pass = BonePasses.Pass.BONE;
-		float k = fade(e, pt);
-		float r = switch (e.kind()) {
-			case BoneEntity.PILLAR -> 3 + e.size() * 2; case BoneEntity.CRACKS -> 2 + e.size(); case BoneEntity.PRISON -> 4;
-			case BoneEntity.SENTINEL -> 5; case BoneEntity.SOVEREIGN -> 8; default -> 0;
-		};
-		if (r > 0) {
-			Vec3 at = e.getPosition(pt).add(0, e.kind() == BoneEntity.SOVEREIGN ? 2 : 1, 0);
-			if (e.kind() == BoneEntity.SOVEREIGN) HolyFxClient.lasting(e.getId(), at, r, 1.3f * k, BoneFxClient.IR, BoneFxClient.IG, BoneFxClient.IB);
-			else HolyFxClient.lasting(e.getId(), at, r, 0.9f * k, BoneFxClient.CR, BoneFxClient.CG, BoneFxClient.CB);
-		}
+		pass = BonePasses.Pass.SIDE;
+		if (e.kind() == BoneEntity.SENTINEL) skull(e, pt, ps, buf, light);
+	}
+
+	/** A vanilla skeleton skull on top of the sentinel's column, turned toward what it shoots at. */
+	private void skull(BoneEntity e, float pt, PoseStack ps, MultiBufferSource buf, int light) {
+		SkullModelBase model = skulls.get(SkullBlock.Types.SKELETON);
+		if (model == null) return;
+		ps.pushPose();
+		ps.translate(0, offsetY(e, pt) + 31 / 16f, 0);
+		RenderType rt = SkullBlockRenderer.getRenderType(SkullBlock.Types.SKELETON, null);
+		ps.translate(-0.5, 0, -0.5); // renderSkull draws the skull of a block at (0..1, 0, 0..1)
+		SkullBlockRenderer.renderSkull(null, 180 - Mth.rotLerp(pt, e.yRotO, e.getYRot()), 0, ps, buf, light, model, rt);
+		ps.popPose();
 	}
 
 	@Override
 	public RenderType getRenderType(BoneEntity e, ResourceLocation tex, @Nullable MultiBufferSource buf, float pt) {
-		return BonePasses.type(pass);
+		return e.kind() == BoneEntity.RIP ? RenderType.entityCutoutNoCull(SKELETON) : BonePasses.type(pass);
 	}
 
-	@Override
-	public Color getRenderColor(BoneEntity e, float pt, int light) {
-		float t = e.tickCount + pt, glow = 0.75f + 0.25f * Mth.sin(t * 0.25f);
-		if (e.kind() == BoneEntity.CRACKS) glow = Mth.clamp(t / 5f, 0, 1) * (0.8f + 0.2f * Mth.sin(t * 0.6f));
-		return BonePasses.color(pass, fade(e, pt), glow);
-	}
+	static final ResourceLocation SKELETON = ResourceLocation.withDefaultNamespace("textures/entity/skeleton/skeleton.png");
 
-	/** 1 while alive; glows fade in quickly and out over the last 8 ticks. */
-	static float fade(BoneEntity e, float pt) {
-		float t = e.tickCount + pt;
-		return Mth.clamp(Math.min(t / 3f, (e.life() - t) / 8f), 0, 1);
-	}
-
-	/** Ease out with an overshoot (back). */
+	/** Ease out with a little overshoot (back). */
 	static float back(float u) {
-		float c1 = 2.2f, c3 = c1 + 1, v = u - 1;
+		float c1 = 1.8f, c3 = c1 + 1, v = u - 1;
 		return 1 + c3 * v * v * v + c1 * v * v;
+	}
+
+	/** How far below its place a growing piece is drawn: up out of the ground over 4 ticks, back down over its last 8. */
+	static float offsetY(BoneEntity e, float pt) {
+		float t = e.tickCount + pt, life = e.life(), s = e.size();
+		return switch (e.kind()) {
+			case BoneEntity.PILLAR, BoneEntity.WALL -> {
+				float up = back(Mth.clamp(t / 4f, 0, 1)), down = Mth.clamp((life - t) / 8f, 0, 1);
+				yield -(1 - up) * 2.8f * s - (1 - down) * 2.4f * s;
+			}
+			case BoneEntity.SENTINEL, BoneEntity.PRISON -> -(1 - Mth.clamp((life - t) / 10f, 0, 1)) * 2.2f;
+			default -> 0;
+		};
+	}
+
+	/**
+	 * GeckoLib turns only living entities by their yaw (for anything else it passes 0), so every bone piece is turned by
+	 * its own synced yaw here: wall pieces along their arc, the sentinel and the ripped skeleton toward you, and javelins
+	 * also by their pitch, so they fly point first where they were thrown.
+	 */
+	@Override
+	protected void applyRotations(BoneEntity e, PoseStack ps, float age, float yaw, float pt, float nativeScale) {
+		super.applyRotations(e, ps, age, yaw, pt, nativeScale);
+		ps.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(pt, e.yRotO, e.getYRot())));
+		if (e.kind() == BoneEntity.JAVELIN) ps.mulPose(Axis.XP.rotationDegrees(-Mth.lerp(pt, e.xRotO, e.getXRot())));
 	}
 
 	@Override
 	public void preRender(PoseStack ps, BoneEntity e, BakedGeoModel model, @Nullable MultiBufferSource buf, @Nullable VertexConsumer vc,
 	                      boolean isReRender, float pt, int light, int overlay, int colour) {
 		super.preRender(ps, e, model, buf, vc, isReRender, pt, light, overlay, colour);
-		BonePasses.showOnly(model, pass);
-		float t = e.tickCount + pt, s = e.size(), life = e.life();
+		if (e.kind() != BoneEntity.RIP) BonePasses.showOnly(model, pass);
+		float s = e.size();
+		ps.translate(0, offsetY(e, pt), 0);
 		switch (e.kind()) {
-			case BoneEntity.PILLAR -> {
-				// bursts up out of the ground in 4 ticks, overshooting a little, and sinks back over its last 8
-				float up = back(Mth.clamp(t / 4f, 0, 1)), down = Mth.clamp((life - t) / 8f, 0, 1);
-				ps.translate(0, -(1 - up) * 3.2f * s - (1 - down) * 2.4f * s, 0);
-				ps.scale(s, s, s);
-			}
-			case BoneEntity.CRACKS -> { ps.translate(0, 0.02, 0); ps.scale(s, 1, s); }
-			case BoneEntity.PRISON -> ps.scale(s, Math.max(1, s * 0.9f), s);
-			case BoneEntity.SHARD -> {
-				// point along the flight (the entity's own yaw stays 0: GeckoLib turns it by 180)
-				Vec3 d = new Vec3(e.getX() - e.xo, e.getY() - e.yo, e.getZ() - e.zo);
-				if (d.lengthSqr() > 1e-5) {
-					float yaw = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG), pitch = (float) (-Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG);
-					ps.mulPose(Axis.YP.rotationDegrees(180 - yaw));
-					ps.mulPose(Axis.XP.rotationDegrees(-pitch));
-					ps.mulPose(Axis.YP.rotationDegrees(-180));
+			case BoneEntity.PILLAR, BoneEntity.RIP -> ps.scale(s, s, s);
+			case BoneEntity.PRISON -> {
+				// fitted to the caged mob: 1 block wide inside and 2 high at scale 1
+				float hs = s, vs = Math.max(1, s * 0.9f);
+				if (e.target() instanceof net.minecraft.world.entity.LivingEntity t) {
+					hs = Math.max(0.8f, (t.getBbWidth() / 2 + 0.22f) / 0.56f);
+					vs = Math.max(0.7f, (t.getBbHeight() + 0.25f) / 2f);
 				}
-				float grow = Mth.clamp(t / 4f, 0, 1);
-				ps.scale(grow, grow, grow);
+				ps.scale(hs, vs, hs);
 			}
-			case BoneEntity.ARMOR, BoneEntity.WINGS, BoneEntity.SOVEREIGN -> {
-				// sit exactly on the owner's body as drawn this frame
-				if (e.owner() instanceof LivingEntity o) {
-					Vec3 off = o.getPosition(pt).subtract(e.getPosition(pt));
-					ps.translate(off.x, off.y + (o.isCrouching() ? -0.2 : 0), off.z);
-					float own = Mth.rotLerp(pt, e.yRotO, e.getYRot()), body = Mth.rotLerp(pt, o.yBodyRotO, o.yBodyRot);
-					ps.mulPose(Axis.YP.rotationDegrees(own - body));
-				}
-			}
-			case BoneEntity.SENTINEL -> {
-				float down = Mth.clamp((life - t) / 10f, 0, 1);
-				ps.translate(0, -(1 - down) * 3.2f, 0);
-			}
+			case BoneEntity.JAVELIN -> ps.scale(s, s, s);
 			default -> {}
 		}
 	}

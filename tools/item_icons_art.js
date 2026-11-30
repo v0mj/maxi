@@ -1,0 +1,54 @@
+// Hand-drawn 16x16 item textures that were still vanilla placeholders: the Light, Life and Bone scrolls (in the style of
+// the existing scrolls: a rolled scroll with a ribbon and a seal in the path's colour) and the two elixirs of wisdom.
+// Run inside Blockbench (MCP eval_code, reads this file with Blockbench.read); writes assets/maxi/textures/item/<id>.png.
+
+const DIR = 'C:\\Users\\v0mj\\Pictures\\Magic mod\\src\\main\\resources\\assets\\maxi\\textures\\item\\';
+
+// the scroll of the existing set (scroll_time_accelerate.png), letters: a outline, b/c roll shade, d/i/j/k paper, h wood ends,
+// e/f/g ribbon light/mid/dark, l/m/n/o/p seal light/mid/dark/glint/shade
+const SCROLL = ['................', '..aaaaaaaaaaa...', '.abcdddefgddda..', 'habciiiefgiijah.', 'habciiiefgijjah.', 'habcjjjefgjjkah.', '.abcjkjefgkkja..',
+	'.abckkaaakkkka..', '..aaaallmaaaa...', '....alnnnma.....', '....alnonpa.....', '....alnnnpa.....', '.....ammpa......', '.....faaaf......', '.....g...g......', '................'];
+/** The second scroll of a path: the seal shows a cross instead of a ring. */
+const SCROLL2 = SCROLL.map((r, y) => y === 9 ? '....alnonma.....' : y === 10 ? '....aoooopa.....' : y === 11 ? '....alnonpa.....' : r);
+const BASE = { a: '#5a4626', b: '#7a6a42', c: '#a8945c', d: '#fffdf0', h: '#9a6a34', i: '#f4ecd0', j: '#e0d2a4', k: '#c0ac76' };
+const PATH = {
+	light: { e: '#fffbe6', f: '#ffe27a', g: '#b8861a', l: '#fff6c8', m: '#f0b92a', n: '#8a5a10', o: '#ffffff', p: '#a8741a' },
+	nature: { e: '#e0ffc8', f: '#6bd43a', g: '#2f7d32', l: '#c8f0a0', m: '#4caf50', n: '#1d4d1f', o: '#f0ffe0', p: '#2f6d32' },
+	bone: { e: '#ffffff', f: '#e8dcc4', g: '#9c947a', l: '#f4efe0', m: '#cfc7ab', n: '#4a4234', o: '#ffffff', p: '#8a836c' },
+};
+
+// an elixir: a round flask with a cork, a glowing liquid and a sparkle; the great one is taller with a gold collar
+const ELIXIR = ['................', '......aaaa......', '......ahha......', '.......aa.......', '......awwa......', '.....awllla.....', '....awlllmma....',
+	'...awllllmmma...', '...alllmmmmna...', '...almmmmmnna...', '...ammmmmnnna...', '....anmmnnna....', '.....annnna.....', '......aaaa......', '................', '................'];
+const GREAT = ['......aaaa......', '......ahha......', '.....agggga.....', '......awwa......', '.....awwlla.....', '....awllllma....', '...awlllllmma...',
+	'..awlllllmmmma..', '..alllllmmmmna..', '..allmmmmmmnna..', '..ammmmmmmnnna..', '..anmmmmmnnnna..', '...annmmnnnna...', '....annnnnna....', '.....aaaaaa.....', '................'];
+const ELIX = { a: '#2a1f3a', h: '#9a6a34', w: '#ffffff', l: '#d8c0ff', m: '#9b6bff', n: '#5a35b0', g: '#f0b92a', '+': '#fff6c8' };
+
+const ITEMS = {
+	scroll_light_angelfall: [SCROLL, PATH.light], scroll_light_aegis: [SCROLL2, PATH.light],
+	scroll_nature_rebirth: [SCROLL, PATH.nature], scroll_nature_spring: [SCROLL2, PATH.nature],
+	scroll_bone_wings: [SCROLL, PATH.bone], scroll_bone_sentinel: [SCROLL2, PATH.bone],
+	wisdom_elixir: [ELIXIR.map((r, y) => y === 2 ? '.+....ahha......' : r), {}, ELIX],
+	great_wisdom_elixir: [GREAT.map((r, y) => y === 3 ? '.+....awwa....+.' : r), {}, ELIX],
+};
+
+const problems = [], written = [];
+for (const [id, [rows, path, own]] of Object.entries(ITEMS)) {
+	const pal = Object.assign({}, own || BASE, path);
+	const canvas = document.createElement('canvas');
+	canvas.width = canvas.height = 16;
+	const ctx = canvas.getContext('2d');
+	if (rows.length !== 16) problems.push(`${id}: ${rows.length} rows`);
+	rows.forEach((row, y) => {
+		if (row.length !== 16) problems.push(`${id} row ${y}: ${row.length} px`);
+		[...row].forEach((ch, x) => {
+			if (ch === '.') return;
+			if (!pal[ch]) { problems.push(`${id} row ${y}: unknown colour ${ch}`); return; }
+			ctx.fillStyle = pal[ch];
+			ctx.fillRect(x, y, 1, 1);
+		});
+	});
+	Blockbench.writeFile(DIR + id + '.png', { content: canvas.toDataURL('image/png'), savetype: 'image' });
+	written.push(id);
+}
+return { written, problems };

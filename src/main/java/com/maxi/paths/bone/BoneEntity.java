@@ -21,14 +21,15 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * One entity for every visible piece of the Bone path, each a Blockbench model (tools/gen_bone_models.js, client
- * BoneRenderer). kind picks model and server behaviour (Ossuary.tickEffect); owner is the caster's entity id; target the
- * entity a prison or armour sits on. Purely visual on the client: everything that hurts is decided on the server.
+ * One entity for every visible piece of the Bone path, each a vanilla-style Blockbench model built from the bone block
+ * texture (tools/gen_bone_models.js, client BoneRenderer). kind picks model and server behaviour (Ossuary.tickEffect);
+ * owner is the caster's entity id; target the entity a prison holds. Purely visual on the client: everything that hurts
+ * is decided on the server.
  */
 public class BoneEntity extends Entity implements GeoEntity {
-	public static final int PILLAR = 0, CRACKS = 1, PRISON = 2, ARMOR = 3, SHARD = 4, WINGS = 5, SOVEREIGN = 6, SENTINEL = 7;
+	public static final int PILLAR = 0, PRISON = 1, WALL = 2, JAVELIN = 3, SENTINEL = 4, RIP = 5;
 	/** Model file (geo/bone_<model>.geo.json) per kind. */
-	public static final String[] MODEL = {"pillar", "cracks", "prison", "armor", "shard", "wings", "sovereign", "sentinel"};
+	public static final String[] MODEL = {"pillar", "prison", "wall", "javelin", "sentinel", "skeleton"};
 
 	private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(BoneEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> LIFE = SynchedEntityData.defineId(BoneEntity.class, EntityDataSerializers.INT);
@@ -37,22 +38,27 @@ public class BoneEntity extends Entity implements GeoEntity {
 	private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(BoneEntity.class, EntityDataSerializers.INT);
 
 	/** Server-only state. */
-	public boolean follow;
 	public float power = 1f;
 	public Vec3 velocity = Vec3.ZERO;
-	/** A shard's prey (homes in on it), a pillar's victim. */
+	/** A homing javelin's prey. */
 	public int prey = -1;
-	/** Ticks a shard still circles before it fires; ticks until a sentinel's next shot. */
+	/** Ticks a storm javelin still circles before it fires; ticks until a sentinel's next shot. */
 	public int wait;
-	/** A shard's place in the ring it circles in before it fires; plates left on bone armour. */
+	/** A storm javelin's place in the ring it circles in. */
 	public int slot;
-	/** A pillar raised by another effect (echo of the sovereign, the glaive's lunge): never splinters. */
+	/** Javelins: seeks its prey (storm, sentinel, splinters); thrown ones fly straight with a little drop. */
+	public boolean homing;
+	/** Javelins: how many foes it may still pass through. */
+	public int pierce;
+	/** A pillar raised by another effect (the sovereign's formations, the dive): never splinters. */
 	public boolean echo;
+	/** The ripped skeleton: dragged from the victim (from) to before the caster (to). */
+	public Vec3 from = Vec3.ZERO, to = Vec3.ZERO;
 	public final Set<Integer> hit = new HashSet<>();
 
 	private static final RawAnimation LOOP = RawAnimation.begin().thenLoop("loop");
 	private static final RawAnimation RISE = RawAnimation.begin().thenPlay("rise").thenLoop("loop");
-	private static final RawAnimation ASSEMBLE = RawAnimation.begin().thenPlay("assemble").thenLoop("loop");
+	private static final RawAnimation RIPPED = RawAnimation.begin().thenPlay("rip");
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -82,7 +88,7 @@ public class BoneEntity extends Entity implements GeoEntity {
 	public Entity target() { return level().getEntity(targetId()); }
 	public void setTarget(Entity t) { entityData.set(TARGET, t == null ? -1 : t.getId()); }
 	public void setLife(int life) { entityData.set(LIFE, life); }
-	/** Ends the effect a few ticks from now (lets it sink or shatter away). */
+	/** Ends the effect a few ticks from now (lets it sink or crumble away). */
 	public void fadeOut(int ticks) { setLife(Math.min(life(), tickCount + ticks)); }
 
 	@Override
@@ -104,21 +110,12 @@ public class BoneEntity extends Entity implements GeoEntity {
 			discard();
 			return;
 		}
-		if (follow && o != null) {
-			setPos(o.position());
-			float yaw = o instanceof net.minecraft.world.entity.LivingEntity le ? le.yBodyRot : o.getYRot();
-			setYRot(yaw);
-		}
 		Ossuary.tickEffect((ServerLevel) level(), this, o);
 	}
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>(this, "main", 0, s -> s.setAndContinue(switch (kind()) {
-			case PRISON, WINGS, SOVEREIGN, SENTINEL -> RISE;
-			case ARMOR -> ASSEMBLE;
-			default -> LOOP;
-		})));
+		controllers.add(new AnimationController<>(this, "main", 0, s -> s.setAndContinue(kind() == RIP ? RIPPED : kind() == PRISON || kind() == SENTINEL ? RISE : LOOP)));
 	}
 
 	@Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }

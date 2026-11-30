@@ -46,9 +46,7 @@ public final class WeaponSwing {
 	/** One weapon: pose prefix from the server, still prefix (dev checks), clip prefix; per blow in clip ticks: length, impact, trail window. */
 	enum Kind {
 		SCYTHE("blood_m1_", "sx_", "scythe_", new float[]{14, 14, 18}, new float[]{4.9f, 4.9f, 6f}, new float[]{2.6f, 2.6f, 4.6f}, new float[]{8.8f, 8.8f, 9.2f}),
-		BLADE("light_m1_", "bx_", "blade_", new float[]{12, 12, 15}, new float[]{3.9f, 4f, 5.2f}, new float[]{2f, 2f, 3f}, new float[]{8f, 8f, 8.4f}),
-		// spine glaive (glaive_0..2, tools/gen_glaive_anim.js): thrust, sweep, lunge
-		GLAIVE("bone_m1_", "gx_", "glaive_", new float[]{11, 12, 14.4f}, new float[]{4.8f, 6f, 6f}, new float[]{3.4f, 2.8f, 3.6f}, new float[]{7f, 7.6f, 8.5f});
+		BLADE("light_m1_", "bx_", "blade_", new float[]{12, 12, 15}, new float[]{3.9f, 4f, 5.2f}, new float[]{2f, 2f, 3f}, new float[]{8f, 8f, 8.4f});
 
 		final String pose, still, clip;
 		final float[] length, impact, trailFrom, trailTo;
@@ -182,9 +180,6 @@ public final class WeaponSwing {
 					if (at == null) at = e.position().add(Vec3.directionFromRotation(0, e.getYRot()).scale(1.6)).add(0, 0.9, 0);
 					BloodFxClient.keyframe(mc.level, "blood", at);
 					if (sw.step == 2) BloodFxClient.keyframe(mc.level, "drops", at);
-				} else if (sw.kind == Kind.GLAIVE) {
-					Vec3 at = ScytheTrail.lastTip(e.getId());
-					if (at != null) com.maxi.client.fx.BoneFxClient.keyframe(mc.level, "bone_red", at);
 				}
 			}
 			// the clip ends in the weapon's resting pose and holds it (never back to the vanilla arm, where the weapon

@@ -76,7 +76,7 @@ public final class ServerEvents {
 
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(ServerEvents::allowDamage);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, src, base, taken, blocked) -> {
-			if (e instanceof ServerPlayer hit && taken > 0) { ChargeStance.interrupt(hit); com.maxi.paths.bone.Ossuary.onHurt(hit, src, taken); }
+			if (e instanceof ServerPlayer hit && taken > 0) ChargeStance.interrupt(hit);
 			if (taken > 0) com.maxi.paths.time.TimeControl.recordDamage(e, taken);
 			if (src.getEntity() instanceof ServerPlayer p && src.getDirectEntity() == p && !src.is(SpellDamage.SPELL) && taken > 0)
 				com.maxi.paths.blood.Vampire.onMeleeHit(p, e, taken);

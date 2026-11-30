@@ -25,7 +25,6 @@ public final class ModItems {
 	public static final Item LIGHT_HAMMER = reg("light_hammer", new com.maxi.paths.light.LightHammerItem(props().rarity(Rarity.EPIC)));
 	public static final Item DRUID_STAFF = reg("druid_staff", new com.maxi.paths.nature.DruidStaffItem(props().rarity(Rarity.EPIC)));
 	public static final Item BLOOD_SCYTHE = reg("blood_scythe", new com.maxi.paths.blood.BloodScytheItem(props().rarity(Rarity.EPIC)));
-	public static final Item BONE_GLAIVE = reg("bone_glaive", new com.maxi.paths.bone.BoneGlaiveItem(props().rarity(Rarity.EPIC)));
 	public static final Item WISDOM_ELIXIR = reg("wisdom_elixir", new com.maxi.item.WisdomElixirItem(props().rarity(Rarity.UNCOMMON), 2));
 	public static final Item GREAT_WISDOM_ELIXIR = reg("great_wisdom_elixir", new com.maxi.item.WisdomElixirItem(props().rarity(Rarity.RARE), 3));
 

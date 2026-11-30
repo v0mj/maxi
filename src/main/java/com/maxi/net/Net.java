@@ -68,6 +68,20 @@ public final class Net {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** The attack key let go: a charged bone throw flies. */
+	public record ThrowReleaseC2S(int unused) implements CustomPacketPayload {
+		public static final Type<ThrowReleaseC2S> TYPE = ptype("throw_release");
+		public static final StreamCodec<FriendlyByteBuf, ThrowReleaseC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, ThrowReleaseC2S::unused, ThrowReleaseC2S::new);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	/** Your skeleton was ripped out: helpless for ticks (red screen edges, "Skeleton removed"). */
+	public record RippedS2C(int ticks) implements CustomPacketPayload {
+		public static final Type<RippedS2C> TYPE = ptype("ripped");
+		public static final StreamCodec<FriendlyByteBuf, RippedS2C> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, RippedS2C::ticks, RippedS2C::new);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	public record MinionCmdC2S(int unused) implements CustomPacketPayload {
 		public static final Type<MinionCmdC2S> TYPE = ptype("minion_cmd");
 		public static final StreamCodec<FriendlyByteBuf, MinionCmdC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, MinionCmdC2S::unused, MinionCmdC2S::new);
@@ -158,6 +172,8 @@ public final class Net {
 		PayloadTypeRegistry.playC2S().register(WeaponSwingC2S.TYPE, rf(WeaponSwingC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(ChannelC2S.TYPE, rf(ChannelC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(ChargeC2S.TYPE, rf(ChargeC2S.CODEC));
+		PayloadTypeRegistry.playC2S().register(ThrowReleaseC2S.TYPE, rf(ThrowReleaseC2S.CODEC));
+		PayloadTypeRegistry.playS2C().register(RippedS2C.TYPE, rf(RippedS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(SyncS2C.TYPE, rf(SyncS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(OpenChoiceS2C.TYPE, rf(OpenChoiceS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(ConfigS2C.TYPE, rf(ConfigS2C.CODEC));
@@ -174,16 +190,17 @@ public final class Net {
 		ServerPlayNetworking.registerGlobalReceiver(CastC2S.TYPE, (p, ctx) -> MagicServer.cast(ctx.player(), p.slot()));
 		ServerPlayNetworking.registerGlobalReceiver(ChannelC2S.TYPE, (p, ctx) -> { if (p.start()) MagicServer.startChannel(ctx.player(), p.slot()); else MagicServer.stopChannel(ctx.player()); });
 		ServerPlayNetworking.registerGlobalReceiver(ChargeC2S.TYPE, (p, ctx) -> { if (p.on()) com.maxi.magic.ChargeStance.start(ctx.player()); else com.maxi.magic.ChargeStance.stop(ctx.player()); });
+		ServerPlayNetworking.registerGlobalReceiver(ThrowReleaseC2S.TYPE, (p, ctx) -> com.maxi.paths.bone.Ossuary.release(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(MinionCmdC2S.TYPE, (p, ctx) -> MagicServer.minionCommand(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(WeaponSwingC2S.TYPE, (p, ctx) -> {
 			var pl = ctx.player();
 			com.maxi.magic.PathType[] all = com.maxi.magic.PathType.values();
-			if (p.path() < 0 || p.path() >= all.length || !pl.getMainHandItem().isEmpty()) return;
+			if (p.path() < 0 || p.path() >= all.length || !pl.getMainHandItem().isEmpty() || com.maxi.paths.bone.Ossuary.ripped(pl)) return;
 			switch (all[p.path()]) {
 				case LIGHT -> com.maxi.paths.light.Paladin.swing(pl);
 				case NATURE -> com.maxi.paths.nature.Druid.shoot(pl);
 				case BLOOD -> com.maxi.paths.blood.Vampire.swing(pl);
-				case BONE -> com.maxi.paths.bone.Ossuary.swing(pl);
+				case BONE -> com.maxi.paths.bone.Ossuary.startCharge(pl);
 				default -> {}
 			}
 		});

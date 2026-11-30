@@ -99,7 +99,7 @@ public final class MagicServer {
 
 	public static void startChannel(ServerPlayer p, int slot) {
 		ChargeStance.stop(p);
-		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || channelling(p)) return;
+		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || channelling(p) || com.maxi.paths.bone.Ossuary.ripped(p)) return;
 		MagicData d = MagicState.get(p);
 		Skill s = Skills.get(d.bar[slot]);
 		if (s == null || !s.channelled() || !d.unlocked.contains(s.id()) || !d.has(s.path())) { cast(p, slot); return; }
@@ -152,7 +152,7 @@ public final class MagicServer {
 
 	public static void cast(ServerPlayer p, int slot) {
 		ChargeStance.stop(p);
-		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive()) return;
+		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || com.maxi.paths.bone.Ossuary.ripped(p)) return;
 		MagicData d = MagicState.get(p);
 		Skill s = Skills.get(d.bar[slot]);
 		if (s == null || !d.unlocked.contains(s.id()) || !d.has(s.path())) return;
@@ -283,7 +283,7 @@ public final class MagicServer {
 		var inv = p.getInventory();
 		for (int i = 0; i < inv.getContainerSize(); i++) {
 			var st = inv.getItem(i);
-			if (st.is(com.maxi.registry.ModItems.LIGHT_HAMMER) || st.is(com.maxi.registry.ModItems.DRUID_STAFF) || st.is(com.maxi.registry.ModItems.BLOOD_SCYTHE) || st.is(com.maxi.registry.ModItems.BONE_GLAIVE))
+			if (st.is(com.maxi.registry.ModItems.LIGHT_HAMMER) || st.is(com.maxi.registry.ModItems.DRUID_STAFF) || st.is(com.maxi.registry.ModItems.BLOOD_SCYTHE))
 				inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
 		}
 	}
