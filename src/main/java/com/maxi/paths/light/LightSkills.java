@@ -125,7 +125,7 @@ public final class LightSkills {
 			burn(e, direct, p, dmg * (float) (1 - 0.5 * e.position().distanceTo(at) / Math.max(radius, 0.1)));
 			SpellDamage.knock(e, at, 0.5 + radius * 0.15, 0.25);
 		}
-		Fx.send(l, ParticleTypes.END_ROD, at, (int) (8 + radius * 8), radius * 0.35, 0.18);
+		LightFx.burst(l, at, radius);
 		// the ground takes it: chunks fly up, dust rolls out, the spot is burnt with glowing cracks
 		BlockPos below = BlockPos.containing(at.x, at.y - 0.2, at.z);
 		for (int i = 0; i < 3 && l.getBlockState(below).isAir(); i++) below = below.below();
@@ -261,7 +261,7 @@ public final class LightSkills {
 		p.teleportTo(feet.x, feet.y, feet.z);
 		p.fallDistance = 0;
 		LightEntity.spawn(l, LightEntity.MIRROR, p, feet, 1.4f, 16, null);
-		Fx.send(l, ParticleTypes.END_ROD, b, 20, 0.5, 0.08);
+		LightFx.burst(l, b, 0.7f);
 		l.playSound(null, BlockPos.containing(a), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1.5f, 1.4f);
 		l.playSound(null, p.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1.5f, 1.8f);
 		return true;
@@ -314,7 +314,7 @@ public final class LightSkills {
 			pl.removeEffect(MobEffects.POISON);
 			pl.removeEffect(MobEffects.WITHER);
 		}
-		Fx.send(l, ParticleTypes.END_ROD, p.position().add(0, 1, 0), 30, r * 0.3, 0.05);
+		LightFx.rise(l, p.position().add(0, 0.1, 0), r);
 		l.playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 2f, 1.2f);
 		l.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 2f, 0.8f);
 		return true;
@@ -399,7 +399,7 @@ public final class LightSkills {
 			if (to.dot(fwd) < 0.4) continue;
 			burn(v, e, p, v("light_m1") * d.power(PathType.LIGHT));
 			SpellDamage.knock(v, p.position(), 0.5, 0.15);
-			Fx.send(l, ParticleTypes.END_ROD, v.position().add(0, v.getBbHeight() * 0.5, 0), 6, 0.25, 0.08);
+			LightFx.hit(l, v.position().add(0, v.getBbHeight() * 0.5, 0), v.position().subtract(p.position()));
 		}
 		l.playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.9f, 1.5f + l.random.nextFloat() * 0.2f);
 		l.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 1.9f);
@@ -461,7 +461,7 @@ public final class LightSkills {
 					e.swept.add(v.getId());
 					burn(v, e, p, v("light_lance") * e.power);
 					SpellDamage.knock(v, p.position(), 1.4, 0.35);
-					Fx.send(l, ParticleTypes.END_ROD, v.position().add(0, v.getBbHeight() * 0.5, 0), 10, 0.3, 0.1);
+					LightFx.hit(l, v.position().add(0, v.getBbHeight() * 0.5, 0), v.position().subtract(p.position()));
 				}
 			}
 			case LightEntity.SUN -> {

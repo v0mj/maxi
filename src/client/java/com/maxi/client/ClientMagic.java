@@ -24,7 +24,8 @@ public final class ClientMagic {
 	/** Slot of the skill currently being held, or -1. */
 	public static int channelSlot = -1;
 
-	public record PoseState(Pose pose, int startAge, int ticks) {}
+	/** anim: skill id sent with the pose; PlayerCasting prefers a player animation of that name. */
+	public record PoseState(Pose pose, int startAge, int ticks, String anim) {}
 	public static final Map<Integer, PoseState> POSES = new HashMap<>();
 
 	/** Who is charging right now (entity id -> state). */
@@ -84,7 +85,7 @@ public final class ClientMagic {
 		ClientLevel l = Minecraft.getInstance().level;
 		if (l == null) return;
 		Entity e = l.getEntity(msg.entity());
-		if (e != null) POSES.put(msg.entity(), new PoseState(Pose.byIndex(msg.pose()), e.tickCount, msg.ticks()));
+		if (e != null) POSES.put(msg.entity(), new PoseState(Pose.byIndex(msg.pose()), e.tickCount, msg.ticks(), msg.anim()));
 	}
 
 	public static void onShake(Net.ShakeS2C msg) {

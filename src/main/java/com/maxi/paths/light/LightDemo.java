@@ -70,7 +70,7 @@ public final class LightDemo {
 			LivingEntity t = foes.get(4);
 			if (t.isAlive()) p.lookAt(EntityAnchorArgument.Anchor.EYES, t.position().add(Math.sin(i * 0.12) * 3, 1, 0));
 			Skill s = Skills.get("light_beam");
-			if (i == 0) Net.pose(p, s.pose().ordinal(), 45);
+			if (i == 0) Net.pose(p, s.pose().ordinal(), 45, s.id());
 			s.channel().tick(p, MagicState.get(p), 1f, i);
 			return true;
 		});
@@ -203,7 +203,7 @@ public final class LightDemo {
 				LivingEntity t = foes.get(i < 27 ? 0 : 4);
 				if (t.isAlive()) p.lookAt(EntityAnchorArgument.Anchor.EYES, t.position().add(Math.sin(i * 0.15) * 2, 1, 0));
 				Skill s = Skills.get("light_beam");
-				if (i == 0) Net.pose(p, s.pose().ordinal(), 55);
+				if (i == 0) Net.pose(p, s.pose().ordinal(), 55, s.id());
 				s.channel().tick(p, MagicState.get(p), 1f, i);
 				return true;
 			});
@@ -235,7 +235,7 @@ public final class LightDemo {
 			if (look != null && look.isAlive()) p.lookAt(EntityAnchorArgument.Anchor.EYES, look.position().add(0, look.getBbHeight() * 0.6, 0));
 			Skill s = Skills.get(id);
 			MagicData d = MagicState.get(p);
-			Net.pose(p, s.pose().ordinal(), s.poseTicks());
+			Net.pose(p, s.pose().ordinal(), s.poseTicks(), s.id());
 			s.fn().cast(p, d, d.power(PathType.LIGHT));
 		});
 	}

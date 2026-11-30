@@ -107,7 +107,7 @@ public final class MagicServer {
 		if (!canAfford(p, d, s)) { tell(p, "msg.maxi.cost." + s.path().id); return; }
 		pay(p, d, s);
 		CHANNELS.put(p.getUUID(), new Channel(s));
-		Net.pose(p, s.pose().ordinal(), 14);
+		Net.pose(p, s.pose().ordinal(), 14, s.id());
 		d.dirty = true;
 	}
 
@@ -144,7 +144,7 @@ public final class MagicServer {
 		boolean go;
 		try { go = c.skill.channel().tick(p, d, d.power(c.skill.path()), c.t); } catch (Exception e) { com.maxi.Maxi.LOG.error("Channel failed", e); go = false; }
 		c.t++;
-		if (c.t % 10 == 0) Net.pose(p, c.skill.pose().ordinal(), 14);
+		if (c.t % 10 == 0) Net.pose(p, c.skill.pose().ordinal(), 14, c.skill.id());
 		if (!go || c.t >= c.skill.maxHold()) stopChannel(p);
 	}
 
@@ -168,7 +168,7 @@ public final class MagicServer {
 		if (cd > 0) d.cooldowns.put(s.id(), now + cd);
 		float c0 = com.maxi.Config.cost(s);
 		addXp(p, s.path(), (int) Math.round((s.path() == PathType.NECRO ? 2 + c0 / 2 : 2 + c0 / 10) * com.maxi.Config.D.progression.castXpMultiplier));
-		if (s.pose() != Pose.NONE) Net.pose(p, s.pose().ordinal(), s.poseTicks());
+		if (s.pose() != Pose.NONE) Net.pose(p, s.pose().ordinal(), s.poseTicks(), s.id());
 		d.dirty = true;
 	}
 

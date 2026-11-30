@@ -31,6 +31,8 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
 - **HUD:** `gui/SkillHud.java` als oωo-lib-Layout.
 - **Bibliotheken:** GeckoLib 4.9.5, owo-lib 0.12.15.4+1.21 und Player Animation Library (PAL) 1.1.6, alle per `include` im Jar (Spieler brauchen nur das maxi-Jar).
 - **Spieler-Posen** (seit 0.7.2): `assets/maxi/player_animations/casting.json` (Blockbench/GeckoLib-Format, in Blockbench bearbeitbar), abgespielt von `client/anim/PlayerCasting` über PAL. Der Server schickt weiter `PoseS2C`/`ChargeFxS2C`. Einmalposen sind 1 s lang und werden auf die Server-Dauer skaliert, Sammel-Haltungen (`charge_<pfad>`) laufen in Schleife. `ClientPoses` gilt nur noch für die Bosse.
+- **Licht-Posen** (seit 0.7.3): `player_animations/light.json`, eine Animation pro Skill-ID (`light_ray`, `light_dash`, …). `PoseS2C` trägt die Skill-ID mit; gibt es eine Animation mit dem Namen, spielt der Client sie statt der allgemeinen Pose. `particle_effects`-Keyframes (`flare`, `sparks`, `motes`; Locator `right_arm`/`left_arm`/`hands`/`right_leg`/`torso`) lösen Glow-Partikel an der Hand/am Fuß aus (`PlayerCasting.keyframeFx` → `LightFxClient.keyframe`).
+- **Licht-Partikel** (seit 0.7.3): oωo-ParticleSystems in `paths/light/LightFx` (`burst`, `hit`, `rise`), Client-Seite in `client/fx/LightFxClient`. Ersetzen die alten End-Rod-Wolken.
 
 ## Werkzeuge
 - **Build und Release:**

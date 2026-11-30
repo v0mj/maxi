@@ -104,9 +104,10 @@ public final class Net {
 		public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
-	public record PoseS2C(int entity, int pose, int ticks) implements CustomPacketPayload {
+	/** anim: skill id; the client plays that player animation if one exists, else the generic pose. */
+	public record PoseS2C(int entity, int pose, int ticks, String anim) implements CustomPacketPayload {
 		public static final Type<PoseS2C> TYPE = ptype("pose");
-		public static final StreamCodec<FriendlyByteBuf, PoseS2C> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, PoseS2C::entity, ByteBufCodecs.VAR_INT, PoseS2C::pose, ByteBufCodecs.VAR_INT, PoseS2C::ticks, PoseS2C::new);
+		public static final StreamCodec<FriendlyByteBuf, PoseS2C> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, PoseS2C::entity, ByteBufCodecs.VAR_INT, PoseS2C::pose, ByteBufCodecs.VAR_INT, PoseS2C::ticks, ByteBufCodecs.STRING_UTF8, PoseS2C::anim, PoseS2C::new);
 		public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
@@ -162,8 +163,10 @@ public final class Net {
 	}
 
 	// ---- helpers
-	public static void pose(Entity e, int pose, int ticks) {
-		PoseS2C msg = new PoseS2C(e.getId(), pose, ticks);
+	public static void pose(Entity e, int pose, int ticks) { pose(e, pose, ticks, ""); }
+
+	public static void pose(Entity e, int pose, int ticks, String anim) {
+		PoseS2C msg = new PoseS2C(e.getId(), pose, ticks, anim);
 		for (ServerPlayer p : PlayerLookup.tracking(e)) ServerPlayNetworking.send(p, msg);
 		if (e instanceof ServerPlayer sp) ServerPlayNetworking.send(sp, msg);
 	}
