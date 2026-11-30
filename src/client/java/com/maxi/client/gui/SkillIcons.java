@@ -20,12 +20,11 @@ public final class SkillIcons {
 		put("earth_p_stamina1", Items.GOLDEN_CARROT); put("earth_p_stamina2", Items.GOLDEN_APPLE); put("earth_p_regen", Items.GLISTERING_MELON_SLICE);
 		put("earth_p_orbit1", Items.FLINT); put("earth_p_orbit2", Items.LODESTONE); put("earth_p_power", Items.ANVIL);
 
-		put("blood_slash", Items.IRON_SWORD); put("blood_siphon", Items.GLASS_BOTTLE); put("blood_lance", Items.TRIDENT);
-		put("blood_shield", Items.SHIELD); put("blood_bind", Items.CHAIN); put("blood_mist", Items.PHANTOM_MEMBRANE);
-		put("blood_frenzy", Items.BLAZE_POWDER); put("blood_hemorrhage", Items.REDSTONE_BLOCK); put("blood_exsanguinate", Items.NETHER_WART);
-		put("blood_geyser", Items.RED_CANDLE); put("blood_heartsight", Items.ENDER_EYE);
+		put("blood_bats", Items.PHANTOM_MEMBRANE); put("blood_drain", Items.GLASS_BOTTLE); put("blood_moon", Items.RED_STAINED_GLASS);
+		put("blood_chains", Items.CHAIN); put("blood_cloak", Items.BLACK_BANNER); put("blood_lord", Items.NETHERITE_HOE);
+		put("blood_servants", Items.WITHER_SKELETON_SKULL); put("blood_rain", Items.RED_CANDLE);
 		put("blood_p_pool1", Items.RED_DYE); put("blood_p_pool2", Items.REDSTONE); put("blood_p_bleed", Items.SWEET_BERRIES);
-		put("blood_p_range", Items.COMPASS); put("blood_p_leech", Items.SPIDER_EYE); put("blood_p_power", Items.DIAMOND_SWORD);
+		put("blood_p_leech", Items.SPIDER_EYE); put("blood_p_crit", Items.DIAMOND_SWORD); put("blood_p_wave", Items.IRON_HOE); put("blood_p_power", Items.NETHER_STAR);
 
 		put("necro_reap", Items.IRON_HOE); put("necro_raise", Items.ZOMBIE_HEAD); put("necro_bolt", Items.SOUL_LANTERN);
 		put("necro_sacrifice", Items.SKELETON_SKULL); put("necro_call", Items.BELL); put("necro_curse", Items.WITHER_ROSE);

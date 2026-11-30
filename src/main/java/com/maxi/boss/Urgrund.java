@@ -3,7 +3,7 @@ package com.maxi.boss;
 import com.maxi.fx.Fx;
 import com.maxi.magic.PathType;
 import com.maxi.net.Net;
-import com.maxi.paths.blood.BloodSkills;
+import com.maxi.paths.blood.Blood;
 import com.maxi.paths.necro.NecroSkills;
 import com.maxi.registry.ModEffects;
 import com.maxi.registry.ModItems;
@@ -127,7 +127,7 @@ public class Urgrund extends BossBase {
 				else if (c <= 0) {
 					play(SLAM); c = 150;
 					t.addEffect(new MobEffectInstance(ModEffects.BOUND, 40, 0));
-					BloodSkills.bleed(t, this, 3, 200);
+					Blood.bleed(t, this, 3, 200);
 					com.maxi.fx.TetherEntity.link(l, this, t, 40);
 					heal(30);
 				}

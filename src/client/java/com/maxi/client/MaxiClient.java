@@ -35,6 +35,7 @@ public class MaxiClient implements ClientModInitializer {
 		com.maxi.client.anim.PlayerCasting.init();
 		com.maxi.client.fx.HolyFxClient.init();
 		com.maxi.client.fx.NatureFxClient.init();
+		com.maxi.client.fx.BloodFxClient.init();
 		TREE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.maxi"));
 		TOGGLE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.maxi"));
 		CHARGE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.charge", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.maxi"));
@@ -73,7 +74,7 @@ public class MaxiClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.CORPSE, CorpseRenderer::new);
 		EntityRendererRegistry.register(ModEntities.CAGE, com.maxi.client.render.CageRenderer::new);
 		EntityRendererRegistry.register(ModEntities.GROVE, com.maxi.client.render.GroveRenderer::new);
-		EntityRendererRegistry.register(ModEntities.LEECH, com.maxi.client.render.LeechRenderer::new);
+		EntityRendererRegistry.register(ModEntities.NIGHT, com.maxi.client.render.NightRenderer::new);
 		EntityRendererRegistry.register(ModEntities.TIME_FX, com.maxi.client.render.TimeVisuals.Renderer::new);
 		EntityRendererRegistry.register(ModEntities.HOLY, com.maxi.client.render.HolyRenderer::new);
 		EntityRendererRegistry.register(ModEntities.FLUID_ORB, com.maxi.client.render.FluidRenderers.Orb::new);
@@ -86,6 +87,7 @@ public class MaxiClient implements ClientModInitializer {
 		SkillHud.init();
 		com.maxi.client.render.LightHammerRenderer.install();
 		com.maxi.client.render.DruidStaffRenderer.install();
+		com.maxi.client.render.BloodScytheRenderer.install();
 
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
 			if (mc.player == null) return;
@@ -108,7 +110,7 @@ public class MaxiClient implements ClientModInitializer {
 			if (mc.player == null) { ClientMagic.channelSlot = -1; return; }
 			DevHook.tick(mc);
 			// Light path: every swing of the light hammer is one blow of the combo
-			if (mc.player.swinging && mc.player.swingTime == 0 && ((mc.player.getMainHandItem().is(com.maxi.registry.ModItems.LIGHT_HAMMER) && ClientMagic.DATA.has(com.maxi.magic.PathType.LIGHT)) || (mc.player.getMainHandItem().is(com.maxi.registry.ModItems.DRUID_STAFF) && ClientMagic.DATA.has(com.maxi.magic.PathType.NATURE))))
+			if (mc.player.swinging && mc.player.swingTime == 0 && ((mc.player.getMainHandItem().is(com.maxi.registry.ModItems.LIGHT_HAMMER) && ClientMagic.DATA.has(com.maxi.magic.PathType.LIGHT)) || (mc.player.getMainHandItem().is(com.maxi.registry.ModItems.DRUID_STAFF) && ClientMagic.DATA.has(com.maxi.magic.PathType.NATURE)) || (mc.player.getMainHandItem().is(com.maxi.registry.ModItems.BLOOD_SCYTHE) && ClientMagic.DATA.has(com.maxi.magic.PathType.BLOOD))))
 				ClientPlayNetworking.send(new Net.WeaponSwingC2S(0));
 			if (ClientMagic.channelSlot >= 0 && (!mc.options.keyUse.isDown() || !ClientMagic.skillMode || mc.screen != null || ClientMagic.selected != ClientMagic.channelSlot)) {
 				ClientMagic.channelSlot = -1;

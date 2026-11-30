@@ -29,8 +29,8 @@ public final class ModEntities {
 			EntityType.Builder.<com.maxi.paths.fluid.FluidFxEntity>of(com.maxi.paths.fluid.FluidFxEntity::new, MobCategory.MISC).sized(1f, 1f).noSave().clientTrackingRange(10).updateInterval(1));
 	public static final EntityType<com.maxi.paths.nature.GroveEntity> GROVE = reg("grove",
 			EntityType.Builder.<com.maxi.paths.nature.GroveEntity>of(com.maxi.paths.nature.GroveEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(1));
-	public static final EntityType<com.maxi.paths.blood.LeechEntity> LEECH = reg("leech",
-			EntityType.Builder.<com.maxi.paths.blood.LeechEntity>of(com.maxi.paths.blood.LeechEntity::new, MobCategory.MISC).sized(0.3f, 0.2f).noSave().clientTrackingRange(8).updateInterval(1));
+	public static final EntityType<com.maxi.paths.blood.NightEntity> NIGHT = reg("night",
+			EntityType.Builder.<com.maxi.paths.blood.NightEntity>of(com.maxi.paths.blood.NightEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(1));
 	public static final EntityType<com.maxi.paths.time.TimeFxEntity> TIME_FX = reg("time_fx",
 			EntityType.Builder.<com.maxi.paths.time.TimeFxEntity>of(com.maxi.paths.time.TimeFxEntity::new, MobCategory.MISC).sized(1f, 1f).noSave().clientTrackingRange(10).updateInterval(2));
 	public static final EntityType<com.maxi.paths.light.HolyEntity> HOLY = reg("holy",

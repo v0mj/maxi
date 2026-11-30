@@ -1,0 +1,214 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "loop": {
+   "loop": true,
+   "animation_length": 2,
+   "bones": {
+    "swarm": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.8": [
+       0,
+       -360,
+       0
+      ]
+     }
+    },
+    "wood_batwing0l": {
+     "rotation": [
+      "0",
+      "0",
+      "1*math.sin(q.anim_time*1800+0)*55"
+     ]
+    },
+    "wood_batwing0r": {
+     "rotation": [
+      "0",
+      "0",
+      "-1*math.sin(q.anim_time*1800+0)*55"
+     ]
+    },
+    "bat0": {
+     "position": [
+      "0",
+      "math.sin(q.anim_time*700+0)*1.5",
+      "0"
+     ]
+    },
+    "wood_batwing1l": {
+     "rotation": [
+      "0",
+      "0",
+      "1*math.sin(q.anim_time*1800+40)*55"
+     ]
+    },
+    "wood_batwing1r": {
+     "rotation": [
+      "0",
+      "0",
+      "-1*math.sin(q.anim_time*1800+40)*55"
+     ]
+    },
+    "bat1": {
+     "position": [
+      "0",
+      "math.sin(q.anim_time*700+70)*1.5",
+      "0"
+     ]
+    },
+    "wood_batwing2l": {
+     "rotation": [
+      "0",
+      "0",
+      "1*math.sin(q.anim_time*1800+80)*55"
+     ]
+    },
+    "wood_batwing2r": {
+     "rotation": [
+      "0",
+      "0",
+      "-1*math.sin(q.anim_time*1800+80)*55"
+     ]
+    },
+    "bat2": {
+     "position": [
+      "0",
+      "math.sin(q.anim_time*700+140)*1.5",
+      "0"
+     ]
+    },
+    "wood_batwing3l": {
+     "rotation": [
+      "0",
+      "0",
+      "1*math.sin(q.anim_time*1800+120)*55"
+     ]
+    },
+    "wood_batwing3r": {
+     "rotation": [
+      "0",
+      "0",
+      "-1*math.sin(q.anim_time*1800+120)*55"
+     ]
+    },
+    "bat3": {
+     "position": [
+      "0",
+      "math.sin(q.anim_time*700+210)*1.5",
+      "0"
+     ]
+    },
+    "wood_batwing4l": {
+     "rotation": [
+      "0",
+      "0",
+      "1*math.sin(q.anim_time*1800+160)*55"
+     ]
+    },
+    "wood_batwing4r": {
+     "rotation": [
+      "0",
+      "0",
+      "-1*math.sin(q.anim_time*1800+160)*55"
+     ]
+    },
+    "bat4": {
+     "position": [
+      "0",
+      "math.sin(q.anim_time*700+280)*1.5",
+      "0"
+     ]
+    },
+    "wood_batwing5l": {
+     "rotation": [
+      "0",
+      "0",
+      "1*math.sin(q.anim_time*1800+200)*55"
+     ]
+    },
+    "wood_batwing5r": {
+     "rotation": [
+      "0",
+      "0",
+      "-1*math.sin(q.anim_time*1800+200)*55"
+     ]
+    },
+    "bat5": {
+     "position": [
+      "0",
+      "math.sin(q.anim_time*700+350)*1.5",
+      "0"
+     ]
+    },
+    "wood_batwing6l": {
+     "rotation": [
+      "0",
+      "0",
+      "1*math.sin(q.anim_time*1800+240)*55"
+     ]
+    },
+    "wood_batwing6r": {
+     "rotation": [
+      "0",
+      "0",
+      "-1*math.sin(q.anim_time*1800+240)*55"
+     ]
+    },
+    "bat6": {
+     "position": [
+      "0",
+      "math.sin(q.anim_time*700+420)*1.5",
+      "0"
+     ]
+    },
+    "wood_batwing7l": {
+     "rotation": [
+      "0",
+      "0",
+      "1*math.sin(q.anim_time*1800+280)*55"
+     ]
+    },
+    "wood_batwing7r": {
+     "rotation": [
+      "0",
+      "0",
+      "-1*math.sin(q.anim_time*1800+280)*55"
+     ]
+    },
+    "bat7": {
+     "position": [
+      "0",
+      "math.sin(q.anim_time*700+490)*1.5",
+      "0"
+     ]
+    },
+    "wood_batwing8l": {
+     "rotation": [
+      "0",
+      "0",
+      "1*math.sin(q.anim_time*1800+320)*55"
+     ]
+    },
+    "wood_batwing8r": {
+     "rotation": [
+      "0",
+      "0",
+      "-1*math.sin(q.anim_time*1800+320)*55"
+     ]
+    },
+    "bat8": {
+     "position": [
+      "0",
+      "math.sin(q.anim_time*700+560)*1.5",
+      "0"
+     ]
+    }
+   }
+  }
+ }
+}

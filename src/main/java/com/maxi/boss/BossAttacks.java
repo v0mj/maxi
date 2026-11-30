@@ -7,7 +7,7 @@ import com.maxi.magic.SpellDamage;
 import com.maxi.magic.Targeting;
 import com.maxi.net.Net;
 import com.maxi.paths.SpellProjectile;
-import com.maxi.paths.blood.BloodSkills;
+import com.maxi.paths.blood.Blood;
 import com.maxi.paths.earth.EarthSkills;
 import com.maxi.paths.earth.FlyingBlockEntity;
 import com.maxi.registry.ModParticles;
@@ -99,20 +99,20 @@ public final class BossAttacks {
 	public static void geyser(ServerLevel l, Entity owner, Vec3 at, float dmg) {
 		BlockPos g = Targeting.ground(l, at.x, at.y, at.z);
 		Vec3 base = g == null ? at : Vec3.atBottomCenterOf(g.above());
-		Fx.ring(l, base.add(0, 0.1, 0), 2.4, BloodSkills.BLOOD, 36, 0.45f, 0);
+		Fx.ring(l, base.add(0, 0.1, 0), 2.4, Blood.BLOOD, 36, 0.45f, 0);
 		l.playSound(null, BlockPos.containing(base), SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE, SoundSource.HOSTILE, 2f, 0.5f);
 		Scheduler.after(16, () -> {
 			for (LivingEntity v : Targeting.around(owner, base.add(0, 1, 0), 2.6)) {
 				SpellDamage.hurt(v, owner, owner, PathType.BLOOD, dmg);
-				BloodSkills.bleed(v, owner, 2, 140);
+				Blood.bleed(v, owner, 2, 140);
 				v.setDeltaMovement(v.getDeltaMovement().add(0, 1.1, 0));
 				v.hurtMarked = true;
 			}
 			for (int i = 0; i < 50; i++) {
 				Vec3 vel = new Vec3(l.random.nextGaussian() * 0.12, 0.6 + l.random.nextDouble() * 0.6, l.random.nextGaussian() * 0.12);
-				Fx.moving(l, Fx.opt(i % 3 == 0 ? ModParticles.GLOW : ModParticles.BLOOD, i % 3 == 0 ? BloodSkills.BLOOD : BloodSkills.DARK, 0.3f, 30, 1f), base, vel);
+				Fx.moving(l, Fx.opt(i % 3 == 0 ? ModParticles.GLOW : ModParticles.BLOOD, i % 3 == 0 ? Blood.BLOOD : Blood.DARK, 0.3f, 30, 1f), base, vel);
 			}
-			Fx.flash(l, base.add(0, 1, 0), BloodSkills.BLOOD, 6f);
+			Fx.flash(l, base.add(0, 1, 0), Blood.BLOOD, 6f);
 			l.playSound(null, BlockPos.containing(base), SoundEvents.GENERIC_SPLASH, SoundSource.HOSTILE, 2f, 0.5f);
 		});
 	}

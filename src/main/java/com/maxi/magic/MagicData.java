@@ -33,7 +33,7 @@ public class MagicData {
 	public int orbitCount;  // synced for the HUD
 	public long lichVeilReady;
 	// short-lived skill states (game time until which they are active)
-	public long stoneSkinUntil, magmaUntil, frenzyUntil, mistUntil, leapUntil, armorUntil, carapaceUntil;
+	public long stoneSkinUntil, magmaUntil, frenzyUntil, mistUntil, leapUntil, armorUntil;
 
 	public transient boolean dirty = true;
 
@@ -60,6 +60,12 @@ public class MagicData {
 			Map.entry("nature_bloom", 2), Map.entry("nature_spores", 2), Map.entry("nature_bark", 3), Map.entry("nature_overgrowth", 3),
 			Map.entry("nature_p_grip", 2), Map.entry("nature_p_thorns", 2), Map.entry("nature_titan", 5),
 			Map.entry("nature_bees", 0), Map.entry("nature_pollen", 0), Map.entry("nature_grasshand", 0));
+
+	/** Skill points the Blood skills removed in 0.12.0 had cost (by their tree slots; the first skill and the secrets were free). */
+	private static final Map<String, Integer> OLD_BLOOD = Map.ofEntries(
+			Map.entry("blood_slash", 0), Map.entry("blood_siphon", 1), Map.entry("blood_lance", 1), Map.entry("blood_shield", 2),
+			Map.entry("blood_bind", 2), Map.entry("blood_mist", 2), Map.entry("blood_frenzy", 3), Map.entry("blood_hemorrhage", 3),
+			Map.entry("blood_p_range", 2), Map.entry("blood_exsanguinate", 5), Map.entry("blood_geyser", 0), Map.entry("blood_heartsight", 0));
 
 	/** A remade path (Light 0.8.0, Nature 0.9.0): drop its old skills, give their points back, unlock the new first skill. */
 	private void migrateRemoved(PathType path, Map<String, Integer> old) {
@@ -219,6 +225,7 @@ public class MagicData {
 		for (int i = 0; i < 5; i++) bar[i] = b.contains("s" + i) ? b.getString("s" + i) : null;
 		migrateRemoved(PathType.LIGHT, OLD_LIGHT);
 		migrateRemoved(PathType.NATURE, OLD_NATURE);
+		migrateRemoved(PathType.BLOOD, OLD_BLOOD);
 		CompoundTag cd = t.getCompound("cd");
 		for (String k : cd.getAllKeys()) cooldowns.put(k, cd.getLong(k));
 		stamina = t.contains("stamina") ? t.getFloat("stamina") : 100;

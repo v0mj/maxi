@@ -3,7 +3,7 @@ package com.maxi.boss;
 import com.maxi.fx.Fx;
 import com.maxi.magic.PathType;
 import com.maxi.net.Net;
-import com.maxi.paths.blood.BloodSkills;
+import com.maxi.paths.blood.Blood;
 import com.maxi.registry.ModEffects;
 import com.maxi.registry.ModItems;
 import net.minecraft.server.level.ServerLevel;
@@ -80,7 +80,7 @@ public class BloodCountess extends BossBase {
 			play(BIND);
 			bindCd = (int) (180 * sp);
 			t.addEffect(new MobEffectInstance(ModEffects.BOUND, 40, 0));
-			BloodSkills.bleed(t, this, 2, 160);
+			Blood.bleed(t, this, 2, 160);
 			com.maxi.fx.TetherEntity.link(l, this, t, 40);
 			l.playSound(null, t.blockPosition(), SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.HOSTILE, 2f, 0.5f);
 		} else if (drinkCd <= 0 && t.hasEffect(ModEffects.BLEEDING)) {
@@ -88,7 +88,7 @@ public class BloodCountess extends BossBase {
 			drinkCd = (int) (120 * sp);
 			heal(25 * power());
 			com.maxi.magic.SpellDamage.hurt(t, this, this, PathType.BLOOD, 4 * power());
-			Net.beam(l, t.position().add(0, t.getBbHeight() * 0.6, 0), hand, BloodSkills.BLOOD, 1);
+			Net.beam(l, t.position().add(0, t.getBbHeight() * 0.6, 0), hand, Blood.BLOOD, 1);
 			l.playSound(null, blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 2f, 1.2f);
 		} else if (geyserCd <= 0) {
 			play(CAST);
@@ -102,7 +102,7 @@ public class BloodCountess extends BossBase {
 			Vec3 to = t.position().add(random.nextGaussian() * 5, 3, random.nextGaussian() * 5);
 			teleportTo(to.x, to.y, to.z);
 			Fx.bloodSplash(l, center(), 30, 0.4);
-			Fx.flash(l, center(), BloodSkills.BLOOD, 5f);
+			Fx.flash(l, center(), Blood.BLOOD, 5f);
 			l.playSound(null, blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.HOSTILE, 2f, 0.5f);
 		}
 	}

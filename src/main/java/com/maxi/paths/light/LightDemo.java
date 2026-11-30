@@ -47,6 +47,7 @@ public final class LightDemo {
 			MagicData d = MagicState.get(p);
 			d.light = d.maxLight();
 			d.sap = d.maxSap();
+			d.blood = d.maxBlood();
 			if (s.channelled()) {
 				// a held skill: keep it held for almost four seconds, then let go
 				Scheduler.repeat(0, 1, 75, t -> {
@@ -92,10 +93,24 @@ public final class LightDemo {
 		if (!p.getMainHandItem().is(ModItems.DRUID_STAFF)) com.maxi.paths.nature.Druid.giveStaff(p);
 	}
 
+	/** Gives the player the whole Blood path, full blood and the scythe (vampire scenes). */
+	static void prepareBlood(ServerPlayer p) {
+		MagicData d = MagicState.get(p);
+		if (!d.has(PathType.BLOOD)) d.paths.add(PathType.BLOOD);
+		for (SkillNode n : Skills.of(PathType.BLOOD)) d.unlocked.add(n.id());
+		d.blood = d.maxBlood();
+		d.dirty = true;
+		if (!p.getMainHandItem().is(ModItems.BLOOD_SCYTHE)) com.maxi.paths.blood.Vampire.giveScythe(p);
+	}
+
+	static void bloodCombo(ServerPlayer p, int delay, int rounds) {
+		for (int i = 0; i < 3 * rounds; i++) Scheduler.after(delay + i * 12, () -> com.maxi.paths.blood.Vampire.swing(p));
+	}
+
 	public static void show(ServerPlayer p, String what) {
 		ServerLevel l = p.serverLevel();
-		boolean nature = what.startsWith("nature");
-		if (nature) prepareNature(p); else prepare(p);
+		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood");
+		if (nature) prepareNature(p); else if (blood) prepareBlood(p); else prepare(p);
 		p.setGameMode(GameType.CREATIVE);
 		p.getAbilities().flying = false;
 		p.onUpdateAbilities();
@@ -109,9 +124,11 @@ public final class LightDemo {
 		p.teleportTo(l, stage.x, stage.y, stage.z, stageYaw, 8f);
 		for (HolyEntity h : l.getEntitiesOfClass(HolyEntity.class, p.getBoundingBox().inflate(60))) h.discard();
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.nature.GroveEntity.class, p.getBoundingBox().inflate(60))) g.discard();
+		for (var g : l.getEntitiesOfClass(com.maxi.paths.blood.NightEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		if (what.equals("reset")) return;
-		boolean close = what.equals("m1") || what.equals("nature_rebirth") || what.equals("light_consecrate") || what.equals("light_bastion") || what.equals("light_avatar");
-		List<Mob> foes = foes(l, stage, stageYaw, close);
+		boolean close = what.equals("m1") || what.equals("nature_rebirth") || what.equals("light_consecrate") || what.equals("light_bastion") || what.equals("light_avatar")
+				|| what.equals("blood_m1") || what.equals("blood_moon") || what.equals("blood_cloak") || what.equals("blood_lord");
+		List<Mob> foes = foes(l, stage, stageYaw, close, blood ? EntityType.VINDICATOR : EntityType.HUSK);
 		if (what.equals("nature_rebirth")) {
 			// lethal damage a second after the seed is laid: the cocoon (and its cutscene) should catch it
 			Scheduler.after(40, () -> { p.setGameMode(GameType.SURVIVAL); p.hurt(l.damageSources().magic(), 1000f); });
@@ -119,10 +136,13 @@ public final class LightDemo {
 		}
 		LivingEntity mid = foes.get(Math.min(2, foes.size() - 1));
 		if (what.equals("m1")) combo(p, 15);
+		else if (what.equals("blood_m1")) bloodCombo(p, 15, 2);
 		else if (what.equals("nature_m1")) for (int i = 0; i < 4; i++) { int k = i; Scheduler.after(15 + i * 12, () -> { p.lookAt(EntityAnchorArgument.Anchor.EYES, foes.get(k % foes.size()).getEyePosition()); com.maxi.paths.nature.Druid.shoot(p); }); }
 		else if (Skills.get(what) != null) {
 			cast(p, 15, what, mid);
 			if (what.equals("light_avatar")) combo(p, 60);
+			if (what.equals("blood_moon") || what.equals("blood_lord")) bloodCombo(p, 55, 1);
+			if (what.equals("blood_cloak")) bloodCombo(p, 60, 1);
 			if (what.equals("light_aegis")) {
 				// the foes loose arrows at you, so the shield has something to throw back
 				Scheduler.repeat(25, 6, 14, i -> {
@@ -140,7 +160,9 @@ public final class LightDemo {
 	}
 
 	/** Five still husks in front (three right up close for melee), sturdy enough to survive a scene. */
-	static List<Mob> foes(ServerLevel l, Vec3 o, float yawDeg, boolean close) {
+	static List<Mob> foes(ServerLevel l, Vec3 o, float yawDeg, boolean close) { return foes(l, o, yawDeg, close, EntityType.HUSK); }
+
+	static List<Mob> foes(ServerLevel l, Vec3 o, float yawDeg, boolean close, EntityType<? extends Mob> type) {
 		for (Mob m : l.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(o, o).inflate(48), x -> x instanceof Enemy)) m.discard();
 		float yaw = yawDeg * ((float) Math.PI / 180f);
 		Vec3 fwd = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)), side = new Vec3(-fwd.z, 0, fwd.x);
@@ -149,7 +171,7 @@ public final class LightDemo {
 				: new Vec3[]{o.add(fwd.scale(8)).add(side.scale(-3)), o.add(fwd.scale(9)).add(side.scale(2)), o.add(fwd.scale(10)), o.add(fwd.scale(12)).add(side.scale(-2)), o.add(fwd.scale(12)).add(side.scale(3))};
 		List<Mob> out = new ArrayList<>();
 		for (Vec3 a : at) {
-			Mob m = EntityType.HUSK.create(l);
+			Mob m = type.create(l);
 			if (m == null) continue;
 			BlockPos g = Targeting.ground(l, a.x, a.y + 2, a.z);
 			m.moveTo(a.x, g == null ? a.y : g.getY() + 1, a.z, yawDeg + 180, 0);

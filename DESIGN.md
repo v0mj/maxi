@@ -28,18 +28,18 @@ Nur natürliche Blöcke (Erde, Stein, Sand, Kies, Deepslate, Netherrack, …). L
 8. **Felssprung** – Säule katapultiert dich hoch, Landung mit Einschlag
 - Meisterschaft: **Meteor** · Schriftrollen: **Magmakern**, **Schwerkraftbrunnen**
 
-## Blut – Blutvorrat (HUD) oder eigene HP
-Getroffene Gegner bluten; ihr Blut wird abgesaugt. Fehlt Blut, zahlt man mit HP. Untote/Golems bluten nicht.
-**Zweites Herz** (sehr selten, nur im Skilltree sichtbar): 3× Blutvorrat.
-1. **Aderlass** – Blutsichel, lässt bluten
-2. **Blutsaugen** – zieht Blut aller blutenden Gegner in der Nähe zu dir
-3. **Blutlanze** – schnelles durchschlagendes Geschoss
-4. **Blutfessel** – fesselt das Ziel
-5. **Hämorrhagie** – lässt alle Blutungen auf einmal platzen
-6. **Blutschild** – Absorption aus Blut
-7. **Blutrausch** – Tempo, Stärke, Lebensraub
-8. **Blutnebel** – Sprint als Nebel durch Gegner
-- Meisterschaft: **Fernbluten** · Schriftrollen: **Blutgeysir**, **Herzsicht**
+## Blut – Vampir-Lord mit Blutsichel (v0.12, Neubau 2026-11-30)
+Ersetzt den alten Blut-Pfad komplett, kein alter Skill-Code wird übernommen. Ressource bleibt „Blut“ (Vorrat im HUD, fehlt Blut, zahlt man mit HP; Zweites Herz bleibt). Untote/Golems bluten nicht.
+Stil: edel und unheimlich. Tiefrotes Blut mit hellrotem Glühen (Veil-Bloom), Fledermäuse und Blutnebel als Partikel, eigene PAL-Posen.
+- **Blutsichel (Linksklick):** beschworenes Item, 3er-Kombo: zwei weite Schwünge, der dritte wirft eine Blutsichel-Welle. Jeder Treffer saugt etwas Leben.
+- **Fledermausschwarm:** du zerfällst in Fledermäuse, sprintest nach vorn und beißt alles auf dem Weg.
+- **Blutsaugen (halten):** ein Blutstrom fließt vom Ziel in deine Hand und heilt dich.
+- **Blutmond:** ein roter Mond über dir, 10 s lang heilt jeder Treffer, Gegner bluten.
+- **Blutfesseln:** Blutketten brechen aus dem Boden und ziehen Gegner zu dir.
+- **Nachtumhang:** Umhang aus Fledermausflügeln, kurz unsichtbar, der nächste Treffer ist kritisch.
+- **Meisterschaft – Vampirfürst:** Fledermausflügel, du fliegst, die Sichel wird größer und saugt doppelt.
+- **Schriftrollen:** **Diener der Nacht** (zwei Schattenvampire mit Flügeln kämpfen 30 s und saugen Leben für dich) und **Blutregen** (rote Wolke regnet Blut auf ein Gebiet: Gegner bluten und werden langsam, du heilst darin).
+Dev: `/maxi demo blood`.
 
 ## Nekromantie – Seelen + Leichen
 Tote Mobs hinterlassen kurz eine Leiche. Kills in deiner Nähe geben Seelen.
@@ -69,7 +69,7 @@ Wasserziehen holt echte Wasserquellen (heilen zurück), Regen oder einen Wassere
 Skills: Wasserziehen, Wassergeschoss, Wasserpeitsche (halten), Welle, Wasserblase, Heilquelle, Strudel (halten), Springflut.
 Meisterschaft: Tsunami · Schriftrollen: Frostgriff, Dampfstoß (Schiffswracks, Ozeanruinen)
 
-## Natur – Druide (v0.9, Neubau 2026-11-30)
+## Leben (früher Natur) – Druide (v0.9, Neubau 2026-11-30; seit 0.11.1 heißt der Pfad „Leben“, interne ID bleibt `nature`)
 Ersetzt den alten Natur-Pfad komplett, kein alter Code wird übernommen. Ressource bleibt „Saft“.
 Stil: uralt und mächtig, guter Heiler. Holz, Moos, Blätter (Vanilla-Texturen auf Blockbench-Modellen) mit grün-goldenem Glühen (Veil-Bloom), Blütenblätter und Sporen als Quasar-Partikel, eigene PAL-Posen.
 - **Druidenstab (Linksklick):** beschworenes Item; schießt leuchtende Samen, die am Ziel als kleine Dornenranke aufplatzen.

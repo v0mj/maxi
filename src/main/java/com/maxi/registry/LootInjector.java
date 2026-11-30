@@ -22,7 +22,7 @@ public final class LootInjector {
 		List<Rule> rules = List.of(
 				new Rule(BuiltInLootTables.ANCIENT_CITY, 0.08f, List.of(ModItems.SCROLL_GRAVITY, ModItems.SCROLL_LICHVEIL, ModItems.SCROLL_SOULSTORM)),
 				new Rule(BuiltInLootTables.ANCIENT_CITY, 0.015f, List.of(ModItems.SECOND_HEART)),
-				new Rule(BuiltInLootTables.BASTION_TREASURE, 0.10f, List.of(ModItems.SCROLL_GEYSER, ModItems.SCROLL_HEARTSIGHT)),
+				new Rule(BuiltInLootTables.BASTION_TREASURE, 0.10f, List.of(ModItems.SCROLL_SERVANTS, ModItems.SCROLL_BLOODRAIN)),
 				new Rule(BuiltInLootTables.STRONGHOLD_LIBRARY, 0.08f, ModItems.SCROLLS),
 				new Rule(BuiltInLootTables.END_CITY_TREASURE, 0.04f, List.of(ModItems.OBLIVION_MIRROR)),
 				new Rule(BuiltInLootTables.END_CITY_TREASURE, 0.06f, ModItems.SCROLLS),

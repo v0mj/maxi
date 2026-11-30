@@ -1,10 +1,10 @@
-# Übergabe – Maxi (Stand 30.11.2026, Version 0.11.0)
+# Übergabe – Maxi (Stand 30.11.2026, Version 0.12.0)
 
 Fabric-1.21.1-Magie-Mod `maxi` (Mojang-Mappings + Parchment), für einen Server mit Freunden.
 Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf) · Antworten an den User auf Deutsch.
 
 ## Stand
-- **Pfade:** Erde, Blut, Nekromantie, Wasser, Natur, Zeit, **Licht** (seit 0.8.0 komplett neu: Heiliger Paladin mit Lichthammer, Design in `DESIGN.md`).
+- **Pfade:** Erde, **Blut** (seit 0.12.0 Vampir-Lord), Nekromantie, Wasser, **Leben** (früher Natur, interne ID `nature`), Zeit, **Licht** (seit 0.8.0 komplett neu: Heiliger Paladin mit Lichthammer, Design in `DESIGN.md`).
 - **Licht / Paladin** (`src/main/java/com/maxi/paths/light/`):
   - `Paladin` – alle Skills: Hammer-Kombo (`swing`, Linksklick via `HammerSwingC2S`), `light_leap` Hammersprung, `light_consecrate` Weihe, `light_throw` Hammerwurf, `light_judgement` Urteil, `light_bastion` Bastion, `light_avatar` Avatar des Lichts (Meisterschaft); Passive `light_p_cap1/2`, `light_p_regen`, `light_p_combo_heal`, `light_p_double`, `light_p_holy`, `light_p_power`. Geheime Schriftrollen: `light_angelfall` Engelssturz (in den Himmel, als Komet einschlagen) und `light_aegis` Heiliger Schild (wirft Geschosse von vorn zurück); Loot: Wüstentempel, Festungsbibliothek, Dungeons. Werte: `Config.java` (Keys `light_*`).
   - `HolyEntity` – ein Entity pro sichtbarem Effekt (`CRACKS`, `CONSECRATE`, `HAMMER`, `JUDGEMENT`, `BASTION`, `AVATAR`), GeckoLib `GeoEntity`.
@@ -17,6 +17,12 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
   - Materialien per Bone-Präfix: `wood*` = Vanilla-Rinde, `leaf*` = Azaleenlaub, `glow*` = additiv + Bloom (`client/render/MaterialPasses`, `GroveRenderer`, `DruidStaffRenderer`). Natur-Modelle haben eine Mindesthelligkeit (sonst nachts schwarz).
   - `NatureFx` (oωo-Ereignisse) → `client/fx/NatureFxClient` (Quasar `nature_leaves|petals|motes`, grünes Veil-Licht). Posen: `player_animations/nature.json` aus `tools/gen_druid_poses.py`.
   - Linksklick-Paket heißt jetzt `WeaponSwingC2S` (Hammer oder Stab, je nach Item in der Hand).
+- **Blut / Vampir-Lord** (seit 0.12.0 komplett neu, `src/main/java/com/maxi/paths/blood/`):
+  - `Vampire` – Sichel-Linksklick `swing` (2 weite Schwünge + Blutwelle), `blood_bats` Fledermausschwarm, `blood_drain` Blutsaugen (halten), `blood_moon` Blutmond, `blood_chains` Blutfesseln, `blood_cloak` Nachtumhang (unsichtbar, nächster Hieb kritisch), `blood_lord` Vampirfürst (Meisterschaft: Flügel, Fliegen, größere Sichel per CUSTOM_MODEL_DATA, doppelt trinken); Schriftrollen `blood_servants` Diener der Nacht und `blood_rain` Blutregen (Loot: Bastionen + allgemeine Schatz-Tabellen). Jeder Treffer läuft über `Vampire.bite` (Krit, Mond, Lebensraub, Blutung). Passive `blood_p_pool1/2`, `_leech`, `_bleed`, `_crit`, `_wave`, `_power`. Werte: `Config.java` (Keys `blood_*`).
+  - `Blood` – gemeinsame Helfer (`bleed`, Farben), auch von Blutfürstin, Urgrund und Boss-Angriffen benutzt.
+  - `NightEntity` – ein Entity pro Effekt (`WAVE`, `SLASH`, `BATS`, `MOON`, `CHAINS`, `CLOAK`, `WINGS`, `SERVANT`, `CLOUD`); Modelle aus `tools/gen_blood_models.py` (schreibt geo + Animationen, danach in Blockbench nachbearbeitbar). Materialien: `wood*` = polierter Schwarzstein, `leaf*` = Netherwarzenblock, `glow*` = rotes Glühen + Bloom (`NightRenderer`, `BloodScytheRenderer`).
+  - `BloodFx` → `client/fx/BloodFxClient` (Quasar `blood_drops|sparks|motes|mist`, rotes Veil-Licht). Posen: `player_animations/blood.json` aus `tools/gen_blood_poses.py`.
+  - Alte Blut-Skills (Egel usw.) sind weg; `MagicData.OLD_BLOOD` erstattet ihre Punkte. Die schwebenden Blutlanzen (Familiars) gibt es für Blut nicht mehr.
 - **Client-Optik:** `client/render/HolyRenderer` (Effekt-Modelle), `LightHammerRenderer`, `HolyRenderTypes` (additiv + Veil-Bloom, jedes Modell wird zweimal gezeichnet), `client/fx/HolyFxClient` (Quasar-Emitter, Veil-Punktlichter). Notizen zur Veil-API: `docs/veil-notes.md`.
 - **Modelle:** `blockbench/light_hammer.bbmodel`, `holy_cracks|consecrate|judgement|bastion|avatar.bbmodel` → `assets/maxi/geo/` + `animations/` (jeweils Animation `loop`). Textur: Vanilla `textures/misc/white.png`, Farbe kommt aus dem Tint.
 - **Partikel:** `assets/maxi/quasar/emitters/holy_{sparks,dust,motes,flare}.json` (Sprite: Vanilla `particle/glow.png`).
@@ -43,7 +49,7 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
   - Demos:
     - `/maxi demo light`: alle Skills hintereinander.
     - `/maxi demo m1`: Schwertschläge aus der Nähe.
-    - `/maxi demo show <skill|m1|reset|cleanup>`: eine Szene auf einer dunklen Bühne bei y=200 (`reset` baut sie, `cleanup` entfernt sie).
+    - `/maxi demo show <skill|m1|blood_m1|reset|cleanup>`: eine Szene auf einer dunklen Bühne bei y=200 (`reset` baut sie, `cleanup` entfernt sie).
   - `tools/showcase-light.ps1 -Out releases/licht-showcase.mp4 [-EncodeOnly]`: komplettes Showcase, 15 Szenen mit eigenen Kamerawinkeln. Schlicht halten: keine Balken, kein Text.
 - **Texte:** `tools/gen_lang.py` (Tabelle bearbeiten, dann ausführen).
   - PNG-Generator-Skripte (`gen_icons`/`gen_items`/`gen_textures`) nicht mehr für neue Texturen benutzen (CLAUDE.md, Regel 1).
@@ -53,6 +59,7 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
   - `light_leap.png`, `light_consecrate.png`, `light_throw.png`, `light_judgement.png`, `light_bastion.png`, `light_avatar.png`
   - `light_p_cap1.png`, `light_p_cap2.png`, `light_p_regen.png`, `light_p_combo_heal.png`, `light_p_double.png`, `light_p_holy.png`, `light_p_power.png`
 - Texturen der Licht-Schriftrollen fehlen (Platzhalter Vanilla-Papier): `assets/maxi/textures/item/scroll_light_angelfall.png`, `scroll_light_aegis.png`; Icons `light_angelfall.png`, `light_aegis.png` unter `textures/gui/skill/`.
+- Blut: Schriftrollen- und Skill-Icons sind umbenannte alte Bilder und passen nur grob (`textures/gui/skill/blood_*.png`, `textures/item/scroll_blood_servants|rain.png`). Balancing ungetestet.
 - Natur: Skill-Icons fehlen (`textures/gui/skill/nature_*.png` für alle neuen IDs) und Schriftrollen-Texturen `scroll_nature_rebirth.png`, `scroll_nature_spring.png` (Platzhalter Papier).
 - Balancing der Paladin-Werte ist ungetestet (`Config.java`, Keys `light_*`; auf dem Server `config/maxi.json`).
 - Mit Iris-Shaderpacks schaltet Veil das Bloom ab; die Lichter sind dann ungetestet.

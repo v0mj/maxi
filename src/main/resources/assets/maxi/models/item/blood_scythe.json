@@ -1,0 +1,14 @@
+{
+	"parent": "builtin/entity",
+	"gui_light": "front",
+	"textures": { "particle": "minecraft:block/nether_wart_block" },
+	"display": {
+		"thirdperson_righthand": { "rotation": [0, 0, 0], "translation": [0, 2, 0.5], "scale": [0.85, 0.85, 0.85] },
+		"thirdperson_lefthand": { "rotation": [0, 0, 0], "translation": [0, 2, 0.5], "scale": [0.85, 0.85, 0.85] },
+		"firstperson_righthand": { "rotation": [0, -10, 15], "translation": [2, -2, -1], "scale": [0.5, 0.5, 0.5] },
+		"firstperson_lefthand": { "rotation": [0, 10, -15], "translation": [-2, -2, -1], "scale": [0.5, 0.5, 0.5] },
+		"gui": { "rotation": [20, -40, 30], "translation": [1, -4, 0], "scale": [0.38, 0.38, 0.38] },
+		"ground": { "rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.4, 0.4, 0.4] },
+		"fixed": { "rotation": [0, 0, 45], "translation": [0, 0, 0], "scale": [0.55, 0.55, 0.55] }
+	}
+}

@@ -165,7 +165,7 @@ public final class Net {
 		ServerPlayNetworking.registerGlobalReceiver(ChannelC2S.TYPE, (p, ctx) -> { if (p.start()) MagicServer.startChannel(ctx.player(), p.slot()); else MagicServer.stopChannel(ctx.player()); });
 		ServerPlayNetworking.registerGlobalReceiver(ChargeC2S.TYPE, (p, ctx) -> { if (p.on()) com.maxi.magic.ChargeStance.start(ctx.player()); else com.maxi.magic.ChargeStance.stop(ctx.player()); });
 		ServerPlayNetworking.registerGlobalReceiver(MinionCmdC2S.TYPE, (p, ctx) -> MagicServer.minionCommand(ctx.player()));
-		ServerPlayNetworking.registerGlobalReceiver(WeaponSwingC2S.TYPE, (p, ctx) -> { var pl = ctx.player(); if (pl.getMainHandItem().is(com.maxi.registry.ModItems.DRUID_STAFF)) com.maxi.paths.nature.Druid.shoot(pl); else com.maxi.paths.light.Paladin.swing(pl); });
+		ServerPlayNetworking.registerGlobalReceiver(WeaponSwingC2S.TYPE, (p, ctx) -> { var pl = ctx.player(); if (pl.getMainHandItem().is(com.maxi.registry.ModItems.DRUID_STAFF)) com.maxi.paths.nature.Druid.shoot(pl); else if (pl.getMainHandItem().is(com.maxi.registry.ModItems.BLOOD_SCYTHE)) com.maxi.paths.blood.Vampire.swing(pl); else com.maxi.paths.light.Paladin.swing(pl); });
 	}
 
 	// ---- helpers

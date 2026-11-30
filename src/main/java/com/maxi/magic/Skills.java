@@ -1,6 +1,5 @@
 package com.maxi.magic;
 
-import com.maxi.paths.blood.BloodSkills;
 import com.maxi.paths.earth.EarthSkills;
 import com.maxi.paths.necro.NecroSkills;
 
@@ -21,10 +20,7 @@ public final class Skills {
 				new String[]{"earth_grasp", "earth_shot", "earth_spike", "earth_barrage", "earth_skin", "earth_wall", "earth_leap", "earth_tremor"},
 				new String[]{"earth_p_stamina1", "earth_p_orbit1", "earth_p_regen", "earth_p_stamina2", "earth_p_orbit2", "earth_p_power"},
 				"earth_meteor", true, new String[]{"earth_magma", "earth_gravity"}, new boolean[]{true, true});
-		tree(PathType.BLOOD,
-				new String[]{"blood_slash", "blood_siphon", "blood_lance", "blood_shield", "blood_bind", "blood_mist", "blood_frenzy", "blood_hemorrhage"},
-				new String[]{"blood_p_pool1", "blood_p_bleed", "blood_p_range", "blood_p_leech", "blood_p_pool2", "blood_p_power"},
-				"blood_exsanguinate", true, new String[]{"blood_geyser", "blood_heartsight"}, new boolean[]{true, true});
+		bloodTree();
 		tree(PathType.NECRO,
 				new String[]{"necro_reap", "necro_raise", "necro_bolt", "necro_sacrifice", "necro_call", "necro_curse", "necro_cage", "necro_corpse_burst"},
 				new String[]{"necro_p_minion1", "necro_p_souls", "necro_p_harvest", "necro_p_minionhp", "necro_p_minion2", "necro_p_power"},
@@ -44,7 +40,7 @@ public final class Skills {
 		com.maxi.paths.time.TimeSkills.register();
 		com.maxi.paths.water.WaterSkills.register();
 		com.maxi.paths.nature.Druid.register();
-		BloodSkills.register();
+		com.maxi.paths.blood.Vampire.register();
 		NecroSkills.register();
 	}
 
@@ -66,6 +62,26 @@ public final class Skills {
 		node("nature_grove", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "nature_lifetree");
 		node("nature_rebirth", p, SkillNode.Kind.SECRET, 8, 1, 0, 0, true);
 		node("nature_spring", p, SkillNode.Kind.SECRET, 8, 3, 0, 0, true);
+	}
+
+	/** Blood (vampire lord): 5 spells, drain passives, mastery at the bottom, two secret scrolls. */
+	private static void bloodTree() {
+		PathType p = PathType.BLOOD;
+		node("blood_bats", p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
+		node("blood_drain", p, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, "blood_bats");
+		node("blood_p_pool1", p, SkillNode.Kind.PASSIVE, 3, 1, 1, 3, false, "blood_bats");
+		node("blood_chains", p, SkillNode.Kind.ACTIVE, 5, 1, 1, 3, true, "blood_bats");
+		node("blood_p_leech", p, SkillNode.Kind.PASSIVE, 1, 2, 2, 7, false, "blood_drain");
+		node("blood_p_bleed", p, SkillNode.Kind.PASSIVE, 3, 2, 2, 8, false, "blood_p_pool1");
+		node("blood_cloak", p, SkillNode.Kind.ACTIVE, 5, 2, 2, 7, true, "blood_chains");
+		node("blood_moon", p, SkillNode.Kind.ACTIVE, 2, 3, 3, 12, true, "blood_p_leech", "blood_p_bleed");
+		node("blood_p_crit", p, SkillNode.Kind.PASSIVE, 5, 3, 2, 12, false, "blood_cloak");
+		node("blood_p_wave", p, SkillNode.Kind.PASSIVE, 1, 4, 3, 17, false, "blood_moon");
+		node("blood_p_pool2", p, SkillNode.Kind.PASSIVE, 3, 4, 3, 17, false, "blood_p_bleed");
+		node("blood_p_power", p, SkillNode.Kind.PASSIVE, 5, 4, 3, 19, false, "blood_p_crit");
+		node("blood_lord", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "blood_moon");
+		node("blood_servants", p, SkillNode.Kind.SECRET, 8, 1, 0, 0, true);
+		node("blood_rain", p, SkillNode.Kind.SECRET, 8, 3, 0, 0, true);
 	}
 
 	/** Light (paladin): 5 spells, passives in the middle column and on the sides, mastery at the bottom, two secret scrolls. */
@@ -138,7 +154,7 @@ public final class Skills {
 	public static String masteryOf(PathType p) {
 		return switch (p) {
 			case EARTH -> "earth_meteor";
-			case BLOOD -> "blood_exsanguinate";
+			case BLOOD -> "blood_lord";
 			case NECRO -> "necro_bossraise";
 			case WATER -> "water_tsunami";
 			case NATURE -> "nature_grove";

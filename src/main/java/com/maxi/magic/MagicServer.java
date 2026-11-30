@@ -39,6 +39,7 @@ public final class MagicServer {
 		d.unlocked.add(first);
 		autoBar(d, first);
 		if (path == PathType.EARTH) d.stamina = d.maxStamina();
+		if (path == PathType.BLOOD) com.maxi.paths.blood.Vampire.giveScythe(p);
 		if (path == PathType.NATURE) { d.sap = d.maxSap(); com.maxi.paths.nature.Druid.giveStaff(p); }
 		if (path == PathType.TIME) d.chronos = d.maxChronos();
 		if (path == PathType.LIGHT) { d.light = d.maxLight(); com.maxi.paths.light.Paladin.giveHammer(p); }
@@ -266,6 +267,7 @@ public final class MagicServer {
 			com.maxi.paths.nature.Druid.passive(p, d); com.maxi.paths.nature.Druid.seedGlimmer(p);
 			com.maxi.paths.time.TimeSkills.passive(p, d);
 			com.maxi.paths.light.Paladin.passive(p, d);
+			com.maxi.paths.blood.Vampire.passive(p, d);
 		}
 		if (d.dirty && p.tickCount % 2 == 0) MagicState.sync(p);
 	}

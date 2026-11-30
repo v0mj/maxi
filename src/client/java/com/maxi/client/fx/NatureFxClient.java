@@ -38,7 +38,7 @@ public final class NatureFxClient {
 			case "leaves" -> HolyFxClient.emit("nature_leaves", at);
 			case "bloom" -> { HolyFxClient.emit("nature_petals", at); HolyFxClient.flash(at, 4, 1f, 8, 0.6f, 1f, 0.5f); }
 			case "growth" -> { HolyFxClient.emit("nature_motes", at); HolyFxClient.flash(at, 3, 0.8f, 10, 0.55f, 1f, 0.4f); }
-			default -> {}
+			default -> BloodFxClient.keyframe(w, effect, at);
 		}
 	}
 }

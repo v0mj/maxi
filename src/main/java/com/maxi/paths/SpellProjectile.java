@@ -3,7 +3,7 @@ package com.maxi.paths;
 import com.maxi.fx.Fx;
 import com.maxi.magic.PathType;
 import com.maxi.magic.SpellDamage;
-import com.maxi.paths.blood.BloodSkills;
+import com.maxi.paths.blood.Blood;
 import com.maxi.registry.ModEntities;
 import com.maxi.registry.ModParticles;
 import com.maxi.fx.GlowOptions;
@@ -214,7 +214,7 @@ public class SpellProjectile extends Projectile {
 			t.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 40, 0));
 			l.playSound(null, t.blockPosition(), SoundEvents.SWEET_BERRY_BUSH_PLACE, SoundSource.PLAYERS, 1f, 1.2f);
 		} else if (kind() == BLOOD_LANCE) {
-			BloodSkills.bleed(t, getOwner(), 2, 120);
+			Blood.bleed(t, getOwner(), 2, 120);
 			Fx.bloodSplash(l, at, 14, 0.3);
 			Fx.flash(l, at, 0xFF2236, 1.5f);
 		} else {

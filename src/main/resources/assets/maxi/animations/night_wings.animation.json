@@ -1,0 +1,25 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "loop": {
+   "loop": true,
+   "animation_length": 1,
+   "bones": {
+    "wing_r": {
+     "rotation": [
+      "-1*(math.sin(q.anim_time*360+0)*22 - 18)",
+      "1*(math.sin(q.anim_time*360+60)*14 + 10)",
+      "-1*math.sin(q.anim_time*360+30)*12"
+     ]
+    },
+    "wing_l": {
+     "rotation": [
+      "1*(math.sin(q.anim_time*360+0)*22 - 18)",
+      "-1*(math.sin(q.anim_time*360+60)*14 + 10)",
+      "1*math.sin(q.anim_time*360+30)*12"
+     ]
+    }
+   }
+  }
+ }
+}

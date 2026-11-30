@@ -25,6 +25,7 @@ public class Maxi implements ModInitializer {
 		ModParticles.init();
 		com.maxi.paths.light.LightFx.init();
 		com.maxi.paths.nature.NatureFx.init();
+		com.maxi.paths.blood.BloodFx.init();
 		ModEffects.init();
 		ModEntities.init();
 		ModItems.init();

@@ -26,7 +26,7 @@ public final class Familiars {
 
 	public static void tick(ServerPlayer p, MagicData d) {
 		if (p.tickCount % 10 != 0) return;
-		sync(p, BLOOD, SpellProjectile.BLOOD_LANCE, d.has(PathType.BLOOD) ? Math.min(5, (int) (d.blood / Math.max(1, d.maxBlood()) * 5 + 0.5f)) : 0);
+		sync(p, BLOOD, SpellProjectile.BLOOD_LANCE, 0); // the vampire lord (0.12) has no floating lances; old ones are cleared
 		sync(p, SOULS, SpellProjectile.SOUL_BOLT, d.has(PathType.NECRO) ? Math.min(5, (int) Math.ceil(d.souls / (d.maxSouls() / 5f))) : 0);
 	}
 

@@ -2,7 +2,6 @@ package com.maxi.magic;
 
 import com.maxi.boss.BossBase;
 import com.maxi.fx.Fx;
-import com.maxi.paths.blood.BloodSkills;
 import com.maxi.paths.earth.EarthOrbit;
 import com.maxi.paths.earth.EarthSkills;
 import com.maxi.paths.earth.TerrainHealer;
@@ -80,7 +79,7 @@ public final class ServerEvents {
 			if (e instanceof ServerPlayer hit && taken > 0) ChargeStance.interrupt(hit);
 			if (taken > 0) com.maxi.paths.time.TimeControl.recordDamage(e, taken);
 			if (src.getEntity() instanceof ServerPlayer p && src.getDirectEntity() == p && !src.is(SpellDamage.SPELL) && taken > 0)
-				BloodSkills.onMeleeHit(p, e, taken);
+				com.maxi.paths.blood.Vampire.onMeleeHit(p, e, taken);
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, src, amount) -> !(e instanceof ServerPlayer p && (com.maxi.paths.nature.Druid.tryRebirth(p) || NecroSkills.tryLichVeil(p))));
 		ServerLivingEntityEvents.AFTER_DEATH.register(ServerEvents::afterDeath);
@@ -100,8 +99,6 @@ public final class ServerEvents {
 		if (d.stoneSkinUntil > now) interceptProjectiles(p);
 		if (d.stoneSkinUntil > now && p.tickCount % 6 == 0)
 			Fx.send(p.serverLevel(), Fx.opt(ModParticles.GLOW, 0xE0B060, 0.2f, 10, 0), p.position().add(0, 1, 0), 2, 0.4, 0);
-		if (d.frenzyUntil > now && p.tickCount % 4 == 0)
-			Fx.send(p.serverLevel(), Fx.opt(ModParticles.GLOW, 0xFF2236, 0.25f, 10, 0), p.position().add(0, 1, 0), 2, 0.35, 0);
 	}
 
 	/** Stone Skin: an orbiting block flies into any projectile about to hit you and both shatter. */
@@ -136,9 +133,6 @@ public final class ServerEvents {
 			long now = p.serverLevel().getGameTime();
 			if (d.mistUntil > now) return false;
 			if (src.getEntity() != null && src.getEntity() != p && com.maxi.paths.time.TimeSkills.dodge(p, d)) return false;
-			// Leech Carapace: one of the leeches jumps onto whoever hits you
-			if (d.carapaceUntil > now && src.getEntity() instanceof LivingEntity att && att != p && com.maxi.registry.ModEffects.canBleed(att))
-				com.maxi.paths.blood.LeechEntity.onto(p.serverLevel(), p, att, d.power(PathType.BLOOD));
 			if (d.leapUntil > now && src.is(DamageTypeTags.IS_FALL)) return false;
 			if (d.stoneSkinUntil > now && !src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !src.is(DamageTypeTags.IS_FALL)
 					&& EarthOrbit.consumeOne(p)) {

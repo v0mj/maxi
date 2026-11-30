@@ -24,13 +24,14 @@ public final class ModItems {
 	public static final Item SECOND_HEART = reg("second_heart", new SecondHeartItem(props().rarity(Rarity.EPIC)));
 	public static final Item LIGHT_HAMMER = reg("light_hammer", new com.maxi.paths.light.LightHammerItem(props().rarity(Rarity.EPIC)));
 	public static final Item DRUID_STAFF = reg("druid_staff", new com.maxi.paths.nature.DruidStaffItem(props().rarity(Rarity.EPIC)));
+	public static final Item BLOOD_SCYTHE = reg("blood_scythe", new com.maxi.paths.blood.BloodScytheItem(props().rarity(Rarity.EPIC)));
 	public static final Item WISDOM_ELIXIR = reg("wisdom_elixir", new com.maxi.item.WisdomElixirItem(props().rarity(Rarity.UNCOMMON), 2));
 	public static final Item GREAT_WISDOM_ELIXIR = reg("great_wisdom_elixir", new com.maxi.item.WisdomElixirItem(props().rarity(Rarity.RARE), 3));
 
 	public static final Item SCROLL_MAGMA = reg("scroll_earth_magma", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.EARTH, "earth_magma"));
 	public static final Item SCROLL_GRAVITY = reg("scroll_earth_gravity", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.EARTH, "earth_gravity"));
-	public static final Item SCROLL_GEYSER = reg("scroll_blood_geyser", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.BLOOD, "blood_geyser"));
-	public static final Item SCROLL_HEARTSIGHT = reg("scroll_blood_heartsight", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.BLOOD, "blood_heartsight"));
+	public static final Item SCROLL_SERVANTS = reg("scroll_blood_servants", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.BLOOD, "blood_servants"));
+	public static final Item SCROLL_BLOODRAIN = reg("scroll_blood_rain", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.BLOOD, "blood_rain"));
 	public static final Item SCROLL_SOULSTORM = reg("scroll_necro_soulstorm", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.NECRO, "necro_soulstorm"));
 	public static final Item SCROLL_LICHVEIL = reg("scroll_necro_lichveil", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.NECRO, "necro_lichveil"));
 	public static final Item SCROLL_ICE = reg("scroll_water_ice", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.WATER, "water_ice"));
@@ -51,7 +52,7 @@ public final class ModItems {
 
 	public static final Item SCROLL_ANGELFALL = reg("scroll_light_angelfall", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.LIGHT, "light_angelfall"));
 	public static final Item SCROLL_AEGIS = reg("scroll_light_aegis", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.LIGHT, "light_aegis"));
-	public static final List<Item> SCROLLS = List.of(SCROLL_ANGELFALL, SCROLL_AEGIS, SCROLL_MAGMA, SCROLL_GRAVITY, SCROLL_GEYSER, SCROLL_HEARTSIGHT, SCROLL_SOULSTORM, SCROLL_LICHVEIL, SCROLL_ICE, SCROLL_STEAM, SCROLL_REBIRTH, SCROLL_SPRING, SCROLL_ACCELERATE, SCROLL_DILATION);
+	public static final List<Item> SCROLLS = List.of(SCROLL_ANGELFALL, SCROLL_AEGIS, SCROLL_MAGMA, SCROLL_GRAVITY, SCROLL_SERVANTS, SCROLL_BLOODRAIN, SCROLL_SOULSTORM, SCROLL_LICHVEIL, SCROLL_ICE, SCROLL_STEAM, SCROLL_REBIRTH, SCROLL_SPRING, SCROLL_ACCELERATE, SCROLL_DILATION);
 
 	private ModItems() {}
 

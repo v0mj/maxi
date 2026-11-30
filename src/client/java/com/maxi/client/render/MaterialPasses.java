@@ -17,6 +17,9 @@ public final class MaterialPasses {
 
 	public static final ResourceLocation BARK = ResourceLocation.withDefaultNamespace("textures/block/dark_oak_log.png");
 	public static final ResourceLocation LEAVES = ResourceLocation.withDefaultNamespace("textures/block/azalea_leaves.png");
+	/** Vampire materials: dark stone for bone and blade, nether wart for wing membrane and blood. */
+	public static final ResourceLocation NIGHT_DARK = ResourceLocation.withDefaultNamespace("textures/block/polished_blackstone.png");
+	public static final ResourceLocation NIGHT_RED = ResourceLocation.withDefaultNamespace("textures/block/nether_wart_block.png");
 	public static final ResourceLocation BLOSSOM = ResourceLocation.withDefaultNamespace("textures/block/flowering_azalea_leaves.png");
 
 	public static void showOnly(BakedGeoModel model, Pass pass) {
@@ -30,9 +33,12 @@ public final class MaterialPasses {
 		for (GeoBone c : b.getChildBones()) walk(c, keep);
 	}
 
-	public static RenderType type(Pass pass, ResourceLocation leaves) {
+	public static RenderType type(Pass pass, ResourceLocation leaves) { return type(pass, BARK, leaves); }
+
+	/** Same passes with other materials: "wood" bones get solid, "leaf" bones get leaves. */
+	public static RenderType type(Pass pass, ResourceLocation solid, ResourceLocation leaves) {
 		return switch (pass) {
-			case WOOD -> RenderType.entityCutoutNoCull(BARK);
+			case WOOD -> RenderType.entityCutoutNoCull(solid);
 			case LEAF -> RenderType.entityCutoutNoCull(leaves);
 			case GLOW -> HolyRenderTypes.glow(HolyRenderTypes.WHITE);
 			case GLOW_BLOOM -> HolyRenderTypes.bloom(HolyRenderTypes.WHITE);
