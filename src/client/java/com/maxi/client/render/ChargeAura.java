@@ -65,7 +65,8 @@ public final class ChargeAura {
 					case WATER -> water(ps, buf, br, e, age, kk, self);
 					case NATURE -> nature(ps, buf, br, e, age, kk, self);
 					case TIME -> TimeVisuals.aura(ps, buf, br, e, age, kk, self);
-					case LIGHT, BONE -> {} // the paladin gathers light through the charge stance motes (ChargeStance)
+					case LIGHT -> {} // the paladin gathers light through the charge stance motes (ChargeStance)
+					case BONE -> bone(ps, buf, br, e, age, kk, self);
 				}
 				ps.popPose();
 			}
@@ -157,6 +158,42 @@ public final class ChargeAura {
 			float a = age * 0.025f + i * Mth.TWO_PI / 3;
 			float y = 0.9f + Mth.sin(age * 0.07f + i * 2) * 0.18f;
 			FluidRenderers.voxelState(br, ps, buf, i == 1 ? Blocks.COBBLED_DEEPSLATE.defaultBlockState() : g, 0xC000C0, Mth.cos(a) * 1.35, y * k, Mth.sin(a) * 1.35, 0.5f * k, age * 1.5f, i + 3);
+		}
+	}
+
+	// ------------------------------------------------------------------ Bone
+
+	/**
+	 * Bone: dark fissures with crimson in them, a ring of bone pushing up out of the ground in a slow wave like ribs
+	 * breathing, and splinters of bone drawn up out of the earth in a spiral to the hands.
+	 */
+	static void bone(PoseStack ps, MultiBufferSource buf, BlockRenderDispatcher br, Entity e, float age, float k, boolean self) {
+		Matrix4f m = ps.last().pose();
+		VertexConsumer vc = glow(buf);
+		float pulse = 0.6f + 0.4f * Mth.sin(age * 0.12f);
+		for (int i = 0; i < 8; i++) {
+			float a = i * Mth.TWO_PI / 8 + 0.2f, r1 = 0.5f, r2 = 1.25f + (i % 3) * 0.12f, r3 = (2.2f + (i % 2) * 0.3f) * k;
+			float kink = a + ((i * 29) % 7 - 3) * 0.07f;
+			int al = (int) (170 * k * pulse);
+			groundLine(vc, m, Mth.cos(a) * r1, Mth.sin(a) * r1, Mth.cos(kink) * r2, Mth.sin(kink) * r2, 0.04f, 0.03f, 0xB81C22, al, al);
+			groundLine(vc, m, Mth.cos(kink) * r2, Mth.sin(kink) * r2, Mth.cos(a - 0.08f) * r3, Mth.sin(a - 0.08f) * r3, 0.028f, 0.03f, 0x7A0A10, al, 0);
+		}
+		disc(vc, m, 0.8f, 0.025f, 0x6A0A0E, (int) (90 * k * pulse));
+		ring(vc, m, 1.9f * k, 0.03f, 0.03f, 0, 0xE8DCC4, (int) (90 * k * pulse), 40);
+		BlockState bone = Blocks.BONE_BLOCK.defaultBlockState();
+		// the ring of ribs: bone pushing up out of the ground and sinking back, a wave running round
+		int n = 12;
+		for (int i = 0; i < n; i++) {
+			float a = i * Mth.TWO_PI / n;
+			float wave = Math.max(0, Mth.sin(age * 0.12f - i * 0.6f));
+			float y = -0.3f + (0.2f + wave * 0.5f) * k;
+			FluidRenderers.voxelState(br, ps, buf, bone, 0xC000C0, Mth.cos(a) * 1.9, y, Mth.sin(a) * 1.9, 0.26f + (i % 2) * 0.08f, wave * 30 + i * 40, i);
+		}
+		// splinters drawn up from the ground, spiralling in to the hands
+		if (!self) for (int i = 0; i < 5; i++) {
+			float u = ((age * 0.02f) + i / 5f) % 1f;
+			float a = age * 0.05f + i * Mth.TWO_PI / 5 + u * 3f, r = Mth.lerp(u, 1.8f, 0.45f);
+			FluidRenderers.voxelState(br, ps, buf, bone, 0xC000C0, Mth.cos(a) * r, (0.1f + u * 1.1f) * k, Mth.sin(a) * r, 0.16f * k * (1 - u * 0.5f), age * 4 + i * 70, i + 20);
 		}
 	}
 

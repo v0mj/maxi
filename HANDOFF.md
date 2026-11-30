@@ -1,4 +1,4 @@
-# Übergabe – Maxi (Stand 30.11.2026, Version 0.19.0)
+# Übergabe – Maxi (Stand 30.11.2026, Version 0.19.1)
 
 Fabric-1.21.1-Magie-Mod `maxi` (Mojang-Mappings + Parchment), für einen Server mit Freunden.
 Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf) · Antworten an den User auf Deutsch.
@@ -41,7 +41,7 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
 - PNGs nie per Skript erzeugen (CLAUDE.md, Regel 1).
 
 ## Offen / bekannt
-- Knochen: nur kurz im Spiel gesehen (Speer in der Hand, Pfahl). Kerker, Panzer, Splittersturm, Pfahlreihe, Herrscher, Schwingen, Wächter und die Kombo-Posen noch nicht geprüft; Balancing ungetestet. Icons sind Vanilla-Items, Schriftrollen Papier.
+- Knochen (0.19.1): B-Haltung, Kombo (3. Person + Ego) und alle Zauber im Spiel als Standbild geprüft. Balancing ungetestet; Icons sind Vanilla-Items, Schriftrollen Papier. Der Wächter wirkt recht rot (red_column-Ringe).
 - Icons: eine überarbeitete, ungetestete Fassung der Licht-/Leben-Icons liegt uncommittet in `tools/skill_icons_art.js`. Das Ausführen (Blockbench `eval_code`, schreibt PNGs) wurde vom Berechtigungsfilter blockiert; der User müsste es freigeben. Die alten Icons für Lichtschritt/Klingenwurf zeigen noch einen Hammer.
 - Im Spiel noch nicht angesehen: Nachfedern der Katana-Hiebe, Wachsen/Zurückziehen der Waffen, Ego-Haltung der Klinge.
 - Zeit (laut Subagent): Zeitstillstand-Kuppel und Uhr bei hellem Tag fast weiß; `/maxi demo show` räumt alte Zeit-Effekte nicht weg; letzte Feinheiten (Stase-Scheiben, `time_motes`) nicht im Spiel geprüft.

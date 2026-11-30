@@ -26,8 +26,8 @@ const CLIPS = {
 	glaive_0: { len: 0.55, keys: [
 		{ t: 0, ...G },
 		{ t: 0.12, e: 'out', yaw: -20, lean: -3, lift: 0, phi: 2, theta: 8, grip: [4, 14, 3], legL: -6, legR: 10, head: 12 },
-		{ t: 0.24, e: 'whip', yaw: 10, lean: 15, lift: -1.8, phi: 0, theta: 3, grip: [1, 15.5, -14], legL: -14, legR: 20, head: -4 },
-		{ t: 0.31, e: 'spring', yaw: 12, lean: 16, lift: -2, theta: 2, grip: [1, 15.5, -13.5], legL: -15, legR: 21 },
+		{ t: 0.24, e: 'whip', yaw: 10, lean: 15, lift: -1.8, phi: 0, theta: 15, grip: [1, 15.5, -14], legL: -14, legR: 20, head: -4 },
+		{ t: 0.31, e: 'spring', yaw: 12, lean: 16, lift: -2, theta: 15, grip: [1, 15.5, -13.5], legL: -15, legR: 21 },
 		{ t: 0.55, e: 'spring', ...G },
 	] },
 	// 1: a wide sweep from the right to the left, the fang's edge leading round in front of you
@@ -39,11 +39,12 @@ const CLIPS = {
 		{ t: 0.6, e: 'spring', ...G },
 	] },
 	// 2: the impaling lunge: wound back high, then a deep step and the whole weight behind one thrust, slightly down
+	// (theta is in the body's frame: the forward lean tips the shaft down by as much, so the thrusts lift theta to match)
 	glaive_2: { len: 0.72, keys: [
 		{ t: 0, ...G },
 		{ t: 0.16, e: 'out', yaw: -24, lean: -9, lift: 0.6, phi: 6, theta: 16, grip: [5, 18, 5], legL: -2, legR: 6, head: 14 },
-		{ t: 0.3, e: 'whip', yaw: 8, lean: 25, lift: -3.6, phi: 0, theta: -7, grip: [0, 13, -14.5], legL: -32, legR: 36, head: -8 },
-		{ t: 0.4, e: 'spring', yaw: 9, lean: 26, lift: -3.9, theta: -9, grip: [0, 12.8, -14], legL: -33, legR: 37, head: -10 },
+		{ t: 0.3, e: 'whip', yaw: 8, lean: 25, lift: -3.6, phi: 0, theta: 16, grip: [0, 13, -14.5], legL: -32, legR: 36, head: -8 },
+		{ t: 0.4, e: 'spring', yaw: 9, lean: 26, lift: -3.9, theta: 15, grip: [0, 12.8, -14], legL: -33, legR: 37, head: -10 },
 		{ t: 0.72, e: 'spring', ...G },
 	] },
 };

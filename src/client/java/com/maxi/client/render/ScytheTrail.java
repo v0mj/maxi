@@ -48,7 +48,7 @@ public final class ScytheTrail {
 	private static final Map<Integer, Integer> STYLE = new HashMap<>();
 	public static final int RED = 0, GOLD_STYLE = 1, BONE = 2;
 	/** The spine glaive's fang tip and the root of the fang (tools/gen_bone_models.js). */
-	public static final Vector3f GLAIVE_TIP = new Vector3f(0, 36.5f / 16f, 0), GLAIVE_NECK = new Vector3f(0, 22f / 16f, 0);
+	public static final Vector3f GLAIVE_TIP = new Vector3f(0, 24f / 16f, 0), GLAIVE_NECK = new Vector3f(0, 13.5f / 16f, 0);
 
 	/** Third person: pose is the entity render pose (camera-relative, world axes) at the scythe model's origin. */
 	public static void sampleWorld(int entityId, Matrix4f pose, float time) { sampleWorld(entityId, pose, time, TIP, NECK, false); }
