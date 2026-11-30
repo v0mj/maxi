@@ -34,6 +34,7 @@ public class MaxiClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		com.maxi.client.anim.PlayerCasting.init();
 		com.maxi.client.fx.HolyFxClient.init();
+		com.maxi.client.fx.NatureFxClient.init();
 		TREE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.maxi"));
 		TOGGLE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.maxi"));
 		CHARGE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.charge", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.maxi"));
@@ -70,8 +71,7 @@ public class MaxiClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.TETHER, com.maxi.client.render.SpellRenderers.Tether::new);
 		EntityRendererRegistry.register(ModEntities.CORPSE, CorpseRenderer::new);
 		EntityRendererRegistry.register(ModEntities.CAGE, com.maxi.client.render.CageRenderer::new);
-		EntityRendererRegistry.register(ModEntities.GRASS_HAND, com.maxi.client.render.GrassHandRenderer::new);
-		EntityRendererRegistry.register(ModEntities.NATURE_HAND, com.maxi.client.render.NatureHandRenderer::new);
+		EntityRendererRegistry.register(ModEntities.GROVE, com.maxi.client.render.GroveRenderer::new);
 		EntityRendererRegistry.register(ModEntities.LEECH, com.maxi.client.render.LeechRenderer::new);
 		EntityRendererRegistry.register(ModEntities.TIME_FX, com.maxi.client.render.TimeVisuals.Renderer::new);
 		EntityRendererRegistry.register(ModEntities.HOLY, com.maxi.client.render.HolyRenderer::new);
@@ -84,6 +84,7 @@ public class MaxiClient implements ClientModInitializer {
 
 		SkillHud.init();
 		com.maxi.client.render.LightHammerRenderer.install();
+		com.maxi.client.render.DruidStaffRenderer.install();
 
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
 			if (mc.player == null) return;
@@ -106,8 +107,8 @@ public class MaxiClient implements ClientModInitializer {
 			if (mc.player == null) { ClientMagic.channelSlot = -1; return; }
 			DevHook.tick(mc);
 			// Light path: every swing of the light hammer is one blow of the combo
-			if (mc.player.swinging && mc.player.swingTime == 0 && mc.player.getMainHandItem().is(com.maxi.registry.ModItems.LIGHT_HAMMER) && ClientMagic.DATA.has(com.maxi.magic.PathType.LIGHT))
-				ClientPlayNetworking.send(new Net.HammerSwingC2S(0));
+			if (mc.player.swinging && mc.player.swingTime == 0 && ((mc.player.getMainHandItem().is(com.maxi.registry.ModItems.LIGHT_HAMMER) && ClientMagic.DATA.has(com.maxi.magic.PathType.LIGHT)) || (mc.player.getMainHandItem().is(com.maxi.registry.ModItems.DRUID_STAFF) && ClientMagic.DATA.has(com.maxi.magic.PathType.NATURE))))
+				ClientPlayNetworking.send(new Net.WeaponSwingC2S(0));
 			if (ClientMagic.channelSlot >= 0 && (!mc.options.keyUse.isDown() || !ClientMagic.skillMode || mc.screen != null || ClientMagic.selected != ClientMagic.channelSlot)) {
 				ClientMagic.channelSlot = -1;
 				ClientPlayNetworking.send(new Net.ChannelC2S(0, false));

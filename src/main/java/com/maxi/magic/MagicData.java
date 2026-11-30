@@ -54,18 +54,25 @@ public class MagicData {
 			Map.entry("light_p_bounce", 2), Map.entry("light_sun", 5), Map.entry("light_flight", 2),
 			Map.entry("light_halo", 0), Map.entry("light_veil", 0));
 
-	/** 0.8.0 replaced the Light path: drop its old skills, give their points back, unlock the new first skill. */
-	private void migrateOldLight() {
+	/** Skill points the Nature skills removed in 0.9.0 had cost. */
+	private static final Map<String, Integer> OLD_NATURE = Map.ofEntries(
+			Map.entry("nature_vines", 0), Map.entry("nature_hand", 1), Map.entry("nature_thorns", 1), Map.entry("nature_roots", 2),
+			Map.entry("nature_bloom", 2), Map.entry("nature_spores", 2), Map.entry("nature_bark", 3), Map.entry("nature_overgrowth", 3),
+			Map.entry("nature_p_grip", 2), Map.entry("nature_p_thorns", 2), Map.entry("nature_titan", 5),
+			Map.entry("nature_bees", 0), Map.entry("nature_pollen", 0));
+
+	/** A remade path (Light 0.8.0, Nature 0.9.0): drop its old skills, give their points back, unlock the new first skill. */
+	private void migrateRemoved(PathType path, Map<String, Integer> old) {
 		int refund = 0;
 		boolean found = false;
 		for (Iterator<String> it = unlocked.iterator(); it.hasNext(); ) {
 			String s = it.next();
-			Integer cost = OLD_LIGHT.get(s);
+			Integer cost = old.get(s);
 			if (cost != null && Skills.node(s) == null) { refund += cost; found = true; it.remove(); }
 		}
 		if (found) {
-			points.merge(PathType.LIGHT, refund, Integer::sum);
-			if (has(PathType.LIGHT)) unlocked.add(Skills.firstOf(PathType.LIGHT));
+			points.merge(path, refund, Integer::sum);
+			if (has(path)) unlocked.add(Skills.firstOf(path));
 			dirty = true;
 		}
 		for (int i = 0; i < 5; i++) if (bar[i] != null && Skills.node(bar[i]) == null) { bar[i] = null; dirty = true; }
@@ -210,7 +217,8 @@ public class MagicData {
 		for (Tag e : t.getList("unlocked", Tag.TAG_STRING)) unlocked.add(e.getAsString());
 		CompoundTag b = t.getCompound("bar");
 		for (int i = 0; i < 5; i++) bar[i] = b.contains("s" + i) ? b.getString("s" + i) : null;
-		migrateOldLight();
+		migrateRemoved(PathType.LIGHT, OLD_LIGHT);
+		migrateRemoved(PathType.NATURE, OLD_NATURE);
 		CompoundTag cd = t.getCompound("cd");
 		for (String k : cd.getAllKeys()) cooldowns.put(k, cd.getLong(k));
 		stamina = t.contains("stamina") ? t.getFloat("stamina") : 100;

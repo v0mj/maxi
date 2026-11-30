@@ -1,4 +1,4 @@
-# Übergabe – Maxi (Stand 30.11.2026, Version 0.8.2)
+# Übergabe – Maxi (Stand 30.11.2026, Version 0.9.0)
 
 Fabric-1.21.1-Magie-Mod `maxi` (Mojang-Mappings + Parchment), für einen Server mit Freunden.
 Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf) · Antworten an den User auf Deutsch.
@@ -11,6 +11,12 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
   - `LightHammerItem` – Lichthammer (GeckoLib `GeoItem`), wird bei Pfadwahl gegeben und kommt zurück, wenn er fehlt.
   - `LightFx` – oωo-ParticleSystems als Ereignisse (`impact`, `judge`, `heal`); Client baut daraus Quasar-Partikel + Veil-Licht.
   - `LightDemo` – Dev-Demos (siehe unten).
+- **Natur / Druide** (seit 0.9.0 komplett neu, `src/main/java/com/maxi/paths/nature/`):
+  - `Druid` – Stab-Linksklick `shoot` (Samen: Dornen am Gegner, heilt Verbündete im Flug), `nature_root_grip` Wurzelgriff, `nature_lifetree` Lebensbaum (heilt, Heilfrüchte), `nature_thornwall` Dornenwall, `nature_blossom` Blütensegen, `nature_giant` Erdriese, `nature_grove` Hain der Uralten (Meisterschaft); Schriftrollen `nature_grasshand` Grashand (HALTEN: packen, mit dem Blick ziehen, loslassen = schleudern) und `nature_spring` Ewiger Frühling. Passive `nature_p_cap1/2`, `_regen`, `_heal`, `_seeds`, `_roots`, `_power`. Werte: `Config.java` (Keys `nature_*`).
+  - `GroveEntity` – ein Entity pro Effekt (`SEED`, `THORNS`, `ROOTS`, `TREE`, `FRUIT`, `WALL`, `BLOSSOM`, `GIANT`, `GROVE`, `HAND`, `SPRING`), Modelle `blockbench/grove_*.bbmodel`, Stab `druid_staff.bbmodel`.
+  - Materialien per Bone-Präfix: `wood*` = Vanilla-Rinde, `leaf*` = Azaleenlaub, `glow*` = additiv + Bloom (`client/render/MaterialPasses`, `GroveRenderer`, `DruidStaffRenderer`). Natur-Modelle haben eine Mindesthelligkeit (sonst nachts schwarz).
+  - `NatureFx` (oωo-Ereignisse) → `client/fx/NatureFxClient` (Quasar `nature_leaves|petals|motes`, grünes Veil-Licht). Posen: `player_animations/nature.json` aus `tools/gen_druid_poses.py`.
+  - Linksklick-Paket heißt jetzt `WeaponSwingC2S` (Hammer oder Stab, je nach Item in der Hand).
 - **Client-Optik:** `client/render/HolyRenderer` (Effekt-Modelle), `LightHammerRenderer`, `HolyRenderTypes` (additiv + Veil-Bloom, jedes Modell wird zweimal gezeichnet), `client/fx/HolyFxClient` (Quasar-Emitter, Veil-Punktlichter). Notizen zur Veil-API: `docs/veil-notes.md`.
 - **Modelle:** `blockbench/light_hammer.bbmodel`, `holy_cracks|consecrate|judgement|bastion|avatar.bbmodel` → `assets/maxi/geo/` + `animations/` (jeweils Animation `loop`). Textur: Vanilla `textures/misc/white.png`, Farbe kommt aus dem Tint.
 - **Partikel:** `assets/maxi/quasar/emitters/holy_{sparks,dust,motes,flare}.json` (Sprite: Vanilla `particle/glow.png`).
@@ -47,6 +53,7 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
   - `light_leap.png`, `light_consecrate.png`, `light_throw.png`, `light_judgement.png`, `light_bastion.png`, `light_avatar.png`
   - `light_p_cap1.png`, `light_p_cap2.png`, `light_p_regen.png`, `light_p_combo_heal.png`, `light_p_double.png`, `light_p_holy.png`, `light_p_power.png`
 - Texturen der Licht-Schriftrollen fehlen (Platzhalter Vanilla-Papier): `assets/maxi/textures/item/scroll_light_angelfall.png`, `scroll_light_aegis.png`; Icons `light_angelfall.png`, `light_aegis.png` unter `textures/gui/skill/`.
+- Natur: Skill-Icons fehlen (`textures/gui/skill/nature_*.png` für alle neuen IDs) und Schriftrollen-Texturen `scroll_nature_grasshand.png`, `scroll_nature_spring.png` (Platzhalter Papier).
 - Balancing der Paladin-Werte ist ungetestet (`Config.java`, Keys `light_*`; auf dem Server `config/maxi.json`).
 - Mit Iris-Shaderpacks schaltet Veil das Bloom ab; die Lichter sind dann ungetestet.
 - Umbau-Plan aus dem Audit, noch nicht gemacht:

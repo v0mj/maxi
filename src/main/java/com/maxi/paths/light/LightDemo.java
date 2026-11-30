@@ -46,7 +46,13 @@ public final class LightDemo {
 			Skill s = Skills.get(id);
 			MagicData d = MagicState.get(p);
 			d.light = d.maxLight();
-			if (s.fn().cast(p, d, d.power(PathType.LIGHT)) && s.pose() != Pose.NONE) Net.pose(p, s.pose().ordinal(), s.poseTicks(), s.id());
+			d.sap = d.maxSap();
+			if (s.channelled()) {
+				// a held skill: keep it held for two seconds, then let go
+				Scheduler.repeat(0, 1, 40, t -> { Net.pose(p, s.pose().ordinal(), 14, s.id()); return s.channel().tick(p, d, d.power(s.path()), t); });
+				return;
+			}
+			if (s.fn().cast(p, d, d.power(s.path())) && s.pose() != Pose.NONE) Net.pose(p, s.pose().ordinal(), s.poseTicks(), s.id());
 		});
 	}
 
@@ -73,9 +79,20 @@ public final class LightDemo {
 		combo(p, 10);
 	}
 
+	/** Gives the player the whole Nature path, full sap and the staff (druid scenes). */
+	static void prepareNature(ServerPlayer p) {
+		MagicData d = MagicState.get(p);
+		if (!d.has(PathType.NATURE)) d.paths.add(PathType.NATURE);
+		for (SkillNode n : Skills.of(PathType.NATURE)) d.unlocked.add(n.id());
+		d.sap = d.maxSap();
+		d.dirty = true;
+		if (!p.getMainHandItem().is(ModItems.DRUID_STAFF)) com.maxi.paths.nature.Druid.giveStaff(p);
+	}
+
 	public static void show(ServerPlayer p, String what) {
 		ServerLevel l = p.serverLevel();
-		prepare(p);
+		boolean nature = what.startsWith("nature");
+		if (nature) prepareNature(p); else prepare(p);
 		p.setGameMode(GameType.CREATIVE);
 		p.getAbilities().flying = false;
 		p.onUpdateAbilities();
@@ -88,11 +105,13 @@ public final class LightDemo {
 		}
 		p.teleportTo(l, stage.x, stage.y, stage.z, stageYaw, 8f);
 		for (HolyEntity h : l.getEntitiesOfClass(HolyEntity.class, p.getBoundingBox().inflate(60))) h.discard();
+		for (var g : l.getEntitiesOfClass(com.maxi.paths.nature.GroveEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		if (what.equals("reset")) return;
 		boolean close = what.equals("m1") || what.equals("light_consecrate") || what.equals("light_bastion") || what.equals("light_avatar");
 		List<Mob> foes = foes(l, stage, stageYaw, close);
 		LivingEntity mid = foes.get(Math.min(2, foes.size() - 1));
 		if (what.equals("m1")) combo(p, 15);
+		else if (what.equals("nature_m1")) for (int i = 0; i < 4; i++) { int k = i; Scheduler.after(15 + i * 12, () -> { p.lookAt(EntityAnchorArgument.Anchor.EYES, foes.get(k % foes.size()).getEyePosition()); com.maxi.paths.nature.Druid.shoot(p); }); }
 		else if (Skills.get(what) != null) {
 			cast(p, 15, what, mid);
 			if (what.equals("light_avatar")) combo(p, 60);

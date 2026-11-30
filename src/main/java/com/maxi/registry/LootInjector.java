@@ -37,9 +37,9 @@ public final class LootInjector {
 				new Rule(BuiltInLootTables.UNDERWATER_RUIN_BIG, 0.08f, List.of(ModItems.SCROLL_ICE, ModItems.SCROLL_STEAM)),
 				new Rule(BuiltInLootTables.ANCIENT_CITY, 0.06f, List.of(ModItems.SCROLL_ACCELERATE, ModItems.SCROLL_DILATION)),
 				new Rule(BuiltInLootTables.END_CITY_TREASURE, 0.06f, List.of(ModItems.SCROLL_ACCELERATE, ModItems.SCROLL_DILATION)),
-				new Rule(BuiltInLootTables.JUNGLE_TEMPLE, 0.12f, List.of(ModItems.SCROLL_BEES, ModItems.SCROLL_POLLEN)),
-				new Rule(BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_RARE, 0.08f, List.of(ModItems.SCROLL_BEES, ModItems.SCROLL_POLLEN)),
-				new Rule(BuiltInLootTables.VILLAGE_PLAINS_HOUSE, 0.02f, List.of(ModItems.SCROLL_BEES, ModItems.SCROLL_POLLEN))
+				new Rule(BuiltInLootTables.JUNGLE_TEMPLE, 0.12f, List.of(ModItems.SCROLL_GRASSHAND, ModItems.SCROLL_SPRING)),
+				new Rule(BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_RARE, 0.08f, List.of(ModItems.SCROLL_GRASSHAND, ModItems.SCROLL_SPRING)),
+				new Rule(BuiltInLootTables.VILLAGE_PLAINS_HOUSE, 0.02f, List.of(ModItems.SCROLL_GRASSHAND, ModItems.SCROLL_SPRING))
 		);
 		LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
 			if (!source.isBuiltin()) return;

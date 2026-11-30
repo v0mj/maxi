@@ -1,0 +1,77 @@
+{
+  "loop": false,
+  "count": 16,
+  "rate": 1,
+  "max_lifetime": 2,
+  "particle_data": {
+    "modules": [
+      {
+        "module": "gravity",
+        "strength": 0.15
+      },
+      {
+        "gradient": {
+          "alpha_points": [
+            {
+              "alpha": 1,
+              "percent": 0
+            },
+            {
+              "alpha": 0,
+              "percent": 1
+            }
+          ],
+          "rgb_points": [
+            {
+              "color": "#B8E07A",
+              "percent": 0
+            },
+            {
+              "color": "#4E7A2A",
+              "percent": 1
+            }
+          ]
+        },
+        "interpolant": "q.agePercent",
+        "module": "color"
+      }
+    ],
+    "should_collide": true,
+    "additive": false,
+    "sprite_data": {
+      "sprite": "minecraft:textures/block/azalea_leaves.png"
+    }
+  },
+  "emitter_settings": {
+    "particle_settings": {
+      "particle_lifetime": 34,
+      "random_initial_direction": true,
+      "base_particle_size": 0.12,
+      "particle_lifetime_variation": 10,
+      "particle_speed": 0.18,
+      "random_size": true,
+      "particle_size_variation": 0.05,
+      "initial_direction": [
+        0,
+        1,
+        0
+      ],
+      "random_speed": true,
+      "random_lifetime": true
+    },
+    "shape": {
+      "dimensions": [
+        0.4,
+        0.3,
+        0.4
+      ],
+      "shape": "veil:sphere",
+      "from_surface": false,
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

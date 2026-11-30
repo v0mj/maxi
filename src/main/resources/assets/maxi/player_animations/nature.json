@@ -1,0 +1,845 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "nature_m1": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "right_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -34.377,
+        17.189,
+        2.865
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.3": {
+       "vector": [
+        -100.268,
+        -2.865,
+        2.865
+       ],
+       "easing": "easeInOutSine"
+      },
+      "1": {
+       "vector": [
+        -91.673,
+        -2.865,
+        2.865
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "left_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0.0,
+        0.0,
+        -8.594
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.3": {
+       "vector": [
+        20.054,
+        0.0,
+        -8.594
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "torso": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        "pal.disabled",
+        11.459,
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.3": {
+       "vector": [
+        "pal.disabled",
+        -14.324,
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      },
+      "1": {
+       "vector": [
+        "pal.disabled",
+        -11.459,
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   },
+   "particle_effects": {
+    "0.3": {
+     "effect": "leaves",
+     "locator": "right_arm"
+    }
+   }
+  },
+  "nature_root_grip": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "right_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -17.189,
+        0.0,
+        17.189
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.35": {
+       "vector": [
+        -68.755,
+        0.0,
+        17.189
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.6": {
+       "vector": [
+        -108.862,
+        0.0,
+        17.189
+       ],
+       "easing": "easeInOutSine"
+      },
+      "1": {
+       "vector": [
+        -103.132,
+        0.0,
+        17.189
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "left_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -17.189,
+        0.0,
+        -17.189
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.35": {
+       "vector": [
+        -68.755,
+        0.0,
+        -17.189
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.6": {
+       "vector": [
+        -108.862,
+        0.0,
+        -17.189
+       ],
+       "easing": "easeInOutSine"
+      },
+      "1": {
+       "vector": [
+        -103.132,
+        0.0,
+        -17.189
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "torso": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        14.324,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.35": {
+       "vector": [
+        14.324,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.6": {
+       "vector": [
+        -2.865,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   },
+   "particle_effects": {
+    "0.6": {
+     "effect": "growth",
+     "locator": "hands"
+    }
+   }
+  },
+  "nature_lifetree": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "right_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -17.189,
+        0.0,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.3": {
+       "vector": [
+        -22.918,
+        0.0,
+        7.427
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.5": {
+       "vector": [
+        -22.918,
+        0.0,
+        16.701
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.9": {
+       "vector": [
+        -154.699,
+        0.0,
+        28.648
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "left_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -17.189,
+        0.0,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.3": {
+       "vector": [
+        -22.918,
+        0.0,
+        -7.427
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.5": {
+       "vector": [
+        -22.918,
+        0.0,
+        -16.701
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.9": {
+       "vector": [
+        -154.699,
+        0.0,
+        -28.648
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "torso": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0.0,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.3": {
+       "vector": [
+        28.648,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.9": {
+       "vector": [
+        -5.73,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "right_leg": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0.0,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.3": {
+       "vector": [
+        -63.025,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.9": {
+       "vector": [
+        0.0,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "left_leg": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0.0,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.3": {
+       "vector": [
+        45.837,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.9": {
+       "vector": [
+        0.0,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   },
+   "particle_effects": {
+    "0.5": {
+     "effect": "growth",
+     "locator": "hands"
+    },
+    "0.9": {
+     "effect": "bloom",
+     "locator": "hands"
+    }
+   }
+  },
+  "nature_thornwall": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "right_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -34.377,
+        34.377,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.4": {
+       "vector": [
+        -80.214,
+        -17.189,
+        34.377
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "left_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -34.377,
+        -34.377,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.4": {
+       "vector": [
+        -80.214,
+        17.189,
+        -34.377
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "torso": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        8.594,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   },
+   "particle_effects": {
+    "0.4": {
+     "effect": "leaves",
+     "locator": "hands"
+    }
+   }
+  },
+  "nature_blossom": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "right_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -68.755,
+        34.377,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.35": {
+       "vector": [
+        -74.485,
+        40.107,
+        17.189
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.7": {
+       "vector": [
+        -137.51,
+        0.0,
+        34.377
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "left_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -68.755,
+        -34.377,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.35": {
+       "vector": [
+        -74.485,
+        -40.107,
+        -17.189
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.7": {
+       "vector": [
+        -137.51,
+        0.0,
+        -34.377
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "head": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -22.918,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.7": {
+       "vector": [
+        -22.918,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   },
+   "particle_effects": {
+    "0.7": {
+     "effect": "bloom",
+     "locator": "hands"
+    }
+   }
+  },
+  "nature_giant": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "right_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -17.189,
+        0.0,
+        5.73
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.4": {
+       "vector": [
+        -166.158,
+        0.0,
+        5.73
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.6": {
+       "vector": [
+        -34.377,
+        0.0,
+        5.73
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "left_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0.0,
+        0.0,
+        -11.459
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.4": {
+       "vector": [
+        22.918,
+        0.0,
+        -11.459
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "torso": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -11.459,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.4": {
+       "vector": [
+        -11.459,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.6": {
+       "vector": [
+        25.783,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   },
+   "particle_effects": {
+    "0.6": {
+     "effect": "leaves",
+     "locator": "right_arm"
+    }
+   }
+  },
+  "nature_grove": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "right_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -11.459,
+        0.0,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.4": {
+       "vector": [
+        -143.239,
+        0.0,
+        45.837
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "left_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -11.459,
+        0.0,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.4": {
+       "vector": [
+        -143.239,
+        0.0,
+        -45.837
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "head": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -34.377,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.4": {
+       "vector": [
+        -34.377,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   },
+   "particle_effects": {
+    "0.4": {
+     "effect": "growth",
+     "locator": "hands"
+    },
+    "0.8": {
+     "effect": "bloom",
+     "locator": "hands"
+    }
+   }
+  },
+  "nature_grasshand": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "right_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -45.837,
+        0.0,
+        2.865
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.3": {
+       "vector": [
+        -97.403,
+        0.0,
+        2.865
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "left_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -17.189,
+        28.648,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.3": {
+       "vector": [
+        -51.566,
+        28.648,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "torso": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        "pal.disabled",
+        -11.459,
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   },
+   "particle_effects": {
+    "0.3": {
+     "effect": "leaves",
+     "locator": "right_arm"
+    }
+   }
+  },
+  "nature_spring": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "right_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -28.648,
+        0.0,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.4": {
+       "vector": [
+        -57.296,
+        0.0,
+        51.566
+       ],
+       "easing": "easeInOutSine"
+      },
+      "1": {
+       "vector": [
+        -63.025,
+        0.0,
+        51.566
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "left_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -28.648,
+        0.0,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.4": {
+       "vector": [
+        -57.296,
+        0.0,
+        -51.566
+       ],
+       "easing": "easeInOutSine"
+      },
+      "1": {
+       "vector": [
+        -63.025,
+        0.0,
+        -51.566
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "head": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        17.189,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.4": {
+       "vector": [
+        17.189,
+        "pal.disabled",
+        "pal.disabled"
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   },
+   "particle_effects": {
+    "0.4": {
+     "effect": "growth",
+     "locator": "hands"
+    }
+   }
+  }
+ }
+}

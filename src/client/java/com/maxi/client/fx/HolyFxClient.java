@@ -37,7 +37,7 @@ public final class HolyFxClient {
 
 	// ---------------------------------------------------------------- particles
 
-	static void emit(String id, Vec3 at) {
+	public static void emit(String id, Vec3 at) {
 		if (Minecraft.getInstance().level == null) return;
 		ParticleSystemManager pm = VeilRenderSystem.renderer().getParticleManager();
 		ParticleEmitter e = pm.createEmitter(ResourceLocation.fromNamespaceAndPath("maxi", id));
@@ -81,7 +81,7 @@ public final class HolyFxClient {
 			case "flare" -> { emit("holy_flare", at); flash(at, 4, 1.4f, 6); }
 			case "sparks" -> emit("holy_sparks", at);
 			case "motes" -> { emit("holy_motes", at); flash(at, 3, 0.8f, 10); }
-			default -> {}
+			default -> NatureFxClient.keyframe(w, effect, at);
 		}
 	}
 
@@ -90,21 +90,29 @@ public final class HolyFxClient {
 	private record Flash(LightRenderHandle<PointLightData> h, float bright, int life, int[] age) {}
 	private static final List<Flash> FLASHES = new ArrayList<>();
 	private static final Map<Integer, LightRenderHandle<PointLightData>> LASTING = new HashMap<>();
+	/** Client tick each lasting light was last refreshed by its renderer; a light not refreshed goes out. */
+	private static final Map<Integer, Integer> SEEN = new HashMap<>();
+	private static int clientTicks;
 
 	/** A short burst of light that fades out over life ticks. */
-	public static void flash(Vec3 at, float radius, float bright, int life) {
-		PointLightData d = new PointLightData().setPosition(at.x, at.y, at.z).setRadius(radius).setColor(R, G, B);
+	public static void flash(Vec3 at, float radius, float bright, int life) { flash(at, radius, bright, life, R, G, B); }
+
+	public static void flash(Vec3 at, float radius, float bright, int life, float r, float g, float b) {
+		PointLightData d = new PointLightData().setPosition(at.x, at.y, at.z).setRadius(radius).setColor(r, g, b);
 		d.setBrightness(bright);
 		FLASHES.add(new Flash(VeilRenderSystem.renderer().getLightRenderer().addLight(d), bright, life, new int[]{0}));
 	}
 
 	/** The light of a lasting effect, kept alive (and moved) by its renderer every frame. */
-	public static void lasting(int id, Vec3 at, float radius, float bright) {
+	public static void lasting(int id, Vec3 at, float radius, float bright) { lasting(id, at, radius, bright, R, G, B); }
+
+	public static void lasting(int id, Vec3 at, float radius, float bright, float r, float g, float b) {
 		LightRenderHandle<PointLightData> h = LASTING.get(id);
 		if (h == null || !h.isValid()) {
-			h = VeilRenderSystem.renderer().getLightRenderer().addLight(new PointLightData().setPosition(at.x, at.y, at.z).setRadius(radius).setColor(R, G, B));
+			h = VeilRenderSystem.renderer().getLightRenderer().addLight(new PointLightData().setPosition(at.x, at.y, at.z).setRadius(radius).setColor(r, g, b));
 			LASTING.put(id, h);
 		}
+		SEEN.put(id, clientTicks);
 		h.getLightData().setPosition(at.x, at.y, at.z).setRadius(radius);
 		h.getLightData().setBrightness(bright);
 	}
@@ -119,9 +127,11 @@ public final class HolyFxClient {
 			float k = 1f - a / (float) f.life();
 			f.h().getLightData().setBrightness(f.bright() * k * k);
 		}
+		clientTicks++;
 		LASTING.entrySet().removeIf(e -> {
 			var en = level == null ? null : level.getEntity(e.getKey());
-			if (en != null && en.isAlive()) return false;
+			if (en != null && en.isAlive() && clientTicks - SEEN.getOrDefault(e.getKey(), 0) <= 3) return false;
+			SEEN.remove(e.getKey());
 			if (e.getValue().isValid()) e.getValue().free();
 			return true;
 		});

@@ -60,16 +60,10 @@ public final class Net {
 		public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
-	public record HandReachC2S(int dir) implements CustomPacketPayload {
-		public static final Type<HandReachC2S> TYPE = ptype("hand_reach");
-		public static final StreamCodec<FriendlyByteBuf, HandReachC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, HandReachC2S::dir, HandReachC2S::new);
-		public Type<? extends CustomPacketPayload> type() { return TYPE; }
-	}
-
-	/** Light path: the player swung the light hammer (attack key): one step of the combo. */
-	public record HammerSwingC2S(int unused) implements CustomPacketPayload {
-		public static final Type<HammerSwingC2S> TYPE = ptype("hammer_swing");
-		public static final StreamCodec<FriendlyByteBuf, HammerSwingC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, HammerSwingC2S::unused, HammerSwingC2S::new);
+	/** The player swung a path weapon (attack key): light hammer = combo blow, druid staff = seed shot. */
+	public record WeaponSwingC2S(int unused) implements CustomPacketPayload {
+		public static final Type<WeaponSwingC2S> TYPE = ptype("weapon_swing");
+		public static final StreamCodec<FriendlyByteBuf, WeaponSwingC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, WeaponSwingC2S::unused, WeaponSwingC2S::new);
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
@@ -139,9 +133,8 @@ public final class Net {
 		PayloadTypeRegistry.playC2S().register(SetBarC2S.TYPE, rf(SetBarC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(CastC2S.TYPE, rf(CastC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(MinionCmdC2S.TYPE, rf(MinionCmdC2S.CODEC));
-		PayloadTypeRegistry.playC2S().register(HammerSwingC2S.TYPE, rf(HammerSwingC2S.CODEC));
+		PayloadTypeRegistry.playC2S().register(WeaponSwingC2S.TYPE, rf(WeaponSwingC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(ChannelC2S.TYPE, rf(ChannelC2S.CODEC));
-		PayloadTypeRegistry.playC2S().register(HandReachC2S.TYPE, rf(HandReachC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(ChargeC2S.TYPE, rf(ChargeC2S.CODEC));
 		PayloadTypeRegistry.playS2C().register(SyncS2C.TYPE, rf(SyncS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(OpenChoiceS2C.TYPE, rf(OpenChoiceS2C.CODEC));
@@ -157,9 +150,8 @@ public final class Net {
 		ServerPlayNetworking.registerGlobalReceiver(CastC2S.TYPE, (p, ctx) -> MagicServer.cast(ctx.player(), p.slot()));
 		ServerPlayNetworking.registerGlobalReceiver(ChannelC2S.TYPE, (p, ctx) -> { if (p.start()) MagicServer.startChannel(ctx.player(), p.slot()); else MagicServer.stopChannel(ctx.player()); });
 		ServerPlayNetworking.registerGlobalReceiver(ChargeC2S.TYPE, (p, ctx) -> { if (p.on()) com.maxi.magic.ChargeStance.start(ctx.player()); else com.maxi.magic.ChargeStance.stop(ctx.player()); });
-		ServerPlayNetworking.registerGlobalReceiver(HandReachC2S.TYPE, (p, ctx) -> com.maxi.paths.nature.NatureSkills.handReach(ctx.player(), Integer.signum(p.dir())));
 		ServerPlayNetworking.registerGlobalReceiver(MinionCmdC2S.TYPE, (p, ctx) -> MagicServer.minionCommand(ctx.player()));
-		ServerPlayNetworking.registerGlobalReceiver(HammerSwingC2S.TYPE, (p, ctx) -> com.maxi.paths.light.Paladin.swing(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(WeaponSwingC2S.TYPE, (p, ctx) -> { var pl = ctx.player(); if (pl.getMainHandItem().is(com.maxi.registry.ModItems.DRUID_STAFF)) com.maxi.paths.nature.Druid.shoot(pl); else com.maxi.paths.light.Paladin.swing(pl); });
 	}
 
 	// ---- helpers

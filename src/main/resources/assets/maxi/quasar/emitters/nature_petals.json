@@ -1,0 +1,77 @@
+{
+  "loop": false,
+  "count": 14,
+  "rate": 1,
+  "max_lifetime": 2,
+  "particle_data": {
+    "modules": [
+      {
+        "module": "gravity",
+        "strength": -0.02
+      },
+      {
+        "gradient": {
+          "alpha_points": [
+            {
+              "alpha": 1,
+              "percent": 0
+            },
+            {
+              "alpha": 0,
+              "percent": 1
+            }
+          ],
+          "rgb_points": [
+            {
+              "color": "#FFFFFF",
+              "percent": 0
+            },
+            {
+              "color": "#FFC8E6",
+              "percent": 1
+            }
+          ]
+        },
+        "interpolant": "q.agePercent",
+        "module": "color"
+      }
+    ],
+    "should_collide": false,
+    "additive": false,
+    "sprite_data": {
+      "sprite": "minecraft:textures/particle/cherry_0.png"
+    }
+  },
+  "emitter_settings": {
+    "particle_settings": {
+      "particle_lifetime": 40,
+      "random_initial_direction": true,
+      "base_particle_size": 0.1,
+      "particle_lifetime_variation": 10,
+      "particle_speed": 0.06,
+      "random_size": true,
+      "particle_size_variation": 0.04,
+      "initial_direction": [
+        0,
+        1,
+        0
+      ],
+      "random_speed": true,
+      "random_lifetime": true
+    },
+    "shape": {
+      "dimensions": [
+        0.7,
+        0.5,
+        0.7
+      ],
+      "shape": "veil:cylinder",
+      "from_surface": false,
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

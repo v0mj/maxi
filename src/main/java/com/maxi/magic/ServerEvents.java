@@ -139,11 +139,6 @@ public final class ServerEvents {
 			// Leech Carapace: one of the leeches jumps onto whoever hits you
 			if (d.carapaceUntil > now && src.getEntity() instanceof LivingEntity att && att != p && com.maxi.registry.ModEffects.canBleed(att))
 				com.maxi.paths.blood.LeechEntity.onto(p.serverLevel(), p, att, d.power(PathType.BLOOD));
-			// Barkskin: thorns bite back at melee attackers
-			if (d.armorUntil > now && src.getEntity() instanceof LivingEntity att && att != p && src.getDirectEntity() == att) {
-				SpellDamage.hurt(att, p, p, PathType.NATURE, d.unlocked.contains("nature_p_thorns") ? (float) com.maxi.Config.dmg("nature_barkskin_thorns_sharp") : (float) com.maxi.Config.dmg("nature_barkskin_thorns"));
-				SpellDamage.knock(att, p.position(), 0.4, 0.1);
-			}
 			if (d.leapUntil > now && src.is(DamageTypeTags.IS_FALL)) return false;
 			if (d.stoneSkinUntil > now && !src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !src.is(DamageTypeTags.IS_FALL)
 					&& EarthOrbit.consumeOne(p)) {

@@ -69,11 +69,18 @@ Wasserziehen holt echte Wasserquellen (heilen zurück), Regen oder einen Wassere
 Skills: Wasserziehen, Wassergeschoss, Wasserpeitsche (halten), Welle, Wasserblase, Heilquelle, Strudel (halten), Springflut.
 Meisterschaft: Tsunami · Schriftrollen: Frostgriff, Dampfstoß (Schiffswracks, Ozeanruinen)
 
-## Natur – Saft aus Pflanzen (v3.2, ersetzt Magma)
-Glut ziehen holt Lava, Magmablöcke, Netherrack (Nether) oder einen Lavaeimer. Vorrat schwebt als Glutkugeln hinter dir.
-Skills: Glut ziehen, Magmageschoss, Lavastrahl (halten), Eruption, Magmarüstung, Lavabecken (echte Lava, temporär), Glutregen (halten), Vulkan.
-Meisterschaft: Lavaflut · Schriftrollen: Obsidianhaut, Glutstern (Ruinierte Portale, Bastionen)
-Noch keine eigenen Bosse für Wasser/Magma.
+## Natur – Druide (v0.9, Neubau 2026-11-30)
+Ersetzt den alten Natur-Pfad komplett, kein alter Code wird übernommen. Ressource bleibt „Saft“.
+Stil: uralt und mächtig, guter Heiler. Holz, Moos, Blätter (Vanilla-Texturen auf Blockbench-Modellen) mit grün-goldenem Glühen (Veil-Bloom), Blütenblätter und Sporen als Quasar-Partikel, eigene PAL-Posen.
+- **Druidenstab (Linksklick):** beschworenes Item; schießt leuchtende Samen, die am Ziel als kleine Dornenranke aufplatzen.
+- **Wurzelgriff:** Wurzeln brechen unter Gegnern hervor und halten sie fest.
+- **Lebensbaum:** ein Baum wächst in Sekunden, heilt Verbündete in der Nähe und lässt Heilfrüchte fallen.
+- **Dornenwall:** eine Wand aus Dornenranken vor dir blockt Wege und verletzt, wer durchgeht.
+- **Blütensegen:** ein Blütenwirbel heilt dich und Mitspieler stark und reinigt Gifte.
+- **Erdriese:** ein Riesenarm aus Wurzeln schlägt auf eine Stelle.
+- **Meisterschaft – Hain der Uralten:** ein Urwald wächst um dich, heilt Verbündete dauerhaft, Bäume schlagen nach Gegnern.
+- **Schriftrollen:** **Grashand** (eine Riesenhand aus Gras packt das Ziel, du hältst und ziehst es mit dem Blick, Loslassen schleudert es; deutlich besser als die alte Hand) und **Ewiger Frühling** (Kreis, in dem alles wächst: Pflanzen reifen, Verbündete regenerieren, Untote werden langsam und schwach).
+- **Skilltree:** die 5 Zauber, Meisterschaft, Passive (u. a. stärkere Heilung, Samen springen über, Wurzeln halten länger), 2 Schriftrollen.
 
 ## Licht – Heiliger Paladin mit Lichthammer (v0.8, Neubau 2026-11-30)
 Ersetzt den alten Licht-Pfad (Admiral) komplett, kein alter Code wird übernommen. Ressource bleibt „Licht“ (lädt im Hellen schneller).

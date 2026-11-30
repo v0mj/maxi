@@ -1,0 +1,73 @@
+{
+  "loop": false,
+  "count": 12,
+  "rate": 1,
+  "max_lifetime": 2,
+  "particle_data": {
+    "modules": [
+      {
+        "gradient": {
+          "alpha_points": [
+            {
+              "alpha": 1,
+              "percent": 0
+            },
+            {
+              "alpha": 0,
+              "percent": 1
+            }
+          ],
+          "rgb_points": [
+            {
+              "color": "#E8FFB0",
+              "percent": 0
+            },
+            {
+              "color": "#5ED040",
+              "percent": 1
+            }
+          ]
+        },
+        "interpolant": "q.agePercent",
+        "module": "color"
+      }
+    ],
+    "should_collide": false,
+    "additive": true,
+    "sprite_data": {
+      "sprite": "minecraft:textures/particle/glow.png"
+    }
+  },
+  "emitter_settings": {
+    "particle_settings": {
+      "particle_lifetime": 36,
+      "random_initial_direction": false,
+      "base_particle_size": 0.08,
+      "particle_lifetime_variation": 10,
+      "particle_speed": 0.05,
+      "random_size": true,
+      "particle_size_variation": 0.04,
+      "initial_direction": [
+        0,
+        1,
+        0
+      ],
+      "random_speed": true,
+      "random_lifetime": true
+    },
+    "shape": {
+      "dimensions": [
+        0.6,
+        0.4,
+        0.6
+      ],
+      "shape": "veil:cylinder",
+      "from_surface": false,
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

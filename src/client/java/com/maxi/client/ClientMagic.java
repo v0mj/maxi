@@ -67,14 +67,6 @@ public final class ClientMagic {
 
 	public static boolean hasMagic() { return !DATA.paths.isEmpty(); }
 
-	/** Is this player's nature hand currently holding someone? (scroll wheel then moves it) */
-	public static boolean handHolding() {
-		var mc = Minecraft.getInstance();
-		if (mc.level == null || mc.player == null) return false;
-		for (Entity e : mc.level.entitiesForRendering())
-			if (e instanceof com.maxi.paths.nature.NatureHandEntity h && h.owner() == mc.player.getId() && h.holding()) return true;
-		return false;
-	}
 
 	public static void onSync(Net.SyncS2C msg) {
 		DATA.loadInto(msg.data());

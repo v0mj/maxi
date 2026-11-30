@@ -27,10 +27,8 @@ public final class ModEntities {
 			EntityType.Builder.<com.maxi.paths.fluid.FluidOrbEntity>of(com.maxi.paths.fluid.FluidOrbEntity::new, MobCategory.MISC).sized(0.6f, 0.6f).noSave().clientTrackingRange(10).updateInterval(1));
 	public static final EntityType<com.maxi.paths.fluid.FluidFxEntity> FLUID_FX = reg("fluid_fx",
 			EntityType.Builder.<com.maxi.paths.fluid.FluidFxEntity>of(com.maxi.paths.fluid.FluidFxEntity::new, MobCategory.MISC).sized(1f, 1f).noSave().clientTrackingRange(10).updateInterval(1));
-	public static final EntityType<com.maxi.paths.nature.GrassHandEntity> GRASS_HAND = reg("grass_hand",
-			EntityType.Builder.<com.maxi.paths.nature.GrassHandEntity>of(com.maxi.paths.nature.GrassHandEntity::new, MobCategory.MISC).sized(1f, 1f).noSave().clientTrackingRange(10).updateInterval(1));
-	public static final EntityType<com.maxi.paths.nature.NatureHandEntity> NATURE_HAND = reg("nature_hand",
-			EntityType.Builder.<com.maxi.paths.nature.NatureHandEntity>of(com.maxi.paths.nature.NatureHandEntity::new, MobCategory.MISC).sized(1f, 1f).noSave().clientTrackingRange(10).updateInterval(1));
+	public static final EntityType<com.maxi.paths.nature.GroveEntity> GROVE = reg("grove",
+			EntityType.Builder.<com.maxi.paths.nature.GroveEntity>of(com.maxi.paths.nature.GroveEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(1));
 	public static final EntityType<com.maxi.paths.blood.LeechEntity> LEECH = reg("leech",
 			EntityType.Builder.<com.maxi.paths.blood.LeechEntity>of(com.maxi.paths.blood.LeechEntity::new, MobCategory.MISC).sized(0.3f, 0.2f).noSave().clientTrackingRange(8).updateInterval(1));
 	public static final EntityType<com.maxi.paths.time.TimeFxEntity> TIME_FX = reg("time_fx",

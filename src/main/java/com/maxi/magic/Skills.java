@@ -33,10 +33,7 @@ public final class Skills {
 				new String[]{"water_draw", "water_bolt", "water_whip", "water_wave", "water_bubble", "water_heal", "water_whirlpool", "water_tide"},
 				new String[]{"water_p_cap1", "water_p_range", "water_p_regen", "water_p_orbs", "water_p_cap2", "water_p_power"},
 				"water_tsunami", true, new String[]{"water_ice", "water_steam"}, new boolean[]{true, true});
-		tree(PathType.NATURE,
-				new String[]{"nature_vines", "nature_hand", "nature_thorns", "nature_roots", "nature_bloom", "nature_spores", "nature_bark", "nature_overgrowth"},
-				new String[]{"nature_p_cap1", "nature_p_grip", "nature_p_regen", "nature_p_thorns", "nature_p_cap2", "nature_p_power"},
-				"nature_titan", true, new String[]{"nature_bees", "nature_pollen"}, new boolean[]{true, true});
+		natureTree();
 		tree(PathType.TIME,
 				new String[]{"time_slow", "time_rewind", "time_haste", "time_blink", "time_echo", "time_foresight", "time_age", "time_stasis"},
 				new String[]{"time_p_cap1", "time_p_haste", "time_p_regen", "time_p_rewind", "time_p_cap2", "time_p_power"},
@@ -46,9 +43,29 @@ public final class Skills {
 		com.maxi.paths.light.Paladin.register();
 		com.maxi.paths.time.TimeSkills.register();
 		com.maxi.paths.water.WaterSkills.register();
-		com.maxi.paths.nature.NatureSkills.register();
+		com.maxi.paths.nature.Druid.register();
 		BloodSkills.register();
 		NecroSkills.register();
+	}
+
+	/** Nature (druid): 5 spells, healing passives, mastery at the bottom, two secret scrolls. */
+	private static void natureTree() {
+		PathType p = PathType.NATURE;
+		node("nature_root_grip", p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
+		node("nature_blossom", p, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, "nature_root_grip");
+		node("nature_p_cap1", p, SkillNode.Kind.PASSIVE, 3, 1, 1, 3, false, "nature_root_grip");
+		node("nature_thornwall", p, SkillNode.Kind.ACTIVE, 5, 1, 1, 3, true, "nature_root_grip");
+		node("nature_p_heal", p, SkillNode.Kind.PASSIVE, 1, 2, 2, 7, false, "nature_blossom");
+		node("nature_p_regen", p, SkillNode.Kind.PASSIVE, 3, 2, 2, 8, false, "nature_p_cap1");
+		node("nature_giant", p, SkillNode.Kind.ACTIVE, 5, 2, 2, 7, true, "nature_thornwall");
+		node("nature_lifetree", p, SkillNode.Kind.ACTIVE, 2, 3, 3, 12, true, "nature_p_heal", "nature_p_regen");
+		node("nature_p_roots", p, SkillNode.Kind.PASSIVE, 5, 3, 2, 12, false, "nature_giant");
+		node("nature_p_seeds", p, SkillNode.Kind.PASSIVE, 1, 4, 3, 17, false, "nature_lifetree");
+		node("nature_p_cap2", p, SkillNode.Kind.PASSIVE, 3, 4, 3, 17, false, "nature_p_regen");
+		node("nature_p_power", p, SkillNode.Kind.PASSIVE, 5, 4, 3, 19, false, "nature_p_roots");
+		node("nature_grove", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "nature_lifetree");
+		node("nature_grasshand", p, SkillNode.Kind.SECRET, 8, 1, 0, 0, true);
+		node("nature_spring", p, SkillNode.Kind.SECRET, 8, 3, 0, 0, true);
 	}
 
 	/** Light (paladin): 5 spells, passives in the middle column and on the sides, mastery at the bottom, two secret scrolls. */
@@ -124,7 +141,7 @@ public final class Skills {
 			case BLOOD -> "blood_exsanguinate";
 			case NECRO -> "necro_bossraise";
 			case WATER -> "water_tsunami";
-			case NATURE -> "nature_titan";
+			case NATURE -> "nature_grove";
 			case TIME -> "time_stop";
 			case LIGHT -> "light_avatar";
 		};
