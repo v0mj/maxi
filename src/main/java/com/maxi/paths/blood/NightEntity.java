@@ -28,9 +28,9 @@ import java.util.Set;
  * or a servant hunts.
  */
 public class NightEntity extends Entity implements GeoEntity {
-	public static final int WAVE = 0, SLASH = 1, BATS = 2, MOON = 3, CHAINS = 4, CLOAK = 5, WINGS = 6, SERVANT = 7, CLOUD = 8;
+	public static final int WAVE = 0, SLASH = 1, BATS = 2, MOON = 3, CHAINS = 4, CLOAK = 5, WINGS = 6, SERVANT = 7, CLOUD = 8, STREAM = 9;
 	/** Model file (geo/ and animations/) per kind. */
-	public static final String[] MODELS = {"night_wave", "night_slash", "night_bats", "night_moon", "night_chains", "night_cloak", "night_wings", "night_servant", "night_cloud"};
+	public static final String[] MODELS = {"night_wave", "night_slash", "night_bats", "night_moon", "night_chains", "night_wings", "night_wings", "night_servant", "night_cloud", "night_stream"};
 
 	private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(NightEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> LIFE = SynchedEntityData.defineId(NightEntity.class, EntityDataSerializers.INT);
@@ -61,7 +61,8 @@ public class NightEntity extends Entity implements GeoEntity {
 		e.entityData.set(LIFE, life);
 		e.entityData.set(SIZE, size);
 		e.entityData.set(OWNER, owner == null ? -1 : owner.getId());
-		if (owner != null) e.setYRot(owner instanceof LivingEntity le ? le.yBodyRot : owner.getYRot());
+		// chains and the blood stream are aimed by the renderer, which needs them unturned
+		if (owner != null && kind != STREAM && kind != CHAINS) e.setYRot(owner instanceof LivingEntity le ? le.yBodyRot : owner.getYRot());
 		e.yRotO = e.getYRot();
 		l.addFreshEntity(e);
 		return e;
@@ -104,10 +105,11 @@ public class NightEntity extends Entity implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>(this, "main", 2, s -> s.setAndContinue(kind() == SERVANT && phase() == 1 ? STRIKE : LOOP)));
+		controllers.add(new AnimationController<>(this, "main", 2, s -> s.setAndContinue(kind() == CLOAK ? WRAP : kind() == SERVANT && phase() == 1 ? STRIKE : LOOP)));
 	}
 
 	private static final RawAnimation LOOP = RawAnimation.begin().then("loop", Animation.LoopType.DEFAULT);
+	private static final RawAnimation WRAP = RawAnimation.begin().thenPlayAndHold("wrap");
 	private static final RawAnimation STRIKE = RawAnimation.begin().thenPlay("strike");
 
 	@Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }

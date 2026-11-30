@@ -26,7 +26,7 @@ public abstract class CameraMixin {
 		if (mode == 0 || !detached || e.level() == null) return;
 		net.minecraft.world.phys.Vec3 fwd = com.maxi.client.DevHook.cineFwd, side = new net.minecraft.world.phys.Vec3(-fwd.z, 0, fwd.x);
 		net.minecraft.world.phys.Vec3 base = com.maxi.client.DevHook.anchor != null ? com.maxi.client.DevHook.anchor : e.getPosition(pt);
-		net.minecraft.world.phys.Vec3 focus = base.add(fwd.scale(mode == 4 ? 1.4 : 5)).add(0, mode == 4 ? 1.25 : 1.6, 0);
+		net.minecraft.world.phys.Vec3 focus = base.add(fwd.scale(mode == 4 ? 1.4 : mode == 7 ? 3.5 : 5)).add(0, mode == 4 ? 1.25 : mode == 7 ? 1.2 : 1.6, 0);
 		float time = (e.level().getGameTime() - com.maxi.client.DevHook.cineStart) + pt;
 		net.minecraft.world.phys.Vec3 at = switch (mode) {
 			case 1 -> { // a slow full circle in about 30 s, starting behind the player's shoulder
@@ -38,6 +38,7 @@ public abstract class CameraMixin {
 			case 4 -> focus.add(side.scale(-3.2)).add(fwd.scale(-1.2)).add(0, 1.6, 0); // close-up from the side, a little above
 			case 5 -> focus.add(fwd.scale(-7)).add(side.scale(-2.5)).add(0, 5, 0); // high, behind the shoulder
 			case 6 -> focus.add(fwd.scale(-1.5)).add(side.scale(-3.8)).add(0, -0.7, 0); // low, beside you, looking up along the shot
+			case 7 -> focus.add(fwd.scale(-5.5)).add(side.scale(-4.5)).add(0, 1.6, 0); // three-quarter view from behind the shoulder, close enough to read
 			default -> focus.add(fwd.scale(9)).add(side.scale(3)).add(0, 2.5, 0);
 		};
 		net.minecraft.world.phys.Vec3 d = focus.subtract(at);

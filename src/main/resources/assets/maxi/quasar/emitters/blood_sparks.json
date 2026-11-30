@@ -1,13 +1,13 @@
 {
   "loop": false,
-  "count": 18,
+  "count": 14,
   "rate": 1,
   "max_lifetime": 2,
   "particle_data": {
     "modules": [
       {
         "module": "gravity",
-        "strength": 0.3
+        "strength": 0.02
       },
       {
         "module": "color",
@@ -15,8 +15,12 @@
         "gradient": {
           "alpha_points": [
             {
-              "alpha": 1,
+              "alpha": 1.0,
               "percent": 0
+            },
+            {
+              "alpha": 0.8,
+              "percent": 0.5
             },
             {
               "alpha": 0,
@@ -25,11 +29,15 @@
           ],
           "rgb_points": [
             {
-              "color": "#FF6070",
+              "color": "#FF8890",
               "percent": 0
             },
             {
-              "color": "#B00010",
+              "color": "#FF2030",
+              "percent": 0.4
+            },
+            {
+              "color": "#600008",
               "percent": 1
             }
           ]
@@ -39,7 +47,7 @@
     "should_collide": false,
     "additive": true,
     "sprite_data": {
-      "sprite": "minecraft:textures/particle/glow.png"
+      "sprite": "minecraft:textures/particle/generic_2.png"
     }
   },
   "emitter_settings": {
@@ -58,10 +66,10 @@
       ]
     },
     "particle_settings": {
-      "particle_speed": 0.3,
-      "particle_size_variation": 0.020000000000000004,
-      "particle_lifetime_variation": 4,
-      "base_particle_size": 0.05,
+      "particle_speed": 0.16,
+      "particle_size_variation": 0.018,
+      "particle_lifetime_variation": 3,
+      "base_particle_size": 0.045,
       "random_size": true,
       "random_initial_direction": true,
       "random_lifetime": true,
@@ -71,7 +79,7 @@
         1,
         0
       ],
-      "particle_lifetime": 14
+      "particle_lifetime": 10
     }
   }
 }

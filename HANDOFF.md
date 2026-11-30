@@ -1,4 +1,4 @@
-# Übergabe – Maxi (Stand 30.11.2026, Version 0.12.0)
+# Übergabe – Maxi (Stand 30.11.2026, Version 0.12.1)
 
 Fabric-1.21.1-Magie-Mod `maxi` (Mojang-Mappings + Parchment), für einen Server mit Freunden.
 Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf) · Antworten an den User auf Deutsch.
@@ -23,6 +23,7 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
   - `NightEntity` – ein Entity pro Effekt (`WAVE`, `SLASH`, `BATS`, `MOON`, `CHAINS`, `CLOAK`, `WINGS`, `SERVANT`, `CLOUD`); Modelle aus `tools/gen_blood_models.py` (schreibt geo + Animationen, danach in Blockbench nachbearbeitbar). Materialien: `wood*` = polierter Schwarzstein, `leaf*` = Netherwarzenblock, `glow*` = rotes Glühen + Bloom (`NightRenderer`, `BloodScytheRenderer`).
   - `BloodFx` → `client/fx/BloodFxClient` (Quasar `blood_drops|sparks|motes|mist`, rotes Veil-Licht). Posen: `player_animations/blood.json` aus `tools/gen_blood_poses.py`.
   - Alte Blut-Skills (Egel usw.) sind weg; `MagicData.OLD_BLOOD` erstattet ihre Punkte. Die schwebenden Blutlanzen (Familiars) gibt es für Blut nicht mehr.
+  - Wichtig: GeckoLib dreht Nicht-Lebewesen nicht nach ihrer Blickrichtung; `NightRenderer.preRender` macht das selbst. Ketten und Blutstrom werden als Kacheln zwischen zwei Punkten gezeichnet (`night_chainlink`, `night_stream`). Additive Glow-Pässe ignorieren Alpha: gedämpftes Glühen über die Farbe regeln. Ein unsichtbarer Vampir mit Sichel wird gar nicht gezeichnet (`PlayerRendererMixin`).
 - **Client-Optik:** `client/render/HolyRenderer` (Effekt-Modelle), `LightHammerRenderer`, `HolyRenderTypes` (additiv + Veil-Bloom, jedes Modell wird zweimal gezeichnet), `client/fx/HolyFxClient` (Quasar-Emitter, Veil-Punktlichter). Notizen zur Veil-API: `docs/veil-notes.md`.
 - **Modelle:** `blockbench/light_hammer.bbmodel`, `holy_cracks|consecrate|judgement|bastion|avatar.bbmodel` → `assets/maxi/geo/` + `animations/` (jeweils Animation `loop`). Textur: Vanilla `textures/misc/white.png`, Farbe kommt aus dem Tint.
 - **Partikel:** `assets/maxi/quasar/emitters/holy_{sparks,dust,motes,flare}.json` (Sprite: Vanilla `particle/glow.png`).
@@ -50,6 +51,7 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
     - `/maxi demo light`: alle Skills hintereinander.
     - `/maxi demo m1`: Schwertschläge aus der Nähe.
     - `/maxi demo show <skill|m1|blood_m1|reset|cleanup>`: eine Szene auf einer dunklen Bühne bei y=200 (`reset` baut sie, `cleanup` entfernt sie).
+  - `tools/showcase-blood.ps1 [-Only blood_moon,...]`: Blut-Showcase, eine Szene pro Fähigkeit, baut die Bühne vor jeder Aufnahme auf (kein Rest der vorigen Szene im Clip).
   - `tools/showcase-light.ps1 -Out releases/licht-showcase.mp4 [-EncodeOnly]`: komplettes Showcase, 15 Szenen mit eigenen Kamerawinkeln. Schlicht halten: keine Balken, kein Text.
 - **Texte:** `tools/gen_lang.py` (Tabelle bearbeiten, dann ausführen).
   - PNG-Generator-Skripte (`gen_icons`/`gen_items`/`gen_textures`) nicht mehr für neue Texturen benutzen (CLAUDE.md, Regel 1).

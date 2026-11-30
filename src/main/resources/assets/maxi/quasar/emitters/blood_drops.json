@@ -1,13 +1,13 @@
 {
   "loop": false,
-  "count": 22,
+  "count": 18,
   "rate": 1,
   "max_lifetime": 2,
   "particle_data": {
     "modules": [
       {
         "module": "gravity",
-        "strength": 0.9
+        "strength": 0.06
       },
       {
         "module": "color",
@@ -15,8 +15,12 @@
         "gradient": {
           "alpha_points": [
             {
-              "alpha": 1,
+              "alpha": 1.0,
               "percent": 0
+            },
+            {
+              "alpha": 0.8,
+              "percent": 0.5
             },
             {
               "alpha": 0,
@@ -25,11 +29,11 @@
           ],
           "rgb_points": [
             {
-              "color": "#E01828",
+              "color": "#C0101C",
               "percent": 0
             },
             {
-              "color": "#5A0008",
+              "color": "#4A0006",
               "percent": 1
             }
           ]
@@ -58,10 +62,10 @@
       ]
     },
     "particle_settings": {
-      "particle_speed": 0.28,
-      "particle_size_variation": 0.024,
-      "particle_lifetime_variation": 7,
-      "base_particle_size": 0.06,
+      "particle_speed": 0.22,
+      "particle_size_variation": 0.028000000000000004,
+      "particle_lifetime_variation": 6,
+      "base_particle_size": 0.07,
       "random_size": true,
       "random_initial_direction": true,
       "random_lifetime": true,
@@ -71,7 +75,7 @@
         1,
         0
       ],
-      "particle_lifetime": 22
+      "particle_lifetime": 20
     }
   }
 }

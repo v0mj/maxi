@@ -3,38 +3,33 @@
  "animations": {
   "loop": {
    "loop": true,
-   "animation_length": 8,
+   "animation_length": 12,
    "bones": {
-    "moon": {
+    "leaf_moon": {
      "rotation": {
       "0.0": [
        0,
        0,
        0
       ],
-      "8": [
+      "24": [
        0,
-       360,
-       0
+       0,
+       360
       ]
      }
     },
-    "glow_ring": {
+    "wood_craters": {
      "rotation": {
       "0.0": [
-       12,
        0,
-       6
+       0,
+       0
       ],
-      "4.0": [
-       -12,
+      "24": [
        0,
-       -6
-      ],
-      "8.0": [
-       12,
        0,
-       6
+       360
       ]
      }
     }

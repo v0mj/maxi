@@ -21,24 +21,31 @@ def pair(x, y, z):
 
 
 A = {}
-# scythe blow 1: wound up out to the right, swept wide across to the left, the body turning with it
+# scythe blow 1: wound up behind the right shoulder, then swept flat and wide across the front to the left
+# (the arm stays low, x about -0.7, so the long shaft lies level and the blade sweeps round at waist height)
 A["blood_m1_0"] = fx(anim({
-    "right_arm": (K(0, -1.3, 0.35, -1.55, 1, -1.4), K(0, 0.9, 0.35, -0.9, 1, -0.7), K(0, 0.7, 0.35, 0.1)),
-    "left_arm": (K(0, -0.3, 0.35, 0.4), 0, -0.2),
-    "torso": (None, K(0, 0.55, 0.35, -0.5, 1, -0.4), None)}),
-    (0.3, "blood", "right_arm"))
-# scythe blow 2: the swing back, left to right, a little higher
+    "right_arm": (K(0, -0.9, 0.3, -0.75, 0.6, -0.6, 1, -0.55), K(0, 1.25, 0.3, -0.85, 0.6, -1.0, 1, -0.9), K(0, 0.45, 0.3, 0.2, 1, 0.15)),
+    "left_arm": (K(0, -0.5, 0.3, 0.3, 1, 0.2), K(0, -0.3, 0.3, 0.2), K(0, -0.25, 0.3, -0.5)),
+    "torso": (K(0, 0.05, 0.3, 0.15, 1, 0.1), K(0, 0.6, 0.3, -0.55, 1, -0.45), None),
+    "head": (None, K(0, -0.3, 0.3, 0.25, 1, 0.2), None),
+    "left_leg": (K(0, 0, 0.3, -0.45, 1, -0.35), None, None), "right_leg": (K(0, 0, 0.3, 0.3, 1, 0.25), None, None)}),
+    (0.28, "blood", "right_arm"))
+# scythe blow 2: the back swing, left to right, carried round by the hips
 A["blood_m1_1"] = fx(anim({
-    "right_arm": (K(0, -1.6, 0.35, -1.75, 1, -1.5), K(0, -0.9, 0.35, 0.9, 1, 0.6), K(0, 0.1, 0.35, 0.8)),
-    "left_arm": (K(0, 0.3, 0.35, -0.3), 0, -0.25),
-    "torso": (None, K(0, -0.45, 0.35, 0.55, 1, 0.4), None)}),
-    (0.3, "blood", "right_arm"))
-# scythe blow 3: raised over the head and hurled down and forward, throwing the wave
+    "right_arm": (K(0, -0.6, 0.3, -0.8, 0.6, -0.7, 1, -0.6), K(0, -1.0, 0.3, 1.05, 0.6, 1.2, 1, 1.1), K(0, 0.1, 0.3, 0.55, 1, 0.5)),
+    "left_arm": (K(0, 0.3, 0.3, -0.5, 1, -0.4), 0, K(0, -0.5, 0.3, -0.2)),
+    "torso": (K(0, 0.1, 0.3, 0.12, 1, 0.08), K(0, -0.5, 0.3, 0.6, 1, 0.5), None),
+    "head": (None, K(0, 0.25, 0.3, -0.3, 1, -0.25), None),
+    "left_leg": (K(0, -0.35, 0.3, 0.2, 1, 0.1), None, None), "right_leg": (K(0, 0.25, 0.3, -0.4, 1, -0.3), None, None)}),
+    (0.28, "blood", "right_arm"))
+# scythe blow 3: raised high behind the head, then hurled down and forward, throwing the wave
 A["blood_m1_2"] = fx(anim({
-    "right_arm": (K(0, -2.9, 0.3, -3.0, 0.5, -1.2, 1, -1.3), K(0, 0.2, 0.5, -0.1), 0.1),
-    "left_arm": (K(0, -0.4, 0.5, 0.5), 0, -0.3),
-    "torso": (K(0, -0.15, 0.3, -0.2, 0.55, 0.35, 1, 0.25), None, None)}),
-    (0.5, "blood", "right_arm"), (0.55, "drops", "right_arm"))
+    "right_arm": (K(0, -1.0, 0.3, -3.0, 0.5, -0.9, 0.7, -0.45, 1, -0.5), K(0, 0.2, 0.5, -0.15), K(0, 0.1, 0.5, 0.05)),
+    "left_arm": (K(0, -0.2, 0.3, -1.8, 0.5, 0.6, 1, 0.4), 0, K(0, -0.2, 0.3, -0.5, 0.5, -0.25)),
+    "torso": (K(0, 0, 0.3, -0.22, 0.5, 0.45, 1, 0.3), K(0, 0, 0.3, 0.2, 0.5, -0.1), None),
+    "head": (K(0, 0, 0.3, -0.3, 0.5, 0.15), None, None),
+    "left_leg": (K(0, 0, 0.3, -0.1, 0.5, -0.55, 1, -0.45), None, None), "right_leg": (K(0, 0, 0.5, 0.4, 1, 0.3), None, None)}),
+    (0.5, "blood", "right_arm"), (0.52, "drops", "right_arm"))
 # bat swarm: flung forward, arms swept back like wings
 A["blood_bats"] = fx(anim({
     **pair(K(0, -0.6, 0.25, 0.9), 0, K(0, 0.3, 0.25, 0.7)),

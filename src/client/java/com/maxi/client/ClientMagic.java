@@ -121,6 +121,7 @@ public final class ClientMagic {
 		else shake = 0;
 		com.maxi.client.anim.PlayerCasting.tick();
 		com.maxi.client.fx.HolyFxClient.tick();
+		com.maxi.client.fx.BloodFxClient.tick();
 		Cutscene.tick();
 		ClientLevel l = Minecraft.getInstance().level;
 		if (l == null) { POSES.clear(); return; }

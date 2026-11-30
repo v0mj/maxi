@@ -50,7 +50,7 @@ public final class DevHook {
 				anchor = null;
 			} else if (line.startsWith("cine ") && mc.player != null) {
 				String m = line.substring(5);
-				cine = switch (m) { case "orbit" -> 1; case "side" -> 2; case "front" -> 3; case "close" -> 4; case "high" -> 5; case "low" -> 6; default -> 0; };
+				cine = switch (m) { case "orbit" -> 1; case "side" -> 2; case "front" -> 3; case "close" -> 4; case "high" -> 5; case "low" -> 6; case "mid" -> 7; default -> 0; };
 				cineStart = mc.level.getGameTime();
 				if (anchor == null) {
 					float yaw = mc.player.getYRot() * net.minecraft.util.Mth.DEG_TO_RAD;

@@ -208,9 +208,9 @@ public final class Vampire {
 		dir = new Vec3(dir.x, Math.max(-0.2, Math.min(0.35, dir.y)), dir.z).normalize();
 		p.setDeltaMovement(dir.scale(v("blood_bats_speed")));
 		p.hurtMarked = true;
-		p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, ticks + 2, 0, false, false, false));
+		p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, ticks + 6, 0, false, false, false));
 		d.mistUntil = l.getGameTime() + ticks;
-		NightEntity s = NightEntity.spawn(l, NightEntity.BATS, p, p.position(), 1f, ticks + 4);
+		NightEntity s = NightEntity.spawn(l, NightEntity.BATS, p, p.position(), 1f, ticks + 9);
 		s.follow = true;
 		s.power = power;
 		s.velocity = dir;
@@ -220,7 +220,7 @@ public final class Vampire {
 		return true;
 	}
 
-	private static final Map<UUID, Integer> DRAINING = new HashMap<>();
+	private static final Map<UUID, Integer> DRAINING = new HashMap<>(), STREAMS = new HashMap<>();
 
 	/** Blood drain (held): a stream of blood flows from the foe you look at into your hand and heals you. */
 	static boolean drain(ServerPlayer p, MagicData d, float power, int t) {
@@ -237,7 +237,15 @@ public final class Vampire {
 		}
 		float yaw = p.yBodyRot * ((float) Math.PI / 180f);
 		Vec3 hand = p.position().add(0, 1.3, 0).add(new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)).scale(0.7)).add(new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw)).scale(0.3));
-		if (t % 2 == 0) Net.beam(l, mid(v), hand, Blood.BLOOD, 1);
+		NightEntity s = l.getEntity(STREAMS.getOrDefault(p.getUUID(), -1)) instanceof NightEntity ne && ne.isAlive() ? ne : null;
+		if (s == null) {
+			s = NightEntity.spawn(l, NightEntity.STREAM, p, hand, 1f, 6);
+			s.setYRot(0); s.yRotO = 0;
+			STREAMS.put(p.getUUID(), s.getId());
+		}
+		s.setTarget(v);
+		s.setPos(hand);
+		s.setLife(s.tickCount + 4);
 		if (t % 10 == 0) {
 			if (bite(p, v, null, v("blood_drain_tick") * power, 0)) {
 				p.heal(v("blood_drain_heal") * power * (active(LORD, p) ? 2 : 1));
@@ -274,6 +282,7 @@ public final class Vampire {
 		for (LivingEntity f : fs.subList(0, Math.min(6, fs.size()))) {
 			NightEntity ch = NightEntity.spawn(l, NightEntity.CHAINS, p, ground(l, f.position()), Math.max(1f, f.getBbWidth() * 1.6f), 24);
 			ch.setTarget(f);
+			ch.setYRot(0); ch.yRotO = 0;
 			ch.power = power;
 			bite(p, f, ch, v("blood_chains") * power, 0.1f);
 			BloodFx.splash(l, f.position().add(0, 0.2, 0), 0.8f);
@@ -290,14 +299,18 @@ public final class Vampire {
 		ServerLevel l = p.serverLevel();
 		int ticks = ti("blood_cloak_ticks");
 		CLOAK.put(p.getUUID(), l.getGameTime() + ticks + 60);
-		p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, ticks, 0, false, false, true));
-		p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, ticks, 1, false, false, true));
-		NightEntity c = NightEntity.spawn(l, NightEntity.CLOAK, p, p.position(), 1f, 22);
+		Scheduler.after(9, () -> {
+			if (!p.isAlive()) return;
+			p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, ticks, 0, false, false, true));
+			p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, ticks, 1, false, false, true));
+			BloodFx.mist(l, p.position().add(0, 1, 0), 1.4f);
+			sound(l, p.position(), SoundEvents.BAT_TAKEOFF, 1.2f, 0.6f);
+		});
+		NightEntity c = NightEntity.spawn(l, NightEntity.CLOAK, p, p.position(), 1f, 16);
 		c.follow = true;
 		for (Mob m : l.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(24))) if (m.getTarget() == p) m.setTarget(null);
-		BloodFx.mist(l, p.position().add(0, 1, 0), 1.4f);
 		sound(l, p.position(), SoundEvents.PHANTOM_FLAP, 1.5f, 0.6f);
-		sound(l, p.position(), SoundEvents.BAT_TAKEOFF, 1.2f, 0.6f);
+		sound(l, p.position(), SoundEvents.ELYTRA_FLYING, 0.4f, 1.6f);
 		return true;
 	}
 
@@ -384,7 +397,7 @@ public final class Vampire {
 					sound(l, v.position(), SoundEvents.PHANTOM_BITE, 1f, 1.3f);
 				}
 				if (t % 3 == 0) sound(l, p.position(), SoundEvents.BAT_AMBIENT, 0.7f, 1f + l.random.nextFloat() * 0.4f);
-				if (t == ti("blood_bats_ticks") + 1) { BloodFx.mist(l, p.position().add(0, 1, 0), 1f); p.setDeltaMovement(p.getDeltaMovement().scale(0.3)); p.hurtMarked = true; }
+				if (t == ti("blood_bats_ticks") + 6) { BloodFx.mist(l, p.position().add(0, 1, 0), 1f); p.setDeltaMovement(p.getDeltaMovement().scale(0.3)); p.hurtMarked = true; }
 			}
 			case NightEntity.MOON -> {
 				if (t % 20 == 0) for (LivingEntity f : foes(p, p.position(), 10)) if (f.hasEffect(ModEffects.BLEEDING)) BloodFx.drain(l, mid(f), 0.3f);
@@ -401,7 +414,6 @@ public final class Vampire {
 					f.setDeltaMovement(pull.x, Math.max(f.getDeltaMovement().y, 0.05), pull.z);
 					f.hurtMarked = true;
 				} else e.setLife(Math.min(e.life(), t + 6));
-				if (t % 2 == 0) Net.beam(l, mid(f), p.position().add(0, 1.1, 0), Blood.DARK, 2);
 				if (t % 6 == 0) sound(l, f.position(), SoundEvents.CHAIN_STEP, 1f, 0.7f);
 			}
 			case NightEntity.WINGS -> {
@@ -454,7 +466,7 @@ public final class Vampire {
 			e.nextStrike = t + 18;
 			e.setPhase(1);
 			bite(p, f, e, v("blood_servant_hit") * e.power, 0.15f);
-			Net.beam(l, mid(f), p.position().add(0, 1.1, 0), Blood.BLOOD, 1);
+			BloodFx.drain(l, p.position().add(0, 1, 0), 0.3f);
 			sound(l, f.position(), SoundEvents.PHANTOM_BITE, 1f, 0.8f);
 		}
 		if (t % 40 == 0) sound(l, e.position(), SoundEvents.BAT_AMBIENT, 0.6f, 0.6f);

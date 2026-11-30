@@ -3,7 +3,7 @@
  "animations": {
   "loop": {
    "loop": true,
-   "animation_length": 2,
+   "animation_length": 4,
    "bones": {
     "swarm": {
      "rotation": {
@@ -12,200 +12,297 @@
        0,
        0
       ],
-      "0.8": [
+      "1.2": [
        0,
        -360,
        0
       ]
      }
     },
-    "wood_batwing0l": {
+    "batwing0l": {
      "rotation": [
       "0",
       "0",
-      "1*math.sin(q.anim_time*1800+0)*55"
+      "1*(math.sin(q.anim_time*2000+0)*60)"
      ]
     },
-    "wood_batwing0r": {
+    "batwing0r": {
      "rotation": [
       "0",
       "0",
-      "-1*math.sin(q.anim_time*1800+0)*55"
+      "-1*(math.sin(q.anim_time*2000+0)*60)"
      ]
     },
     "bat0": {
      "position": [
+      "math.sin(q.anim_time*500+0)*2.5",
+      "math.sin(q.anim_time*800+0)*2.5",
+      "math.sin(q.anim_time*650+0)*2"
+     ],
+     "rotation": [
+      "math.sin(q.anim_time*900+0)*10",
       "0",
-      "math.sin(q.anim_time*700+0)*1.5",
-      "0"
+      "math.sin(q.anim_time*700+0)*15"
      ]
     },
-    "wood_batwing1l": {
+    "batwing1l": {
      "rotation": [
       "0",
       "0",
-      "1*math.sin(q.anim_time*1800+40)*55"
+      "1*(math.sin(q.anim_time*2090+47)*60)"
      ]
     },
-    "wood_batwing1r": {
+    "batwing1r": {
      "rotation": [
       "0",
       "0",
-      "-1*math.sin(q.anim_time*1800+40)*55"
+      "-1*(math.sin(q.anim_time*2090+47)*60)"
      ]
     },
     "bat1": {
      "position": [
+      "math.sin(q.anim_time*500+50)*2.5",
+      "math.sin(q.anim_time*800+70)*2.5",
+      "math.sin(q.anim_time*650+30)*2"
+     ],
+     "rotation": [
+      "math.sin(q.anim_time*900+20)*10",
       "0",
-      "math.sin(q.anim_time*700+70)*1.5",
-      "0"
+      "math.sin(q.anim_time*700+33)*15"
      ]
     },
-    "wood_batwing2l": {
+    "batwing2l": {
      "rotation": [
       "0",
       "0",
-      "1*math.sin(q.anim_time*1800+80)*55"
+      "1*(math.sin(q.anim_time*2180+94)*60)"
      ]
     },
-    "wood_batwing2r": {
+    "batwing2r": {
      "rotation": [
       "0",
       "0",
-      "-1*math.sin(q.anim_time*1800+80)*55"
+      "-1*(math.sin(q.anim_time*2180+94)*60)"
      ]
     },
     "bat2": {
      "position": [
+      "math.sin(q.anim_time*500+100)*2.5",
+      "math.sin(q.anim_time*800+140)*2.5",
+      "math.sin(q.anim_time*650+60)*2"
+     ],
+     "rotation": [
+      "math.sin(q.anim_time*900+40)*10",
       "0",
-      "math.sin(q.anim_time*700+140)*1.5",
-      "0"
+      "math.sin(q.anim_time*700+66)*15"
      ]
     },
-    "wood_batwing3l": {
+    "batwing3l": {
      "rotation": [
       "0",
       "0",
-      "1*math.sin(q.anim_time*1800+120)*55"
+      "1*(math.sin(q.anim_time*2270+141)*60)"
      ]
     },
-    "wood_batwing3r": {
+    "batwing3r": {
      "rotation": [
       "0",
       "0",
-      "-1*math.sin(q.anim_time*1800+120)*55"
+      "-1*(math.sin(q.anim_time*2270+141)*60)"
      ]
     },
     "bat3": {
      "position": [
+      "math.sin(q.anim_time*500+150)*2.5",
+      "math.sin(q.anim_time*800+210)*2.5",
+      "math.sin(q.anim_time*650+90)*2"
+     ],
+     "rotation": [
+      "math.sin(q.anim_time*900+60)*10",
       "0",
-      "math.sin(q.anim_time*700+210)*1.5",
-      "0"
+      "math.sin(q.anim_time*700+99)*15"
      ]
     },
-    "wood_batwing4l": {
+    "batwing4l": {
      "rotation": [
       "0",
       "0",
-      "1*math.sin(q.anim_time*1800+160)*55"
+      "1*(math.sin(q.anim_time*2360+188)*60)"
      ]
     },
-    "wood_batwing4r": {
+    "batwing4r": {
      "rotation": [
       "0",
       "0",
-      "-1*math.sin(q.anim_time*1800+160)*55"
+      "-1*(math.sin(q.anim_time*2360+188)*60)"
      ]
     },
     "bat4": {
      "position": [
+      "math.sin(q.anim_time*500+200)*2.5",
+      "math.sin(q.anim_time*800+280)*2.5",
+      "math.sin(q.anim_time*650+120)*2"
+     ],
+     "rotation": [
+      "math.sin(q.anim_time*900+80)*10",
       "0",
-      "math.sin(q.anim_time*700+280)*1.5",
-      "0"
+      "math.sin(q.anim_time*700+132)*15"
      ]
     },
-    "wood_batwing5l": {
+    "batwing5l": {
      "rotation": [
       "0",
       "0",
-      "1*math.sin(q.anim_time*1800+200)*55"
+      "1*(math.sin(q.anim_time*2450+235)*60)"
      ]
     },
-    "wood_batwing5r": {
+    "batwing5r": {
      "rotation": [
       "0",
       "0",
-      "-1*math.sin(q.anim_time*1800+200)*55"
+      "-1*(math.sin(q.anim_time*2450+235)*60)"
      ]
     },
     "bat5": {
      "position": [
+      "math.sin(q.anim_time*500+250)*2.5",
+      "math.sin(q.anim_time*800+350)*2.5",
+      "math.sin(q.anim_time*650+150)*2"
+     ],
+     "rotation": [
+      "math.sin(q.anim_time*900+100)*10",
       "0",
-      "math.sin(q.anim_time*700+350)*1.5",
-      "0"
+      "math.sin(q.anim_time*700+165)*15"
      ]
     },
-    "wood_batwing6l": {
+    "batwing6l": {
      "rotation": [
       "0",
       "0",
-      "1*math.sin(q.anim_time*1800+240)*55"
+      "1*(math.sin(q.anim_time*2540+282)*60)"
      ]
     },
-    "wood_batwing6r": {
+    "batwing6r": {
      "rotation": [
       "0",
       "0",
-      "-1*math.sin(q.anim_time*1800+240)*55"
+      "-1*(math.sin(q.anim_time*2540+282)*60)"
      ]
     },
     "bat6": {
      "position": [
+      "math.sin(q.anim_time*500+300)*2.5",
+      "math.sin(q.anim_time*800+420)*2.5",
+      "math.sin(q.anim_time*650+180)*2"
+     ],
+     "rotation": [
+      "math.sin(q.anim_time*900+120)*10",
       "0",
-      "math.sin(q.anim_time*700+420)*1.5",
-      "0"
+      "math.sin(q.anim_time*700+198)*15"
      ]
     },
-    "wood_batwing7l": {
+    "batwing7l": {
      "rotation": [
       "0",
       "0",
-      "1*math.sin(q.anim_time*1800+280)*55"
+      "1*(math.sin(q.anim_time*2630+329)*60)"
      ]
     },
-    "wood_batwing7r": {
+    "batwing7r": {
      "rotation": [
       "0",
       "0",
-      "-1*math.sin(q.anim_time*1800+280)*55"
+      "-1*(math.sin(q.anim_time*2630+329)*60)"
      ]
     },
     "bat7": {
      "position": [
+      "math.sin(q.anim_time*500+350)*2.5",
+      "math.sin(q.anim_time*800+490)*2.5",
+      "math.sin(q.anim_time*650+210)*2"
+     ],
+     "rotation": [
+      "math.sin(q.anim_time*900+140)*10",
       "0",
-      "math.sin(q.anim_time*700+490)*1.5",
-      "0"
+      "math.sin(q.anim_time*700+231)*15"
      ]
     },
-    "wood_batwing8l": {
+    "batwing8l": {
      "rotation": [
       "0",
       "0",
-      "1*math.sin(q.anim_time*1800+320)*55"
+      "1*(math.sin(q.anim_time*2720+376)*60)"
      ]
     },
-    "wood_batwing8r": {
+    "batwing8r": {
      "rotation": [
       "0",
       "0",
-      "-1*math.sin(q.anim_time*1800+320)*55"
+      "-1*(math.sin(q.anim_time*2720+376)*60)"
      ]
     },
     "bat8": {
      "position": [
+      "math.sin(q.anim_time*500+400)*2.5",
+      "math.sin(q.anim_time*800+560)*2.5",
+      "math.sin(q.anim_time*650+240)*2"
+     ],
+     "rotation": [
+      "math.sin(q.anim_time*900+160)*10",
       "0",
-      "math.sin(q.anim_time*700+560)*1.5",
-      "0"
+      "math.sin(q.anim_time*700+264)*15"
+     ]
+    },
+    "batwing9l": {
+     "rotation": [
+      "0",
+      "0",
+      "1*(math.sin(q.anim_time*2810+423)*60)"
+     ]
+    },
+    "batwing9r": {
+     "rotation": [
+      "0",
+      "0",
+      "-1*(math.sin(q.anim_time*2810+423)*60)"
+     ]
+    },
+    "bat9": {
+     "position": [
+      "math.sin(q.anim_time*500+450)*2.5",
+      "math.sin(q.anim_time*800+630)*2.5",
+      "math.sin(q.anim_time*650+270)*2"
+     ],
+     "rotation": [
+      "math.sin(q.anim_time*900+180)*10",
+      "0",
+      "math.sin(q.anim_time*700+297)*15"
+     ]
+    },
+    "batwing10l": {
+     "rotation": [
+      "0",
+      "0",
+      "1*(math.sin(q.anim_time*2900+470)*60)"
+     ]
+    },
+    "batwing10r": {
+     "rotation": [
+      "0",
+      "0",
+      "-1*(math.sin(q.anim_time*2900+470)*60)"
+     ]
+    },
+    "bat10": {
+     "position": [
+      "math.sin(q.anim_time*500+500)*2.5",
+      "math.sin(q.anim_time*800+700)*2.5",
+      "math.sin(q.anim_time*650+300)*2"
+     ],
+     "rotation": [
+      "math.sin(q.anim_time*900+200)*10",
+      "0",
+      "math.sin(q.anim_time*700+330)*15"
      ]
     }
    }

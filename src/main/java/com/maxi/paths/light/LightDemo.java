@@ -110,7 +110,8 @@ public final class LightDemo {
 	public static void show(ServerPlayer p, String what) {
 		ServerLevel l = p.serverLevel();
 		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood");
-		if (nature) prepareNature(p); else if (blood) prepareBlood(p); else prepare(p);
+		if (what.equals("reset") || what.equals("cleanup")) { /* keep the weapon in hand */ }
+		else if (nature) prepareNature(p); else if (blood) prepareBlood(p); else prepare(p);
 		p.setGameMode(GameType.CREATIVE);
 		p.getAbilities().flying = false;
 		p.onUpdateAbilities();
@@ -135,14 +136,21 @@ public final class LightDemo {
 			Scheduler.after(150, () -> p.setGameMode(GameType.CREATIVE));
 		}
 		LivingEntity mid = foes.get(Math.min(2, foes.size() - 1));
+		// mobs without AI ignore being pushed: the chains must be able to drag them
+		if (what.equals("blood_chains")) for (Mob m : foes) m.setNoAi(false);
 		if (what.equals("m1")) combo(p, 15);
-		else if (what.equals("blood_m1")) bloodCombo(p, 15, 2);
+		else if (what.equals("blood_m1")) bloodCombo(p, 25, 2);
 		else if (what.equals("nature_m1")) for (int i = 0; i < 4; i++) { int k = i; Scheduler.after(15 + i * 12, () -> { p.lookAt(EntityAnchorArgument.Anchor.EYES, foes.get(k % foes.size()).getEyePosition()); com.maxi.paths.nature.Druid.shoot(p); }); }
 		else if (Skills.get(what) != null) {
-			cast(p, 15, what, mid);
+			cast(p, blood ? 25 : 15, what, mid);
 			if (what.equals("light_avatar")) combo(p, 60);
-			if (what.equals("blood_moon") || what.equals("blood_lord")) bloodCombo(p, 55, 1);
-			if (what.equals("blood_cloak")) bloodCombo(p, 60, 1);
+			if (what.equals("blood_moon")) bloodCombo(p, 70, 1);
+			if (what.equals("blood_lord")) {
+				// rise on the new wings and strike from the air
+				Scheduler.after(40, () -> { p.getAbilities().flying = true; p.onUpdateAbilities(); p.teleportTo(p.getX(), p.getY() + 1.6, p.getZ()); });
+				bloodCombo(p, 70, 1);
+			}
+			if (what.equals("blood_cloak")) bloodCombo(p, 75, 1);
 			if (what.equals("light_aegis")) {
 				// the foes loose arrows at you, so the shield has something to throw back
 				Scheduler.repeat(25, 6, 14, i -> {
