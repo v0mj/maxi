@@ -11,7 +11,7 @@ const FPS = 40, D = Math.PI / 180;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SH_R = V(5, 22, 0), SH_L = V(-5, 22, 0);
 const HAND_R = V(1, -10, -2), HAND_L = V(-1, -10, -2);
-const REACH = HAND_R.length(), GAP = 4;
+const REACH = HAND_R.length(), GAP = -4.5; // negative: the left hand below the right one, toward the pommel
 
 const EASE = {
 	lin: u => u,
@@ -24,31 +24,31 @@ const EASE = {
 // t: seconds; e: easing INTO this key; yaw/lean/roll: body (deg); lift: body y (px); phi/theta/psi (or face hint): blade;
 // grip: preferred right hand point (px, body frame); legL/legR: leg swing; legYaw: how much the legs turn back against
 // the body yaw (0.75 = feet stay planted, 0 = they spin with it); head: head yaw; lh/lfree: left hand
-// G = ready: the blade held low at the right side, tip forward and down, edge down
-const G = { yaw: 0, lean: 0, roll: 0, lift: 0, phi: -18, theta: -32, face: [0, -1, 0], grip: [8, 14, -4], legL: 4, legR: -4, legYaw: 0.75, head: 0, lh: 0, lfree: [12, 0, -14] };
+// G = ready, chudan: both hands low before the belly, the blade forward and up toward the foe's throat, edge down
+const G = { yaw: 0, lean: 2, roll: 0, lift: -0.5, phi: 0, theta: 26, face: [0, -1, 0], grip: [1, 13.5, -7], legL: -6, legR: 10, legYaw: 0.75, head: 0, lh: 1, lfree: [12, 0, -14] };
 const CLIPS = {
-	// 0: the diagonal cut, from high over the right shoulder down through the front to low left
+	// 0: kesa-giri, both hands raised to the right shoulder, then a diagonal cut down through the front to low left
 	blade_0: { len: 0.6, keys: [
-		{ t: 0.0, ...G },
-		{ t: 0.12, e: 'out', yaw: -32, lean: -4, roll: 3, lift: 0.75, phi: -150, theta: 48, face: [-0.4, -0.2, -1], grip: [9, 26, -2], legL: 2, legR: -6, head: 22, lfree: [40, 0, -30] },
-		{ t: 0.255, e: 'sine', yaw: 36, lean: 14, roll: -4, lift: -2, phi: 52, theta: -36, face: [-1, -0.6, 0.4], grip: [-3, 12, -8], legL: 16, legR: -10, head: -20, lfree: [-25, 0, -30] },
-		{ t: 0.36, e: 'out', yaw: 42, lean: 15, lift: -2.2, phi: 62, theta: -40, legL: 17, legR: -11, head: -22 },
+		{ t: 0, ...G },
+		{ t: 0.14, e: 'out', yaw: -22, lean: -3, roll: 2, lift: 0.5, phi: -150, theta: 55, face: [-0.5, -0.3, -1], grip: [6, 22, -4], legL: -4, legR: 8, head: 12 },
+		{ t: 0.3, e: 'sine', yaw: 26, lean: 14, roll: -3, lift: -2, phi: 45, theta: -35, face: [-1, -0.6, 0.3], grip: [-2, 11, -8], legL: -10, legR: 18, head: -14 },
+		{ t: 0.38, e: 'out', yaw: 30, lean: 15, lift: -2.2, theta: -39, legL: -11, legR: 19, head: -16 },
 		{ t: 0.6, e: 'sine', ...G },
 	] },
-	// 1: the backhand, flat across the chest from left to right
+	// 1: the reverse diagonal, both hands to the left shoulder, then down through the front to low right
 	blade_1: { len: 0.6, keys: [
-		{ t: 0.0, ...G },
-		{ t: 0.12, e: 'out', yaw: 42, lean: -2, roll: -3, lift: 0.6, phi: 112, theta: 8, psi: 180, grip: [-2, 18, -6], legL: -4, legR: 6, head: -26, lfree: [-20, 0, -20] },
-		{ t: 0.27, e: 'sine', yaw: -40, lean: 10, roll: 3, lift: -1.5, phi: -82, theta: 2, psi: 186, grip: [9, 16, -3], legL: -10, legR: 14, head: 26, lfree: [40, 0, -40] },
-		{ t: 0.375, e: 'out', yaw: -47, lean: 11, lift: -1.7, phi: -96, legL: -11, legR: 15, head: 28 },
+		{ t: 0, ...G },
+		{ t: 0.14, e: 'out', yaw: 22, lean: -3, roll: -2, lift: 0.5, phi: 150, theta: 55, face: [0.5, -0.3, -1], grip: [-3, 22, -4], legL: -4, legR: 8, head: -12 },
+		{ t: 0.3, e: 'sine', yaw: -26, lean: 14, roll: 3, lift: -2, phi: -45, theta: -35, face: [1, -0.6, 0.3], grip: [4, 11, -8], legL: -10, legR: 18, head: 14 },
+		{ t: 0.38, e: 'out', yaw: -30, lean: 15, lift: -2.2, theta: -39, legL: -11, legR: 19, head: 16 },
 		{ t: 0.6, e: 'sine', ...G },
 	] },
-	// 2: the overhead cut: both hands lift the blade high behind the head, then it comes straight down before you
+	// 2: jodan to men-giri, both hands lift the blade high behind the head, then it comes straight down before you
 	blade_2: { len: 0.75, keys: [
 		{ t: 0, ...G },
-		{ t: 0.15, e: 'out', yaw: 6, lean: -7, lift: 1, phi: 0, theta: 122, psi: -90, grip: [3, 29, -3], legL: 8, legR: -6, head: 12, lh: 1 },
-		{ t: 0.3, e: 'sine', yaw: 0, lean: 16, lift: -2.2, phi: 0, theta: -38, psi: -90, grip: [2, 14, -8], legL: 20, legR: -12, head: -10, lh: 1 },
-		{ t: 0.4, e: 'out', lean: 17, lift: -2.4, theta: -44, legL: 21, legR: -13, head: -12 },
+		{ t: 0.15, e: 'out', yaw: 0, lean: -7, lift: 1, phi: 0, theta: 122, psi: -90, grip: [1, 29, -3], legL: -6, legR: 12, head: 12 },
+		{ t: 0.3, e: 'sine', yaw: 0, lean: 16, lift: -2.2, phi: 0, theta: -30, psi: -90, grip: [1, 14, -9], legL: -12, legR: 22, head: -10 },
+		{ t: 0.4, e: 'out', lean: 17, lift: -2.4, theta: -36, legL: -13, legR: 23, head: -12 },
 		{ t: 0.75, e: 'sine', ...G },
 	] },
 };
