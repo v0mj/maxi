@@ -21,6 +21,8 @@ public final class ModEffects {
 	public static final Holder<MobEffect> BLEEDING = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, Maxi.id("bleeding"), new Bleeding());
 	public static final Holder<MobEffect> BOUND = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, Maxi.id("bound"), new Bound());
 	public static final Holder<MobEffect> CURSE = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, Maxi.id("curse"), new Curse());
+	/** Elixir of Wisdom: more magic XP while it lasts (amplifier 0 = x2, 1 = x3; MagicServer.addXp). */
+	public static final Holder<MobEffect> MAGIC_BOOST = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, Maxi.id("magic_boost"), new MobEffect(MobEffectCategory.BENEFICIAL, 0x7FE0FF) {});
 
 	private ModEffects() {}
 

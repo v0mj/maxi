@@ -212,6 +212,9 @@ public final class MagicServer {
 	public static void addXp(ServerPlayer p, PathType path, int amount) {
 		MagicData d = MagicState.get(p);
 		if (!d.has(path)) return;
+		// Elixir of Wisdom: x2 (amplifier 0) or x3 (amplifier 1) magic XP while it lasts
+		var boost = p.getEffect(com.maxi.registry.ModEffects.MAGIC_BOOST);
+		if (boost != null && amount > 0) amount *= boost.getAmplifier() + 2;
 		int xp = d.xp(path) + amount, lvl = d.level(path);
 		boolean up = false;
 		while (xp >= MagicData.xpNeeded(lvl)) {

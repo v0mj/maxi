@@ -48,8 +48,8 @@ public final class LightDemo {
 			d.light = d.maxLight();
 			d.sap = d.maxSap();
 			if (s.channelled()) {
-				// a held skill: keep it held for two seconds, then let go
-				Scheduler.repeat(0, 1, 40, t -> { Net.pose(p, s.pose().ordinal(), 14, s.id()); return s.channel().tick(p, d, d.power(s.path()), t); });
+				// a held skill: keep it held for almost four seconds, then let go
+				Scheduler.repeat(0, 1, 75, t -> { Net.pose(p, s.pose().ordinal(), 14, s.id()); return s.channel().tick(p, d, d.power(s.path()), t); });
 				return;
 			}
 			if (s.fn().cast(p, d, d.power(s.path())) && s.pose() != Pose.NONE) Net.pose(p, s.pose().ordinal(), s.poseTicks(), s.id());

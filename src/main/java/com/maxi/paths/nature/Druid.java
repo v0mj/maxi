@@ -249,7 +249,7 @@ public final class Druid {
 			if (t > 0) return false;
 			LivingEntity target = Targeting.lookEntity(p, v("nature_hand_range"));
 			if (target == null || friend(p, target)) return false;
-			h = GroveEntity.spawn(l, GroveEntity.HAND, p, ground(l, target.position()).subtract(0, 0.4, 0), Math.max(2.0f, target.getBbWidth() * 3f), ti("nature_hand_ticks"));
+			h = GroveEntity.spawn(l, GroveEntity.HAND, p, ground(l, target.position()), Math.max(2.2f, target.getBbWidth() * 3.2f), ti("nature_hand_ticks") + 40);
 			h.setTarget(target);
 			h.power = power;
 			h.reach = Math.max(3, Math.min(12, target.position().distanceTo(p.getEyePosition())));
@@ -259,12 +259,8 @@ public final class Druid {
 			sound(l, target.position(), SoundEvents.GRASS_BREAK, 2f, 0.6f);
 		}
 		h.lastHeld = h.tickCount;
-		// the hand follows the point you look at, keeping its distance
-		// it floats up to eye height and keeps the prey off the ground
-		Vec3 goal = p.getEyePosition().add(p.getLookAngle().scale(h.reach)).add(0, 0.2, 0);
-		BlockPos floor = Targeting.ground(l, goal.x, goal.y + 1, goal.z);
-		if (floor != null && goal.y < floor.getY() + 1.6) goal = new Vec3(goal.x, floor.getY() + 1.6, goal.z);
-		h.setPos(h.position().lerp(goal, 0.25));
+		// once it has its prey, the arm stays rooted in the ground and slides along it under your gaze, slow and heavy
+		if (h.tickCount >= HAND_GRIPPED) h.setPos(h.position().lerp(ground(l, p.getEyePosition().add(p.getLookAngle().scale(h.reach))), 0.12));
 		h.setYRot(p.getYRot());
 		return true;
 	}
@@ -390,15 +386,26 @@ public final class Druid {
 			}
 			case GroveEntity.HAND -> {
 				if (!(e.target() instanceof LivingEntity f) || !f.isAlive()) { HANDS.remove(p.getUUID()); e.setLife(Math.min(e.life(), t + 10)); return; }
-				if (e.part) return; // already thrown
-				if (t - e.lastHeld > 2) { hurl(l, e, p, f); return; }
-				// the prey is held fast in the cupped hand, feet on its palm
-				Vec3 hold = e.position().add(0, 0.1, 0), pull = hold.subtract(f.position());
-				// pulled smoothly along with the hand; snapped back only if it somehow got far away
-				if (pull.length() > 2.5) f.teleportTo(hold.x, hold.y, hold.z);
-				else f.setDeltaMovement(pull.scale(0.55).add(0, 0.08, 0));
-				f.hurtMarked = true;
+				Vec3 palm = e.position().add(0, 26f / 16f * e.size() + 0.1, 0);
+				if (e.thrownAt >= 0) {
+					// throw: the prey stays in the palm while the arm leans back, flies when it whips forward
+					int since = t - e.thrownAt;
+					if (since < HAND_RELEASE) holdAt(f, palm, 0.55);
+					else if (since == HAND_RELEASE) release(l, e, p, f);
+					if (since == HAND_RELEASE + 8) { NatureFx.burst(l, palm, 1.6f); NatureFx.burst(l, e.position(), 1.2f); sound(l, palm, SoundEvents.AZALEA_LEAVES_BREAK, 2f, 0.6f); }
+					return;
+				}
+				if (t - e.lastHeld > 2) { startThrow(l, e, p); return; }
 				f.fallDistance = 0;
+				if (t < HAND_WOVEN) {
+					// the hand is still weaving itself round the prey: it is rooted where it stands
+					f.setDeltaMovement(0, Math.min(0, f.getDeltaMovement().y), 0);
+					f.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 6, false, false));
+					f.hurtMarked = true;
+					return;
+				}
+				// grabbed and lifted into the palm, then held fast and dragged along with the hand
+				holdAt(f, palm, t < HAND_GRIPPED ? 0.3 : 0.55);
 				if (t % 20 == 10) {
 					SpellDamage.hurt(f, e, p, PathType.NATURE, v("nature_hand_squeeze") * e.power);
 					sound(l, f.position(), SoundEvents.GRASS_BREAK, 1f, 0.5f);
@@ -430,24 +437,39 @@ public final class Druid {
 		}
 	}
 
-	/** Let go of the grass hand: the prey is hurled where you look. */
-	static void hurl(ServerLevel l, GroveEntity e, ServerPlayer p, LivingEntity f) {
+	/** Grass hand timeline in ticks: woven (weave clip) - gripped (grab clip) - prey released in the throw clip. */
+	static final int HAND_WOVEN = 26, HAND_GRIPPED = 38, HAND_RELEASE = 8;
+
+	/** Pull the prey toward a point smoothly; snap it back only if it somehow got far away. */
+	static void holdAt(LivingEntity f, Vec3 at, double pull) {
+		Vec3 d = at.subtract(f.position());
+		if (d.length() > 2.5) f.teleportTo(at.x, at.y, at.z);
+		else f.setDeltaMovement(d.scale(pull).add(0, 0.08, 0));
+		f.hurtMarked = true;
+		f.fallDistance = 0;
+	}
+
+	/** Let go of the grass hand: it leans back and whips forward (the prey flies in release), then unravels. */
+	static void startThrow(ServerLevel l, GroveEntity e, ServerPlayer p) {
 		HANDS.remove(p.getUUID());
-		e.velocity = Vec3.ZERO;
-		e.part = true; // marks "already thrown"
-		Vec3 throwDir = p.getLookAngle().scale(v("nature_hand_throw")).add(0, 0.35, 0);
-		f.setDeltaMovement(throwDir);
+		e.thrownAt = e.tickCount;
+		e.part = true;
+		e.setPhase(1);
+		e.setLife(e.tickCount + HAND_RELEASE + 26);
+		sound(l, e.position(), SoundEvents.ROOTED_DIRT_BREAK, 1.5f, 0.5f);
+	}
+
+	static void release(ServerLevel l, GroveEntity e, ServerPlayer p, LivingEntity f) {
+		f.setDeltaMovement(p.getLookAngle().scale(v("nature_hand_throw")).add(0, 0.45, 0));
 		f.hurtMarked = true;
 		SpellDamage.hurt(f, e, p, PathType.NATURE, v("nature_hand_squeeze") * 2 * e.power);
-		e.setPhase(1);
-		e.setLife(e.tickCount + 22);
 		NatureFx.burst(l, f.position(), 0.8f);
 		sound(l, f.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.5f, 0.6f);
-		sound(l, f.position(), SoundEvents.GRASS_BREAK, 2f, 0.4f);
+		sound(l, f.position(), SoundEvents.PHANTOM_SWOOP, 1.2f, 0.8f);
 	}
 
 	static void onEnd(ServerLevel l, GroveEntity e, Entity owner) {
-		if (e.kind() == GroveEntity.HAND && owner instanceof ServerPlayer p && !e.part && e.target() instanceof LivingEntity f && f.isAlive()) hurl(l, e, p, f);
+		if (e.kind() == GroveEntity.HAND && owner instanceof ServerPlayer p && e.thrownAt < 0 && e.target() instanceof LivingEntity f && f.isAlive()) release(l, e, p, f);
 	}
 
 	/** Every second: sap refills (faster among plants); a lost staff comes back. */

@@ -44,7 +44,7 @@ public class GroveEntity extends Entity implements GeoEntity {
 	public float power = 1f;
 	public Vec3 velocity = Vec3.ZERO;
 	public double reach;
-	public int lastHeld;
+	public int lastHeld, thrownAt = -1;
 	public final Set<Integer> hit = new HashSet<>();
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -108,8 +108,8 @@ public class GroveEntity extends Entity implements GeoEntity {
 	}
 
 	private static final RawAnimation LOOP = RawAnimation.begin().then("loop", Animation.LoopType.DEFAULT);
-	private static final RawAnimation HAND_HOLD = RawAnimation.begin().thenPlay("emerge").thenLoop("hold");
-	private static final RawAnimation HAND_THROW = RawAnimation.begin().thenPlay("throw").thenPlayAndHold("sink");
+	private static final RawAnimation HAND_HOLD = RawAnimation.begin().thenPlay("weave").thenPlay("grab").thenLoop("hold");
+	private static final RawAnimation HAND_THROW = RawAnimation.begin().thenPlay("throw").thenPlayAndHold("unravel");
 
 	@Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
 	@Override public boolean isPickable() { return false; }

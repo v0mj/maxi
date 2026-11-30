@@ -24,6 +24,8 @@ public final class ModItems {
 	public static final Item SECOND_HEART = reg("second_heart", new SecondHeartItem(props().rarity(Rarity.EPIC)));
 	public static final Item LIGHT_HAMMER = reg("light_hammer", new com.maxi.paths.light.LightHammerItem(props().rarity(Rarity.EPIC)));
 	public static final Item DRUID_STAFF = reg("druid_staff", new com.maxi.paths.nature.DruidStaffItem(props().rarity(Rarity.EPIC)));
+	public static final Item WISDOM_ELIXIR = reg("wisdom_elixir", new com.maxi.item.WisdomElixirItem(props().rarity(Rarity.UNCOMMON), 2));
+	public static final Item GREAT_WISDOM_ELIXIR = reg("great_wisdom_elixir", new com.maxi.item.WisdomElixirItem(props().rarity(Rarity.RARE), 3));
 
 	public static final Item SCROLL_MAGMA = reg("scroll_earth_magma", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.EARTH, "earth_magma"));
 	public static final Item SCROLL_GRAVITY = reg("scroll_earth_gravity", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.EARTH, "earth_gravity"));

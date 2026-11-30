@@ -76,7 +76,7 @@ public class GroveRenderer extends GeoEntityRenderer<GroveEntity> {
 		MaterialPasses.showOnly(model, pass);
 		float s = e.size(), k = life(e, pt), t = e.tickCount + pt;
 		// everything grown from the ground sinks back into it at the end
-		boolean grown = switch (e.kind()) { case GroveEntity.SEED, GroveEntity.FRUIT, GroveEntity.BLOSSOM, GroveEntity.GROVE, GroveEntity.SPRING -> false; default -> true; };
+		boolean grown = switch (e.kind()) { case GroveEntity.SEED, GroveEntity.FRUIT, GroveEntity.BLOSSOM, GroveEntity.GROVE, GroveEntity.SPRING, GroveEntity.HAND -> false; default -> true; };
 		if (grown && k < 1) ps.translate(0, -(1 - k) * (e.kind() == GroveEntity.TREE ? 4 : 2), 0);
 		switch (e.kind()) {
 			case GroveEntity.SEED -> ps.scale(0.9f, 0.9f, 0.9f);
