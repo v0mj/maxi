@@ -24,7 +24,7 @@ Fabric 1.21.1 magic mod (mod id `maxi`). Design: `DESIGN.md`. Mappings are **Moj
    - ask for a screenshot when alignment or UVs look off.
 
 ## Working rules
-- Every jar handed over: bump `mod_version` in `gradle.properties` and copy the jar to `releases/maxi-<ver>.jar`. Then commit, push to `origin` (private repo `v0mj/maxi`) and publish a GitHub Release: `gh release create v<ver> releases/maxi-<ver>.jar --title "Maxi <ver>" --notes "<changelog, German>"`. `releases/` itself is gitignored.
+- Every jar handed over: bump `mod_version` in `gradle.properties` and copy the jar to `releases/maxi-<ver>.jar`. Then commit, push to `origin` (private repo `v0mj/maxi`) and publish a GitHub Release: `gh release create v<ver> releases/maxi-<ver>.jar --title "Maxi <ver>" --notes "<changelog, German>"`. `releases/` itself is gitignored. Finally run `tools/share.ps1`: it copies the jar and a source ZIP into `OneDrive\Maxi`, which the user shares by link with people who have no GitHub account (the repo stays private).
 - After a change: `tools/backup.ps1`, then `tools/restart-game.ps1` (reopens the last world).
 - New features are filmed with `tools/film.ps1` (drives the dev client through `run/maxi_dev.txt`, e.g. `/maxi demo light`), and the clip is sent to the user.
 - Language files come from `tools/gen_lang.py`. Edit the table and rerun it; never edit the JSON by hand.
