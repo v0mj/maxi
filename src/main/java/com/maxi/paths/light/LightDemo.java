@@ -104,7 +104,7 @@ public final class LightDemo {
 	}
 
 	static void bloodCombo(ServerPlayer p, int delay, int rounds) {
-		for (int i = 0; i < 3 * rounds; i++) Scheduler.after(delay + i * 12, () -> com.maxi.paths.blood.Vampire.swing(p));
+		for (int i = 0; i < 3 * rounds; i++) Scheduler.after(delay + i * 15, () -> com.maxi.paths.blood.Vampire.swing(p));
 	}
 
 	public static void show(ServerPlayer p, String what) {

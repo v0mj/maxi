@@ -157,12 +157,13 @@ public final class Vampire {
 		int step = now - COMBO_AT.getOrDefault(p.getUUID(), 0L) > 30 ? 0 : COMBO.getOrDefault(p.getUUID(), 0);
 		COMBO.put(p.getUUID(), (step + 1) % 3);
 		COMBO_AT.put(p.getUUID(), now);
-		SWING_READY.put(p.getUUID(), now + (step == 2 ? 14 : 9));
-		Net.pose(p, (step == 2 ? Pose.THRUST : Pose.SWEEP).ordinal(), step == 2 ? 12 : 9, "blood_m1_" + step);
+		SWING_READY.put(p.getUUID(), now + (step == 2 ? 17 : 12));
+		Net.pose(p, (step == 2 ? Pose.THRUST : Pose.SWEEP).ordinal(), step == 2 ? 18 : 14, "blood_m1_" + step);
 		boolean lord = active(LORD, p);
 		float power = d.power(PathType.BLOOD) * (lord ? v("blood_lord_multiplier") : 1f);
 		float reach = lord ? 4.6f : 3.6f;
-		Scheduler.after(step == 2 ? 4 : 3, () -> {
+		// the blow lands when the animation strikes (46 % of 14 ticks, 50 % of 18)
+		Scheduler.after(step == 2 ? 9 : 6, () -> {
 			if (!p.isAlive()) return;
 			Vec3 fwd = Targeting.flat(p.getLookAngle());
 			if (step < 2) {
