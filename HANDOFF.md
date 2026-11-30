@@ -1,4 +1,4 @@
-# Übergabe – Maxi (Stand 30.11.2026, Version 0.12.2)
+# Übergabe – Maxi (Stand 30.11.2026, Version 0.12.3)
 
 Fabric-1.21.1-Magie-Mod `maxi` (Mojang-Mappings + Parchment), für einen Server mit Freunden.
 Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf) · Antworten an den User auf Deutsch.
@@ -53,6 +53,7 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
     - `/maxi demo show <skill|m1|blood_m1|reset|cleanup>`: eine Szene auf einer dunklen Bühne bei y=200 (`reset` baut sie, `cleanup` entfernt sie).
   - `tools/showcase-blood.ps1 [-Only blood_moon,...]`: Blut-Showcase, eine Szene pro Fähigkeit, baut die Bühne vor jeder Aufnahme auf (kein Rest der vorigen Szene im Clip).
   - `tools/showcase-light.ps1 -Out releases/licht-showcase.mp4 [-EncodeOnly]`: komplettes Showcase, 15 Szenen mit eigenen Kamerawinkeln. Schlicht halten: keine Balken, kein Text.
+- **Posen prüfen ohne Neustart:** `tools/posecheck.ps1 -Poses <anim>,... -Cams top,profile,close` kopiert die Ressourcen, lädt sie im Dev-Client neu (`reload` in `run/maxi_dev.txt`) und macht ein Kontaktblatt aus Standbildern (`/maxi demo show pose_<anim>` hält eine Animation 3 s). `tools/gen_blood_poses.py --stills` erzeugt Standbilder einzelner Schlagphasen. Erkenntnisse: Arme hängen im Minecraft-Modell nicht am Oberkörper und fast senkrecht, Arm-Gieren rollt nur die Hand; für Drehungen den PAL-Knochen `body` nehmen. Die Sensen-Haltung kommt aus der Item-Transformation in `models/item/blood_scythe.json` (`thirdperson_righthand` rotation [-40, 90, 0]).
 - **Texte:** `tools/gen_lang.py` (Tabelle bearbeiten, dann ausführen).
   - PNG-Generator-Skripte (`gen_icons`/`gen_items`/`gen_textures`) nicht mehr für neue Texturen benutzen (CLAUDE.md, Regel 1).
 

@@ -167,7 +167,7 @@ public final class Vampire {
 			Vec3 fwd = Targeting.flat(p.getLookAngle());
 			if (step < 2) {
 				// the arc of the blade, drawn round you
-				NightEntity s = NightEntity.spawn(l, NightEntity.SLASH, p, p.position().add(0, 0.9, 0), lord ? 1.35f : 1f, 10);
+				NightEntity s = NightEntity.spawn(l, NightEntity.SLASH, p, p.position().add(0, 0.6, 0), lord ? 1.35f : 1f, 10);
 				s.setPhase(step);
 				boolean any = false;
 				for (LivingEntity v : foes(p, p.position().add(0, 1, 0), reach)) {

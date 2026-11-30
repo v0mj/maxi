@@ -21,31 +21,36 @@ def pair(x, y, z):
 
 
 A = {}
-# scythe blow 1: wound up behind the right shoulder, then swept flat and wide across the front to the left
-# (the arm stays low, x about -0.7, so the long shaft lies level and the blade sweeps round at waist height)
-A["blood_m1_0"] = fx(anim({
-    "right_arm": (K(0, -0.9, 0.3, -0.75, 0.6, -0.6, 1, -0.55), K(0, 1.25, 0.3, -0.85, 0.6, -1.0, 1, -0.9), K(0, 0.45, 0.3, 0.2, 1, 0.15)),
-    "left_arm": (K(0, -0.5, 0.3, 0.3, 1, 0.2), K(0, -0.3, 0.3, 0.2), K(0, -0.25, 0.3, -0.5)),
-    "torso": (K(0, 0.05, 0.3, 0.15, 1, 0.1), K(0, 0.6, 0.3, -0.55, 1, -0.45), None),
-    "head": (None, K(0, -0.3, 0.3, 0.25, 1, 0.2), None),
-    "left_leg": (K(0, 0, 0.3, -0.45, 1, -0.35), None, None), "right_leg": (K(0, 0, 0.3, 0.3, 1, 0.25), None, None)}),
-    (0.28, "blood", "right_arm"))
-# scythe blow 2: the back swing, left to right, carried round by the hips
-A["blood_m1_1"] = fx(anim({
-    "right_arm": (K(0, -0.6, 0.3, -0.8, 0.6, -0.7, 1, -0.6), K(0, -1.0, 0.3, 1.05, 0.6, 1.2, 1, 1.1), K(0, 0.1, 0.3, 0.55, 1, 0.5)),
-    "left_arm": (K(0, 0.3, 0.3, -0.5, 1, -0.4), 0, K(0, -0.5, 0.3, -0.2)),
-    "torso": (K(0, 0.1, 0.3, 0.12, 1, 0.08), K(0, -0.5, 0.3, 0.6, 1, 0.5), None),
-    "head": (None, K(0, 0.25, 0.3, -0.3, 1, -0.25), None),
-    "left_leg": (K(0, -0.35, 0.3, 0.2, 1, 0.1), None, None), "right_leg": (K(0, 0.25, 0.3, -0.4, 1, -0.3), None, None)}),
-    (0.28, "blood", "right_arm"))
-# scythe blow 3: raised high behind the head, then hurled down and forward, throwing the wave
+# The scythe is held like a real one: both hands on the shaft, the blade reaching out low in front (the item model's
+# hand transform tips it forward and down and turns the blade flat). A blow is a reap: the hips wind up, then turn
+# through and carry both arms round, so the blade sweeps flat at knee-to-hip height through everything in front.
+def reap(body_y, lead_leg, t_hit=0.38):
+    """body_y: (windup, hit, follow, settle) yaw of the whole body. The hands keep one grip (arms in Minecraft hang
+    straight down, so turning them would only roll the hands): the whole vampire turns, the blade sweeps flat round."""
+    by = K(0, body_y[0], t_hit * 0.55, body_y[0] * 1.08, t_hit, body_y[1], 0.62, body_y[2], 1, body_y[3])
+    lead, back = ("left_leg", "right_leg") if lead_leg == "left" else ("right_leg", "left_leg")
+    return {
+        "body": (None, by, None),
+        "right_arm": (K(0, -0.55, t_hit, -0.65, 0.62, -0.6, 1, -0.6), -0.75, K(0, 0.12, t_hit, 0.08, 1, 0.1)),
+        "left_arm": (K(0, -0.65, t_hit, -0.75, 0.62, -0.7, 1, -0.7), -0.15, K(0, 0.05, t_hit, 0, 1, 0)),
+        "torso": (K(0, 0.08, t_hit, 0.25, 0.62, 0.18, 1, 0.1), None, None),
+        "head": (K(0, 0, t_hit, -0.12, 1, -0.05), K(0, -body_y[0] * 0.45, t_hit, 0, 1, -body_y[3] * 0.35), None),
+        lead: (K(0, 0, t_hit, -0.45, 1, -0.3), None, K(0, 0, t_hit, -0.08, 1, -0.05)),
+        back: (K(0, 0, t_hit, 0.35, 1, 0.25), None, None)}
+
+
+# blow 1: the reap from right to left
+A["blood_m1_0"] = fx(anim(reap((1.45, -0.05, -1.35, -1.05), "left")), (0.36, "blood", "right_arm"))
+# blow 2: the reap back, left to right
+A["blood_m1_1"] = fx(anim(reap((-1.35, 0.05, 1.45, 1.1), "right")), (0.36, "blood", "right_arm"))
+# blow 3: both hands lift the scythe high over the head, then it chops down in front and throws the wave
 A["blood_m1_2"] = fx(anim({
-    "right_arm": (K(0, -1.0, 0.3, -3.0, 0.5, -0.9, 0.7, -0.45, 1, -0.5), K(0, 0.2, 0.5, -0.15), K(0, 0.1, 0.5, 0.05)),
-    "left_arm": (K(0, -0.2, 0.3, -1.8, 0.5, 0.6, 1, 0.4), 0, K(0, -0.2, 0.3, -0.5, 0.5, -0.25)),
-    "torso": (K(0, 0, 0.3, -0.22, 0.5, 0.45, 1, 0.3), K(0, 0, 0.3, 0.2, 0.5, -0.1), None),
-    "head": (K(0, 0, 0.3, -0.3, 0.5, 0.15), None, None),
-    "left_leg": (K(0, 0, 0.3, -0.1, 0.5, -0.55, 1, -0.45), None, None), "right_leg": (K(0, 0, 0.5, 0.4, 1, 0.3), None, None)}),
-    (0.5, "blood", "right_arm"), (0.52, "drops", "right_arm"))
+    "right_arm": (K(0, -0.6, 0.32, -2.9, 0.5, -0.55, 0.7, -0.4, 1, -0.45), K(0, -0.1, 0.32, -0.15, 0.5, -0.3, 1, -0.25), K(0, 0.1, 0.5, 0.05)),
+    "left_arm": (K(0, -0.7, 0.32, -2.85, 0.5, -0.65, 0.7, -0.5, 1, -0.55), K(0, 0.45, 0.32, 0.35, 0.5, 0.3, 1, 0.3), K(0, -0.1, 0.5, 0)),
+    "torso": (K(0, 0, 0.32, -0.25, 0.5, 0.5, 1, 0.3), None, None),
+    "head": (K(0, 0, 0.32, -0.35, 0.5, 0.2, 1, 0.1), None, None),
+    "left_leg": (K(0, 0, 0.32, -0.15, 0.5, -0.6, 1, -0.45), None, None), "right_leg": (K(0, 0, 0.5, 0.45, 1, 0.3), None, None)}),
+    (0.48, "blood", "right_arm"), (0.5, "drops", "right_arm"))
 # bat swarm: flung forward, arms swept back like wings
 A["blood_bats"] = fx(anim({
     **pair(K(0, -0.6, 0.25, 0.9), 0, K(0, 0.3, 0.25, 0.7)),
@@ -92,7 +97,18 @@ A["blood_rain"] = fx(anim({
     "head": (K(0.45, -0.6), None, None)}),
     (0.5, "drops", "right_arm"))
 
-out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "assets", "maxi", "player_animations", "blood.json")
+
+# ---- still frames of the blows for pose checks (/maxi demo show pose_s_<blow>_<n>), only with --stills
+if "--stills" in sys.argv:
+    from pal_pose_lib import keyval
+    def still(bones, t):
+        return anim({n: tuple(keyval(t, a) if isinstance(a, list) else a for a in axes) for n, axes in bones.items()})
+    for name, bones in {"m1a": reap((1.45, -0.05, -1.35, -1.05), "left")}.items():
+        for i, t in enumerate((0.0, 0.38, 0.62)):
+            A[f"s_{name}_{i}"] = still(bones, t)
+
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+out = args[0] if args else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "assets", "maxi", "player_animations", "blood.json")
 with open(out, "w", encoding="utf-8") as f:
     json.dump({"format_version": "1.8.0", "animations": A}, f, indent=1)
 print(len(A), "vampire animations")

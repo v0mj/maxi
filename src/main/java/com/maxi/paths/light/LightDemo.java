@@ -110,12 +110,14 @@ public final class LightDemo {
 	public static void show(ServerPlayer p, String what) {
 		ServerLevel l = p.serverLevel();
 		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood");
-		if (what.equals("reset") || what.equals("cleanup")) { /* keep the weapon in hand */ }
+		if (what.equals("reset") || what.equals("cleanup") || what.startsWith("pose_")) { /* keep the weapon in hand */ }
 		else if (nature) prepareNature(p); else if (blood) prepareBlood(p); else prepare(p);
 		p.setGameMode(GameType.CREATIVE);
 		p.getAbilities().flying = false;
 		p.onUpdateAbilities();
 		if (what.equals("cleanup")) { if (stage != null) platform(l, false); stage = null; return; }
+		// pose_<name>: hold a player animation for 3 s on the spot (for checking a pose on a still frame)
+		if (what.startsWith("pose_")) { Net.pose(p, Pose.SELF.ordinal(), 80, what.substring(5)); return; }
 		if (stage == null || what.equals("reset")) {
 			if (stage != null) platform(l, false);
 			stage = new Vec3(Math.floor(p.getX()) + 0.5, 200, Math.floor(p.getZ()) + 0.5);

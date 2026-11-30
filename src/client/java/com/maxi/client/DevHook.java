@@ -50,13 +50,15 @@ public final class DevHook {
 				anchor = null;
 			} else if (line.startsWith("cine ") && mc.player != null) {
 				String m = line.substring(5);
-				cine = switch (m) { case "orbit" -> 1; case "side" -> 2; case "front" -> 3; case "close" -> 4; case "high" -> 5; case "low" -> 6; case "mid" -> 7; default -> 0; };
+				cine = switch (m) { case "orbit" -> 1; case "side" -> 2; case "front" -> 3; case "close" -> 4; case "high" -> 5; case "low" -> 6; case "mid" -> 7; case "top" -> 8; case "profile" -> 9; default -> 0; };
 				cineStart = mc.level.getGameTime();
 				if (anchor == null) {
 					float yaw = mc.player.getYRot() * net.minecraft.util.Mth.DEG_TO_RAD;
 					cineFwd = new net.minecraft.world.phys.Vec3(-net.minecraft.util.Mth.sin(yaw), 0, net.minecraft.util.Mth.cos(yaw));
 				}
 				if (cine != 0) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			} else if (line.equals("reload")) {
+				mc.reloadResourcePacks();
 			} else if (line.equals("hud off") || line.equals("hud on")) {
 				mc.options.hideGui = line.equals("hud off");
 			} else if (line.startsWith("camera ")) {
