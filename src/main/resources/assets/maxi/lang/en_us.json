@@ -196,6 +196,8 @@
  "msg.maxi.cost.light": "Not enough light",
  "entity.maxi.holy": "Holy Light",
  "item.maxi.light_hammer": "Hammer of Light",
+ "item.maxi.scroll_light_angelfall": "Scroll: Angelfall",
+ "item.maxi.scroll_light_aegis": "Scroll: Holy Aegis",
  "skill.maxi.earth_grasp": "Earth Grasp",
  "skill.maxi.earth_grasp.desc": "Tears natural blocks out of the ground around you. They orbit you as ammunition.",
  "skill.maxi.earth_shot": "Stone Shot",
@@ -424,6 +426,10 @@
  "skill.maxi.light_p_double.desc": "Every judgement strikes a second time shortly after.",
  "skill.maxi.light_p_holy": "Holy Wrath",
  "skill.maxi.light_p_holy.desc": "Undead take 50% more damage from light.",
+ "skill.maxi.light_angelfall": "Angelfall",
+ "skill.maxi.light_angelfall.desc": "SECRET. On wings of light you rise into the sky and fall as a comet of light where you looked: a huge impact.",
+ "skill.maxi.light_aegis": "Holy Aegis",
+ "skill.maxi.light_aegis.desc": "SECRET. A tower shield of light before you throws every projectile from the front back at its shooter for 6 seconds.",
  "skill.maxi.light_p_power": "Brilliance",
  "skill.maxi.light_p_power.desc": "Light magic deals 25% more damage."
 }

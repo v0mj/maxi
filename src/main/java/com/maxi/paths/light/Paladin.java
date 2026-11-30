@@ -44,6 +44,8 @@ public final class Paladin {
 		Skills.skill("light_judgement", 35, 240, Pose.RAISE, 18, Paladin::judgement);
 		Skills.skill("light_bastion", 40, 600, Pose.SLAM, 16, Paladin::bastion);
 		Skills.skill("light_avatar", 80, 2400, Pose.RAISE, 30, Paladin::avatar);
+		Skills.skill("light_angelfall", 40, 400, Pose.LEAP, 14, Paladin::angelfall);
+		Skills.skill("light_aegis", 25, 300, Pose.PUSH, 12, Paladin::aegis);
 	}
 
 	static void sound(ServerLevel l, Vec3 at, SoundEvent s, float vol, float pitch) {
@@ -260,6 +262,61 @@ public final class Paladin {
 		return true;
 	}
 
+	/** Angelfall (secret): up into the sky on wings of light, then down as a comet where you looked. */
+	static boolean angelfall(ServerPlayer p, MagicData d, float power) {
+		ServerLevel l = p.serverLevel();
+		Vec3 target = groundUnder(l, Targeting.lookPoint(p, v("light_angelfall_range")));
+		HolyEntity wings = HolyEntity.spawn(l, HolyEntity.AVATAR, p, p.position(), 1f, 80);
+		wings.follow = true;
+		p.setDeltaMovement(0, 2.0, 0);
+		p.hurtMarked = true;
+		LightFx.impact(l, p.position(), 1.2f);
+		sound(l, p.position(), SoundEvents.BEACON_ACTIVATE, 1.5f, 1.4f);
+		sound(l, p.position(), SoundEvents.ELYTRA_FLYING, 0.6f, 1.6f);
+		Scheduler.repeat(1, 1, 100, i -> {
+			if (!p.isAlive()) return false;
+			p.fallDistance = 0;
+			if (i < 12) return true; // still rising
+			if (i == 12) sound(l, p.position(), SoundEvents.PHANTOM_SWOOP, 1.5f, 0.6f);
+			Vec3 to = target.subtract(p.position());
+			if ((i > 14 && p.onGround()) || to.length() < 1.6 || i == 99) {
+				angelImpact(p, power);
+				wings.setLife(wings.tickCount + 2);
+				return false;
+			}
+			p.setDeltaMovement(to.normalize().scale(Math.min(2.6, to.length())));
+			p.hurtMarked = true;
+			return true;
+		});
+		return true;
+	}
+
+	static void angelImpact(ServerPlayer p, float power) {
+		ServerLevel l = p.serverLevel();
+		Vec3 at = groundUnder(l, p.position());
+		float r = v("light_angelfall_radius");
+		p.setDeltaMovement(Vec3.ZERO);
+		p.hurtMarked = true;
+		shockwave(l, p, at, r, v("light_angelfall") * power, true);
+		HolyEntity.spawn(l, HolyEntity.CRACKS, p, at, r, 120);
+		judgementAt(l, p, at, r * 0.6f, power * 0.5f, 1, true);
+		Net.pose(p, Pose.SLAM.ordinal(), 12, "light_leap_land");
+		Net.shake(l, at, 40, 0.8f, 16);
+		sound(l, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 2.5f, 0.6f);
+		sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), 1.5f, 0.7f);
+		sound(l, at, SoundEvents.BELL_RESONATE, 1.5f, 0.8f);
+	}
+
+	/** Holy shield (secret): a tower shield of light before you turns every projectile from the front back on its shooter. */
+	static boolean aegis(ServerPlayer p, MagicData d, float power) {
+		ServerLevel l = p.serverLevel();
+		HolyEntity e = HolyEntity.spawn(l, HolyEntity.AEGIS, p, p.position(), 1f, ti("light_aegis_ticks"));
+		e.follow = true;
+		sound(l, p.position(), SoundEvents.BEACON_ACTIVATE, 1.2f, 1.2f);
+		sound(l, p.position(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.2f, 0.8f);
+		return true;
+	}
+
 	// ---------------------------------------------------------------- lasting effects
 
 	static void tickEffect(ServerLevel l, HolyEntity e, Entity owner) {
@@ -332,6 +389,19 @@ public final class Paladin {
 				if (t == e.life() - 1) {
 					shockwave(l, p, e.position(), r + 2, v("light_bastion_burst") * e.power, false);
 					sound(l, e.position(), SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.2f);
+				}
+			}
+			case HolyEntity.AEGIS -> {
+				Vec3 look = Targeting.flat(p.getLookAngle()), c = p.position().add(0, 1.2, 0);
+				for (var pr : l.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, p.getBoundingBox().inflate(4))) {
+					if (pr.getOwner() == p) continue;
+					Vec3 rel = pr.position().subtract(c);
+					if (rel.dot(look) < 0 || pr.getDeltaMovement().dot(rel) >= 0) continue; // behind you, or already flying away
+					pr.deflect(net.minecraft.world.entity.projectile.ProjectileDeflection.REVERSE, p, p, true);
+					pr.setOwner(p);
+					LightFx.impact(l, pr.position(), 0.4f);
+					sound(l, pr.position(), SoundEvents.SHIELD_BLOCK, 1.2f, 1.2f);
+					sound(l, pr.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.6f);
 				}
 			}
 			case HolyEntity.AVATAR -> {

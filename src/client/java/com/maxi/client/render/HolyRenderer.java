@@ -126,6 +126,11 @@ public class HolyRenderer extends GeoEntityRenderer<HolyEntity> {
 				ps.scale(k, k, k);
 			}
 			case HolyEntity.AVATAR -> {}
+			case HolyEntity.AEGIS -> {
+				// held a step in front of the caster, at chest height
+				float yaw = Mth.lerp(pt, e.yRotO, e.getYRot()) * Mth.DEG_TO_RAD;
+				ps.translate(-Mth.sin(yaw) * 1.1f, 0.3f, Mth.cos(yaw) * 1.1f);
+			}
 			default -> ps.scale(s, 1, s);
 		}
 	}

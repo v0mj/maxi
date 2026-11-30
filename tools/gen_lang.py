@@ -281,6 +281,8 @@ T.update({
     "msg.maxi.cost.light": ("Nicht genug Licht", "Not enough light"),
     "entity.maxi.holy": ("Heiliges Licht", "Holy Light"),
     "item.maxi.light_hammer": ("Lichthammer", "Hammer of Light"),
+    "item.maxi.scroll_light_angelfall": ("Schriftrolle: Engelssturz", "Scroll: Angelfall"),
+    "item.maxi.scroll_light_aegis": ("Schriftrolle: Heiliger Schild", "Scroll: Holy Aegis"),
 })
 SKILL.update({
     'light_leap': ('Hammersprung', 'Hammer Leap', 'Du springst hoch und schlägst mit dem Hammer auf: eine Schockwelle wirft alles um dich weg und reißt goldene Risse in den Boden.', 'You leap high and come down hammer first: a shockwave throws everything around you away and tears golden cracks into the ground.'),
@@ -295,6 +297,8 @@ SKILL.update({
     'light_p_combo_heal': ('Gesegnete Kombo', 'Blessed Combo', 'Trifft der dritte Hammerschlag der Kombo, heilt er dich.', 'When the third blow of the hammer combo lands, it heals you.'),
     'light_p_double': ('Doppeltes Urteil', 'Twofold Judgement', 'Jedes Urteil schlägt kurz darauf ein zweites Mal ein.', 'Every judgement strikes a second time shortly after.'),
     'light_p_holy': ('Heiliger Zorn', 'Holy Wrath', 'Untote nehmen 50 % mehr Schaden durch Licht.', 'Undead take 50% more damage from light.'),
+    'light_angelfall': ('Engelssturz', 'Angelfall', 'GEHEIM. Auf Flügeln aus Licht steigst du in den Himmel und stürzt als Lichtkomet auf die Stelle, auf die du schaust: ein riesiger Einschlag.', 'SECRET. On wings of light you rise into the sky and fall as a comet of light where you looked: a huge impact.'),
+    'light_aegis': ('Heiliger Schild', 'Holy Aegis', 'GEHEIM. Ein Turmschild aus Licht vor dir wirft 6 Sekunden lang alle Geschosse von vorn auf ihre Schützen zurück.', 'SECRET. A tower shield of light before you throws every projectile from the front back at its shooter for 6 seconds.'),
     'light_p_power': ('Gleißen', 'Brilliance', 'Lichtmagie verursacht 25 % mehr Schaden.', 'Light magic deals 25% more damage.'),
 })
 for k, (de, en, dd, ed) in SKILL.items():

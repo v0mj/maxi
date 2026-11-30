@@ -1,0 +1,43 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.holy_aegis",
+				"texture_width": 16,
+				"texture_height": 16,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [0, 0.75, 0]
+			},
+			"bones": [
+				{
+					"name": "aegis",
+					"pivot": [0, 12, 0],
+					"cubes": [
+						{"origin": [-7, 1, -0.3], "size": [14, 22, 0.6], "uv": [0, 0]},
+						{"origin": [7, 2, -0.8], "size": [1, 20, 1.6], "uv": [0, 0]},
+						{"origin": [-8, 2, -0.8], "size": [1, 20, 1.6], "uv": [0, 0]},
+						{"origin": [-7, 23, -0.8], "size": [14, 1, 1.6], "uv": [0, 0]},
+						{"origin": [1, 0, -0.8], "size": [5, 1, 1.6], "pivot": [1, 0.5, 0], "rotation": [0, 0, -18], "uv": [0, 0]},
+						{"origin": [-6, 0, -0.8], "size": [5, 1, 1.6], "pivot": [-1, 0.5, 0], "rotation": [0, 0, 18], "uv": [0, 0]},
+						{"origin": [-1, -1.5, -0.8], "size": [2, 2.5, 1.6], "uv": [0, 0]},
+						{"origin": [4, 20, -1], "size": [3, 3, 2], "uv": [0, 0]},
+						{"origin": [-7, 20, -1], "size": [3, 3, 2], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "emblem",
+					"parent": "aegis",
+					"pivot": [0, 13, 0],
+					"cubes": [
+						{"origin": [-1, 5, -1.2], "size": [2, 16, 2.4], "uv": [0, 0]},
+						{"origin": [-5, 15, -1.2], "size": [10, 2, 2.4], "uv": [0, 0]},
+						{"origin": [-2, 14, -1.6], "size": [4, 4, 0.4], "uv": [0, 0]},
+						{"origin": [-2, 14, 1.2], "size": [4, 4, 0.4], "uv": [0, 0]}
+					]
+				}
+			]
+		}
+	]
+}

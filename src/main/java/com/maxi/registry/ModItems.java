@@ -46,7 +46,9 @@ public final class ModItems {
 	public static final Item BLOOD_ROSE = reg("blood_rose", new Item(new Item.Properties().rarity(Rarity.RARE)));
 	public static final Item BONE_CROWN = reg("bone_crown", new Item(new Item.Properties().rarity(Rarity.RARE)));
 
-	public static final List<Item> SCROLLS = List.of(SCROLL_MAGMA, SCROLL_GRAVITY, SCROLL_GEYSER, SCROLL_HEARTSIGHT, SCROLL_SOULSTORM, SCROLL_LICHVEIL, SCROLL_ICE, SCROLL_STEAM, SCROLL_BEES, SCROLL_POLLEN, SCROLL_ACCELERATE, SCROLL_DILATION);
+	public static final Item SCROLL_ANGELFALL = reg("scroll_light_angelfall", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.LIGHT, "light_angelfall"));
+	public static final Item SCROLL_AEGIS = reg("scroll_light_aegis", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.LIGHT, "light_aegis"));
+	public static final List<Item> SCROLLS = List.of(SCROLL_ANGELFALL, SCROLL_AEGIS, SCROLL_MAGMA, SCROLL_GRAVITY, SCROLL_GEYSER, SCROLL_HEARTSIGHT, SCROLL_SOULSTORM, SCROLL_LICHVEIL, SCROLL_ICE, SCROLL_STEAM, SCROLL_BEES, SCROLL_POLLEN, SCROLL_ACCELERATE, SCROLL_DILATION);
 
 	private ModItems() {}
 

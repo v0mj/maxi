@@ -96,6 +96,19 @@ public final class LightDemo {
 		else if (Skills.get(what) != null) {
 			cast(p, 15, what, mid);
 			if (what.equals("light_avatar")) combo(p, 60);
+			if (what.equals("light_aegis")) {
+				// the foes loose arrows at you, so the shield has something to throw back
+				Scheduler.repeat(25, 6, 14, i -> {
+					Mob from = foes.get(i % foes.size());
+					if (!from.isAlive() || !p.isAlive()) return true;
+					var arrow = new net.minecraft.world.entity.projectile.Arrow(l, from, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
+					Vec3 to = p.getEyePosition().subtract(from.getEyePosition());
+					arrow.setPos(from.getEyePosition().add(to.normalize()));
+					arrow.shoot(to.x, to.y + to.horizontalDistance() * 0.05, to.z, 1.8f, 0);
+					l.addFreshEntity(arrow);
+					return true;
+				});
+			}
 		}
 	}
 

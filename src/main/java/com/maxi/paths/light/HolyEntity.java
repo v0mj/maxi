@@ -28,8 +28,8 @@ import java.util.Set;
  * (the throw's turning point, the judgement's strike point).
  */
 public class HolyEntity extends Entity implements GeoEntity {
-	public static final int CRACKS = 0, CONSECRATE = 1, HAMMER = 2, JUDGEMENT = 3, BASTION = 4, AVATAR = 5;
-	public static final String[] NAMES = {"cracks", "consecrate", "hammer", "judgement", "bastion", "avatar"};
+	public static final int CRACKS = 0, CONSECRATE = 1, HAMMER = 2, JUDGEMENT = 3, BASTION = 4, AVATAR = 5, AEGIS = 6;
+	public static final String[] NAMES = {"cracks", "consecrate", "hammer", "judgement", "bastion", "avatar", "aegis"};
 
 	private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(HolyEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> LIFE = SynchedEntityData.defineId(HolyEntity.class, EntityDataSerializers.INT);

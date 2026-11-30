@@ -85,8 +85,22 @@ A["light_avatar"] = fx(anim({
     "head": (K(0.4, -0.7), None, None), "torso": (K(0.4, -0.2), None, None)}),
     (0.4, "flare", "hands"), (0.7, "motes", "hands"))
 
+# angelfall: arms swept up and out as the wings lift you, legs together
+A["light_angelfall"] = fx(anim({
+    **pair(K(0, 0.3, 0.35, -2.9, 1, -2.8), 0, 0.35),
+    "right_leg": (0.15, None, 0.03), "left_leg": (0.15, None, -0.03),
+    "head": (K(0.35, -0.5), None, None)}),
+    (0.35, "flare", "hands"))
+# holy aegis: left arm braced forward behind the shield, hammer drawn back in the right
+A["light_aegis"] = fx(anim({
+    "left_arm": (K(0, -0.3, 0.3, -1.5), K(0.3, 0.5), 0),
+    "right_arm": (K(0, -0.2, 0.3, 0.4), 0, 0.3),
+    "torso": (None, K(0.3, -0.2), None),
+    "right_leg": (K(0.3, 0.25), None, None), "left_leg": (K(0.3, -0.3), None, None)}),
+    (0.3, "flare", "left_arm"))
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "assets", "maxi", "player_animations", "light.json")
 with open(out, "w", encoding="utf-8") as f:
     json.dump({"format_version": "1.8.0", "animations": A}, f, indent=1)
 print(len(A), "paladin animations")
+
 

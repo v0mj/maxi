@@ -1,4 +1,4 @@
-# Übergabe – Maxi (Stand 30.11.2026, Version 0.8.0)
+# Übergabe – Maxi (Stand 30.11.2026, Version 0.8.2)
 
 Fabric-1.21.1-Magie-Mod `maxi` (Mojang-Mappings + Parchment), für einen Server mit Freunden.
 Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf) · Antworten an den User auf Deutsch.
@@ -6,7 +6,7 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
 ## Stand
 - **Pfade:** Erde, Blut, Nekromantie, Wasser, Natur, Zeit, **Licht** (seit 0.8.0 komplett neu: Heiliger Paladin mit Lichthammer, Design in `DESIGN.md`).
 - **Licht / Paladin** (`src/main/java/com/maxi/paths/light/`):
-  - `Paladin` – alle Skills: Hammer-Kombo (`swing`, Linksklick via `HammerSwingC2S`), `light_leap` Hammersprung, `light_consecrate` Weihe, `light_throw` Hammerwurf, `light_judgement` Urteil, `light_bastion` Bastion, `light_avatar` Avatar des Lichts (Meisterschaft); Passive `light_p_cap1/2`, `light_p_regen`, `light_p_combo_heal`, `light_p_double`, `light_p_holy`, `light_p_power`. Geheime Schriftrollen: noch keine (Inhalt mit dem User festlegen). Werte: `Config.java` (Keys `light_*`).
+  - `Paladin` – alle Skills: Hammer-Kombo (`swing`, Linksklick via `HammerSwingC2S`), `light_leap` Hammersprung, `light_consecrate` Weihe, `light_throw` Hammerwurf, `light_judgement` Urteil, `light_bastion` Bastion, `light_avatar` Avatar des Lichts (Meisterschaft); Passive `light_p_cap1/2`, `light_p_regen`, `light_p_combo_heal`, `light_p_double`, `light_p_holy`, `light_p_power`. Geheime Schriftrollen: `light_angelfall` Engelssturz (in den Himmel, als Komet einschlagen) und `light_aegis` Heiliger Schild (wirft Geschosse von vorn zurück); Loot: Wüstentempel, Festungsbibliothek, Dungeons. Werte: `Config.java` (Keys `light_*`).
   - `HolyEntity` – ein Entity pro sichtbarem Effekt (`CRACKS`, `CONSECRATE`, `HAMMER`, `JUDGEMENT`, `BASTION`, `AVATAR`), GeckoLib `GeoEntity`.
   - `LightHammerItem` – Lichthammer (GeckoLib `GeoItem`), wird bei Pfadwahl gegeben und kommt zurück, wenn er fehlt.
   - `LightFx` – oωo-ParticleSystems als Ereignisse (`impact`, `judge`, `heal`); Client baut daraus Quasar-Partikel + Veil-Licht.
@@ -46,7 +46,7 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
 - Skill-Icons für den neuen Licht-Pfad fehlen (das HUD zeigt solange Glowstone-Staub). 16×16 unter `assets/maxi/textures/gui/skill/` macht der User:
   - `light_leap.png`, `light_consecrate.png`, `light_throw.png`, `light_judgement.png`, `light_bastion.png`, `light_avatar.png`
   - `light_p_cap1.png`, `light_p_cap2.png`, `light_p_regen.png`, `light_p_combo_heal.png`, `light_p_double.png`, `light_p_holy.png`, `light_p_power.png`
-- 2 geheime Schriftrollen für Licht: Inhalt noch mit dem User festlegen.
+- Texturen der Licht-Schriftrollen fehlen (Platzhalter Vanilla-Papier): `assets/maxi/textures/item/scroll_light_angelfall.png`, `scroll_light_aegis.png`; Icons `light_angelfall.png`, `light_aegis.png` unter `textures/gui/skill/`.
 - Balancing der Paladin-Werte ist ungetestet (`Config.java`, Keys `light_*`; auf dem Server `config/maxi.json`).
 - Mit Iris-Shaderpacks schaltet Veil das Bloom ab; die Lichter sind dann ungetestet.
 - Umbau-Plan aus dem Audit, noch nicht gemacht:

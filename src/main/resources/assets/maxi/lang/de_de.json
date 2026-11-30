@@ -196,6 +196,8 @@
  "msg.maxi.cost.light": "Nicht genug Licht",
  "entity.maxi.holy": "Heiliges Licht",
  "item.maxi.light_hammer": "Lichthammer",
+ "item.maxi.scroll_light_angelfall": "Schriftrolle: Engelssturz",
+ "item.maxi.scroll_light_aegis": "Schriftrolle: Heiliger Schild",
  "skill.maxi.earth_grasp": "Erdgriff",
  "skill.maxi.earth_grasp.desc": "Reißt natürliche Blöcke um dich aus dem Boden. Sie kreisen um dich als Vorrat.",
  "skill.maxi.earth_shot": "Felsgeschoss",
@@ -424,6 +426,10 @@
  "skill.maxi.light_p_double.desc": "Jedes Urteil schlägt kurz darauf ein zweites Mal ein.",
  "skill.maxi.light_p_holy": "Heiliger Zorn",
  "skill.maxi.light_p_holy.desc": "Untote nehmen 50 % mehr Schaden durch Licht.",
+ "skill.maxi.light_angelfall": "Engelssturz",
+ "skill.maxi.light_angelfall.desc": "GEHEIM. Auf Flügeln aus Licht steigst du in den Himmel und stürzt als Lichtkomet auf die Stelle, auf die du schaust: ein riesiger Einschlag.",
+ "skill.maxi.light_aegis": "Heiliger Schild",
+ "skill.maxi.light_aegis.desc": "GEHEIM. Ein Turmschild aus Licht vor dir wirft 6 Sekunden lang alle Geschosse von vorn auf ihre Schützen zurück.",
  "skill.maxi.light_p_power": "Gleißen",
  "skill.maxi.light_p_power.desc": "Lichtmagie verursacht 25 % mehr Schaden."
 }

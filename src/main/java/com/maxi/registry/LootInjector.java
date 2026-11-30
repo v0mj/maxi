@@ -31,6 +31,7 @@ public final class LootInjector {
 				new Rule(BuiltInLootTables.DESERT_PYRAMID, 0.04f, List.of(ModItems.SCROLL_MAGMA)),
 				new Rule(BuiltInLootTables.NETHER_BRIDGE, 0.06f, List.of(ModItems.SCROLL_SOULSTORM, ModItems.SCROLL_LICHVEIL)),
 				new Rule(BuiltInLootTables.SIMPLE_DUNGEON, 0.04f, ModItems.SCROLLS),
+				new Rule(BuiltInLootTables.DESERT_PYRAMID, 0.08f, List.of(ModItems.SCROLL_ANGELFALL, ModItems.SCROLL_AEGIS)),
 				new Rule(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_UNIQUE, 0.05f, List.of(ModItems.SECOND_HEART)),
 				new Rule(BuiltInLootTables.SHIPWRECK_TREASURE, 0.10f, List.of(ModItems.SCROLL_ICE, ModItems.SCROLL_STEAM)),
 				new Rule(BuiltInLootTables.UNDERWATER_RUIN_BIG, 0.08f, List.of(ModItems.SCROLL_ICE, ModItems.SCROLL_STEAM)),

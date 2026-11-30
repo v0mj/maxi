@@ -51,7 +51,7 @@ public final class Skills {
 		NecroSkills.register();
 	}
 
-	/** Light (paladin): 5 spells, passives in the middle column and on the sides, mastery at the bottom; no secrets yet. */
+	/** Light (paladin): 5 spells, passives in the middle column and on the sides, mastery at the bottom, two secret scrolls. */
 	private static void lightTree() {
 		PathType p = PathType.LIGHT;
 		node("light_leap", p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
@@ -67,6 +67,8 @@ public final class Skills {
 		node("light_p_cap2", p, SkillNode.Kind.PASSIVE, 3, 4, 3, 17, false, "light_p_regen");
 		node("light_p_power", p, SkillNode.Kind.PASSIVE, 5, 4, 3, 19, false, "light_p_double");
 		node("light_avatar", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "light_bastion");
+		node("light_angelfall", p, SkillNode.Kind.SECRET, 8, 1, 0, 0, true);
+		node("light_aegis", p, SkillNode.Kind.SECRET, 8, 3, 0, 0, true);
 	}
 
 	/** Lays out one path: s1 at the top, two branches, mastery at the bottom, secrets in a side column. */
