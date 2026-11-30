@@ -36,6 +36,8 @@ public class GroveEntity extends Entity implements GeoEntity {
 	private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(GroveEntity.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(GroveEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(GroveEntity.class, EntityDataSerializers.INT);
+	/** Grass hand: 0 = grabbing / holding, 1 = thrown (throw, then sink). */
+	private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(GroveEntity.class, EntityDataSerializers.INT);
 
 	/** Server-only state. */
 	public boolean follow, part;
@@ -73,6 +75,8 @@ public class GroveEntity extends Entity implements GeoEntity {
 	public Entity target() { return targetId() < 0 ? null : level().getEntity(targetId()); }
 	public void setTarget(Entity t) { entityData.set(TARGET, t == null ? -1 : t.getId()); }
 	public void setLife(int life) { entityData.set(LIFE, life); }
+	public int phase() { return entityData.get(PHASE); }
+	public void setPhase(int phase) { entityData.set(PHASE, phase); }
 
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder b) {
@@ -81,6 +85,7 @@ public class GroveEntity extends Entity implements GeoEntity {
 		b.define(SIZE, 1f);
 		b.define(OWNER, -1);
 		b.define(TARGET, -1);
+		b.define(PHASE, 0);
 	}
 
 	@Override
@@ -95,8 +100,16 @@ public class GroveEntity extends Entity implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>(this, "main", 0, s -> s.setAndContinue(RawAnimation.begin().then("loop", Animation.LoopType.DEFAULT))));
+		controllers.add(new AnimationController<>(this, "main", 2, s -> {
+			if (kind() != HAND) return s.setAndContinue(LOOP);
+			// the grass hand: burst up and grab, squeeze while held; when let go, fling and sink away
+			return s.setAndContinue(phase() == 1 ? HAND_THROW : HAND_HOLD);
+		}));
 	}
+
+	private static final RawAnimation LOOP = RawAnimation.begin().then("loop", Animation.LoopType.DEFAULT);
+	private static final RawAnimation HAND_HOLD = RawAnimation.begin().thenPlay("emerge").thenLoop("hold");
+	private static final RawAnimation HAND_THROW = RawAnimation.begin().thenPlay("throw").thenPlayAndHold("sink");
 
 	@Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
 	@Override public boolean isPickable() { return false; }

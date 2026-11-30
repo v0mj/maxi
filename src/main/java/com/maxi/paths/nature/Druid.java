@@ -265,6 +265,7 @@ public final class Druid {
 		BlockPos floor = Targeting.ground(l, goal.x, goal.y + 1, goal.z);
 		if (floor != null && goal.y < floor.getY() + 1.6) goal = new Vec3(goal.x, floor.getY() + 1.6, goal.z);
 		h.setPos(h.position().lerp(goal, 0.25));
+		h.setYRot(p.getYRot());
 		return true;
 	}
 
@@ -392,9 +393,10 @@ public final class Druid {
 				if (e.part) return; // already thrown
 				if (t - e.lastHeld > 2) { hurl(l, e, p, f); return; }
 				// the prey is held fast in the cupped hand, feet on its palm
-				Vec3 hold = e.position().add(0, 0.1, 0);
-				f.teleportTo(hold.x, hold.y, hold.z);
-				f.setDeltaMovement(Vec3.ZERO);
+				Vec3 hold = e.position().add(0, 0.1, 0), pull = hold.subtract(f.position());
+				// pulled smoothly along with the hand; snapped back only if it somehow got far away
+				if (pull.length() > 2.5) f.teleportTo(hold.x, hold.y, hold.z);
+				else f.setDeltaMovement(pull.scale(0.55).add(0, 0.08, 0));
 				f.hurtMarked = true;
 				f.fallDistance = 0;
 				if (t % 20 == 10) {
@@ -437,7 +439,8 @@ public final class Druid {
 		f.setDeltaMovement(throwDir);
 		f.hurtMarked = true;
 		SpellDamage.hurt(f, e, p, PathType.NATURE, v("nature_hand_squeeze") * 2 * e.power);
-		e.setLife(e.tickCount + 12);
+		e.setPhase(1);
+		e.setLife(e.tickCount + 22);
 		NatureFx.burst(l, f.position(), 0.8f);
 		sound(l, f.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.5f, 0.6f);
 		sound(l, f.position(), SoundEvents.GRASS_BREAK, 2f, 0.4f);
