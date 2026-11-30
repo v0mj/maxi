@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Tells the blood scythe's renderer who is holding it (it turns the blade round for the back swing). */
+/** Tells the blood scythe's renderer who is holding it (it records the blade's path for the slash trail). */
 @Mixin(ItemInHandLayer.class)
 public abstract class ItemInHandLayerMixin {
 	@Inject(method = "renderArmWithItem", at = @At("HEAD"))

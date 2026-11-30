@@ -162,8 +162,8 @@ public final class Vampire {
 		boolean lord = active(LORD, p);
 		float power = d.power(PathType.BLOOD) * (lord ? v("blood_lord_multiplier") : 1f);
 		float reach = lord ? 4.6f : 3.6f;
-		// the blow lands inside the client animation's slash phase (22..50 %): tick 4 of 14, tick 5 of 18
-		Scheduler.after(step == 2 ? 5 : 4, () -> {
+		// the blow lands when the clip's blade crosses the front (player_animations/scythe.json): tick 5 of 14, tick 6 of 18
+		Scheduler.after(step == 2 ? 6 : 5, () -> {
 			if (!p.isAlive()) return;
 			Vec3 fwd = Targeting.flat(p.getLookAngle());
 			if (step < 2) {

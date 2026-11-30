@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  * The scythe's slash ribbon. While a blow cuts, BloodScytheRenderer records where the blade tip and the inner neck
- * of the blade are each frame (world space in third person, view space in first person). The last WINDOW ticks
+ * of the blade are each frame (world space; in first person the blows show the body model too). The last WINDOW ticks
  * are resampled into CONTROL points evenly spaced in time (so the ribbon looks the same at any frame rate),
  * smoothed with a Catmull-Rom spline (SUB points per segment) and drawn as an additive crescent between the two
  * edges: bright at the tip, dim at the neck, the inner edge closing onto the tip and everything fading as it ages.
@@ -35,7 +35,6 @@ public final class ScytheTrail {
 	record Sample(float time, double tx, double ty, double tz, double nx, double ny, double nz) {}
 
 	private static final Map<Integer, ArrayDeque<Sample>> WORLD = new HashMap<>();
-	private static final ArrayDeque<Sample> VIEW = new ArrayDeque<>();
 
 	/** Client time in ticks for this frame. */
 	public static float now(float pt) {
@@ -51,11 +50,6 @@ public final class ScytheTrail {
 				new Sample(time, cam.x + t.x, cam.y + t.y, cam.z + t.z, cam.x + n.x, cam.y + n.y, cam.z + n.z));
 	}
 
-	/** First person: pose is the hand's view-space pose at the scythe model's origin. */
-	public static void sampleView(Matrix4f pose, float time) {
-		Vector3f t = pose.transformPosition(TIP, new Vector3f()), n = pose.transformPosition(NECK, new Vector3f());
-		add(VIEW, new Sample(time, t.x, t.y, t.z, n.x, n.y, n.z));
-	}
 
 	private static void add(ArrayDeque<Sample> q, Sample s) {
 		Sample last = q.peekLast();
@@ -84,17 +78,11 @@ public final class ScytheTrail {
 		float now = now(ctx.tickCounter().getGameTimeDeltaPartialTick(false));
 		WORLD.values().removeIf(q -> q.isEmpty() || now - q.peekLast().time() > WINDOW || now < q.peekLast().time() - BREAK);
 		Vec3 cam = ctx.camera().getPosition();
-		for (ArrayDeque<Sample> q : WORLD.values()) draw(q, now, ps.last().pose(), buf, cam.x, cam.y, cam.z, 1f);
+		// your own ribbon in first person runs right past the eye: dimmer, so it reads as a streak and not a sheet
+		int self = mc.player != null && mc.options.getCameraType().isFirstPerson() ? mc.player.getId() : Integer.MIN_VALUE;
+		for (var en : WORLD.entrySet()) draw(en.getValue(), now, ps.last().pose(), buf, cam.x, cam.y, cam.z, en.getKey() == self ? 0.4f : 1f);
 	}
 
-	/** First person: the view-model ribbon, drawn in the hand pass (samples are already in view space). */
-	public static void renderView(MultiBufferSource buf, float pt) {
-		if (VIEW.isEmpty()) return;
-		float now = now(pt);
-		if (now - VIEW.peekLast().time() > WINDOW || now < VIEW.peekLast().time() - BREAK) { VIEW.clear(); return; }
-		// right in front of the eye: dimmer, so it reads as a streak and does not white out the view
-		draw(VIEW, now, new Matrix4f(), buf, 0, 0, 0, 0.4f);
-	}
 
 	private static void draw(ArrayDeque<Sample> q, float now, Matrix4f m, MultiBufferSource buf, double ox, double oy, double oz, float strength) {
 		if (q.size() < 2) return;
