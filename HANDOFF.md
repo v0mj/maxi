@@ -1,4 +1,4 @@
-# Übergabe – Maxi (Stand 30.11.2026, Version 0.15.0)
+# Übergabe – Maxi (Stand 30.11.2026, Version 0.16.0)
 
 Fabric-1.21.1-Magie-Mod `maxi` (Mojang-Mappings + Parchment), für einen Server mit Freunden.
 Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf) · Antworten an den User auf Deutsch.
@@ -25,8 +25,9 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
   - Alte Blut-Skills (Egel usw.) sind weg; `MagicData.OLD_BLOOD` erstattet ihre Punkte. Die schwebenden Blutlanzen (Familiars) gibt es für Blut nicht mehr.
   - Wichtig: GeckoLib dreht Nicht-Lebewesen nicht nach ihrer Blickrichtung; `NightRenderer.preRender` macht das selbst. Ketten und Blutstrom werden als Kacheln zwischen zwei Punkten gezeichnet (`night_chainlink`, `night_stream`). Additive Glow-Pässe ignorieren Alpha: gedämpftes Glühen über die Farbe regeln. Ein unsichtbarer Vampir mit Sichel wird gar nicht gezeichnet (`PlayerRendererMixin`).
 - **Waffen nur beim Angreifen (seit 0.15.0):** Hammer, Stab und Sense sind keine Inventar-Items mehr (`MagicServer.purgeWeapons` entfernt alte). `client/WeaponShow` zeichnet die Waffe in die leere Haupthand, sobald ein Waffen-Pose-Paket kommt (`light_m1_*`, `light_leap*`, `light_consecrate`, `nature_m1`, `blood_m1_*`), und lässt sie danach verschwinden (Hammer nach 5 s, sonst 8 Ticks). Mixins `WeaponLayerMixin` (3. Person) und `WeaponFirstPersonMixin`.
-- **Waffenhiebe:** `client/anim/WeaponSwing` (früher ScytheSwing) spielt Sense (`scythe_0..2`) und Hammer (`hammer_0..2`, `hammer_drag`) aus Blockbench (`blockbench/light_hammer_swing.bbmodel`, `tools/gen_hammer_anim.js`, Ausgabe `player_animations/hammer.json`). Solange der Hammer draußen ist und nicht geschlagen wird, wird er hinter dir hergezogen (Funken + Schleifgeräusch beim Gehen). Hammer-Kombo (`Paladin.swing`): Überkopfschlag (Radius 2,6), Rundumschwung (4,2 Blöcke, 230°), Windmühlen-Sprungschlag mit Schockwelle; Schaden je Ziel light_m1 × 0,8 / 0,7 / 1,0, Ring × 0,55. Treffer bei Tick 6 / 6 / 10, Länge 16 / 16 / 22.
+- **Waffenhiebe:** `client/anim/WeaponSwing` (früher ScytheSwing) spielt Sense (`scythe_0..2`) und Hammer (`hammer_0..2`, `hammer_drag`) aus Blockbench (`blockbench/light_hammer_swing.bbmodel`, `tools/gen_hammer_anim.js`, Ausgabe `player_animations/hammer.json`). Solange der Hammer draußen ist und nicht geschlagen wird, wird er hinter dir hergezogen (Funken + Schleifgeräusch beim Gehen); diese Zieh-Haltung (`G` in `gen_hammer_anim.js`, `HG` in `gen_poses.js`) ist auch Start und Ende jedes Hammerschlags und der Hammer-Posen. Hammer-Kombo (`Paladin.swing`): Überkopfschlag (Radius 2,6), Rundumschwung (4,2 Blöcke, 230°), Windmühlen-Sprungschlag mit Schockwelle; Schaden je Ziel light_m1 × 0,8 / 0,7 / 1,0, Ring × 0,55. Treffer bei Tick 6 / 6 / 10, Länge 16 / 16 / 22.
 - **Client-Optik:** `client/render/HolyRenderer` (Effekt-Modelle), `LightHammerRenderer`, `HolyRenderTypes` (additiv + Veil-Bloom, jedes Modell wird zweimal gezeichnet), `client/fx/HolyFxClient` (Quasar-Emitter, Veil-Punktlichter). Notizen zur Veil-API: `docs/veil-notes.md`.
+- **Lichtsiegel (seit 0.16.0):** `blockbench/holy_cracks.bbmodel` (HolyEntity CRACKS, Boden-Symbol bei Hammer-Einschlag und Landung): zwei gegenläufig drehende Runenringe, Runenzeichen, Stern, gezackte Risse; Animation `loop` (3 s, hold).
 - **Modelle:** `blockbench/light_hammer.bbmodel`, `holy_cracks|consecrate|judgement|bastion|avatar.bbmodel` → `assets/maxi/geo/` + `animations/` (jeweils Animation `loop`). Textur: Vanilla `textures/misc/white.png`, Farbe kommt aus dem Tint.
 - **Partikel:** `assets/maxi/quasar/emitters/holy_{sparks,dust,motes,flare}.json` (Sprite: Vanilla `particle/glow.png`).
 - **Spieler-Posen (seit 0.15.0 alle aus Blockbench):** `tools/gen_poses.js` schreibt `light.json`, `nature.json`, `blood.json` und `casting.json` (Schlüsselposen-Tabelle, im Rig `blockbench/light_hammer_swing.bbmodel` über das Blockbench-MCP `eval_code` ausführen; Hammer-Posen mit IK wie beim Hammer). Die alten Python-Generatoren (`gen_*_poses.py`, `pal_pose_lib.py`) sind gelöscht. Waffenhiebe: `gen_scythe_anim.js`, `gen_hammer_anim.js`.
@@ -60,13 +61,11 @@ Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf
   - PNG-Generator-Skripte (`gen_icons`/`gen_items`/`gen_textures`) nicht mehr für neue Texturen benutzen (CLAUDE.md, Regel 1).
 
 ## Offen / bekannt
-- Skill-Icons für den Licht-Pfad fehlen (`SkillIcons` zeigt solange ein Vanilla-Item, auch im Skillbaum). 16×16 unter `assets/maxi/textures/gui/skill/` macht der User:
-  - `light_leap.png`, `light_consecrate.png`, `light_throw.png`, `light_judgement.png`, `light_bastion.png`, `light_avatar.png`
-  - `light_p_cap1.png`, `light_p_cap2.png`, `light_p_regen.png`, `light_p_combo_heal.png`, `light_p_double.png`, `light_p_holy.png`, `light_p_power.png`
+- Skill-Icons Licht und Leben (seit 0.16.0) sind handgezeichnete 16×16-Raster; eine überarbeitete, noch ungetestete Fassung liegt uncommittet in `tools/skill_icons_art.js` (Ausführen in Blockbench wurde vom Berechtigungsfilter blockiert).
 - Texturen der Licht-Schriftrollen fehlen (Platzhalter Vanilla-Papier): `assets/maxi/textures/item/scroll_light_angelfall.png`, `scroll_light_aegis.png`; Icons `light_angelfall.png`, `light_aegis.png` unter `textures/gui/skill/`.
 - Blutsichel (0.14.0) neu in Blockbench animiert; noch offen: Ego-Ansicht beim Überkopfschlag (rechter Arm kommt groß ins Bild), Spurband ist in der Ego-Ansicht gedimmt, in der Außenansicht unverändert.
 - Blut: Schriftrollen- und Skill-Icons sind umbenannte alte Bilder und passen nur grob (`textures/gui/skill/blood_*.png`, `textures/item/scroll_blood_servants|rain.png`). Balancing ungetestet.
-- Natur: Skill-Icons fehlen (`textures/gui/skill/nature_*.png` für alle neuen IDs; bis dahin Vanilla-Items) und Schriftrollen-Texturen `scroll_nature_rebirth.png`, `scroll_nature_spring.png` (Platzhalter Papier).
+- Natur: Schriftrollen-Texturen `scroll_nature_rebirth.png`, `scroll_nature_spring.png` (Platzhalter Papier).
 - Balancing der Paladin-Werte ist ungetestet (`Config.java`, Keys `light_*`; auf dem Server `config/maxi.json`).
 - Mit Iris-Shaderpacks schaltet Veil das Bloom ab; die Lichter sind dann ungetestet.
 - Umbau-Plan aus dem Audit, noch nicht gemacht:

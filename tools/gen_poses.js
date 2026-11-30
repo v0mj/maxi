@@ -22,13 +22,14 @@ const EASE = {
 // neutral pose: every field a key may give
 const N = { lean: 0, yaw: 0, roll: 0, lift: 0, head: 0, ra: [0, 0, 6], la: [0, 0, -6], rl: [0, 0, 0], ll: [0, 0, 0] };
 // the hammer held ready (only for hammer clips)
-const HG = { phi: -25, theta: 58, face: [0, 0, -1], grip: [5, 15, -4], lh: 1, lfree: [35, 0, -28] };
+// the hammer at rest = dragged behind you on the right (see gen_hammer_anim.js)
+const HG = { phi: -160, theta: -14, face: [1, 0, 0], grip: [10, 13, 2], lh: 0, lfree: [8, 0, -10] };
 
 const FILES = {
 	light: {
 		// hammer leap: sink, swing the hammer up from behind and launch, hammer raised overhead in the air (the slam is light_leap_land)
 		light_leap: { hammer: true, fx: [[0.4, 'flare', 'right_arm']], keys: [
-			{ t: 0, ...N, ...HG },
+			{ t: 0, ...N, ...HG, phi: 200 },
 			{ t: 0.25, e: 'out', lean: 18, lift: -3.5, head: -5, rl: [-14, 0, 4], ll: [30, 0, -4], phi: 178, theta: -28, face: [0, -1, 0], grip: [7, 13, 4], lh: 0 },
 			{ t: 0.5, e: 'cubic', lean: -10, lift: 4, head: 22, rl: [-18, 0, 4], ll: [-6, 0, -4], phi: 0, theta: 100, psi: -90, grip: [3, 30, -5], lh: 1 },
 			{ t: 0.62, e: 'out', lean: -12, lift: 4.5, head: 25, theta: 112, grip: [3, 31, -4] },

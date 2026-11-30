@@ -25,11 +25,13 @@ const EASE = {
 
 // t: seconds; e: easing INTO this key; yaw/lean/roll: body (deg); lift: body y (px); phi/theta/psi (or face hint):
 // hammer; grip: preferred right hand point (px, body frame); legL/legR: leg swing; head: head yaw; lh/lfree: left hand
-const G = { yaw: 0, lean: 0, roll: 0, lift: 0, phi: -25, theta: 58, face: [0, 0, -1], grip: [5, 15, -4], legL: 6, legR: -4, head: 0, lh: 1, lfree: [35, 0, -28] };
+// G = how the hammer rests between blows: dragged behind on the right, the hand at the hip (same as hammer_drag),
+// so every blow heaves it up off the ground and every blow ends by pulling it back behind you
+const G = { yaw: 0, lean: 0, roll: 0, lift: 0, phi: -160, theta: -14, face: [1, 0, 0], grip: [10, 13, 2], legL: 0, legR: 0, head: 0, lh: 0, lfree: [8, 0, -10] };
 const CLIPS = {
 	// 0: overhead smash. Heaved up over the right shoulder one-handed, brought down two-handed onto the ground ahead
 	hammer_0: { len: 0.8, keys: [
-		{ t: 0, ...G },
+		{ t: 0, ...G, phi: 20, theta: 194 },
 		{ t: 0.2, e: 'sine', yaw: 16, lean: -9, roll: 4, lift: 1, phi: -18, theta: 118, psi: -90, grip: [7, 26, -3], legL: 10, legR: -6, head: -10, lh: 0 },
 		{ t: 0.3, e: 'in', yaw: 0, lean: 20, roll: 0, lift: -3, phi: 0, theta: -21, psi: -90, grip: [1, 13, -8], legL: 24, legR: -14, head: 0, lh: 1 },
 		{ t: 0.35, e: 'out', lean: 17, lift: -2.6, theta: -13 },
@@ -39,14 +41,14 @@ const CLIPS = {
 	// 1: the giant sweep, right to left at waist height, the whole body turning behind it
 	hammer_1: { len: 0.8, keys: [
 		{ t: 0, ...G },
-		{ t: 0.2, e: 'sine', yaw: -62, lean: -5, roll: 3, lift: 0.8, phi: -72, theta: 12, psi: 0, grip: [5, 16, -3], legL: 4, legR: -8, head: 38 },
+		{ t: 0.2, e: 'sine', yaw: -62, lean: -5, roll: 3, lift: 0.8, phi: -72, theta: 12, psi: 0, grip: [5, 16, -3], legL: 4, legR: -8, head: 38, lh: 1 },
 		{ t: 0.42, e: 'cubic', yaw: 56, lean: 9, roll: -4, lift: -2.4, phi: 62, theta: -6, psi: -6, grip: [-2, 14, -7], legL: 16, legR: -12, head: -34 },
 		{ t: 0.52, e: 'out', yaw: 64, lean: 10, roll: -5, lift: -2.8, phi: 72, theta: -9, psi: -10, grip: [-3, 14, -7], legL: 17, legR: -13, head: -36 },
-		{ t: 0.8, e: 'sine', ...G },
+		{ t: 0.8, e: 'sine', ...G, phi: 200 },
 	] },
 	// 2: windmill slam. Swung up from behind in a full arc over the head, a hop, and down with everything
 	hammer_2: { len: 1.1, keys: [
-		{ t: 0, ...G },
+		{ t: 0, ...G, phi: 20, theta: 194 },
 		{ t: 0.12, e: 'sine', yaw: -10, lean: 8, lift: -2.5, phi: -12, theta: 172, psi: -90, grip: [7, 13, 2], legL: 8, legR: -8, head: 8, lh: 0 },
 		{ t: 0.32, e: 'sine', yaw: 10, lean: -10, roll: 3, lift: 5, phi: -10, theta: 96, psi: -90, grip: [6, 27, -4], legL: 14, legR: 2, head: -6, lh: 0.2 },
 		{ t: 0.5, e: 'in', yaw: 0, lean: 22, roll: 0, lift: -3.6, phi: 0, theta: -22, psi: -90, grip: [1, 13, -8], legL: 26, legR: -16, head: 0, lh: 1 },
