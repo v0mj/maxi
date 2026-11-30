@@ -97,7 +97,10 @@ public class MaxiClient implements ClientModInitializer {
 		com.maxi.client.render.LightHammerRenderer.install();
 		// the awakening of light draws the player's body as light
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
-			if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) helper.register(new com.maxi.client.render.LightBodyLayer(pr));
+			if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) {
+				helper.register(new com.maxi.client.render.LightBodyLayer(pr));
+				helper.register(new com.maxi.client.render.BoneStanceLegs(pr));
+			}
 		});
 		com.maxi.client.render.DruidStaffRenderer.install();
 		com.maxi.client.render.BloodScytheRenderer.install();

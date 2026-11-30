@@ -373,11 +373,12 @@ const FILES = {
 		charge_necro: { len: 2, loop: true, keys: chargeLoop({ lean: -4, head: 8, ra: [150, 0, 10], la: [40, 0, -30], rl: [-4, 0, 3], ll: [6, 0, -3] }) },
 		charge_water: { len: 2, loop: true, keys: chargeLoop({ lean: 4, head: 0, ra: [70, 0, 40], la: [70, 0, -40], rl: [-4, 0, 4], ll: [8, 0, -4] }) },
 		charge_time: { len: 2, loop: true, keys: chargeLoop({ lean: 2, head: -4, ra: [80, 0, -35], la: [80, 0, 35], rl: [0, 0, 3], ll: [0, 0, -3] }) },
-		// bone: down on one knee like the other kneeling poses (light_leap_land, nature_lifetree: the front thigh level, the
-		// back leg behind with its knee on the ground, the hips low; PAL's bend does not show on the vanilla model), bent over
-		// with the head up, the right hand clawed down to the ground, the left one out to the side
+		// bone: a fighter's crouch on bent knees. The knees are not PAL's (its bend does not draw on the vanilla model): during
+		// this stance the vanilla legs are hidden and drawn as a knee-jointed model (BoneStanceLegs, bone_stance_legs in
+		// gen_bone_models.js) that follows the body's lean and drop; so lean 28 and lift -2.7 must match it. Leaning forward
+		// with the head up, both hands clawed out wide and low
 		charge_bone: { len: 2, loop: true,
-			keys: chargeLoop({ lean: 18, lift: -6.2, head: 8, ra: [58, 0, -10], la: [24, 0, -46], rl: [-70, 0, 4], ll: [76, 0, -3] }) },
+			keys: chargeLoop({ steady: true, lean: 28, lift: -2.7, head: 22, ra: [46, 0, 34], la: [46, 0, -34], rl: [0, 0, 0], ll: [0, 0, 0] }) },
 		charge_light: { len: 2, loop: true, keys: chargeLoop({ lean: -8, lift: 0.5, head: 20, ra: [120, 30, 30], la: [120, -30, -30], rl: [0, 0, 4], ll: [0, 0, -4] }) },
 		charge_nature: { len: 2, loop: true, keys: chargeLoop({ lean: 16, lift: -2, head: -12, ra: [35, 0, 22], la: [35, 0, -22], rl: [-8, 0, 6], ll: [12, 0, -6] }) },
 		rest: { raw: { loop: false, animation_length: 2.0, bones: {} } },
@@ -386,7 +387,7 @@ const FILES = {
 
 /** A 2 s breathing loop around a stance: settle in, breathe up, back down to where it started. */
 function chargeLoop(st) {
-	const at = (t, k) => ({ t, ...N, ...st, lift: (st.lift || 0) + k * 0.6, head: (st.head || 0) + k * 2,
+	const at = (t, k) => ({ t, ...N, ...st, lift: (st.lift || 0) + (st.steady ? 0 : k * 0.6), head: (st.head || 0) + k * 2,
 		ra: [st.ra[0] + k * 4, st.ra[1], st.ra[2] + k * 3], la: [st.la[0] + k * 4, st.la[1], st.la[2] - k * 3] });
 	return [at(0, 0), { ...at(1, 1), e: 'sine' }, { ...at(2, 0), e: 'sine' }];
 }
