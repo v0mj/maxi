@@ -105,7 +105,7 @@ public class NightEntity extends Entity implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>(this, "main", 2, s -> s.setAndContinue(kind() == CLOAK ? WRAP : kind() == SERVANT && phase() == 1 ? STRIKE : LOOP)));
+		controllers.add(new AnimationController<>(this, "main", 0, s -> s.setAndContinue(kind() == CLOAK ? WRAP : kind() == SERVANT && phase() == 1 ? STRIKE : LOOP)));
 	}
 
 	private static final RawAnimation LOOP = RawAnimation.begin().then("loop", Animation.LoopType.DEFAULT);
