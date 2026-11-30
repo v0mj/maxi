@@ -249,7 +249,7 @@ public final class Druid {
 			if (t > 0) return false;
 			LivingEntity target = Targeting.lookEntity(p, v("nature_hand_range"));
 			if (target == null || friend(p, target)) return false;
-			h = GroveEntity.spawn(l, GroveEntity.HAND, p, ground(l, target.position()).subtract(0, 0.4, 0), Math.max(1.4f, target.getBbWidth() * 2.2f), ti("nature_hand_ticks"));
+			h = GroveEntity.spawn(l, GroveEntity.HAND, p, ground(l, target.position()).subtract(0, 0.4, 0), Math.max(2.0f, target.getBbWidth() * 3f), ti("nature_hand_ticks"));
 			h.setTarget(target);
 			h.power = power;
 			h.reach = Math.max(3, Math.min(12, target.position().distanceTo(p.getEyePosition())));
@@ -260,8 +260,11 @@ public final class Druid {
 		}
 		h.lastHeld = h.tickCount;
 		// the hand follows the point you look at, keeping its distance
-		Vec3 goal = p.getEyePosition().add(p.getLookAngle().scale(h.reach)).subtract(0, 1.4, 0);
-		h.setPos(h.position().lerp(goal, 0.3));
+		// it floats up to eye height and keeps the prey off the ground
+		Vec3 goal = p.getEyePosition().add(p.getLookAngle().scale(h.reach)).add(0, 0.2, 0);
+		BlockPos floor = Targeting.ground(l, goal.x, goal.y + 1, goal.z);
+		if (floor != null && goal.y < floor.getY() + 1.6) goal = new Vec3(goal.x, floor.getY() + 1.6, goal.z);
+		h.setPos(h.position().lerp(goal, 0.25));
 		return true;
 	}
 
@@ -388,9 +391,10 @@ public final class Druid {
 				if (!(e.target() instanceof LivingEntity f) || !f.isAlive()) { HANDS.remove(p.getUUID()); e.setLife(Math.min(e.life(), t + 10)); return; }
 				if (e.part) return; // already thrown
 				if (t - e.lastHeld > 2) { hurl(l, e, p, f); return; }
-				// the prey is held in the cupped hand, a block above its palm
-				Vec3 hold = e.position().add(0, 0.6, 0);
-				f.setDeltaMovement(hold.subtract(f.position()).scale(0.6));
+				// the prey is held fast in the cupped hand, feet on its palm
+				Vec3 hold = e.position().add(0, 0.1, 0);
+				f.teleportTo(hold.x, hold.y, hold.z);
+				f.setDeltaMovement(Vec3.ZERO);
 				f.hurtMarked = true;
 				f.fallDistance = 0;
 				if (t % 20 == 10) {
