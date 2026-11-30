@@ -1,0 +1,63 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+repositories {
+	maven { name = 'ParchmentMC'; url = 'https://maven.parchmentmc.org' }
+	maven { name = 'GeckoLib'; url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
+	maven { name = 'wispforest'; url = 'https://maven.wispforest.io/releases/' }
+	mavenCentral()
+}
+
+loom {
+	splitEnvironmentSourceSets()
+	accessWidenerPath = file("src/main/resources/maxi.accesswidener")
+	mods {
+		"maxi" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+	runs {
+		client {
+			runDir "run"
+			programArgs "--width", "1600", "--height", "900"
+			// gradlew runClient -Pworld=<save folder> opens that world straight away
+			if (project.hasProperty('world')) programArgs "--quickPlaySingleplayer", project.property('world').toString()
+		}
+		server { runDir "run-server" }
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.layered {
+		officialMojangMappings()
+		parchment("org.parchmentmc.data:parchment-${project.minecraft_version}:${project.parchment_version}@zip")
+	}
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// GeckoLib (animated Blockbench models) and owo-lib (UI layouts), bundled in our jar so players need only maxi
+	modImplementation include("software.bernie.geckolib:geckolib-fabric-${project.minecraft_version}:${project.geckolib_version}")
+	modImplementation include("io.wispforest:owo-lib:${project.owo_version}")
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") { expand "version": version }
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	it.options.encoding = "UTF-8"
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}

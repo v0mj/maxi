@@ -1,0 +1,39 @@
+package com.maxi;
+
+import com.maxi.boss.BossSpawning;
+import com.maxi.boss.Rituals;
+import com.maxi.magic.MagicState;
+import com.maxi.magic.ServerEvents;
+import com.maxi.magic.Skills;
+import com.maxi.net.Net;
+import com.maxi.registry.*;
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.resources.ResourceLocation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class Maxi implements ModInitializer {
+	public static final String ID = "maxi";
+	public static final Logger LOG = LoggerFactory.getLogger(ID);
+
+	public static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath(ID, path);
+	}
+
+	@Override
+	public void onInitialize() {
+		ModParticles.init();
+		ModEffects.init();
+		ModEntities.init();
+		ModItems.init();
+		MagicState.init();
+		Skills.init();
+		Net.init();
+		ServerEvents.init();
+		Rituals.init();
+		BossSpawning.init();
+		LootInjector.init();
+		MaxiCommands.init();
+		Config.reset();
+	}
+}

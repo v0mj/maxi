@@ -1,0 +1,126 @@
+package com.maxi.client;
+
+import com.maxi.client.fx.MaxiParticle;
+import com.maxi.client.gui.PathChoiceScreen;
+import com.maxi.client.gui.SkillHud;
+import com.maxi.client.gui.SkillTreeScreen;
+import com.maxi.client.render.BlockFxRenderers;
+import com.maxi.client.render.BossRenderers;
+import com.maxi.client.render.CorpseRenderer;
+import com.maxi.net.Net;
+import com.maxi.registry.ModEntities;
+import com.maxi.registry.ModParticles;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
+
+public class MaxiClient implements ClientModInitializer {
+	public static KeyMapping TREE, TOGGLE, MINIONS, CHARGE;
+	private static boolean charging;
+
+	@Override
+	public void onInitializeClient() {
+		TREE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.maxi"));
+		TOGGLE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.maxi"));
+		CHARGE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.charge", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.maxi"));
+		MINIONS = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.minions", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.maxi"));
+
+		ClientPlayNetworking.registerGlobalReceiver(Net.SyncS2C.TYPE, (p, c) -> ClientMagic.onSync(p));
+		ClientPlayNetworking.registerGlobalReceiver(Net.ChargeFxS2C.TYPE, (p, c) -> ClientMagic.onChargeFx(p));
+		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(com.maxi.client.render.ChargeAura::render);
+		ClientPlayNetworking.registerGlobalReceiver(Net.ConfigS2C.TYPE, (p, c) -> com.maxi.Config.apply(p.json()));
+		ClientPlayNetworking.registerGlobalReceiver(Net.OpenChoiceS2C.TYPE, (p, c) -> Minecraft.getInstance().setScreen(new PathChoiceScreen()));
+		ClientPlayNetworking.registerGlobalReceiver(Net.PoseS2C.TYPE, (p, c) -> ClientMagic.onPose(p));
+		ClientPlayNetworking.registerGlobalReceiver(Net.ShakeS2C.TYPE, (p, c) -> ClientMagic.onShake(p));
+		ClientPlayNetworking.registerGlobalReceiver(Net.BeamS2C.TYPE, (p, c) -> ClientMagic.onBeam(p));
+		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> {
+			ClientMagic.DATA.resetPaths();
+			ClientMagic.DATA.secondHeart = false;
+			ClientMagic.skillMode = false;
+			com.maxi.Config.reset();
+		});
+
+		ParticleFactoryRegistry pf = ParticleFactoryRegistry.getInstance();
+		pf.register(ModParticles.GLOW, MaxiParticle.Provider::new);
+		pf.register(ModParticles.SPARK, MaxiParticle.Provider::new);
+		pf.register(ModParticles.SOUL, MaxiParticle.Provider::new);
+		pf.register(ModParticles.BLOOD, MaxiParticle.Provider::new);
+		pf.register(ModParticles.FLASH, MaxiParticle.Provider::new);
+
+		EntityModelLayerRegistry.registerModelLayer(BossRenderers.HUMANOID, BossRenderers::humanoidLayer);
+		com.maxi.client.render.FxModels.register();
+		EntityRendererRegistry.register(ModEntities.FLYING_BLOCK, BlockFxRenderers.Flying::new);
+		EntityRendererRegistry.register(ModEntities.FX_BLOCK, BlockFxRenderers.Fx::new);
+		EntityRendererRegistry.register(ModEntities.METEOR, BlockFxRenderers.Meteor::new);
+		EntityRendererRegistry.register(ModEntities.SPELL, com.maxi.client.render.SpellRenderers.Projectile::new);
+		EntityRendererRegistry.register(ModEntities.TETHER, com.maxi.client.render.SpellRenderers.Tether::new);
+		EntityRendererRegistry.register(ModEntities.CORPSE, CorpseRenderer::new);
+		EntityRendererRegistry.register(ModEntities.CAGE, com.maxi.client.render.CageRenderer::new);
+		EntityRendererRegistry.register(ModEntities.GRASS_HAND, com.maxi.client.render.GrassHandRenderer::new);
+		EntityRendererRegistry.register(ModEntities.NATURE_HAND, com.maxi.client.render.NatureHandRenderer::new);
+		EntityRendererRegistry.register(ModEntities.LEECH, com.maxi.client.render.LeechRenderer::new);
+		EntityRendererRegistry.register(ModEntities.TIME_FX, com.maxi.client.render.TimeVisuals.Renderer::new);
+		EntityRendererRegistry.register(ModEntities.LIGHT, com.maxi.client.render.LightVisuals.Renderer::new);
+		EntityRendererRegistry.register(ModEntities.FLUID_ORB, com.maxi.client.render.FluidRenderers.Orb::new);
+		EntityRendererRegistry.register(ModEntities.FLUID_FX, com.maxi.client.render.FluidRenderers.Shape::new);
+		EntityRendererRegistry.register(ModEntities.STONE_COLOSSUS, BossRenderers.Colossus::new);
+		EntityRendererRegistry.register(ModEntities.BLOOD_COUNTESS, BossRenderers.Countess::new);
+		EntityRendererRegistry.register(ModEntities.BONE_KING, BossRenderers.King::new);
+		EntityRendererRegistry.register(ModEntities.URGRUND, BossRenderers.Urgrund::new);
+
+		SkillHud.init();
+		com.maxi.client.render.LightSwordRenderer.install();
+
+		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
+			if (mc.player == null) return;
+			while (TOGGLE.consumeClick()) {
+				if (!ClientMagic.hasMagic()) {
+					mc.player.displayClientMessage(Component.translatable("msg.maxi.no_magic"), true);
+					ClientMagic.skillMode = false;
+				} else {
+					ClientMagic.skillMode = !ClientMagic.skillMode;
+					mc.player.displayClientMessage(Component.translatable(ClientMagic.skillMode ? "msg.maxi.skillmode.on" : "msg.maxi.skillmode.off"), true);
+					mc.player.playSound(ClientMagic.skillMode ? net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME : net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_HIT, 0.8f, ClientMagic.skillMode ? 1.4f : 0.8f);
+				}
+			}
+			if (ClientMagic.skillMode && mc.screen == null) {
+				for (int i = 0; i < 5; i++) while (mc.options.keyHotbarSlots[i].consumeClick()) ClientMagic.selected = i;
+			}
+		});
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			ClientMagic.tick();
+			if (mc.player == null) { ClientMagic.channelSlot = -1; return; }
+			DevHook.tick(mc);
+			// Light path: every swing of the light sword sends a cut of light
+			if (mc.player.swinging && mc.player.swingTime == 0 && mc.player.getMainHandItem().is(com.maxi.registry.ModItems.LIGHT_SWORD) && ClientMagic.DATA.has(com.maxi.magic.PathType.LIGHT))
+				ClientPlayNetworking.send(new Net.LightSlashC2S(0));
+			if (ClientMagic.channelSlot >= 0 && (!mc.options.keyUse.isDown() || !ClientMagic.skillMode || mc.screen != null || ClientMagic.selected != ClientMagic.channelSlot)) {
+				ClientMagic.channelSlot = -1;
+				ClientPlayNetworking.send(new Net.ChannelC2S(0, false));
+			}
+			while (TREE.consumeClick()) {
+				if (ClientMagic.hasMagic()) mc.setScreen(new SkillTreeScreen());
+				else mc.player.displayClientMessage(Component.translatable("msg.maxi.no_magic"), true);
+			}
+			boolean want = CHARGE.isDown() && mc.screen == null && ClientMagic.hasMagic();
+			if (want != charging) {
+				charging = want;
+				ClientPlayNetworking.send(new Net.ChargeC2S(want));
+			}
+			while (CHARGE.consumeClick()) {}
+			while (MINIONS.consumeClick()) ClientPlayNetworking.send(new Net.MinionCmdC2S(0));
+		});
+	}
+}

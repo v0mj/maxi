@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "com.maxi.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": ["MobMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

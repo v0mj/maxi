@@ -1,0 +1,4 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc",
+  "pattern": ["RTR", "GDG", " G "],
+  "key": { "R": {"item":"minecraft:redstone_block"}, "T": {"item":"minecraft:ghast_tear"}, "G": {"item":"minecraft:gold_block"}, "D": {"item":"minecraft:diamond"} },
+  "result": { "id": "maxi:blood_chalice", "count": 1 } }

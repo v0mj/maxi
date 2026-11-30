@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "maxi",
+	"version": "${version}",
+	"name": "Maxi",
+	"description": "Magic paths: Earth, Blood and Necromancy. Skill trees, masteries, secret scrolls and ritual bosses.",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.maxi.Maxi"],
+		"client": ["com.maxi.client.MaxiClient"]
+	},
+	"mixins": [
+		"maxi.mixins.json",
+		{ "config": "maxi.client.mixins.json", "environment": "client" }
+	],
+	"accessWidener": "maxi.accesswidener",
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*",
+		"geckolib": ">=4.9",
+		"owo": "*"
+	}
+}

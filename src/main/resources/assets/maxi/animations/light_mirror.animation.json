@@ -1,0 +1,57 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.light_mirror.idle": {
+			"loop": true,
+			"animation_length": 2,
+			"bones": {
+				"mirror": {
+					"rotation": [
+						0,
+						0,
+						"math.sin(query.anim_time*180)*3"
+					]
+				},
+				"frame": {
+					"scale": [
+						"1+math.sin(query.anim_time*360+90)*0.015",
+						"1+math.sin(query.anim_time*360+90)*0.015",
+						1
+					]
+				},
+				"pane": {
+					"scale": [
+						"1+math.sin(query.anim_time*360)*0.02",
+						"1+math.sin(query.anim_time*360)*0.02",
+						1
+					]
+				},
+				"glint": {
+					"position": {
+						"0.0": {
+							"post": [
+								10,
+								0,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"1.2083": {
+							"post": [
+								-10,
+								0,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"2.0": [
+							10,
+							0,
+							0
+						]
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,128 @@
+package com.maxi.magic;
+
+import com.maxi.paths.blood.BloodSkills;
+import com.maxi.paths.earth.EarthSkills;
+import com.maxi.paths.necro.NecroSkills;
+
+import java.util.*;
+
+/** Registry of all skill-tree nodes and castable skills. */
+public final class Skills {
+	private static final Map<String, SkillNode> NODES = new LinkedHashMap<>();
+	private static final Map<String, Skill> SKILLS = new HashMap<>();
+	private static final EnumMap<PathType, List<SkillNode>> BY_PATH = new EnumMap<>(PathType.class);
+
+	public static final int MASTERY_LEVEL = 25;
+
+	private Skills() {}
+
+	public static void init() {
+		tree(PathType.EARTH,
+				new String[]{"earth_grasp", "earth_shot", "earth_spike", "earth_barrage", "earth_skin", "earth_wall", "earth_leap", "earth_tremor"},
+				new String[]{"earth_p_stamina1", "earth_p_orbit1", "earth_p_regen", "earth_p_stamina2", "earth_p_orbit2", "earth_p_power"},
+				"earth_meteor", true, new String[]{"earth_magma", "earth_gravity"}, new boolean[]{true, true});
+		tree(PathType.BLOOD,
+				new String[]{"blood_slash", "blood_siphon", "blood_lance", "blood_shield", "blood_bind", "blood_mist", "blood_frenzy", "blood_hemorrhage"},
+				new String[]{"blood_p_pool1", "blood_p_bleed", "blood_p_range", "blood_p_leech", "blood_p_pool2", "blood_p_power"},
+				"blood_exsanguinate", true, new String[]{"blood_geyser", "blood_heartsight"}, new boolean[]{true, true});
+		tree(PathType.NECRO,
+				new String[]{"necro_reap", "necro_raise", "necro_bolt", "necro_sacrifice", "necro_call", "necro_curse", "necro_cage", "necro_corpse_burst"},
+				new String[]{"necro_p_minion1", "necro_p_souls", "necro_p_harvest", "necro_p_minionhp", "necro_p_minion2", "necro_p_power"},
+				"necro_bossraise", false, new String[]{"necro_soulstorm", "necro_lichveil"}, new boolean[]{true, false});
+		tree(PathType.WATER,
+				new String[]{"water_draw", "water_bolt", "water_whip", "water_wave", "water_bubble", "water_heal", "water_whirlpool", "water_tide"},
+				new String[]{"water_p_cap1", "water_p_range", "water_p_regen", "water_p_orbs", "water_p_cap2", "water_p_power"},
+				"water_tsunami", true, new String[]{"water_ice", "water_steam"}, new boolean[]{true, true});
+		tree(PathType.NATURE,
+				new String[]{"nature_vines", "nature_hand", "nature_thorns", "nature_roots", "nature_bloom", "nature_spores", "nature_bark", "nature_overgrowth"},
+				new String[]{"nature_p_cap1", "nature_p_grip", "nature_p_regen", "nature_p_thorns", "nature_p_cap2", "nature_p_power"},
+				"nature_titan", true, new String[]{"nature_bees", "nature_pollen"}, new boolean[]{true, true});
+		tree(PathType.TIME,
+				new String[]{"time_slow", "time_rewind", "time_haste", "time_blink", "time_echo", "time_foresight", "time_age", "time_stasis"},
+				new String[]{"time_p_cap1", "time_p_haste", "time_p_regen", "time_p_rewind", "time_p_cap2", "time_p_power"},
+				"time_stop", true, new String[]{"time_accelerate", "time_dilation"}, new boolean[]{true, true});
+		tree(PathType.LIGHT,
+				new String[]{"light_ray", "light_flash", "light_dash", "light_prism", "light_mirror", "light_lance", "light_dawn", "light_beam"},
+				new String[]{"light_p_cap1", "light_p_bounce", "light_p_regen", "light_p_holy", "light_p_cap2", "light_p_power"},
+				"light_sun", true, new String[]{"light_halo", "light_veil"}, new boolean[]{true, true});
+		node("light_flight", PathType.LIGHT, SkillNode.Kind.ACTIVE, 5, 0, 2, 3, true, "light_ray");
+		EarthSkills.register();
+		com.maxi.paths.light.LightSkills.register();
+		com.maxi.paths.time.TimeSkills.register();
+		com.maxi.paths.water.WaterSkills.register();
+		com.maxi.paths.nature.NatureSkills.register();
+		BloodSkills.register();
+		NecroSkills.register();
+	}
+
+	/** Lays out one path: s1 at the top, two branches, mastery at the bottom, secrets in a side column. */
+	private static void tree(PathType p, String[] s, String[] pa, String mastery, boolean masteryCastable, String[] secrets, boolean[] secretCastable) {
+		node(s[0], p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
+		node(s[1], p, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, s[0]);
+		node(pa[0], p, SkillNode.Kind.PASSIVE, 3, 1, 1, 3, false, s[0]);
+		node(s[2], p, SkillNode.Kind.ACTIVE, 5, 1, 1, 3, true, s[0]);
+		node(s[3], p, SkillNode.Kind.ACTIVE, 0, 2, 2, 7, true, s[1]);
+		node(s[4], p, SkillNode.Kind.ACTIVE, 2, 2, 2, 7, true, s[1]);
+		node(pa[1], p, SkillNode.Kind.PASSIVE, 4, 2, 2, 8, false, pa[0]);
+		node(s[5], p, SkillNode.Kind.ACTIVE, 6, 2, 2, 7, true, s[2]);
+		node(pa[3], p, SkillNode.Kind.PASSIVE, 1, 3, 2, 12, false, s[3], s[4]);
+		node(s[6], p, SkillNode.Kind.ACTIVE, 3, 3, 3, 12, true, s[4], pa[1], s[5]);
+		node(pa[2], p, SkillNode.Kind.PASSIVE, 5, 3, 2, 12, false, s[5]);
+		node(s[7], p, SkillNode.Kind.ACTIVE, 2, 4, 3, 17, true, s[6]);
+		node(pa[4], p, SkillNode.Kind.PASSIVE, 4, 4, 3, 17, false, pa[1]);
+		node(pa[5], p, SkillNode.Kind.PASSIVE, 6, 4, 3, 19, false, pa[2]);
+		node(mastery, p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, masteryCastable, s[7]);
+		node(secrets[0], p, SkillNode.Kind.SECRET, 8, 1, 0, 0, secretCastable[0]);
+		node(secrets[1], p, SkillNode.Kind.SECRET, 8, 3, 0, 0, secretCastable[1]);
+	}
+
+	private static void node(String id, PathType p, SkillNode.Kind k, int col, int row, int cost, int minLevel, boolean castable, String... prereqs) {
+		SkillNode n = new SkillNode(id, p, k, col, row, cost, minLevel, List.of(prereqs), castable);
+		NODES.put(id, n);
+		BY_PATH.computeIfAbsent(p, x -> new ArrayList<>()).add(n);
+	}
+
+	public static void skill(String id, float cost, int cooldown, Pose pose, int poseTicks, Skill.CastFn fn) {
+		SkillNode n = NODES.get(id);
+		if (n == null) throw new IllegalStateException("No tree node for skill " + id);
+		SKILLS.put(id, new Skill(id, n.path(), cost, cooldown, pose, poseTicks, fn, null, 0));
+	}
+
+	/** A hold-to-channel skill: startCost is paid once, the channel pays its own upkeep. */
+	public static void channel(String id, float startCost, int cooldown, Pose pose, int maxHold, Skill.ChannelFn fn) {
+		SkillNode n = NODES.get(id);
+		if (n == null) throw new IllegalStateException("No tree node for skill " + id);
+		SKILLS.put(id, new Skill(id, n.path(), startCost, cooldown, pose, 12, (p, d, pw) -> true, fn, maxHold));
+	}
+
+	public static SkillNode node(String id) { return id == null ? null : NODES.get(id); }
+	public static Skill get(String id) { return id == null ? null : SKILLS.get(id); }
+	public static List<SkillNode> of(PathType p) { return BY_PATH.getOrDefault(p, List.of()); }
+	public static Collection<SkillNode> all() { return NODES.values(); }
+
+	public static String firstOf(PathType p) { return of(p).get(0).id(); }
+
+	public static String masteryOf(PathType p) {
+		return switch (p) {
+			case EARTH -> "earth_meteor";
+			case BLOOD -> "blood_exsanguinate";
+			case NECRO -> "necro_bossraise";
+			case WATER -> "water_tsunami";
+			case NATURE -> "nature_titan";
+			case TIME -> "time_stop";
+			case LIGHT -> "light_sun";
+		};
+	}
+
+	/** Why a node cannot be unlocked right now, or null when it can. */
+	public static String blocker(MagicData d, SkillNode n) {
+		if (d.unlocked.contains(n.id())) return "gui.maxi.tree.owned";
+		if (!d.has(n.path())) return "gui.maxi.tree.no_path";
+		if (n.kind() == SkillNode.Kind.SECRET) return "gui.maxi.tree.secret";
+		if (n.kind() == SkillNode.Kind.MASTERY && d.hybrid()) return "gui.maxi.tree.hybrid";
+		if (d.level(n.path()) < com.maxi.Config.minLevel(n)) return "gui.maxi.tree.level";
+		if (!n.prereqs().isEmpty() && n.prereqs().stream().noneMatch(d.unlocked::contains)) return "gui.maxi.tree.prereq";
+		if (d.points(n.path()) < com.maxi.Config.points(n)) return "gui.maxi.tree.need_points";
+		return null;
+	}
+}

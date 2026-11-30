@@ -1,0 +1,211 @@
+package com.maxi.magic;
+
+import com.mojang.serialization.Codec;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+
+import java.util.*;
+
+/** Everything magical about one player. Server-authoritative; the client holds a synced copy. */
+public class MagicData {
+	public static final Codec<MagicData> CODEC = CompoundTag.CODEC.xmap(MagicData::load, MagicData::save);
+
+	public final List<PathType> paths = new ArrayList<>();
+	public final EnumMap<PathType, Integer> xp = new EnumMap<>(PathType.class);
+	public final EnumMap<PathType, Integer> level = new EnumMap<>(PathType.class);
+	public final EnumMap<PathType, Integer> points = new EnumMap<>(PathType.class);
+	public final Set<String> unlocked = new HashSet<>();
+	public final String[] bar = new String[5];
+	public final Map<String, Long> cooldowns = new HashMap<>();
+	public float stamina = 100;
+	public float blood = 0;
+	public int souls = 0;
+	public float water = 0;
+	public float sap = 0;
+	public float chronos = 0;
+	public float light = 0;
+	public long foresightUntil;
+	public boolean secondHeart;
+	public int minionMode; // 0 follow, 1 attack, 2 stay
+	public int minionCount; // synced for the HUD
+	public int orbitCount;  // synced for the HUD
+	public long lichVeilReady;
+	// short-lived skill states (game time until which they are active)
+	public long stoneSkinUntil, magmaUntil, frenzyUntil, mistUntil, leapUntil, armorUntil, carapaceUntil;
+
+	public transient boolean dirty = true;
+
+	public boolean has(PathType p) { return paths.contains(p); }
+	public boolean hybrid() { return paths.size() >= 2; }
+	public boolean mastered() {
+		for (PathType p : PathType.values()) if (unlocked.contains(Skills.masteryOf(p))) return true;
+		return false;
+	}
+	public int level(PathType p) { return level.getOrDefault(p, 0); }
+	public int xp(PathType p) { return xp.getOrDefault(p, 0); }
+	public int points(PathType p) { return points.getOrDefault(p, 0); }
+
+	/** Steep curve: level 10 is roughly an hour of fighting, mastery (25) many hours. */
+	public static int xpNeeded(int level) { return com.maxi.Config.xpNeeded(level); }
+
+	public float maxStamina() {
+		float m = (float) com.maxi.Config.dmg("earth_stamina_max");
+		if (unlocked.contains("earth_p_stamina1")) m += (float) com.maxi.Config.dmg("earth_stamina_upgrade_1");
+		if (unlocked.contains("earth_p_stamina2")) m += (float) com.maxi.Config.dmg("earth_stamina_upgrade_2");
+		return m;
+	}
+	public float staminaRegen() { return unlocked.contains("earth_p_regen") ? (float) com.maxi.Config.dmg("earth_stamina_regen_per_tick_upgraded") : (float) com.maxi.Config.dmg("earth_stamina_regen_per_tick"); }
+	public int orbitCap() {
+		int c = (int) com.maxi.Config.dmg("earth_orbit_blocks");
+		if (unlocked.contains("earth_p_orbit1")) c += (int) com.maxi.Config.dmg("earth_orbit_upgrade_1");
+		if (unlocked.contains("earth_p_orbit2")) c += (int) com.maxi.Config.dmg("earth_orbit_upgrade_2");
+		return c;
+	}
+	public float maxBlood() {
+		float m = (float) com.maxi.Config.dmg("blood_max");
+		if (unlocked.contains("blood_p_pool1")) m += (float) com.maxi.Config.dmg("blood_upgrade_1");
+		if (unlocked.contains("blood_p_pool2")) m += (float) com.maxi.Config.dmg("blood_upgrade_2");
+		return secondHeart ? m * (float) com.maxi.Config.dmg("blood_second_heart_multiplier") : m;
+	}
+	public float maxWater() {
+		float m = (float) com.maxi.Config.dmg("water_max");
+		if (unlocked.contains("water_p_cap1")) m += (float) com.maxi.Config.dmg("water_upgrade_1");
+		if (unlocked.contains("water_p_cap2")) m += (float) com.maxi.Config.dmg("water_upgrade_2");
+		return m;
+	}
+	public float maxChronos() {
+		float m = (float) com.maxi.Config.dmg("time_chronos_max");
+		if (unlocked.contains("time_p_cap1")) m += (float) com.maxi.Config.dmg("time_chronos_upgrade_1");
+		if (unlocked.contains("time_p_cap2")) m += (float) com.maxi.Config.dmg("time_chronos_upgrade_2");
+		return m;
+	}
+
+	public float maxLight() {
+		float m = (float) com.maxi.Config.dmg("light_max");
+		if (unlocked.contains("light_p_cap1")) m += (float) com.maxi.Config.dmg("light_upgrade_1");
+		if (unlocked.contains("light_p_cap2")) m += (float) com.maxi.Config.dmg("light_upgrade_2");
+		return m;
+	}
+
+	public float maxSap() {
+		float m = (float) com.maxi.Config.dmg("nature_sap_max");
+		if (unlocked.contains("nature_p_cap1")) m += (float) com.maxi.Config.dmg("nature_sap_upgrade_1");
+		if (unlocked.contains("nature_p_cap2")) m += (float) com.maxi.Config.dmg("nature_sap_upgrade_2");
+		return m;
+	}
+	public int maxSouls() { return unlocked.contains("necro_p_souls") ? (int) com.maxi.Config.dmg("necro_souls_max_upgraded") : (int) com.maxi.Config.dmg("necro_souls_max"); }
+	public int minionCap() {
+		int c = (int) com.maxi.Config.dmg("necro_minions_base");
+		if (unlocked.contains("necro_p_minion1")) c += (int) com.maxi.Config.dmg("necro_minions_upgrade_1");
+		if (unlocked.contains("necro_p_minion2")) c += (int) com.maxi.Config.dmg("necro_minions_upgrade_2");
+		return c;
+	}
+	public float power(PathType p) {
+		return switch (p) {
+			case EARTH -> unlocked.contains("earth_p_power") ? (float) com.maxi.Config.dmg("earth_power_passive_multiplier") : 1f;
+			case BLOOD -> unlocked.contains("blood_p_power") ? (float) com.maxi.Config.dmg("blood_power_passive_multiplier") : 1f;
+			case NECRO -> unlocked.contains("necro_p_power") ? (float) com.maxi.Config.dmg("necro_power_passive_multiplier") : 1f;
+			case WATER -> unlocked.contains("water_p_power") ? (float) com.maxi.Config.dmg("water_power_passive_multiplier") : 1f;
+			case NATURE -> unlocked.contains("nature_p_power") ? (float) com.maxi.Config.dmg("nature_power_passive_multiplier") : 1f;
+			case TIME -> unlocked.contains("time_p_power") ? (float) com.maxi.Config.dmg("time_power_passive_multiplier") : 1f;
+			case LIGHT -> unlocked.contains("light_p_power") ? (float) com.maxi.Config.dmg("light_power_passive_multiplier") : 1f;
+		};
+	}
+
+	public void resetPaths() {
+		paths.clear(); xp.clear(); level.clear(); points.clear();
+		Set<String> keep = new HashSet<>();
+		for (String s : unlocked) { SkillNode n = Skills.node(s); if (n != null && n.kind() == SkillNode.Kind.SECRET) keep.add(s); }
+		unlocked.clear(); unlocked.addAll(keep);
+		Arrays.fill(bar, null);
+		cooldowns.clear();
+		stamina = 100; blood = 0; souls = 0; water = 0; sap = 0; chronos = 0; light = 0;
+		dirty = true;
+	}
+
+	public CompoundTag save() {
+		CompoundTag t = new CompoundTag();
+		ListTag ps = new ListTag();
+		for (PathType p : paths) ps.add(StringTag.valueOf(p.id));
+		t.put("paths", ps);
+		CompoundTag prog = new CompoundTag();
+		for (PathType p : PathType.values()) {
+			CompoundTag c = new CompoundTag();
+			c.putInt("xp", xp(p)); c.putInt("lvl", level(p)); c.putInt("pts", points(p));
+			prog.put(p.id, c);
+		}
+		t.put("prog", prog);
+		ListTag un = new ListTag();
+		for (String s : unlocked) un.add(StringTag.valueOf(s));
+		t.put("unlocked", un);
+		CompoundTag b = new CompoundTag();
+		for (int i = 0; i < 5; i++) if (bar[i] != null) b.putString("s" + i, bar[i]);
+		t.put("bar", b);
+		CompoundTag cd = new CompoundTag();
+		cooldowns.forEach(cd::putLong);
+		t.put("cd", cd);
+		t.putFloat("stamina", stamina);
+		t.putFloat("blood", blood);
+		t.putInt("souls", souls);
+		t.putFloat("water", water);
+		t.putFloat("sap", sap);
+		t.putFloat("chronos", chronos);
+		t.putFloat("light", light);
+		t.putLong("foresight", foresightUntil);
+		t.putBoolean("heart2", secondHeart);
+		t.putInt("mmode", minionMode);
+		t.putInt("mcount", minionCount);
+		t.putInt("ocount", orbitCount);
+		t.putLong("lich", lichVeilReady);
+		t.putLong("skin", stoneSkinUntil);
+		t.putLong("magma", magmaUntil);
+		t.putLong("frenzy", frenzyUntil);
+		t.putLong("mist", mistUntil);
+		t.putLong("leap", leapUntil);
+		t.putLong("armor", armorUntil);
+		return t;
+	}
+
+	public static MagicData load(CompoundTag t) {
+		MagicData d = new MagicData();
+		d.loadInto(t);
+		return d;
+	}
+
+	public void loadInto(CompoundTag t) {
+		paths.clear(); xp.clear(); level.clear(); points.clear(); unlocked.clear(); cooldowns.clear();
+		Arrays.fill(bar, null);
+		for (Tag e : t.getList("paths", Tag.TAG_STRING)) { PathType p = PathType.byId(e.getAsString()); if (p != null) paths.add(p); }
+		CompoundTag prog = t.getCompound("prog");
+		for (PathType p : PathType.values()) {
+			CompoundTag c = prog.getCompound(p.id);
+			xp.put(p, c.getInt("xp")); level.put(p, c.getInt("lvl")); points.put(p, c.getInt("pts"));
+		}
+		for (Tag e : t.getList("unlocked", Tag.TAG_STRING)) unlocked.add(e.getAsString());
+		CompoundTag b = t.getCompound("bar");
+		for (int i = 0; i < 5; i++) bar[i] = b.contains("s" + i) ? b.getString("s" + i) : null;
+		CompoundTag cd = t.getCompound("cd");
+		for (String k : cd.getAllKeys()) cooldowns.put(k, cd.getLong(k));
+		stamina = t.contains("stamina") ? t.getFloat("stamina") : 100;
+		blood = t.getFloat("blood");
+		souls = t.getInt("souls");
+		water = t.getFloat("water");
+		sap = t.getFloat("sap");
+		chronos = t.getFloat("chronos");
+		light = t.getFloat("light");
+		foresightUntil = t.getLong("foresight");
+		secondHeart = t.getBoolean("heart2");
+		minionMode = t.getInt("mmode");
+		minionCount = t.getInt("mcount");
+		orbitCount = t.getInt("ocount");
+		lichVeilReady = t.getLong("lich");
+		stoneSkinUntil = t.getLong("skin");
+		magmaUntil = t.getLong("magma");
+		frenzyUntil = t.getLong("frenzy");
+		mistUntil = t.getLong("mist");
+		leapUntil = t.getLong("leap");
+		armorUntil = t.getLong("armor");
+	}
+}

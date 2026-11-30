@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "com.maxi.mixin.client",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["HumanoidModelMixin", "MinecraftMixin", "InventoryMixin", "ParticleEngineMixin", "CameraMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

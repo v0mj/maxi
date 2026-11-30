@@ -1,0 +1,4 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc",
+  "pattern": ["BWB", "BLB", "BEB"],
+  "key": { "B": {"item":"minecraft:bone_block"}, "W": {"item":"minecraft:wither_skeleton_skull"}, "L": {"item":"minecraft:soul_lantern"}, "E": {"item":"minecraft:echo_shard"} },
+  "result": { "id": "maxi:death_bell", "count": 1 } }

@@ -1,0 +1,71 @@
+package com.maxi.client;
+
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+/**
+ * Dev only: lets tools drive the running game for filming. Every second it reads maxi_dev.txt in
+ * the game folder, runs each line and deletes the file. Lines: "/command" (run as the player with
+ * full rights on the integrated server), "camera first|back|front", "cine orbit|side|front|off"
+ * (a film camera that circles the scene or watches it from the side, looking at the action).
+ */
+public final class DevHook {
+	private static int clock;
+	/** Film camera: 0 off, 1 orbit, 2 side, 3 front. */
+	public static int cine;
+	public static long cineStart;
+	/** When set, the film camera works round this fixed spot instead of following the player. */
+	public static net.minecraft.world.phys.Vec3 anchor;
+	public static net.minecraft.world.phys.Vec3 cineFwd = new net.minecraft.world.phys.Vec3(0, 0, 1);
+
+	private DevHook() {}
+
+	static void tick(Minecraft mc) {
+		if (!FabricLoader.getInstance().isDevelopmentEnvironment() || ++clock % 20 != 0) return;
+		mc.options.pauseOnLostFocus = false;
+		Path f = mc.gameDirectory.toPath().resolve("maxi_dev.txt");
+		if (!Files.exists(f)) return;
+		List<String> lines;
+		try { lines = Files.readAllLines(f); Files.delete(f); } catch (Exception e) { return; }
+		var server = mc.getSingleplayerServer();
+		for (String line : lines) {
+			line = line.trim();
+			if (line.startsWith("/") && server != null && mc.player != null) {
+				String cmd = line.substring(1);
+				var uuid = mc.player.getUUID();
+				server.execute(() -> {
+					var sp = server.getPlayerList().getPlayer(uuid);
+					if (sp != null) server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(4), cmd);
+				});
+			} else if (line.equals("cine anchor") && mc.player != null) {
+				anchor = mc.player.position();
+				float yaw = mc.player.getYRot() * net.minecraft.util.Mth.DEG_TO_RAD;
+				cineFwd = new net.minecraft.world.phys.Vec3(-net.minecraft.util.Mth.sin(yaw), 0, net.minecraft.util.Mth.cos(yaw));
+			} else if (line.equals("cine unanchor")) {
+				anchor = null;
+			} else if (line.startsWith("cine ") && mc.player != null) {
+				String m = line.substring(5);
+				cine = switch (m) { case "orbit" -> 1; case "side" -> 2; case "front" -> 3; case "close" -> 4; case "high" -> 5; case "low" -> 6; default -> 0; };
+				cineStart = mc.level.getGameTime();
+				if (anchor == null) {
+					float yaw = mc.player.getYRot() * net.minecraft.util.Mth.DEG_TO_RAD;
+					cineFwd = new net.minecraft.world.phys.Vec3(-net.minecraft.util.Mth.sin(yaw), 0, net.minecraft.util.Mth.cos(yaw));
+				}
+				if (cine != 0) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			} else if (line.equals("hud off") || line.equals("hud on")) {
+				mc.options.hideGui = line.equals("hud off");
+			} else if (line.startsWith("camera ")) {
+				mc.options.setCameraType(switch (line.substring(7)) {
+					case "back" -> CameraType.THIRD_PERSON_BACK;
+					case "front" -> CameraType.THIRD_PERSON_FRONT;
+					default -> CameraType.FIRST_PERSON;
+				});
+			}
+		}
+	}
+}

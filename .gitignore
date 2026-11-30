@@ -1,0 +1,23 @@
+# Gradle / build output
+.gradle/
+build/
+out/
+*.class
+
+# Dev game folders (worlds, logs, configs)
+run/
+run-server/
+
+# Release jars and videos -> GitHub Releases instead
+releases/
+
+# Claude worktrees and local settings
+.claude/worktrees/
+.claude/settings.local.json
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+Thumbs.db
+desktop.ini

@@ -1,0 +1,53 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.light_mirror",
+				"texture_width": 16,
+				"texture_height": 16,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3.5,
+				"visible_bounds_offset": [0, 1.25, 0]
+			},
+			"bones": [
+				{
+					"name": "mirror",
+					"pivot": [0, 16, 0]
+				},
+				{
+					"name": "frame",
+					"parent": "mirror",
+					"pivot": [0, 16, 0],
+					"cubes": [
+						{"origin": [-6, 27, -0.5], "size": [12, 2, 1], "uv": [0, 0]},
+						{"origin": [-6, 3, -0.5], "size": [12, 2, 1], "uv": [0, 0]},
+						{"origin": [11, 10, -0.5], "size": [2, 12, 1], "uv": [0, 0]},
+						{"origin": [-13, 10, -0.5], "size": [2, 12, 1], "uv": [0, 0]},
+						{"origin": [4.5, 24, -0.5], "size": [9, 2, 1], "pivot": [9, 25, 0], "rotation": [0, 0, 45], "uv": [0, 0]},
+						{"origin": [-13.5, 24, -0.5], "size": [9, 2, 1], "pivot": [-9, 25, 0], "rotation": [0, 0, -45], "uv": [0, 0]},
+						{"origin": [4.5, 6, -0.5], "size": [9, 2, 1], "pivot": [9, 7, 0], "rotation": [0, 0, -45], "uv": [0, 0]},
+						{"origin": [-13.5, 6, -0.5], "size": [9, 2, 1], "pivot": [-9, 7, 0], "rotation": [0, 0, 45], "uv": [0, 0]},
+						{"origin": [-1.5, 28.5, -1], "size": [3, 3, 2], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "pane",
+					"parent": "mirror",
+					"pivot": [0, 16, 0],
+					"cubes": [
+						{"origin": [-11, 5, -0.25], "size": [22, 22, 0.5], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "glint",
+					"parent": "pane",
+					"pivot": [0, 16, 0],
+					"cubes": [
+						{"origin": [-0.5, 6, -0.45], "size": [1, 20, 0.15], "uv": [0, 0]}
+					]
+				}
+			]
+		}
+	]
+}

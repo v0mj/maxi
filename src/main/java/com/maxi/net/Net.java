@@ -1,0 +1,189 @@
+package com.maxi.net;
+
+import com.maxi.Maxi;
+import com.maxi.magic.MagicServer;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+
+public final class Net {
+	private Net() {}
+
+	private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> ptype(String id) {
+		return new CustomPacketPayload.Type<>(Maxi.id(id));
+	}
+
+	// ---- client -> server
+	public record ChoosePathC2S(String path) implements CustomPacketPayload {
+		public static final Type<ChoosePathC2S> TYPE = ptype("choose_path");
+		public static final StreamCodec<FriendlyByteBuf, ChoosePathC2S> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, ChoosePathC2S::path, ChoosePathC2S::new);
+		public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	public record UnlockC2S(String node) implements CustomPacketPayload {
+		public static final Type<UnlockC2S> TYPE = ptype("unlock");
+		public static final StreamCodec<FriendlyByteBuf, UnlockC2S> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, UnlockC2S::node, UnlockC2S::new);
+		public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	public record SetBarC2S(int slot, String skill) implements CustomPacketPayload {
+		public static final Type<SetBarC2S> TYPE = ptype("set_bar");
+		public static final StreamCodec<FriendlyByteBuf, SetBarC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, SetBarC2S::slot, ByteBufCodecs.STRING_UTF8, SetBarC2S::skill, SetBarC2S::new);
+		public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	public record CastC2S(int slot) implements CustomPacketPayload {
+		public static final Type<CastC2S> TYPE = ptype("cast");
+		public static final StreamCodec<FriendlyByteBuf, CastC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, CastC2S::slot, CastC2S::new);
+		public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	public record ChannelC2S(int slot, boolean start) implements CustomPacketPayload {
+		public static final Type<ChannelC2S> TYPE = ptype("channel");
+		public static final StreamCodec<FriendlyByteBuf, ChannelC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, ChannelC2S::slot, ByteBufCodecs.BOOL, ChannelC2S::start, ChannelC2S::new);
+		public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	public record ChargeC2S(boolean on) implements CustomPacketPayload {
+		public static final Type<ChargeC2S> TYPE = ptype("charge");
+		public static final StreamCodec<FriendlyByteBuf, ChargeC2S> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, ChargeC2S::on, ChargeC2S::new);
+		public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	public record HandReachC2S(int dir) implements CustomPacketPayload {
+		public static final Type<HandReachC2S> TYPE = ptype("hand_reach");
+		public static final StreamCodec<FriendlyByteBuf, HandReachC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, HandReachC2S::dir, HandReachC2S::new);
+		public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	/** Light path: the player swung an empty hand (attack key). */
+	public record LightSlashC2S(int unused) implements CustomPacketPayload {
+		public static final Type<LightSlashC2S> TYPE = ptype("light_slash");
+		public static final StreamCodec<FriendlyByteBuf, LightSlashC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, LightSlashC2S::unused, LightSlashC2S::new);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	public record MinionCmdC2S(int unused) implements CustomPacketPayload {
+		public static final Type<MinionCmdC2S> TYPE = ptype("minion_cmd");
+		public static final StreamCodec<FriendlyByteBuf, MinionCmdC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, MinionCmdC2S::unused, MinionCmdC2S::new);
+		public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	// ---- server -> client
+	public record SyncS2C(CompoundTag data) implements CustomPacketPayload {
+		public static final Type<SyncS2C> TYPE = ptype("sync");
+		public static final StreamCodec<FriendlyByteBuf, SyncS2C> CODEC = StreamCodec.composite(ByteBufCodecs.COMPOUND_TAG, SyncS2C::data, SyncS2C::new);
+		public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	public record ConfigS2C(String json) implements CustomPacketPayload {
+		public static final Type<ConfigS2C> TYPE = ptype("config");
+		public static final StreamCodec<FriendlyByteBuf, ConfigS2C> CODEC = StreamCodec.of((buf, c) -> buf.writeUtf(c.json, 1 << 20), buf -> new ConfigS2C(buf.readUtf(1 << 20)));
+		public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	public record ChargeFxS2C(int entity, int mask) implements CustomPacketPayload {
+		public static final Type<ChargeFxS2C> TYPE = ptype("charge_fx");
+		public static final StreamCodec<FriendlyByteBuf, ChargeFxS2C> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, ChargeFxS2C::entity, ByteBufCodecs.VAR_INT, ChargeFxS2C::mask, ChargeFxS2C::new);
+		public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	public record OpenChoiceS2C(int unused) implements CustomPacketPayload {
+		public static final Type<OpenChoiceS2C> TYPE = ptype("open_choice");
+		public static final StreamCodec<FriendlyByteBuf, OpenChoiceS2C> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, OpenChoiceS2C::unused, OpenChoiceS2C::new);
+		public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	public record PoseS2C(int entity, int pose, int ticks) implements CustomPacketPayload {
+		public static final Type<PoseS2C> TYPE = ptype("pose");
+		public static final StreamCodec<FriendlyByteBuf, PoseS2C> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, PoseS2C::entity, ByteBufCodecs.VAR_INT, PoseS2C::pose, ByteBufCodecs.VAR_INT, PoseS2C::ticks, PoseS2C::new);
+		public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	public record ShakeS2C(float strength, int ticks) implements CustomPacketPayload {
+		public static final Type<ShakeS2C> TYPE = ptype("shake");
+		public static final StreamCodec<FriendlyByteBuf, ShakeS2C> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, ShakeS2C::strength, ByteBufCodecs.VAR_INT, ShakeS2C::ticks, ShakeS2C::new);
+		public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	/** A beam of particles between two points, drawn by the client (blood streams, soul links, etc). */
+	public record BeamS2C(double x1, double y1, double z1, double x2, double y2, double z2, int color, int kind) implements CustomPacketPayload {
+		public static final Type<BeamS2C> TYPE = ptype("beam");
+		public static final StreamCodec<FriendlyByteBuf, BeamS2C> CODEC = StreamCodec.of((buf, b) -> {
+			buf.writeDouble(b.x1); buf.writeDouble(b.y1); buf.writeDouble(b.z1);
+			buf.writeDouble(b.x2); buf.writeDouble(b.y2); buf.writeDouble(b.z2);
+			buf.writeInt(b.color); buf.writeVarInt(b.kind);
+		}, buf -> new BeamS2C(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readInt(), buf.readVarInt()));
+		public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <T extends CustomPacketPayload> StreamCodec<RegistryFriendlyByteBuf, T> rf(StreamCodec<FriendlyByteBuf, T> c) {
+		return (StreamCodec<RegistryFriendlyByteBuf, T>) (StreamCodec<?, ?>) c;
+	}
+
+	public static void init() {
+		PayloadTypeRegistry.playC2S().register(ChoosePathC2S.TYPE, rf(ChoosePathC2S.CODEC));
+		PayloadTypeRegistry.playC2S().register(UnlockC2S.TYPE, rf(UnlockC2S.CODEC));
+		PayloadTypeRegistry.playC2S().register(SetBarC2S.TYPE, rf(SetBarC2S.CODEC));
+		PayloadTypeRegistry.playC2S().register(CastC2S.TYPE, rf(CastC2S.CODEC));
+		PayloadTypeRegistry.playC2S().register(MinionCmdC2S.TYPE, rf(MinionCmdC2S.CODEC));
+		PayloadTypeRegistry.playC2S().register(LightSlashC2S.TYPE, rf(LightSlashC2S.CODEC));
+		PayloadTypeRegistry.playC2S().register(ChannelC2S.TYPE, rf(ChannelC2S.CODEC));
+		PayloadTypeRegistry.playC2S().register(HandReachC2S.TYPE, rf(HandReachC2S.CODEC));
+		PayloadTypeRegistry.playC2S().register(ChargeC2S.TYPE, rf(ChargeC2S.CODEC));
+		PayloadTypeRegistry.playS2C().register(SyncS2C.TYPE, rf(SyncS2C.CODEC));
+		PayloadTypeRegistry.playS2C().register(OpenChoiceS2C.TYPE, rf(OpenChoiceS2C.CODEC));
+		PayloadTypeRegistry.playS2C().register(ConfigS2C.TYPE, rf(ConfigS2C.CODEC));
+		PayloadTypeRegistry.playS2C().register(ChargeFxS2C.TYPE, rf(ChargeFxS2C.CODEC));
+		PayloadTypeRegistry.playS2C().register(PoseS2C.TYPE, rf(PoseS2C.CODEC));
+		PayloadTypeRegistry.playS2C().register(ShakeS2C.TYPE, rf(ShakeS2C.CODEC));
+		PayloadTypeRegistry.playS2C().register(BeamS2C.TYPE, rf(BeamS2C.CODEC));
+
+		ServerPlayNetworking.registerGlobalReceiver(ChoosePathC2S.TYPE, (p, ctx) -> MagicServer.choosePath(ctx.player(), p.path()));
+		ServerPlayNetworking.registerGlobalReceiver(UnlockC2S.TYPE, (p, ctx) -> MagicServer.unlock(ctx.player(), p.node()));
+		ServerPlayNetworking.registerGlobalReceiver(SetBarC2S.TYPE, (p, ctx) -> MagicServer.setBar(ctx.player(), p.slot(), p.skill()));
+		ServerPlayNetworking.registerGlobalReceiver(CastC2S.TYPE, (p, ctx) -> MagicServer.cast(ctx.player(), p.slot()));
+		ServerPlayNetworking.registerGlobalReceiver(ChannelC2S.TYPE, (p, ctx) -> { if (p.start()) MagicServer.startChannel(ctx.player(), p.slot()); else MagicServer.stopChannel(ctx.player()); });
+		ServerPlayNetworking.registerGlobalReceiver(ChargeC2S.TYPE, (p, ctx) -> { if (p.on()) com.maxi.magic.ChargeStance.start(ctx.player()); else com.maxi.magic.ChargeStance.stop(ctx.player()); });
+		ServerPlayNetworking.registerGlobalReceiver(HandReachC2S.TYPE, (p, ctx) -> com.maxi.paths.nature.NatureSkills.handReach(ctx.player(), Integer.signum(p.dir())));
+		ServerPlayNetworking.registerGlobalReceiver(MinionCmdC2S.TYPE, (p, ctx) -> MagicServer.minionCommand(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(LightSlashC2S.TYPE, (p, ctx) -> com.maxi.paths.light.LightSkills.slash(ctx.player()));
+	}
+
+	// ---- helpers
+	public static void pose(Entity e, int pose, int ticks) {
+		PoseS2C msg = new PoseS2C(e.getId(), pose, ticks);
+		for (ServerPlayer p : PlayerLookup.tracking(e)) ServerPlayNetworking.send(p, msg);
+		if (e instanceof ServerPlayer sp) ServerPlayNetworking.send(sp, msg);
+	}
+
+	/** Tell everyone who can see p (and p) that p started/stopped charging. */
+	public static void chargeFx(ServerPlayer p, int mask) {
+		ChargeFxS2C msg = new ChargeFxS2C(p.getId(), mask);
+		for (ServerPlayer o : PlayerLookup.tracking(p)) ServerPlayNetworking.send(o, msg);
+		ServerPlayNetworking.send(p, msg);
+	}
+
+	public static void shake(ServerLevel level, Vec3 at, double radius, float strength, int ticks) {
+		for (ServerPlayer p : level.players()) {
+			double d = p.position().distanceTo(at);
+			if (d < radius) ServerPlayNetworking.send(p, new ShakeS2C(strength * (float) (1 - d / radius), ticks));
+		}
+	}
+
+	public static void beam(ServerLevel level, Vec3 a, Vec3 b, int color, int kind) {
+		BeamS2C msg = new BeamS2C(a.x, a.y, a.z, b.x, b.y, b.z, color, kind);
+		for (ServerPlayer p : PlayerLookup.around(level, a, 64)) ServerPlayNetworking.send(p, msg);
+	}
+}

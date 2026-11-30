@@ -1,0 +1,4 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc",
+  "pattern": ["ODO", "DHD", "ODO"],
+  "key": { "O": {"item":"minecraft:obsidian"}, "D": {"item":"minecraft:diamond"}, "H": {"item":"minecraft:heart_of_the_sea"} },
+  "result": { "id": "maxi:earth_heart", "count": 1 } }

@@ -1,0 +1,29 @@
+# Maxi – project rules
+
+Fabric 1.21.1 magic mod (mod id `maxi`). Design: `DESIGN.md`. Mappings are **Mojang + Parchment**, not Yarn: the Yarn names below are given with their Mojang equivalents.
+
+## Visual & Rendering Rules
+
+1. **No raw binary PNG generation.** Never write Python/shell scripts that procedurally draw `.png` pixel art or create fake/corrupted image files. If a texture does not exist yet:
+   - output a checklist of the required `16x16` `.png` paths for the user to make in Blockbench/Aseprite;
+   - meanwhile point the model JSON at an existing vanilla texture (e.g. `minecraft:item/diamond`, `minecraft:block/stone`), so there is never a purple/black missing-texture checkerboard.
+2. **Datagen for standard models.** Don't hand-write item/block model or blockstate JSONs that `FabricModelProvider` can generate:
+   - Yarn `Models.GENERATED` / `Models.HANDHELD` / `Models.CUBE_ALL` = Mojang `ModelTemplates.FLAT_ITEM` / `FLAT_HANDHELD_ITEM` / `CUBE_ALL`, via `ItemModelGenerators` and `BlockModelGenerators`.
+   - Keep the asset folders singular: `assets/maxi/textures/item/`, `textures/block/`.
+3. **GeckoLib and oωo-lib instead of raw rendering math.** Don't write raw `VertexConsumer` geometry, `ModelPartBuilder` (Mojang `CubeListBuilder`) cuboid math, or manual GUI pixel offsets from scratch.
+   - **GeckoLib** for custom mobs/entities, 3D armor, animated 3D items/weapons and animated block entities:
+     - Blockbench `.geo.json` + `.animation.json`;
+     - `GeoEntity` / `GeoItem` / `GeoBlockEntity` with animation controllers.
+   - **oωo-lib** for custom screens, machine/shop/quest UIs, HUD overlays and config menus:
+     - XML/component layouts (containers, grids, scroll views, buttons);
+     - instead of `HandledScreen` (Mojang `AbstractContainerScreen` / `Screen`) coordinate math.
+4. **Vanilla polish (juice).** Every new block, item, ability or entity gets fitting vanilla `ParticleTypes` and `SoundEvents`, so it feels responsive and finished.
+5. **Visual feedback loop.** When testing visuals:
+   - remind the user to press `F3 + T` in game to hot-reload textures and models without a restart;
+   - ask for a screenshot when alignment or UVs look off.
+
+## Working rules
+- Every jar handed over: bump `mod_version` in `gradle.properties` and copy the jar to `releases/maxi-<ver>.jar`.
+- After a change: `tools/backup.ps1`, then `tools/restart-game.ps1` (reopens the last world).
+- New features are filmed with `tools/film.ps1` (drives the dev client through `run/maxi_dev.txt`, e.g. `/maxi demo light`), and the clip is sent to the user.
+- Language files come from `tools/gen_lang.py`. Edit the table and rerun it; never edit the JSON by hand.

@@ -1,0 +1,10 @@
+# Closes the running dev client (so the world saves) and reopens it in the newest world.
+$ErrorActionPreference = 'SilentlyContinue'
+$root = Split-Path $PSScriptRoot -Parent
+Get-Process javaw, java | Where-Object { $_.MainWindowTitle -like 'Minecraft*' } | ForEach-Object { $_.CloseMainWindow() | Out-Null }
+Start-Sleep -Seconds 6
+Get-Process javaw, java | Where-Object { $_.MainWindowTitle -like 'Minecraft*' } | Stop-Process -Force
+$saves = Join-Path $root 'run\saves'
+$world = Get-ChildItem $saves -Directory | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+Set-Location $root
+if ($world) { & .\gradlew.bat runClient "-Pworld=$($world.Name)" } else { & .\gradlew.bat runClient }

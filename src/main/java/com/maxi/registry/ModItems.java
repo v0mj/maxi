@@ -1,0 +1,76 @@
+package com.maxi.registry;
+
+import com.maxi.Maxi;
+import com.maxi.boss.RitualItem;
+import com.maxi.item.*;
+import com.maxi.magic.PathType;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public final class ModItems {
+	private static final List<Item> ALL = new ArrayList<>();
+
+	public static final Item GRIMOIRE = reg("grimoire", new GrimoireItem(props().rarity(Rarity.UNCOMMON)));
+	public static final Item OBLIVION_MIRROR = reg("oblivion_mirror", new OblivionMirrorItem(props().rarity(Rarity.EPIC)));
+	public static final Item SECOND_HEART = reg("second_heart", new SecondHeartItem(props().rarity(Rarity.EPIC)));
+	public static final Item LIGHT_SWORD = reg("light_sword", new com.maxi.paths.light.LightSwordItem(props().rarity(Rarity.EPIC)));
+
+	public static final Item SCROLL_MAGMA = reg("scroll_earth_magma", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.EARTH, "earth_magma"));
+	public static final Item SCROLL_GRAVITY = reg("scroll_earth_gravity", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.EARTH, "earth_gravity"));
+	public static final Item SCROLL_GEYSER = reg("scroll_blood_geyser", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.BLOOD, "blood_geyser"));
+	public static final Item SCROLL_HEARTSIGHT = reg("scroll_blood_heartsight", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.BLOOD, "blood_heartsight"));
+	public static final Item SCROLL_SOULSTORM = reg("scroll_necro_soulstorm", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.NECRO, "necro_soulstorm"));
+	public static final Item SCROLL_LICHVEIL = reg("scroll_necro_lichveil", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.NECRO, "necro_lichveil"));
+	public static final Item SCROLL_ICE = reg("scroll_water_ice", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.WATER, "water_ice"));
+	public static final Item SCROLL_STEAM = reg("scroll_water_steam", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.WATER, "water_steam"));
+	public static final Item SCROLL_BEES = reg("scroll_nature_bees", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.NATURE, "nature_bees"));
+	public static final Item SCROLL_ACCELERATE = reg("scroll_time_accelerate", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.TIME, "time_accelerate"));
+	public static final Item SCROLL_DILATION = reg("scroll_time_dilation", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.TIME, "time_dilation"));
+	public static final Item SCROLL_HALO = reg("scroll_light_halo", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.LIGHT, "light_halo"));
+	public static final Item SCROLL_VEIL = reg("scroll_light_veil", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.LIGHT, "light_veil"));
+	public static final Item SCROLL_POLLEN = reg("scroll_nature_pollen", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.NATURE, "nature_pollen"));
+
+	public static final Item EARTH_HEART = reg("earth_heart", new RitualItem(props().rarity(Rarity.RARE), RitualItem.Kind.EARTH));
+	public static final Item BLOOD_CHALICE = reg("blood_chalice", new RitualItem(props().rarity(Rarity.RARE), RitualItem.Kind.BLOOD));
+	public static final Item DEATH_BELL = reg("death_bell", new RitualItem(props().rarity(Rarity.RARE), RitualItem.Kind.NECRO));
+	public static final Item PRIMORDIAL_STONE = reg("primordial_stone", new RitualItem(props().rarity(Rarity.EPIC), RitualItem.Kind.URGRUND));
+
+	public static final Item STONE_CORE = reg("stone_core", new Item(new Item.Properties().rarity(Rarity.RARE)));
+	public static final Item BLOOD_ROSE = reg("blood_rose", new Item(new Item.Properties().rarity(Rarity.RARE)));
+	public static final Item BONE_CROWN = reg("bone_crown", new Item(new Item.Properties().rarity(Rarity.RARE)));
+
+	public static final List<Item> SCROLLS = List.of(SCROLL_MAGMA, SCROLL_GRAVITY, SCROLL_GEYSER, SCROLL_HEARTSIGHT, SCROLL_SOULSTORM, SCROLL_LICHVEIL, SCROLL_ICE, SCROLL_STEAM, SCROLL_BEES, SCROLL_POLLEN, SCROLL_ACCELERATE, SCROLL_DILATION, SCROLL_HALO, SCROLL_VEIL);
+
+	private ModItems() {}
+
+	private static Item.Properties props() { return new Item.Properties().stacksTo(1); }
+
+	private static Item reg(String id, Item item) {
+		ALL.add(item);
+		return Registry.register(BuiltInRegistries.ITEM, Maxi.id(id), item);
+	}
+
+	public static List<Item> scrolls(PathType p) {
+		return SCROLLS.stream().filter(i -> ((SecretScrollItem) i).path == p).toList();
+	}
+
+	public static void init() {
+		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Maxi.id("main"), FabricItemGroup.builder()
+				.title(Component.translatable("itemGroup.maxi"))
+				.icon(() -> new ItemStack(GRIMOIRE))
+				.displayItems((params, out) -> ALL.forEach(out::accept))
+				.build());
+	}
+
+	@SuppressWarnings("unused")
+	private static CreativeModeTab unused() { return null; }
+}
