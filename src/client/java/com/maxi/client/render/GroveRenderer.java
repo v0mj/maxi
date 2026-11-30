@@ -33,8 +33,29 @@ public class GroveRenderer extends GeoEntityRenderer<GroveEntity> {
 		this.shadowRadius = 0;
 	}
 
+	/** Per hand: lean angle about X and Z and their velocities (a damped spring driven by the hand's motion). */
+	private static final java.util.Map<Integer, float[]> SPRING = new java.util.HashMap<>();
+	private static long lastFrame;
+
+	static void stepSpring(GroveEntity e, float pt) {
+		float[] sp = SPRING.computeIfAbsent(e.getId(), id -> new float[4]);
+		long now = net.minecraft.Util.getMillis();
+		float dt = lastFrame == 0 ? 0.016f : Math.min(0.05f, Math.max(0.001f, (now - lastFrame) / 1000f));
+		lastFrame = now;
+		// lean against the motion, like a stalk dragged through the air
+		double vx = e.getX() - e.xo, vz = e.getZ() - e.zo;
+		float tx = Mth.clamp((float) (vz * 90), -28, 28), tz = Mth.clamp((float) (-vx * 90), -28, 28);
+		for (int i = 0; i < 2; i++) {
+			float target = i == 0 ? tx : tz;
+			sp[2 + i] += ((target - sp[i]) * 60f - sp[2 + i] * 7f) * dt;
+			sp[i] += sp[2 + i] * dt;
+		}
+	}
+
 	@Override
 	public void render(GroveEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
+		if (e.kind() == GroveEntity.HAND) stepSpring(e, pt);
+		if (e.kind() == GroveEntity.HAND && e.tickCount < 2) SPRING.keySet().removeIf(id -> e.level().getEntity(id) == null);
 		// living wood and leaves carry a little light of their own, so they never vanish into the dark
 		int lit = net.minecraft.client.renderer.LightTexture.pack(Math.max(net.minecraft.client.renderer.LightTexture.block(light), 11), Math.max(net.minecraft.client.renderer.LightTexture.sky(light), 11));
 		for (MaterialPasses.Pass p : MaterialPasses.Pass.values()) {
@@ -87,6 +108,15 @@ public class GroveRenderer extends GeoEntityRenderer<GroveEntity> {
 				ps.scale(s * grow * k, 1, s * grow * k);
 			}
 			case GroveEntity.WALL, GroveEntity.BLOSSOM -> {}
+			case GroveEntity.HAND -> {
+				// the arm bends from its root toward where it is being dragged, and springs back when it stops
+				float[] sp = SPRING.get(e.getId());
+				if (sp != null) {
+					ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(sp[0]));
+					ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(sp[1]));
+				}
+				ps.scale(s, s, s);
+			}
 			default -> ps.scale(s, s, s);
 		}
 	}

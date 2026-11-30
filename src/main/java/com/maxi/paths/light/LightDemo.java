@@ -49,7 +49,13 @@ public final class LightDemo {
 			d.sap = d.maxSap();
 			if (s.channelled()) {
 				// a held skill: keep it held for almost four seconds, then let go
-				Scheduler.repeat(0, 1, 75, t -> { Net.pose(p, s.pose().ordinal(), 14, s.id()); return s.channel().tick(p, d, d.power(s.path()), t); });
+				float yaw0 = p.getYRot(), pitch0 = p.getXRot();
+				Scheduler.repeat(0, 1, 75, t -> {
+					// sweep the gaze left and right once the prey is held, so the hand is dragged around
+					if (t > 40) p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), yaw0 + (float) Math.sin((t - 40) * 0.18) * 35f, pitch0);
+					Net.pose(p, s.pose().ordinal(), 14, s.id());
+					return s.channel().tick(p, d, d.power(s.path()), t);
+				});
 				return;
 			}
 			if (s.fn().cast(p, d, d.power(s.path())) && s.pose() != Pose.NONE) Net.pose(p, s.pose().ordinal(), s.poseTicks(), s.id());
