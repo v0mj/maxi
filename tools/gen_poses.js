@@ -373,11 +373,11 @@ const FILES = {
 		charge_necro: { len: 2, loop: true, keys: chargeLoop({ lean: -4, head: 8, ra: [150, 0, 10], la: [40, 0, -30], rl: [-4, 0, 3], ll: [6, 0, -3] }) },
 		charge_water: { len: 2, loop: true, keys: chargeLoop({ lean: 4, head: 0, ra: [70, 0, 40], la: [70, 0, -40], rl: [-4, 0, 4], ll: [8, 0, -4] }) },
 		charge_time: { len: 2, loop: true, keys: chargeLoop({ lean: 2, head: -4, ra: [80, 0, -35], la: [80, 0, 35], rl: [0, 0, 3], ll: [0, 0, -3] }) },
-		// bone: a fighter's lunge on bent knees (PAL's bend): the front thigh forward with the knee bent so the shin stands
-		// upright, the back leg long behind, the hips low, leaning well forward with the head up, one clawed hand forward
-		// over the ground, the other back: drawing bone up out of the earth
-		charge_bone: { len: 2, loop: true, bend: { right_leg: -62, left_leg: -18 },
-			keys: chargeLoop({ lean: 30, lift: -3.2, head: 24, yaw: -12, ra: [70, 0, 18], la: [20, 0, -40], rl: [48, 0, 6], ll: [-26, 0, -6] }) },
+		// bone: down on one knee like the other kneeling poses (light_leap_land, nature_lifetree: the front thigh level, the
+		// back leg behind with its knee on the ground, the hips low; PAL's bend does not show on the vanilla model), bent over
+		// with the head up, the right hand clawed down to the ground, the left one out to the side
+		charge_bone: { len: 2, loop: true,
+			keys: chargeLoop({ lean: 18, lift: -6.2, head: 8, ra: [58, 0, -10], la: [24, 0, -46], rl: [-70, 0, 4], ll: [76, 0, -3] }) },
 		charge_light: { len: 2, loop: true, keys: chargeLoop({ lean: -8, lift: 0.5, head: 20, ra: [120, 30, 30], la: [120, -30, -30], rl: [0, 0, 4], ll: [0, 0, -4] }) },
 		charge_nature: { len: 2, loop: true, keys: chargeLoop({ lean: 16, lift: -2, head: -12, ra: [35, 0, 22], la: [35, 0, -22], rl: [-8, 0, 6], ll: [12, 0, -6] }) },
 		rest: { raw: { loop: false, animation_length: 2.0, bones: {} } },
