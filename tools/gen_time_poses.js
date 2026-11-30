@@ -127,9 +127,17 @@ function sample(keys, t) {
 }
 
 const prev = Project ? Project.uuid : null;
-const rig = ModelProject.all.find(p => p.name === RIG);
+// in the player rig (tools/gen_player_rig.js) it keys the open project; on its own it needs its old rig tab
+const rig = typeof RIG_EXPORT !== 'undefined' ? ModelProject.all.find(p => p.uuid === prev) : ModelProject.all.find(p => p.name === RIG);
 if (!rig) throw new Error('open blockbench/time_pose_rig.bbmodel first');
 rig.select();
+/** A particle keyframe in the Blockbench clip (exported as "particle_effects", played by the client's rig animator). */
+function fxKey(anim, t, effect, locator) {
+	let ea = anim.animators.effects;
+	if (!ea) { ea = new EffectAnimator(anim); anim.animators.effects = ea; }
+	ea.addKeyframe({ channel: 'particle', time: t, data_points: [{ effect, locator, script: '' }] });
+}
+
 
 const r3 = v => v.map(n => typeof n === 'number' ? Math.round(n * 1000) / 1000 : n);
 const group = name => Group.all.find(g => g.name === name);
@@ -157,10 +165,11 @@ for (const [name, clip] of Object.entries(CLIPS)) {
 		bones.body.position[key] = { vector: r3([0, p.lift, 0]), easing: 'linear' };
 	}
 	const out = { loop: 'hold_on_last_frame', animation_length: len, bones };
+	if (clip.fx) for (const [ft, effect, locator] of clip.fx) fxKey(anim, ft, effect, locator);
 	if (clip.fx) out.particle_effects = Object.fromEntries(clip.fx.map(([t, effect, locator]) => [t.toFixed(2), { effect, locator }]));
 	pal.animations[name] = out;
 }
-Blockbench.writeFile(OUT, { content: JSON.stringify(pal, null, 1) });
+if (typeof RIG_EXPORT === 'undefined') Blockbench.writeFile(OUT, { content: JSON.stringify(pal, null, 1) });
 const back = ModelProject.all.find(p => p.uuid === prev);
 if (back && back !== rig) back.select();
 return Object.keys(pal.animations);

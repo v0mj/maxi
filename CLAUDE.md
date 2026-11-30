@@ -14,7 +14,7 @@ Fabric 1.21.1 magic mod (mod id `maxi`). Design: `DESIGN.md`. Mappings are **Moj
    - **GeckoLib** for custom mobs/entities, 3D armor, animated 3D items/weapons and animated block entities:
      - Blockbench `.geo.json` + `.animation.json`;
      - `GeoEntity` / `GeoItem` / `GeoBlockEntity` with animation controllers.
-   - **Player Animation Library (PAL)** for animating the player model (casting poses): Blockbench animations in `assets/maxi/player_animations/`, played via `PlayerCasting`. Not playerAnimator (unmaintained), not ModelPart math in mixins.
+   - **Player rig (GeckoLib)** for animating the player (casting poses, charge stances, weapon blows): `blockbench/player_rig.bbmodel` from `tools/gen_player_rig.js`, a player model with elbows and knees in the player's own skin; the pose generators key it and export `animations/player_rig.animation.json`; `PlayerRig` plays it, `PlayerRigRenderer` draws it in place of the vanilla model while a clip runs. No Player Animation Library (it cannot bend knees), no playerAnimator, no ModelPart math in mixins.
    - **Veil** (bundled, 4.5.x) for bloom/post-processing, dynamic point lights and Quasar particles. Do NOT add imguimc: it is only "suggested" by Veil and crashes the dev client on quickplay world load (ImGui frame assertion).
    - **oωo-lib** for custom screens, machine/shop/quest UIs, HUD overlays and config menus:
      - XML/component layouts (containers, grids, scroll views, buttons);

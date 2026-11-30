@@ -49,6 +49,22 @@ public class MaxiClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Net.ChargeFxS2C.TYPE, (p, c) -> ClientMagic.onChargeFx(p));
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(com.maxi.client.render.ChargeAura::render);
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(com.maxi.client.render.ScytheTrail::renderWorld);
+		// first person: the weapon of your blow, swung by the player rig (the body itself is not drawn)
+		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(ctx -> {
+			var mc = Minecraft.getInstance();
+			var p = mc.player;
+			if (p == null || !mc.options.getCameraType().isFirstPerson() || !com.maxi.client.anim.WeaponSwing.owns(p.getId())
+					|| !com.maxi.client.anim.PlayerRig.active(p.getId()) || ctx.matrixStack() == null || ctx.consumers() == null) return;
+			float pt = ctx.tickCounter().getGameTimeDeltaPartialTick(false);
+			var cam = ctx.camera().getPosition();
+			var at = p.getPosition(pt);
+			var ps = ctx.matrixStack();
+			ps.pushPose();
+			ps.translate(at.x - cam.x, at.y - cam.y, at.z - cam.z);
+			int light = mc.getEntityRenderDispatcher().getPackedLightCoords(p, pt);
+			com.maxi.client.render.PlayerRigRenderer.render(p, pt, ps, ctx.consumers(), light, true);
+			ps.popPose();
+		});
 		ClientPlayNetworking.registerGlobalReceiver(Net.ConfigS2C.TYPE, (p, c) -> com.maxi.Config.apply(p.json()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.OpenChoiceS2C.TYPE, (p, c) -> Minecraft.getInstance().setScreen(new PathChoiceScreen()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.PoseS2C.TYPE, (p, c) -> ClientMagic.onPose(p));
@@ -97,10 +113,7 @@ public class MaxiClient implements ClientModInitializer {
 		com.maxi.client.render.LightHammerRenderer.install();
 		// the awakening of light draws the player's body as light
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
-			if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) {
-				helper.register(new com.maxi.client.render.LightBodyLayer(pr));
-				helper.register(new com.maxi.client.render.BoneStanceLegs(pr));
-			}
+			if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) helper.register(new com.maxi.client.render.LightBodyLayer(pr));
 		});
 		com.maxi.client.render.DruidStaffRenderer.install();
 		com.maxi.client.render.BloodScytheRenderer.install();

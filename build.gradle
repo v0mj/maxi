@@ -47,7 +47,6 @@ dependencies {
 	modImplementation include("software.bernie.geckolib:geckolib-fabric-${project.minecraft_version}:${project.geckolib_version}")
 	modImplementation include("io.wispforest:owo-lib:${project.owo_version}")
 	// Player Animation Library (PAL): Blockbench keyframe animations on the player model (casting poses)
-	modImplementation include("com.zigythebird.playeranim:PlayerAnimationLibFabric:${project.pal_version}")
 	// Veil: bloom/post-processing, point lights, Quasar particles (Light path visuals)
 	modImplementation(include("foundry.veil:veil-fabric-${project.minecraft_version}:${project.veil_version}")) { exclude group: "maven.modrinth" }
 }

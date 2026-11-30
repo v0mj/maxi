@@ -20,7 +20,9 @@ const EASE = {
 };
 
 // neutral pose: every field a key may give
-const N = { lean: 0, yaw: 0, roll: 0, lift: 0, head: 0, ra: [0, 0, 6], la: [0, 0, -6], rl: [0, 0, 0], ll: [0, 0, 0] };
+// kr/kl: knee bend of the right/left leg, er/el: elbow bend (degrees, Blockbench: + forward, so knees bend with -),
+// keyed on the player rig's shins and forearms (tools/gen_player_rig.js)
+const N = { lean: 0, yaw: 0, roll: 0, lift: 0, head: 0, ra: [0, 0, 6], la: [0, 0, -6], rl: [0, 0, 0], ll: [0, 0, 0], kr: 0, kl: 0, er: 0, el: 0 };
 // the hammer held ready (only for hammer clips)
 // the light blade held ready: low at the right side, tip forward and down (see gen_blade_anim.js)
 const HG = { phi: -18, theta: -32, face: [0, -1, 0], grip: [8, 14, -4], lh: 0, lfree: [12, 0, -14] };
@@ -37,7 +39,7 @@ const FILES = {
 		// landing from the sky (angelfall): the blade driven point first into the ground, on one knee
 		light_leap_land: { hammer: true, fx: [[0.25, 'flare', 'hands']], keys: [
 			{ t: 0, ...N, lean: -6, lift: 2, head: 14, phi: 0, theta: 80, face: [0, 0, -1], grip: [3, 30, -4], lh: 1, lfree: HG.lfree },
-			{ t: 0.22, e: 'in', lean: 18, lift: -6.2, head: -16, rl: [-70, 0, 4], ll: [76, 0, -3], phi: 0, theta: -80, face: [0, 0, -1], grip: [2, 15, -8] },
+			{ t: 0.22, e: 'in', lean: 18, lift: -6.2, head: -16, rl: [13, 0, 4], ll: [103, 0, -3], kr: -85, kl: -85, phi: 0, theta: -80, face: [0, 0, -1], grip: [2, 15, -8] },
 			{ t: 0.3, e: 'out', lean: 16, lift: -5.8, head: -12 },
 			{ t: 1, e: 'sine', lean: 17, lift: -6, head: -14 },
 		] },
@@ -46,7 +48,7 @@ const FILES = {
 			{ t: 0, ...N, ...HG },
 			{ t: 0.18, e: 'out', yaw: -35, lean: 6, lift: -1.5, head: 10, phi: -95, theta: 2, psi: 180, grip: [10, 16, -2], rl: [-8, 25, 3], ll: [16, 25, -3] },
 			{ t: 0.38, e: 'cubic', yaw: 45, lean: 10, lift: -2, head: -10, phi: 100, theta: -2, psi: 180, grip: [-1, 15, -7], rl: [-8, -30, 3], ll: [16, -30, -3] },
-			{ t: 0.56, e: 'in', yaw: 0, lean: 16, lift: -6.2, head: -18, rl: [-70, 0, 4], ll: [76, 0, -3], phi: 0, theta: -82, face: [0, 0, -1], grip: [2, 15, -8], lh: 1 },
+			{ t: 0.56, e: 'in', yaw: 0, lean: 16, lift: -6.2, head: -18, rl: [11, 0, 4], ll: [101, 0, -3], kr: -85, kl: -85, phi: 0, theta: -82, face: [0, 0, -1], grip: [2, 15, -8], lh: 1 },
 			{ t: 0.64, e: 'out', lean: 14, lift: -5.8, head: -14 },
 			{ t: 1, e: 'sine', lean: 15, lift: -6, head: -18 },
 		] },
@@ -195,9 +197,9 @@ const FILES = {
 		// tree of life: kneel, press a seed into the earth with both hands, then rise as it grows, arms lifted with it
 		nature_lifetree: { fx: [[0.5, 'growth', 'hands'], [0.9, 'bloom', 'hands']], keys: [
 			{ t: 0, ...N },
-			{ t: 0.3, e: 'out', lean: 26, lift: -6, head: -20, ra: [30, 0, -8], la: [30, 0, 8], rl: [-70, 0, 4], ll: [76, 0, -3] },
+			{ t: 0.3, e: 'out', lean: 26, lift: -6, head: -20, ra: [30, 0, -8], la: [30, 0, 8], rl: [21, 0, 4], ll: [111, 0, -3], kr: -85, kl: -85 },
 			{ t: 0.45, e: 'sine', lean: 28, lift: -6.3, head: -22, ra: [26, 0, -10], la: [26, 0, 10] },
-			{ t: 0.7, e: 'cubic', lean: -10, lift: 1, head: 30, ra: [150, 0, 30], la: [150, 0, -30], rl: [-4, 0, 3], ll: [4, 0, -3] },
+			{ t: 0.7, e: 'cubic', lean: -10, lift: 1, head: 30, ra: [150, 0, 30], la: [150, 0, -30], rl: [-4, 0, 3], ll: [4, 0, -3], kr: 0, kl: 0 },
 			{ t: 1, e: 'sine', lean: -8, lift: 1.2, head: 26, ra: [146, 0, 26], la: [146, 0, -26], rl: [-3, 0, 3], ll: [3, 0, -3] },
 		] },
 		// thorn wall: both hands sweep low from left to right, raising the wall along the ground
@@ -225,9 +227,9 @@ const FILES = {
 		// grove of the ancients: kneel with both palms on the ground, then rise slowly, arms spread high like branches
 		nature_grove: { fx: [[0.4, 'growth', 'hands'], [0.8, 'bloom', 'hands']], keys: [
 			{ t: 0, ...N },
-			{ t: 0.28, e: 'out', lean: 32, lift: -6, head: -24, ra: [22, 0, -14], la: [22, 0, 14], rl: [-70, 0, 4], ll: [74, 0, -3] },
+			{ t: 0.28, e: 'out', lean: 32, lift: -6, head: -24, ra: [22, 0, -14], la: [22, 0, 14], rl: [27, 0, 4], ll: [117, 0, -3], kr: -85, kl: -85 },
 			{ t: 0.4, e: 'sine', lean: 34, lift: -6.3, head: -26, ra: [18, 0, -16], la: [18, 0, 16] },
-			{ t: 0.72, e: 'sine', lean: -14, lift: 2.5, head: 34, ra: [160, 0, 38], la: [160, 0, -38], rl: [-4, 0, 5], ll: [4, 0, -5] },
+			{ t: 0.72, e: 'sine', lean: -14, lift: 2.5, head: 34, ra: [160, 0, 38], la: [160, 0, -38], rl: [-4, 0, 5], ll: [4, 0, -5], kr: 0, kl: 0 },
 			{ t: 1, e: 'sine', lean: -12, lift: 2.8, head: 30, ra: [156, 0, 34], la: [156, 0, -34], rl: [-3, 0, 5], ll: [3, 0, -5] },
 		] },
 		// rebirth: the seed cupped at the chest, then held out and given away
@@ -373,12 +375,12 @@ const FILES = {
 		charge_necro: { len: 2, loop: true, keys: chargeLoop({ lean: -4, head: 8, ra: [150, 0, 10], la: [40, 0, -30], rl: [-4, 0, 3], ll: [6, 0, -3] }) },
 		charge_water: { len: 2, loop: true, keys: chargeLoop({ lean: 4, head: 0, ra: [70, 0, 40], la: [70, 0, -40], rl: [-4, 0, 4], ll: [8, 0, -4] }) },
 		charge_time: { len: 2, loop: true, keys: chargeLoop({ lean: 2, head: -4, ra: [80, 0, -35], la: [80, 0, 35], rl: [0, 0, 3], ll: [0, 0, -3] }) },
-		// bone: a fighter's crouch on bent knees. The knees are not PAL's (its bend does not draw on the vanilla model): during
-		// this stance the vanilla legs are hidden and drawn as a knee-jointed model (BoneStanceLegs, bone_stance_legs in
-		// gen_bone_models.js) that follows the body's lean and drop; so lean 28 and lift -2.7 must match it. Leaning forward
-		// with the head up, both hands clawed out wide and low
+		// bone: a fighter's crouch on bent knees (the rig's shins): in the world the thighs 50 degrees forward and the shins 25
+		// back from upright; the body leans 28 forward about the hips, so relative to it the thighs are at 50 + 28 = 78 and the
+		// knees bend -75; the hips drop 12 - 6 cos 50 - 6 cos 25 = 2.7 px so the feet stay on the ground (steady: no bob).
+		// Head up, both hands clawed out wide and low, elbows a little bent
 		charge_bone: { len: 2, loop: true,
-			keys: chargeLoop({ steady: true, lean: 28, lift: -2.7, head: 22, ra: [46, 0, 34], la: [46, 0, -34], rl: [0, 0, 0], ll: [0, 0, 0] }) },
+			keys: chargeLoop({ steady: true, lean: 28, lift: -2.7, head: 22, ra: [46, 0, 34], la: [46, 0, -34], rl: [78, 0, 7], ll: [78, 0, -7], kr: -75, kl: -75, er: 30, el: 30 }) },
 		charge_light: { len: 2, loop: true, keys: chargeLoop({ lean: -8, lift: 0.5, head: 20, ra: [120, 30, 30], la: [120, -30, -30], rl: [0, 0, 4], ll: [0, 0, -4] }) },
 		charge_nature: { len: 2, loop: true, keys: chargeLoop({ lean: 16, lift: -2, head: -12, ra: [35, 0, 22], la: [35, 0, -22], rl: [-8, 0, 6], ll: [12, 0, -6] }) },
 		rest: { raw: { loop: false, animation_length: 2.0, bones: {} } },
@@ -424,11 +426,19 @@ function sample(keys, t) {
 	return out;
 }
 
+
+/** A particle keyframe in the Blockbench clip (exported as "particle_effects", played by the client's rig animator). */
+function fxKey(anim, t, effect, locator) {
+	let ea = anim.animators.effects;
+	if (!ea) { ea = new EffectAnimator(anim); anim.animators.effects = ea; }
+	ea.addKeyframe({ channel: 'particle', time: t, data_points: [{ effect, locator, script: '' }] });
+}
+
 const eul = m => { const e = new THREE.Euler().setFromRotationMatrix(m, 'ZYX'); return [e.x / D, e.y / D, e.z / D]; };
 
 /** Bone angles for one pose (Blockbench degrees). */
 function solve(p, hammer) {
-	const out = { body: [-p.lean, p.yaw, p.roll], lift: p.lift, head: p.head, rl: p.rl, ll: p.ll, ra: p.ra, la: p.la };
+	const out = { body: [-p.lean, p.yaw, p.roll], lift: p.lift, head: p.head, rl: p.rl, ll: p.ll, ra: p.ra, la: p.la, kr: p.kr || 0, kl: p.kl || 0, er: p.er || 0, el: p.el || 0 };
 	if (!hammer) return out;
 	const s = shaft(p), tg = dir(p.phi + 90), n = s.clone().cross(tg).normalize();
 	const f = tg.clone().multiplyScalar(Math.cos(p.psi * D)).add(n.clone().multiplyScalar(Math.sin(p.psi * D))).normalize();
@@ -471,7 +481,7 @@ for (const [file, clips] of Object.entries(FILES)) {
 	if (typeof POSE_ONLY !== 'undefined' && !POSE_ONLY.includes(file)) continue;
 	const pal = { format_version: '1.8.0', animations: {} };
 	for (const [name, clip] of Object.entries(clips)) {
-		if (clip.raw) { pal.animations[name] = clip.raw; continue; }
+		if (clip.raw) { if (typeof RIG_EXPORT === 'undefined') pal.animations[name] = clip.raw; continue; }
 		prepare(clip.keys);
 		const len = clip.len || 1;
 		Animation.all.filter(a => a.name === name).forEach(a => a.remove(false));
@@ -480,6 +490,7 @@ for (const [file, clips] of Object.entries(FILES)) {
 			right_leg: { rotation: {} }, left_leg: { rotation: {} }, head: { rotation: {} } };
 		if (clip.hammer) bones.right_item = { rotation: {} };
 		const frames = Math.round(len * FPS);
+		const joints = clip.keys.some(k => k.kr || k.kl || k.er || k.el);
 		for (let fr = 0; fr <= frames; fr++) {
 			const t = fr / FPS, key = Number.isInteger(t) ? t.toFixed(1) : String(+t.toFixed(4));
 			const s = solve(sample(clip.keys, t), clip.hammer);
@@ -490,16 +501,19 @@ for (const [file, clips] of Object.entries(FILES)) {
 			for (const k of ['body', 'ra', 'la', 'rl', 'll']) put(BONE[k], s[k], [-s[k][0], -s[k][1], s[k][2]]);
 			put('head', [s.head, 0, 0], [-s.head, 'pal.disabled', 'pal.disabled']);
 			if (clip.hammer) put('right_item', eul(s.item), toPalItem(s.item));
+			if (joints) for (const [k, bn] of [['kr', 'right_shin'], ['kl', 'left_shin'], ['er', 'right_forearm'], ['el', 'left_forearm']]) {
+				const g = group(bn);
+				if (g) anim.getBoneAnimator(g).addKeyframe({ channel: 'rotation', time: t, interpolation: 'linear', data_points: [{ x: s[k], y: 0, z: 0 }] });
+			}
 			anim.getBoneAnimator(group('body')).addKeyframe({ channel: 'position', time: t, interpolation: 'linear', data_points: [{ x: 0, y: s.lift, z: 0 }] });
 			bones.body.position[key] = { vector: r3([0, s.lift, 0]), easing: 'linear' };
 		}
 		const out = { loop: clip.loop ? true : 'hold_on_last_frame', animation_length: len, bones };
-		// bends (knees, elbows, the torso) are PAL-only and held for the whole clip; Blockbench does not show them
-		if (clip.bend) for (const [bn, v] of Object.entries(clip.bend)) { bones[bn] = bones[bn] || {}; bones[bn].bend = v; }
+		if (clip.fx) for (const [ft, effect, locator] of clip.fx) fxKey(anim, ft, effect, locator);
 		if (clip.fx) out.particle_effects = Object.fromEntries(clip.fx.map(([t, effect, locator]) => [t.toFixed(2), { effect, locator }]));
 		pal.animations[name] = out;
 	}
-	Blockbench.writeFile(ROOT + file + '.json', { content: JSON.stringify(pal, null, 1) });
+	if (typeof RIG_EXPORT === 'undefined') Blockbench.writeFile(ROOT + file + '.json', { content: JSON.stringify(pal, null, 1) });
 	done[file] = Object.keys(pal.animations);
 }
 return done;

@@ -180,5 +180,5 @@ for (const [name, clip] of Object.entries(CLIPS)) {
 	}
 	pal.animations[name] = { loop: clip.loop ? true : 'hold_on_last_frame', animation_length: clip.len, bones };
 }
-Blockbench.writeFile(OUT, { content: JSON.stringify(pal, null, 1) });
+if (typeof RIG_EXPORT === 'undefined') Blockbench.writeFile(OUT, { content: JSON.stringify(pal, null, 1) });
 return { written: OUT, clips: Object.keys(pal.animations) };

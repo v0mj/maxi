@@ -33,6 +33,9 @@ public final class WeaponShow {
 	/** Ticks a weapon stays after the pose ends, so a chained combo never blinks it away. */
 	static int linger(Item w) { return 8; }
 
+	/** Set while the player rig draws a weapon in its hand (PlayerRigRenderer): renderers treat it like a third-person hand. */
+	public static boolean rigHand;
+
 	private record Shown(Item item, int since, int until) {}
 	private static final Map<Integer, Shown> SHOWN = new HashMap<>();
 	/** Scythes drawn grown (the vampire lord's), by entity. */

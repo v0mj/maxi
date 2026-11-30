@@ -244,38 +244,8 @@ async function skeleton() {
 	save('bone_skeleton', [20, 34, 20]);
 }
 
-// ---------------------------------------------------------------- legs with knees for the bone charge stance (B)
-// The vanilla player model has no knees and PAL's bend does not draw on it, so during the stance the vanilla legs are hidden
-// and these are drawn instead (client BoneStanceLegs), with the player's own skin (64 x 64, box UV: legs and trousers),
-// in the same frame as the body after PAL's body transform (hip at y = 12, front -Z, the right leg at +x).
-// Pose, in the world: thighs 50 degrees forward, shins 25 degrees back from upright; the body leans 28 forward about the
-// hip (PAL), so relative to it the thighs are at 50 + 28 and the knees bent by -75; feet on the ground with the body lowered
-// by 12 - 6 cos 50 - 6 cos 25 = 2.7 px (charge_bone in gen_poses.js).
-async function legs() {
-	await project('bone_stance_legs');
-	Project.box_uv = true;
-	Project.texture_width = 64;
-	Project.texture_height = 64;
-	const cube = (g, from, size, uv, inflate) => {
-		const c = new Cube({ name: 'c' + (n++), from, to: [from[0] + size[0], from[1] + size[1], from[2] + size[2]], origin: g.origin.slice(), box_uv: true, uv_offset: uv, inflate: inflate || 0 });
-		c.addTo(g); c.init(); return c;
-	};
-	const root = grp('legs');
-	for (const [s, name, skin, pants] of [[1, 'right', [0, 16], [0, 32]], [-1, 'left', [16, 48], [0, 48]]]) {
-		const thigh = grp(name + '_thigh', root, [s * 2, 12, 0], [78, 0, s * 7]);
-		const x0 = s > 0 ? 0 : -4;
-		cube(thigh, [x0, 6, -2], [4, 6, 4], skin);
-		cube(thigh, [x0, 6, -2], [4, 6, 4], pants, 0.25);
-		const shin = grp(name + '_shin', thigh, [s * 2, 6, 0], [-75, 0, 0]);
-		cube(shin, [x0, 0, -2], [4, 6, 4], [skin[0], skin[1] + 6]);
-		cube(shin, [x0, 0, -2], [4, 6, 4], [pants[0], pants[1] + 6], 0.25);
-	}
-	keys(clip('loop', 1, true), root, 'rotation', [[0, [0, 0, 0]], [1, [0, 0, 0]]]);
-	save('bone_stance_legs', [16, 16, 16]);
-}
-
 const only = typeof BONE_ONLY !== 'undefined' ? BONE_ONLY : null;
-const all = { javelin, pillar, prison, wall, sentinel, skeleton, legs };
+const all = { javelin, pillar, prison, wall, sentinel, skeleton };
 const done = [];
 for (const [k, f] of Object.entries(all)) if (!only || only.includes(k)) { await f(); done.push(k + ':' + Cube.all.length); }
 return done;

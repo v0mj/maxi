@@ -167,5 +167,5 @@ for (const [name, blow] of Object.entries(BLOWS)) {
 	}
 	pal.animations[name] = { loop: 'hold_on_last_frame', animation_length: blow.len, bones };
 }
-Blockbench.writeFile(OUT, { content: JSON.stringify(pal, null, 1) });
+if (typeof RIG_EXPORT === 'undefined') Blockbench.writeFile(OUT, { content: JSON.stringify(pal, null, 1) });
 return { written: OUT, clips: Object.keys(pal.animations), worstLeftHandMiss: +worst.toFixed(2) };

@@ -52,7 +52,7 @@ public class LightHammerRenderer extends GeoItemRenderer<LightHammerItem> {
 		float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
 		frameTime = ScytheTrail.now(pt);
 		var holder = BloodScytheRenderer.holder;
-		boolean third = ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+		boolean third = ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || com.maxi.client.WeaponShow.rigHand;
 		recordFor = third && holder != null && com.maxi.client.anim.WeaponSwing.recording(holder, pt) ? holder.getId() : -1;
 		bloomPass = false;
 		super.renderByItem(stack, ctx, ps, buf, light, overlay);
@@ -86,7 +86,7 @@ public class LightHammerRenderer extends GeoItemRenderer<LightHammerItem> {
 	public void preRender(PoseStack ps, LightHammerItem a, BakedGeoModel model, @Nullable MultiBufferSource buf, @Nullable VertexConsumer vc,
 	                      boolean isReRender, float pt, int light, int overlay, int colour) {
 		super.preRender(ps, a, model, buf, vc, isReRender, pt, light, overlay, colour);
-		if (context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
+		if (context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || com.maxi.client.WeaponShow.rigHand) {
 			if (avatar()) { ps.translate(0.5, 0, 0.5); ps.scale(1.4f, 1.4f, 1.4f); ps.translate(-0.5, 0, -0.5); }
 		}
 		// grows out of the grip when it appears, draws back into it before it vanishes: full length along the blade, a little in width

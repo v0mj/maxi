@@ -30,7 +30,7 @@ Nur natürliche Blöcke (Erde, Stein, Sand, Kies, Deepslate, Netherrack, …). L
 
 ## Blut – Vampir-Lord mit Blutsichel (v0.12, Neubau 2026-11-30)
 Ersetzt den alten Blut-Pfad komplett, kein alter Skill-Code wird übernommen. Ressource bleibt „Blut“ (Vorrat im HUD, fehlt Blut, zahlt man mit HP; Zweites Herz bleibt). Untote/Golems bluten nicht.
-Stil: edel und unheimlich. Tiefrotes Blut mit hellrotem Glühen (Veil-Bloom), Fledermäuse und Blutnebel als Partikel, eigene PAL-Posen.
+Stil: edel und unheimlich. Tiefrotes Blut mit hellrotem Glühen (Veil-Bloom), Fledermäuse und Blutnebel als Partikel, eigene Posen auf dem Spieler-Rig.
 - **Blutsichel (Linksklick):** beschworenes Item, 3er-Kombo: zwei weite Schwünge, der dritte wirft eine Blutsichel-Welle. Jeder Treffer saugt etwas Leben.
 - **Fledermausschwarm:** du zerfällst in Fledermäuse, sprintest nach vorn und beißt alles auf dem Weg.
 - **Blutsaugen (halten):** ein Blutstrom fließt vom Ziel in deine Hand und heilt dich.
@@ -71,7 +71,7 @@ Meisterschaft: Tsunami · Schriftrollen: Frostgriff, Dampfstoß (Schiffswracks, 
 
 ## Leben (früher Natur) – Druide (v0.9, Neubau 2026-11-30; seit 0.11.1 heißt der Pfad „Leben“, interne ID bleibt `nature`)
 Ersetzt den alten Natur-Pfad komplett, kein alter Code wird übernommen. Ressource bleibt „Saft“.
-Stil: uralt und mächtig, guter Heiler. Holz, Moos, Blätter (Vanilla-Texturen auf Blockbench-Modellen) mit grün-goldenem Glühen (Veil-Bloom), Blütenblätter und Sporen als Quasar-Partikel, eigene PAL-Posen.
+Stil: uralt und mächtig, guter Heiler. Holz, Moos, Blätter (Vanilla-Texturen auf Blockbench-Modellen) mit grün-goldenem Glühen (Veil-Bloom), Blütenblätter und Sporen als Quasar-Partikel, eigene Posen auf dem Spieler-Rig.
 - **Druidenstab (Linksklick):** beschworenes Item; schießt leuchtende Samen, die am Ziel als kleine Dornenranke aufplatzen.
 - **Wurzelgriff:** Wurzeln brechen unter Gegnern hervor und halten sie fest.
 - **Lebensbaum:** ein Baum wächst in Sekunden, heilt Verbündete in der Nähe und lässt Heilfrüchte fallen.
@@ -85,7 +85,7 @@ Stil: uralt und mächtig, guter Heiler. Holz, Moos, Blätter (Vanilla-Texturen a
 ## Licht – Heiliger Paladin mit Lichthammer (v0.8, Neubau 2026-11-30)
 Ersetzt den alten Licht-Pfad (Admiral) komplett, kein alter Code wird übernommen. Ressource bleibt „Licht“ (lädt im Hellen schneller).
 Stil: schwer und feierlich. Goldenes Licht mit weißem Kern und weißen Runen; jeder Treffer hat Gewicht (Hitstop-Gefühl, Screen-Shake, Bodenrisse).
-Technik: Hammer und Effekt-Modelle in Blockbench (GeckoLib), Spieler-Posen über PAL (`player_animations/`, eine Animation pro Skill-ID), Bloom, Punktlichter und Quasar-Partikel über Veil, Sounds aus Vanilla.
+Technik: Hammer und Effekt-Modelle in Blockbench (GeckoLib), Spieler-Posen auf dem Spieler-Rig (`animations/player_rig.animation.json`, eine Animation pro Skill-ID), Bloom, Punktlichter und Quasar-Partikel über Veil, Sounds aus Vanilla.
 - **Lichthammer (Linksklick):** beschworenes Item, 3er-Kombo: über Kopf, seitlich, Bodenschlag (der dritte mit kleiner Schockwelle).
 - **Hammersprung:** hoch springen, mit Schockwelle und goldenen Bodenrissen landen.
 - **Weihe:** Hammer in den Boden, Runenkreis; heilt Verbündete, brennt Gegner (Untote doppelt).

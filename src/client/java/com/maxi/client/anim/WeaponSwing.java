@@ -6,17 +6,6 @@ import com.maxi.client.fx.BloodFxClient;
 import com.maxi.client.fx.HolyFxClient;
 import com.maxi.client.render.ScytheTrail;
 import com.maxi.registry.ModItems;
-import com.zigythebird.playeranim.animation.PlayerAnimResources;
-import com.zigythebird.playeranim.animation.PlayerAnimationController;
-import com.zigythebird.playeranim.api.PlayerAnimationAccess;
-import com.zigythebird.playeranim.api.PlayerAnimationFactory;
-import com.zigythebird.playeranimcore.animation.Animation;
-import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
-import com.zigythebird.playeranimcore.animation.layered.modifier.SpeedModifier;
-import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonConfiguration;
-import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonMode;
-import com.zigythebird.playeranimcore.easing.EasingType;
-import com.zigythebird.playeranimcore.enums.PlayState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
@@ -32,16 +21,14 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The path weapons' blows, as Blockbench clips on their own Player Animation Library layer:
- * the blood scythe (scythe_0..2, tools/gen_scythe_anim.js) and the light blade (blade_0..2, tools/gen_blade_anim.js).
- * Both hands stay on the shaft and the right_item bone turns the weapon in the hand. In first person the same body
- * model is shown (FirstPersonMode.THIRD_PERSON_MODEL). A hit reported by the server freezes the clip for two ticks
- * (hitstop). Both leave a ribbon of light behind the blade (ScytheTrail): red for the scythe, gold for the light blade.
+ * The path weapons' blows, as Blockbench clips on the player rig (PlayerRig): the blood scythe (scythe_0..2,
+ * tools/gen_scythe_anim.js) and the light blade (blade_0..2, tools/gen_blade_anim.js). Both hands stay on the shaft and
+ * the right_item bone turns the weapon in the hand. In first person only the weapon is drawn (PlayerRigRenderer,
+ * itemOnly). A hit reported by the server freezes the clip for two ticks (hitstop). Both leave a ribbon of light behind
+ * the blade (ScytheTrail): red for the scythe, gold for the light blade. Blows take the rig over from skill poses.
  */
 public final class WeaponSwing {
 	private WeaponSwing() {}
-
-	public static final ResourceLocation LAYER = ResourceLocation.fromNamespaceAndPath("maxi", "weapon_swing");
 
 	/** One weapon: pose prefix from the server, still prefix (dev checks), clip prefix; per blow in clip ticks: length, impact, trail window. */
 	enum Kind {
@@ -68,7 +55,6 @@ public final class WeaponSwing {
 		int step;
 		float start, hitAt = -1, speed = 1, stillAt = -1, until;
 		boolean fxDone, out;
-		SpeedModifier mod;
 	}
 
 	private static final Map<Integer, Swing> SWINGS = new HashMap<>();
@@ -78,16 +64,10 @@ public final class WeaponSwing {
 
 	public static boolean active(int entityId) { return SWINGS.containsKey(entityId); }
 
-	public static void init() {
-		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, 2000, player -> {
-			PlayerAnimationController c = new PlayerAnimationController(player, (ctl, state, set) -> PlayState.STOP);
-			// the id is read each time: the local player gets its real id only after this layer is made
-			c.setFirstPersonModeHandler(ctl -> SWINGS.containsKey(player.getId()) ? FirstPersonMode.THIRD_PERSON_MODEL : FirstPersonMode.NONE);
-			// first person: only the weapon is shown during a blow, never the arms
-			c.setFirstPersonConfiguration(new FirstPersonConfiguration(false, false, true, false));
-			return c;
-		});
-	}
+	public static void init() {}
+
+	/** Whether a blow (or the held end pose of one) has this player's rig. */
+	public static boolean owns(int entityId) { return SWINGS.containsKey(entityId) || HOLDING.contains(entityId); }
 
 	public static void onPose(Entity e, String anim, int ticks) {
 		Kind kind = Kind.of(anim);
@@ -97,8 +77,6 @@ public final class WeaponSwing {
 			if (!anim.isEmpty() && (SWINGS.remove(e.getId()) != null | HOLDING.remove(e.getId()))) fadeOut(p);
 			return;
 		}
-		PlayerAnimationController c = controller(p);
-		if (c == null) return;
 		Swing sw = new Swing();
 		sw.kind = kind;
 		sw.start = e.tickCount;
@@ -115,12 +93,8 @@ public final class WeaponSwing {
 			sw.step = Mth.clamp(anim.charAt(anim.length() - 1) - '0', 0, 2);
 			sw.speed = kind.length[sw.step] / Math.max(4, ticks);
 		}
-		Animation clip = get(kind.clip + sw.step);
-		if (clip == null) return;
-		c.removeModifierIf(m -> m instanceof SpeedModifier);
-		sw.mod = new SpeedModifier(sw.speed);
-		c.addModifierLast(sw.mod);
-		c.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn((int) FADE_IN, EasingType.EASE_OUT_SINE), clip);
+		if (!PlayerRig.has(kind.clip + sw.step)) return;
+		PlayerRig.play(p, kind.clip + sw.step, (int) FADE_IN, sw.speed, false);
 		SWINGS.put(e.getId(), sw);
 		HOLDING.remove(e.getId());
 	}
@@ -133,7 +107,7 @@ public final class WeaponSwing {
 		Swing sw = SWINGS.get(entityId);
 		if (e == null || sw == null || sw.hitAt >= 0 || sw.stillAt >= 0) return;
 		sw.hitAt = e.tickCount;
-		sw.mod.speed = 0;
+		if (e instanceof AbstractClientPlayer p) PlayerRig.speed(p, 0);
 		if (e == mc.player && ClientMagic.shakeTicks <= 0) {
 			ClientMagic.shake = 0.45f;
 			ClientMagic.shakeTicks = ClientMagic.shakeMax = 3;
@@ -166,12 +140,12 @@ public final class WeaponSwing {
 			if (!(e instanceof AbstractClientPlayer p)) return true;
 			float now = e.tickCount;
 			if (sw.stillAt >= 0) {
-				if (now - sw.start >= sw.stillAt) sw.mod.speed = 0;
+				if (now - sw.start >= sw.stillAt) PlayerRig.speed(p, 0);
 				if (now - sw.start <= sw.until) return false;
 				fadeOut(p);
 				return true;
 			}
-			if (sw.hitAt >= 0 && now - sw.hitAt >= HITSTOP_TICKS) sw.mod.speed = sw.speed;
+			if (sw.hitAt >= 0 && now - sw.hitAt >= HITSTOP_TICKS) PlayerRig.speed(p, sw.speed);
 			float t = clipTime(sw, now);
 			if (!sw.fxDone && t >= sw.kind.impact[sw.step]) {
 				sw.fxDone = true;
@@ -199,25 +173,6 @@ public final class WeaponSwing {
 	/** Players whose last blow is over and who still hold its end pose while the weapon is out. */
 	private static final java.util.Set<Integer> HOLDING = new java.util.HashSet<>();
 
-	/** PAL cannot fade into nothing, so fade into the empty clip "rest" (every axis vanilla). */
-	private static void fadeOut(AbstractClientPlayer p) {
-		PlayerAnimationController c = controller(p);
-		Animation rest = get("rest");
-		if (c == null) return;
-		c.removeModifierIf(m -> m instanceof SpeedModifier);
-		if (rest == null) c.stopTriggeredAnimation();
-		else c.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn((int) FADE_OUT, EasingType.EASE_IN_OUT_SINE), rest);
-	}
-
-	private static Animation get(String name) {
-		return PlayerAnimResources.getAnimation(ResourceLocation.fromNamespaceAndPath("maxi", name));
-	}
-
-	private static PlayerAnimationController controller(AbstractClientPlayer p) {
-		try {
-			return PlayerAnimationAccess.getPlayerAnimationLayer(p, LAYER) instanceof PlayerAnimationController c ? c : null;
-		} catch (IllegalArgumentException e) {
-			return null;
-		}
-	}
+	/** Back to rest and to the vanilla model. */
+	private static void fadeOut(AbstractClientPlayer p) { PlayerRig.stop(p, (int) FADE_OUT); }
 }
