@@ -122,12 +122,14 @@ async function glaive() {
 	const glow = grp('glow_core', root);
 	box(glow, [0, 20, 0], [1.1, 1.1, 3.5]);
 	// built at a size that reads well in Blockbench; in the hand it is 2.4 blocks: scaled about the right hand (y = -4)
-	const K = 0.68, H = -4;
+	// and moved up 10 px, so the hand grips it near the butt (only the pommel behind it: a longer butt would run through
+	// the body, tools/check_glaive.js)
+	const K = 0.68, H = -4, UP = 10;
 	for (const c of Cube.all) {
-		const f = v => [v[0] * K, H + (v[1] - H) * K, v[2] * K];
+		const f = v => [v[0] * K, H + (v[1] - H) * K + UP, v[2] * K];
 		c.from = f(c.from); c.to = f(c.to); c.origin = f(c.origin);
 	}
-	for (const g of Group.all) g.origin = [g.origin[0] * K, H + (g.origin[1] - H) * K, g.origin[2] * K];
+	for (const g of Group.all) g.origin = [g.origin[0] * K, H + (g.origin[1] - H) * K + UP, g.origin[2] * K];
 	Canvas.updateAll();
 	const a = clip('loop', 2, true);
 	keys(a, glow, 'scale', [[0, [1, 1, 1]], [1, [1.25, 1.25, 1.25]], [2, [1, 1, 1]]]);

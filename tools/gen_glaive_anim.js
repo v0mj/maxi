@@ -7,7 +7,7 @@ const FPS = 40, D = Math.PI / 180;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SH_R = V(5, 22, 0), SH_L = V(-5, 22, 0);
 const HAND_R = V(1, -10, -2), HAND_L = V(-1, -10, -2);
-const REACH = HAND_R.length(), GAP = -7.5; // the left hand far behind the right one on the shaft
+const REACH = HAND_R.length(), GAP = 6; // the left hand ahead of the right one, up the shaft (the right grips near the butt)
 
 const EASE = {
 	lin: u => u,
@@ -19,32 +19,35 @@ const EASE = {
 	whip: u => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2,
 };
 
-// G = ready: the glaive low at the hip, the fang forward and a little up, flat (edges to the sides), feet staggered
-const G = { yaw: -8, lean: 4, roll: 0, lift: -0.8, phi: 4, theta: 10, face: [1, 0, 0], grip: [2, 13, -6], legL: -8, legR: 12, legYaw: 0.75, head: 6, lh: 1, lfree: [12, 0, -14] };
+// G = ready: a spear stance, side-on (the body turned right, left shoulder leading, the head turned back to the front),
+// the glaive diagonal before the body so it points straight ahead in the world: the right hand at the right hip near
+// the butt, the left hand ahead of it on the shaft, the fang forward and a little up, flat. phi/theta are in the body's
+// frame, so phi ~ -yaw keeps the fang on the target. Every frame is checked against the body (tools/check_glaive.js).
+const G = { yaw: -48, lean: 4, roll: 0, lift: -0.8, phi: 50, theta: 6, face: [1, 0, 0], grip: [5, 16, -6.5], legL: -8, legR: 12, legYaw: 0.75, head: 38, lh: 1, lfree: [12, 0, -14] };
 const CLIPS = {
-	// 0: a straight thrust: the shaft drawn back along the hip, then driven out at full reach, the body behind it
+	// 0: a straight thrust: drawn back along the right hip, then driven out at full reach as the hips turn into it
 	glaive_0: { len: 0.55, keys: [
 		{ t: 0, ...G },
-		{ t: 0.12, e: 'out', yaw: -20, lean: -3, lift: 0, phi: 2, theta: 8, grip: [4, 14, 3], legL: -6, legR: 10, head: 12 },
-		{ t: 0.24, e: 'whip', yaw: 10, lean: 15, lift: -1.8, phi: 0, theta: 15, grip: [1, 15.5, -14], legL: -14, legR: 20, head: -4 },
-		{ t: 0.31, e: 'spring', yaw: 12, lean: 16, lift: -2, theta: 15, grip: [1, 15.5, -13.5], legL: -15, legR: 21 },
+		{ t: 0.12, e: 'out', yaw: -56, lean: -3, lift: 0, phi: 58, theta: 8, grip: [8, 16, -5], legL: -6, legR: 10, head: 44 },
+		{ t: 0.24, e: 'whip', yaw: -20, lean: 15, lift: -1.8, phi: 22, theta: 14, grip: [2, 17, -10], legL: -14, legR: 20, head: 14 },
+		{ t: 0.31, e: 'spring', yaw: -18, lean: 16, lift: -2, phi: 20, theta: 14, grip: [2, 17, -9.5], legL: -15, legR: 21, head: 12 },
 		{ t: 0.55, e: 'spring', ...G },
 	] },
-	// 1: a wide sweep from the right to the left, the fang's edge leading round in front of you
+	// 1: a wide sweep from the right to the left, the fang's edge leading round in front of you, the hips unwinding
 	glaive_1: { len: 0.6, keys: [
 		{ t: 0, ...G },
-		{ t: 0.14, e: 'out', yaw: -32, lean: 0, lift: 0, phi: -105, theta: 12, psi: 0, grip: [9, 16, 1], legL: -4, legR: 8, head: 12 },
-		{ t: 0.3, e: 'whip', yaw: 34, lean: 11, lift: -1.6, phi: 78, theta: 1, psi: 0, grip: [-4, 15, -8], legL: -10, legR: 16, head: -14 },
-		{ t: 0.38, e: 'spring', yaw: 38, lean: 12, lift: -1.8, phi: 88, theta: -1, legL: -11, legR: 17, head: -16 },
+		{ t: 0.14, e: 'out', yaw: -60, lean: 0, lift: 0, phi: -50, theta: 12, psi: 0, grip: [10, 17, -6], legL: -4, legR: 8, head: 46 },
+		{ t: 0.3, e: 'whip', yaw: 30, lean: 11, lift: -1.6, phi: 50, theta: 1, psi: 0, grip: [-2, 16, -9], legL: -10, legR: 16, head: -20 },
+		{ t: 0.38, e: 'spring', yaw: 34, lean: 12, lift: -1.8, phi: 56, theta: -1, legL: -11, legR: 17, head: -22 },
 		{ t: 0.6, e: 'spring', ...G },
 	] },
 	// 2: the impaling lunge: wound back high, then a deep step and the whole weight behind one thrust, slightly down
 	// (theta is in the body's frame: the forward lean tips the shaft down by as much, so the thrusts lift theta to match)
 	glaive_2: { len: 0.72, keys: [
 		{ t: 0, ...G },
-		{ t: 0.16, e: 'out', yaw: -24, lean: -9, lift: 0.6, phi: 6, theta: 16, grip: [5, 18, 5], legL: -2, legR: 6, head: 14 },
-		{ t: 0.3, e: 'whip', yaw: 8, lean: 25, lift: -3.6, phi: 0, theta: 16, grip: [0, 13, -14.5], legL: -32, legR: 36, head: -8 },
-		{ t: 0.4, e: 'spring', yaw: 9, lean: 26, lift: -3.9, theta: 15, grip: [0, 12.8, -14], legL: -33, legR: 37, head: -10 },
+		{ t: 0.16, e: 'out', yaw: -58, lean: -9, lift: 0.6, phi: 50, theta: 16, grip: [8, 19, -4], legL: -2, legR: 6, head: 46 },
+		{ t: 0.3, e: 'whip', yaw: -16, lean: 25, lift: -3.6, phi: 16, theta: 16, grip: [3, 15, -11], legL: -32, legR: 36, head: 10 },
+		{ t: 0.4, e: 'spring', yaw: -15, lean: 26, lift: -3.9, phi: 15, theta: 15, grip: [3, 14.8, -10.5], legL: -33, legR: 37, head: 9 },
 		{ t: 0.72, e: 'spring', ...G },
 	] },
 };
