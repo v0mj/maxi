@@ -11,6 +11,7 @@ repositories {
 	maven { name = 'GeckoLib'; url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
 	maven { name = 'wispforest'; url = 'https://maven.wispforest.io/releases/' }
 	maven { name = 'redlance'; url = 'https://repo.redlance.org/public' }
+	maven { name = 'BlameJared (Veil)'; url = 'https://maven.blamejared.com' }
 	mavenCentral()
 }
 
@@ -47,6 +48,8 @@ dependencies {
 	modImplementation include("io.wispforest:owo-lib:${project.owo_version}")
 	// Player Animation Library (PAL): Blockbench keyframe animations on the player model (casting poses)
 	modImplementation include("com.zigythebird.playeranim:PlayerAnimationLibFabric:${project.pal_version}")
+	// Veil: bloom/post-processing, point lights, Quasar particles (Light path visuals)
+	modImplementation(include("foundry.veil:veil-fabric-${project.minecraft_version}:${project.veil_version}")) { exclude group: "maven.modrinth" }
 }
 
 processResources {

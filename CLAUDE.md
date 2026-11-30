@@ -15,6 +15,7 @@ Fabric 1.21.1 magic mod (mod id `maxi`). Design: `DESIGN.md`. Mappings are **Moj
      - Blockbench `.geo.json` + `.animation.json`;
      - `GeoEntity` / `GeoItem` / `GeoBlockEntity` with animation controllers.
    - **Player Animation Library (PAL)** for animating the player model (casting poses): Blockbench animations in `assets/maxi/player_animations/`, played via `PlayerCasting`. Not playerAnimator (unmaintained), not ModelPart math in mixins.
+   - **Veil** (bundled, 4.5.x) for bloom/post-processing, dynamic point lights and Quasar particles. Do NOT add imguimc: it is only "suggested" by Veil and crashes the dev client on quickplay world load (ImGui frame assertion).
    - **oωo-lib** for custom screens, machine/shop/quest UIs, HUD overlays and config menus:
      - XML/component layouts (containers, grids, scroll views, buttons);
      - instead of `HandledScreen` (Mojang `AbstractContainerScreen` / `Screen`) coordinate math.
