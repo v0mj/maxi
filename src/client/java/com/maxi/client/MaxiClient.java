@@ -33,6 +33,7 @@ public class MaxiClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		com.maxi.client.anim.PlayerCasting.init();
+		com.maxi.client.anim.ScytheSwing.init();
 		com.maxi.client.fx.HolyFxClient.init();
 		com.maxi.client.fx.NatureFxClient.init();
 		com.maxi.client.fx.BloodFxClient.init();
@@ -44,10 +45,12 @@ public class MaxiClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Net.SyncS2C.TYPE, (p, c) -> ClientMagic.onSync(p));
 		ClientPlayNetworking.registerGlobalReceiver(Net.ChargeFxS2C.TYPE, (p, c) -> ClientMagic.onChargeFx(p));
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(com.maxi.client.render.ChargeAura::render);
+		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(com.maxi.client.render.ScytheTrail::renderWorld);
 		ClientPlayNetworking.registerGlobalReceiver(Net.ConfigS2C.TYPE, (p, c) -> com.maxi.Config.apply(p.json()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.OpenChoiceS2C.TYPE, (p, c) -> Minecraft.getInstance().setScreen(new PathChoiceScreen()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.PoseS2C.TYPE, (p, c) -> ClientMagic.onPose(p));
 		ClientPlayNetworking.registerGlobalReceiver(Net.ShakeS2C.TYPE, (p, c) -> ClientMagic.onShake(p));
+		ClientPlayNetworking.registerGlobalReceiver(Net.ScytheHitS2C.TYPE, (p, c) -> com.maxi.client.anim.ScytheSwing.onHit(p.entity()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.CutsceneS2C.TYPE, (p, c) -> Cutscene.start(new net.minecraft.world.phys.Vec3(p.x(), p.y(), p.z()), p.ticks()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.BeamS2C.TYPE, (p, c) -> ClientMagic.onBeam(p));
 		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> {

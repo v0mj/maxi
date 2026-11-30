@@ -114,6 +114,14 @@ public final class Net {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** A blood scythe blow by this entity connected: clients freeze the swing briefly (hitstop). */
+	public record ScytheHitS2C(int entity) implements CustomPacketPayload {
+		public static final Type<ScytheHitS2C> TYPE = ptype("scythe_hit");
+		public static final StreamCodec<FriendlyByteBuf, ScytheHitS2C> CODEC = StreamCodec.of(
+				(buf, c) -> buf.writeVarInt(c.entity), buf -> new ScytheHitS2C(buf.readVarInt()));
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	public static void cutscene(ServerPlayer p, Vec3 at, int ticks) {
 		ServerPlayNetworking.send(p, new CutsceneS2C(at.x, at.y, at.z, ticks));
 	}
@@ -156,6 +164,7 @@ public final class Net {
 		PayloadTypeRegistry.playS2C().register(PoseS2C.TYPE, rf(PoseS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(ShakeS2C.TYPE, rf(ShakeS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(CutsceneS2C.TYPE, rf(CutsceneS2C.CODEC));
+		PayloadTypeRegistry.playS2C().register(ScytheHitS2C.TYPE, rf(ScytheHitS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(BeamS2C.TYPE, rf(BeamS2C.CODEC));
 
 		ServerPlayNetworking.registerGlobalReceiver(ChoosePathC2S.TYPE, (p, ctx) -> MagicServer.choosePath(ctx.player(), p.path()));
@@ -175,6 +184,13 @@ public final class Net {
 		PoseS2C msg = new PoseS2C(e.getId(), pose, ticks, anim);
 		for (ServerPlayer p : PlayerLookup.tracking(e)) ServerPlayNetworking.send(p, msg);
 		if (e instanceof ServerPlayer sp) ServerPlayNetworking.send(sp, msg);
+	}
+
+	/** Tell everyone who can see p (and p) that p's scythe blow connected. */
+	public static void scytheHit(ServerPlayer p) {
+		ScytheHitS2C msg = new ScytheHitS2C(p.getId());
+		for (ServerPlayer o : PlayerLookup.tracking(p)) ServerPlayNetworking.send(o, msg);
+		ServerPlayNetworking.send(p, msg);
 	}
 
 	/** Tell everyone who can see p (and p) that p started/stopped charging. */

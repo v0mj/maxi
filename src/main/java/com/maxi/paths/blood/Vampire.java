@@ -162,14 +162,12 @@ public final class Vampire {
 		boolean lord = active(LORD, p);
 		float power = d.power(PathType.BLOOD) * (lord ? v("blood_lord_multiplier") : 1f);
 		float reach = lord ? 4.6f : 3.6f;
-		// the blow lands when the animation strikes (46 % of 14 ticks, 50 % of 18)
-		Scheduler.after(step == 2 ? 9 : 6, () -> {
+		// the blow lands inside the client animation's slash phase (22..50 %): tick 4 of 14, tick 5 of 18
+		Scheduler.after(step == 2 ? 5 : 4, () -> {
 			if (!p.isAlive()) return;
 			Vec3 fwd = Targeting.flat(p.getLookAngle());
 			if (step < 2) {
 				// the arc of the blade, drawn round you
-				NightEntity s = NightEntity.spawn(l, NightEntity.SLASH, p, p.position().add(0, 0.6, 0), lord ? 1.35f : 1f, 10);
-				s.setPhase(step);
 				boolean any = false;
 				for (LivingEntity v : foes(p, p.position().add(0, 1, 0), reach)) {
 					Vec3 to = Targeting.flat(v.position().subtract(p.position()));
@@ -177,6 +175,7 @@ public final class Vampire {
 					any |= bite(p, v, p, v("blood_m1") * power, v("blood_m1_drain"));
 					SpellDamage.knock(v, p.position(), 0.35, 0.15);
 				}
+				if (any) Net.scytheHit(p);
 				sound(l, p.position(), any ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.PLAYER_ATTACK_NODAMAGE, 1f, 0.6f + step * 0.15f);
 				sound(l, p.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.5f, 1.6f);
 			} else {
@@ -372,7 +371,8 @@ public final class Vampire {
 				Vec3 pos = e.position(), next = pos.add(e.velocity);
 				for (LivingEntity v : foes(p, pos, 1.2 + e.size())) {
 					if (!e.hit.add(v.getId())) continue;
-					bite(p, v, e, v("blood_m1_wave") * e.power, v("blood_m1_drain"));
+					// the wave cutting into someone right in front of you still lands like the blade itself
+					if (bite(p, v, e, v("blood_m1_wave") * e.power, v("blood_m1_drain")) && t <= 3 && e.hit.size() == 1) Net.scytheHit(p);
 					SpellDamage.knock(v, pos.subtract(e.velocity), 0.5, 0.2);
 					if (MagicState.get(p).unlocked.contains("blood_p_wave")) Blood.bleed(v, p, 1, 120);
 					sound(l, v.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.6f);

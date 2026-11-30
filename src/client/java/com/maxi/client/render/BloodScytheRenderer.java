@@ -24,9 +24,12 @@ public class BloodScytheRenderer extends GeoItemRenderer<BloodScytheItem> {
 	private boolean grown;
 	/** The entity whose hand is being drawn (set by ItemInHandLayerMixin), or null (first person, GUI, ground). */
 	public static net.minecraft.world.entity.LivingEntity holder;
-	/** Per holder: the blade's turn about the shaft in degrees, eased toward its target. */
-	private static final java.util.Map<Integer, float[]> TURN = new java.util.HashMap<>();
-	private float turn;
+	/** This render's swing turn of the scythe in its own axes (degrees: pitch, bank about the shaft, yaw), or null. */
+	private float[] swing;
+	/** The swinging entity whose blade path is recorded this render (third person), or -1. */
+	private int recordFor = -1;
+	private boolean recordView;
+	private float frameTime;
 
 	public BloodScytheRenderer() {
 		super(new GeoModel<BloodScytheItem>() {
@@ -49,31 +52,27 @@ public class BloodScytheRenderer extends GeoItemRenderer<BloodScytheItem> {
 	@Override
 	public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack ps, MultiBufferSource buf, int light, int overlay) {
 		grown = stack.has(DataComponents.CUSTOM_MODEL_DATA) && ctx != ItemDisplayContext.GUI;
-		turn = holder == null ? 0 : turn(holder);
+		var mc = net.minecraft.client.Minecraft.getInstance();
+		float pt = mc.getTimer().getGameTimeDeltaPartialTick(false);
+		frameTime = ScytheTrail.now(pt);
+		boolean firstPerson = ctx == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || ctx == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+		boolean thirdPerson = ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+		net.minecraft.world.entity.Entity who = thirdPerson ? holder : firstPerson ? mc.player : null;
+		swing = who == null ? null : com.maxi.client.anim.ScytheSwing.item(who, pt, firstPerson);
+		boolean rec = who != null && com.maxi.client.anim.ScytheSwing.recording(who, pt);
+		recordFor = rec && thirdPerson ? who.getId() : -1;
+		recordView = rec && firstPerson;
 		for (MaterialPasses.Pass p : MaterialPasses.Pass.values()) {
 			if (p == MaterialPasses.Pass.GLOW_BLOOM && ctx == ItemDisplayContext.GUI) continue;
 			pass = p;
 			super.renderByItem(stack, ctx, ps, buf, light, overlay);
 		}
 		pass = MaterialPasses.Pass.WOOD;
-	}
-
-	/**
-	 * The blade turns round in the hands during the wind-up of the back swing (blow 2) and back again as the next
-	 * blow lifts it: an eased spin, about a fifth of a second each way.
-	 */
-	private static float turn(net.minecraft.world.entity.LivingEntity e) {
-		var st = com.maxi.client.ClientMagic.POSES.get(e.getId());
-		float target = st != null && ("blood_m1_1".equals(st.anim()) || st.anim().startsWith("s_1_")) ? 180f : 0f; // s_1_*: still frames of blow 2 (pose checks)
-		float[] t = TURN.computeIfAbsent(e.getId(), id -> new float[]{0, net.minecraft.Util.getMillis()});
-		long now = net.minecraft.Util.getMillis();
-		float dt = Math.min(0.1f, (now - t[1]) / 1000f);
-		t[1] = now;
-		float step = 900f * dt; // degrees per second
-		t[0] = t[0] < target ? Math.min(target, t[0] + step) : Math.max(target, t[0] - step);
-		float k = t[0] / 180f;
-		if (TURN.size() > 64) TURN.clear();
-		return 180f * k * k * (3 - 2 * k);
+		swing = null;
+		recordFor = -1;
+		recordView = false;
+		// first person: the ribbon lives in the hand's view space and is drawn in the same pass
+		if (firstPerson) ScytheTrail.renderView(buf, pt);
 	}
 
 	@Override
@@ -95,11 +94,18 @@ public class BloodScytheRenderer extends GeoItemRenderer<BloodScytheItem> {
 	                      boolean isReRender, float pt, int light, int overlay, int colour) {
 		super.preRender(ps, a, model, buf, vc, isReRender, pt, light, overlay, colour);
 		MaterialPasses.showOnly(model, pass);
-		if (!isReRender && (grown || turn != 0)) {
-			// super.preRender already moved the origin onto the shaft (0.5, 0.51, 0.5)
-			// the back swing cuts with the blade turned round: the scythe is rolled half a turn about its shaft
-			if (turn != 0) ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(turn));
-			if (grown) ps.scale(1.45f, 1.45f, 1.45f);
+		if (isReRender) return;
+		// super.preRender already moved the origin onto the shaft line (0.5, 0.51, 0.5): turns here pivot on the shaft
+		if (swing != null) {
+			ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(swing[1])); // bank about the shaft (and the back swing's half turn)
+			ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(swing[0])); // pitch: blade tilts up on the wind-up, dips in the cut
+			ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(swing[2])); // yaw: the shaft whips through across the cut
+		}
+		if (grown) ps.scale(1.45f, 1.45f, 1.45f);
+		// record the blade's path once per frame (first pass) for the ribbon trail
+		if (pass == MaterialPasses.Pass.WOOD) {
+			if (recordFor >= 0) ScytheTrail.sampleWorld(recordFor, ps.last().pose(), frameTime);
+			else if (recordView) ScytheTrail.sampleView(ps.last().pose(), frameTime);
 		}
 	}
 }

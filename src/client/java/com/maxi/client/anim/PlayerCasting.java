@@ -100,7 +100,8 @@ public final class PlayerCasting {
 			anim = get("charge_" + path);
 		} else {
 			ClientMagic.PoseState s = ClientMagic.POSES.get(id);
-			if (s != null && s.pose() != Pose.NONE) {
+			// scythe blows are played by ScytheSwing's own layer
+			if (s != null && s.pose() != Pose.NONE && !ScytheSwing.handles(s.anim())) {
 				float prog = (age - s.startAge()) / (float) Math.max(1, s.ticks());
 				// a skill can have its own animation (named after the skill id), else the generic pose
 				Animation own = s.anim().isEmpty() ? null : get(s.anim());

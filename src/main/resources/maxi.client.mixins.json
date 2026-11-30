@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "com.maxi.mixin.client",
 	"compatibilityLevel": "JAVA_21",
-	"client": ["MinecraftMixin", "InventoryMixin", "ParticleEngineMixin", "CameraMixin", "PlayerRendererMixin", "ItemInHandLayerMixin"],
+	"client": ["MinecraftMixin", "InventoryMixin", "ParticleEngineMixin", "CameraMixin", "PlayerRendererMixin", "ItemInHandLayerMixin", "FirstPersonScytheMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

@@ -77,7 +77,9 @@ public final class ClientMagic {
 		ClientLevel l = Minecraft.getInstance().level;
 		if (l == null) return;
 		Entity e = l.getEntity(msg.entity());
-		if (e != null) POSES.put(msg.entity(), new PoseState(Pose.byIndex(msg.pose()), e.tickCount, msg.ticks(), msg.anim()));
+		if (e == null) return;
+		com.maxi.client.anim.ScytheSwing.onPose(e, msg.anim(), msg.ticks());
+		POSES.put(msg.entity(), new PoseState(Pose.byIndex(msg.pose()), e.tickCount, msg.ticks(), msg.anim()));
 	}
 
 	public static void onShake(Net.ShakeS2C msg) {
@@ -122,6 +124,7 @@ public final class ClientMagic {
 		com.maxi.client.anim.PlayerCasting.tick();
 		com.maxi.client.fx.HolyFxClient.tick();
 		com.maxi.client.fx.BloodFxClient.tick();
+		com.maxi.client.anim.ScytheSwing.tick();
 		Cutscene.tick();
 		ClientLevel l = Minecraft.getInstance().level;
 		if (l == null) { POSES.clear(); return; }
