@@ -33,7 +33,7 @@ public class MaxiClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		com.maxi.client.anim.PlayerCasting.init();
-		com.maxi.client.anim.ScytheSwing.init();
+		com.maxi.client.anim.WeaponSwing.init();
 		com.maxi.client.fx.HolyFxClient.init();
 		com.maxi.client.fx.NatureFxClient.init();
 		com.maxi.client.fx.BloodFxClient.init();
@@ -50,7 +50,7 @@ public class MaxiClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Net.OpenChoiceS2C.TYPE, (p, c) -> Minecraft.getInstance().setScreen(new PathChoiceScreen()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.PoseS2C.TYPE, (p, c) -> ClientMagic.onPose(p));
 		ClientPlayNetworking.registerGlobalReceiver(Net.ShakeS2C.TYPE, (p, c) -> ClientMagic.onShake(p));
-		ClientPlayNetworking.registerGlobalReceiver(Net.ScytheHitS2C.TYPE, (p, c) -> com.maxi.client.anim.ScytheSwing.onHit(p.entity()));
+		ClientPlayNetworking.registerGlobalReceiver(Net.ScytheHitS2C.TYPE, (p, c) -> com.maxi.client.anim.WeaponSwing.onHit(p.entity()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.CutsceneS2C.TYPE, (p, c) -> Cutscene.start(new net.minecraft.world.phys.Vec3(p.x(), p.y(), p.z()), p.ticks()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.BeamS2C.TYPE, (p, c) -> ClientMagic.onBeam(p));
 		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> {
@@ -113,8 +113,12 @@ public class MaxiClient implements ClientModInitializer {
 			if (mc.player == null) { ClientMagic.channelSlot = -1; return; }
 			DevHook.tick(mc);
 			// Light path: every swing of the light hammer is one blow of the combo
-			if (mc.player.swinging && mc.player.swingTime == 0 && ((mc.player.getMainHandItem().is(com.maxi.registry.ModItems.LIGHT_HAMMER) && ClientMagic.DATA.has(com.maxi.magic.PathType.LIGHT)) || (mc.player.getMainHandItem().is(com.maxi.registry.ModItems.DRUID_STAFF) && ClientMagic.DATA.has(com.maxi.magic.PathType.NATURE)) || (mc.player.getMainHandItem().is(com.maxi.registry.ModItems.BLOOD_SCYTHE) && ClientMagic.DATA.has(com.maxi.magic.PathType.BLOOD))))
-				ClientPlayNetworking.send(new Net.WeaponSwingC2S(0));
+			// an empty-handed attack (not at a block: digging by hand stays digging) calls the path weapon
+			if (mc.player.swinging && mc.player.swingTime == 0 && mc.player.getMainHandItem().isEmpty()
+					&& (mc.hitResult == null || mc.hitResult.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK)) {
+				com.maxi.magic.PathType w = WeaponShow.attackPath();
+				if (w != null) ClientPlayNetworking.send(new Net.WeaponSwingC2S(w.ordinal()));
+			}
 			if (ClientMagic.channelSlot >= 0 && (!mc.options.keyUse.isDown() || !ClientMagic.skillMode || mc.screen != null || ClientMagic.selected != ClientMagic.channelSlot)) {
 				ClientMagic.channelSlot = -1;
 				ClientPlayNetworking.send(new Net.ChannelC2S(0, false));

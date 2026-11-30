@@ -36,7 +36,16 @@ public final class LightDemo {
 		for (SkillNode n : Skills.of(PathType.LIGHT)) d.unlocked.add(n.id());
 		d.light = d.maxLight();
 		d.dirty = true;
-		if (!p.getMainHandItem().is(ModItems.LIGHT_HAMMER)) Paladin.giveHammer(p);
+		emptyHand(p);
+	}
+
+	/** Path weapons are drawn only for an empty-handed attack: put whatever is in hand into the inventory. */
+	static void emptyHand(ServerPlayer p) {
+		var held = p.getMainHandItem();
+		if (held.isEmpty()) return;
+		var copy = held.copy();
+		p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+		if (!p.getInventory().add(copy)) p.drop(copy, false);
 	}
 
 	static void cast(ServerPlayer p, int delay, String id, LivingEntity aim) {
@@ -90,7 +99,7 @@ public final class LightDemo {
 		for (SkillNode n : Skills.of(PathType.NATURE)) d.unlocked.add(n.id());
 		d.sap = d.maxSap();
 		d.dirty = true;
-		if (!p.getMainHandItem().is(ModItems.DRUID_STAFF)) com.maxi.paths.nature.Druid.giveStaff(p);
+		emptyHand(p);
 	}
 
 	/** Gives the player the whole Blood path, full blood and the scythe (vampire scenes). */
@@ -100,7 +109,7 @@ public final class LightDemo {
 		for (SkillNode n : Skills.of(PathType.BLOOD)) d.unlocked.add(n.id());
 		d.blood = d.maxBlood();
 		d.dirty = true;
-		if (!p.getMainHandItem().is(ModItems.BLOOD_SCYTHE)) com.maxi.paths.blood.Vampire.giveScythe(p);
+		emptyHand(p);
 	}
 
 	static void bloodCombo(ServerPlayer p, int delay, int rounds) {

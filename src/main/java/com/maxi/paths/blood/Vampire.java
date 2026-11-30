@@ -112,52 +112,20 @@ public final class Vampire {
 
 	// ---------------------------------------------------------------- scythe
 
-	public static boolean giveScythe(ServerPlayer p) {
-		var inv = p.getInventory();
-		for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(ModItems.BLOOD_SCYTHE)) inv.setItem(i, ItemStack.EMPTY);
-		ItemStack held = p.getMainHandItem();
-		if (!held.isEmpty()) {
-			ItemStack copy = held.copy();
-			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-			if (!inv.add(copy)) { p.setItemInHand(InteractionHand.MAIN_HAND, copy); return false; }
-		}
-		p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BLOOD_SCYTHE));
-		BloodFx.mist(p.serverLevel(), p.position().add(0, 1, 0), 0.8f);
-		sound(p.serverLevel(), p.position(), SoundEvents.SOUL_ESCAPE.value(), 1.2f, 0.6f);
-		return true;
-	}
-
-	static boolean hasScythe(ServerPlayer p) {
-		var inv = p.getInventory();
-		for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(ModItems.BLOOD_SCYTHE)) return true;
-		return false;
-	}
-
-	/** Marks every scythe the player carries as grown (the vampire lord's) or normal; the renderer scales it. */
-	static void growScythe(ServerPlayer p, boolean grown) {
-		var inv = p.getInventory();
-		for (int i = 0; i < inv.getContainerSize(); i++) {
-			ItemStack s = inv.getItem(i);
-			if (!s.is(ModItems.BLOOD_SCYTHE)) continue;
-			if (grown) s.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(1));
-			else s.remove(DataComponents.CUSTOM_MODEL_DATA);
-		}
-	}
-
 	private static final Map<UUID, Long> SWING_READY = new HashMap<>(), COMBO_AT = new HashMap<>();
 	private static final Map<UUID, Integer> COMBO = new HashMap<>();
 
 	/** One blow of the three-hit combo: a wide swing, the swing back, then a blood wave thrown forward. */
 	public static void swing(ServerPlayer p) {
 		MagicData d = MagicState.get(p);
-		if (!d.has(PathType.BLOOD) || !p.getMainHandItem().is(ModItems.BLOOD_SCYTHE) || p.isSpectator()) return;
+		if (!d.has(PathType.BLOOD) || !p.getMainHandItem().isEmpty() || p.isSpectator()) return;
 		ServerLevel l = p.serverLevel();
 		long now = l.getGameTime();
 		if (SWING_READY.getOrDefault(p.getUUID(), 0L) > now) return;
 		int step = now - COMBO_AT.getOrDefault(p.getUUID(), 0L) > 30 ? 0 : COMBO.getOrDefault(p.getUUID(), 0);
 		COMBO.put(p.getUUID(), (step + 1) % 3);
 		COMBO_AT.put(p.getUUID(), now);
-		SWING_READY.put(p.getUUID(), now + (step == 2 ? 17 : 12));
+		SWING_READY.put(p.getUUID(), now + (long) Config.dmg(step == 2 ? "blood_m1_wave_cooldown_ticks" : "blood_m1_cooldown_ticks"));
 		Net.pose(p, (step == 2 ? Pose.THRUST : Pose.SWEEP).ordinal(), step == 2 ? 18 : 14, "blood_m1_" + step);
 		boolean lord = active(LORD, p);
 		float power = d.power(PathType.BLOOD) * (lord ? v("blood_lord_multiplier") : 1f);
@@ -321,7 +289,6 @@ public final class Vampire {
 		LORD.put(p.getUUID(), l.getGameTime() + ticks);
 		NightEntity w = NightEntity.spawn(l, NightEntity.WINGS, p, p.position(), 1f, ticks);
 		w.follow = true;
-		growScythe(p, true);
 		if (!p.isCreative() && !p.isSpectator()) { p.getAbilities().mayfly = true; p.onUpdateAbilities(); }
 		p.setDeltaMovement(p.getDeltaMovement().add(0, 0.8, 0));
 		p.hurtMarked = true;
@@ -485,7 +452,6 @@ public final class Vampire {
 
 	static void endLord(ServerPlayer p) {
 		LORD.remove(p.getUUID());
-		growScythe(p, false);
 		if (!p.isCreative() && !p.isSpectator()) {
 			boolean wasFlying = p.getAbilities().flying;
 			p.getAbilities().mayfly = false;
@@ -503,7 +469,6 @@ public final class Vampire {
 		float rate = v("blood_regen") * (l.isNight() ? 2f : 1f);
 		d.blood = Math.min(d.maxBlood(), d.blood + rate * (float) Config.D.resources.regenMultiplier);
 		d.dirty = true;
-		if (!hasScythe(p) && p.getInventory().getFreeSlot() >= 0 && !p.isSpectator()) p.getInventory().add(new ItemStack(ModItems.BLOOD_SCYTHE));
 		Long lordUntil = LORD.get(p.getUUID());
 		if (lordUntil != null && lordUntil < l.getGameTime()) endLord(p);
 	}

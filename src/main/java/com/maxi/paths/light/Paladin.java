@@ -84,68 +84,69 @@ public final class Paladin {
 
 	// ---------------------------------------------------------------- hammer
 
-	public static boolean giveHammer(ServerPlayer p) {
-		var inv = p.getInventory();
-		for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(ModItems.LIGHT_HAMMER)) inv.setItem(i, ItemStack.EMPTY);
-		ItemStack held = p.getMainHandItem();
-		if (!held.isEmpty()) {
-			ItemStack copy = held.copy();
-			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-			if (!inv.add(copy)) { p.setItemInHand(InteractionHand.MAIN_HAND, copy); return false; }
-		}
-		p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.LIGHT_HAMMER));
-		LightFx.heal(p.serverLevel(), p.position().add(0, 1, 0), 0.6f);
-		sound(p.serverLevel(), p.position(), SoundEvents.BEACON_ACTIVATE, 1f, 1.4f);
-		return true;
-	}
-
-	static boolean hasHammer(ServerPlayer p) {
-		var inv = p.getInventory();
-		for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(ModItems.LIGHT_HAMMER)) return true;
-		return false;
-	}
-
 	private static final Map<UUID, Long> SWING_READY = new HashMap<>();
 	private static final Map<UUID, Integer> COMBO = new HashMap<>();
 	private static final Map<UUID, Long> COMBO_AT = new HashMap<>();
 
-	/** One blow of the three-hit combo: overhead, side sweep, ground slam. */
+	/** Blow lengths and the tick the hammer lands, matching the clips hammer_0..2 (player_animations/hammer.json). */
+	static final int[] BLOW_TICKS = {16, 16, 22}, BLOW_LANDS = {6, 6, 10};
+
+	/**
+	 * One blow of the three-hit combo with the huge light hammer, each one hits an area: an overhead smash onto the
+	 * ground ahead, a sweep all round your front, a windmill slam with a shockwave. Many foes at once, so each blow
+	 * hits a bit softer than a single strike would (light_m1 x 0.8 / 0.7 / 1.0, the slam's ring x 0.55).
+	 */
 	public static void swing(ServerPlayer p) {
 		MagicData d = MagicState.get(p);
-		if (!d.has(PathType.LIGHT) || !p.getMainHandItem().is(ModItems.LIGHT_HAMMER) || p.isSpectator()) return;
+		if (!d.has(PathType.LIGHT) || !p.getMainHandItem().isEmpty() || p.isSpectator()) return;
 		ServerLevel l = p.serverLevel();
 		long now = l.getGameTime();
 		if (SWING_READY.getOrDefault(p.getUUID(), 0L) > now) return;
-		int step = now - COMBO_AT.getOrDefault(p.getUUID(), 0L) > 30 ? 0 : COMBO.getOrDefault(p.getUUID(), 0);
+		int step = now - COMBO_AT.getOrDefault(p.getUUID(), 0L) > 40 ? 0 : COMBO.getOrDefault(p.getUUID(), 0);
 		COMBO.put(p.getUUID(), (step + 1) % 3);
 		COMBO_AT.put(p.getUUID(), now);
-		SWING_READY.put(p.getUUID(), now + (step == 2 ? 16 : 10));
-		Pose pose = step == 0 ? Pose.SLAM : step == 1 ? Pose.SWEEP : Pose.SLAM;
-		Net.pose(p, pose.ordinal(), step == 2 ? 14 : 10, "light_m1_" + step);
+		SWING_READY.put(p.getUUID(), now + ti(step == 2 ? "light_m1_slam_cooldown_ticks" : "light_m1_cooldown_ticks"));
+		Pose pose = step == 1 ? Pose.SWEEP : Pose.SLAM;
+		Net.pose(p, pose.ordinal(), BLOW_TICKS[step], "light_m1_" + step);
+		sound(l, p.position(), SoundEvents.MACE_SMASH_AIR, 0.9f, 0.6f + step * 0.1f);
 
-		float power = d.power(PathType.LIGHT), dmg = v("light_m1") * power * (step == 2 ? 1.5f : 1f);
-		// the blow lands a few ticks into the swing, when the hammer comes down
-		Scheduler.after(step == 2 ? 5 : 3, () -> {
+		float dmg = v("light_m1") * d.power(PathType.LIGHT);
+		Scheduler.after(BLOW_LANDS[step], () -> {
 			if (!p.isAlive()) return;
 			Vec3 fwd = Targeting.flat(p.getLookAngle());
+			Vec3 at = groundUnder(l, p.position().add(fwd.scale(2.3)));
 			boolean any = false;
-			for (LivingEntity v : Targeting.around(p, p.position().add(0, 1, 0), 3.4)) {
-				Vec3 to = Targeting.flat(v.position().subtract(p.position()));
-				if (to.lengthSqr() > 0.01 && to.normalize().dot(fwd) < (step == 1 ? -0.1 : 0.35)) continue;
-				smite(v, p, p, dmg, true);
-				SpellDamage.knock(v, p.position(), step == 2 ? 1.0 : 0.6, step == 0 ? 0.1 : 0.25);
-				LightFx.impact(l, v.position().add(0, v.getBbHeight() * 0.5, 0), 0.5f);
-				any = true;
-			}
-			if (step == 2) {
-				Vec3 at = groundUnder(l, p.position().add(fwd.scale(1.8)));
-				shockwave(l, p, at, v("light_m1_slam_radius"), dmg * 0.5f, false);
-				HolyEntity.spawn(l, HolyEntity.CRACKS, p, at, v("light_m1_slam_radius"), 50);
-				sound(l, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.2f, 0.8f);
-				if (any && d.unlocked.contains("light_p_combo_heal")) { p.heal(v("light_combo_heal")); LightFx.heal(l, p.position().add(0, 1, 0), 0.8f); }
+			if (step == 1) {
+				// the sweep: everything round your front within the hammer's reach
+				for (LivingEntity v : Targeting.around(p, p.position().add(0, 1, 0), 4.2)) {
+					Vec3 to = Targeting.flat(v.position().subtract(p.position()));
+					if (to.lengthSqr() > 0.01 && to.normalize().dot(fwd) < -0.45) continue;
+					smite(v, p, p, dmg * 0.7f, true);
+					Vec3 side = to.lengthSqr() > 0.01 ? to.normalize() : fwd;
+					SpellDamage.knock(v, p.position().subtract(side), 0.9, 0.3);
+					LightFx.impact(l, v.position().add(0, v.getBbHeight() * 0.5, 0), 0.6f);
+					any = true;
+				}
+				Net.shake(l, p.position(), 10, 0.25f, 6);
+				sound(l, p.position(), any ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.PLAYER_ATTACK_NODAMAGE, 1.2f, 0.6f);
 			} else {
-				sound(l, p.position(), any ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_NODAMAGE, 1f, 0.7f);
+				// smash and slam: a crater where the head lands, a ring of light round it
+				float r = step == 0 ? 2.6f : v("light_m1_slam_radius") + 2f;
+				for (LivingEntity v : Targeting.around(p, at, r)) {
+					double k = 1 - 0.45 * v.position().distanceTo(at) / r;
+					smite(v, p, p, dmg * (step == 0 ? 0.8f : 1f) * (float) k, true);
+					SpellDamage.knock(v, at, step == 0 ? 0.6 : 1.1, step == 0 ? 0.55 : 0.5);
+					any = true;
+				}
+				if (step == 2) shockwave(l, p, at, r + 1.5f, dmg * 0.55f, false);
+				LightFx.impact(l, at, r);
+				HolyEntity.spawn(l, HolyEntity.CRACKS, p, at, r, step == 0 ? 35 : 60);
+				Net.shake(l, at, 14 + r * 3, step == 0 ? 0.35f : 0.6f, step == 0 ? 7 : 11);
+				sound(l, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, step == 0 ? 1.1f : 1.6f, step == 0 ? 0.9f : 0.7f);
+				if (step == 2) sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.1f);
+				if (step == 2 && any && d.unlocked.contains("light_p_combo_heal")) { p.heal(v("light_combo_heal")); LightFx.heal(l, p.position().add(0, 1, 0), 0.8f); }
 			}
+			if (any) Net.scytheHit(p);
 			sound(l, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.6f, 0.6f + step * 0.15f);
 		});
 	}
@@ -412,16 +413,13 @@ public final class Paladin {
 		}
 	}
 
-	/** Every second: light refills (faster in bright places); a lost hammer comes back. */
+	/** Every second: light refills (faster in bright places). */
 	public static void passive(ServerPlayer p, MagicData d) {
 		if (!d.has(PathType.LIGHT)) return;
 		float bright = p.serverLevel().getMaxLocalRawBrightness(p.blockPosition()) / 15f;
 		float rate = d.unlocked.contains("light_p_regen") ? v("light_regen_upgraded") : v("light_regen");
 		d.light = Math.min(d.maxLight(), d.light + rate * (0.4f + 0.6f * bright) * (float) Config.D.resources.regenMultiplier);
 		d.dirty = true;
-		if (!hasHammer(p) && p.getInventory().getFreeSlot() >= 0 && !p.isSpectator()) {
-			p.getInventory().add(new ItemStack(ModItems.LIGHT_HAMMER));
-		}
 		HolyEntity a = AVATARS.get(p.getUUID());
 		if (a != null && !a.isAlive()) AVATARS.remove(p.getUUID());
 	}

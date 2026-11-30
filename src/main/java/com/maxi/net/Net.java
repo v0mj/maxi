@@ -61,9 +61,10 @@ public final class Net {
 	}
 
 	/** The player swung a path weapon (attack key): light hammer = combo blow, druid staff = seed shot. */
-	public record WeaponSwingC2S(int unused) implements CustomPacketPayload {
+	/** An empty-handed attack with a path weapon: path = PathType ordinal (light hammer, druid staff, blood scythe). */
+	public record WeaponSwingC2S(int path) implements CustomPacketPayload {
 		public static final Type<WeaponSwingC2S> TYPE = ptype("weapon_swing");
-		public static final StreamCodec<FriendlyByteBuf, WeaponSwingC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, WeaponSwingC2S::unused, WeaponSwingC2S::new);
+		public static final StreamCodec<FriendlyByteBuf, WeaponSwingC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, WeaponSwingC2S::path, WeaponSwingC2S::new);
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
@@ -174,7 +175,17 @@ public final class Net {
 		ServerPlayNetworking.registerGlobalReceiver(ChannelC2S.TYPE, (p, ctx) -> { if (p.start()) MagicServer.startChannel(ctx.player(), p.slot()); else MagicServer.stopChannel(ctx.player()); });
 		ServerPlayNetworking.registerGlobalReceiver(ChargeC2S.TYPE, (p, ctx) -> { if (p.on()) com.maxi.magic.ChargeStance.start(ctx.player()); else com.maxi.magic.ChargeStance.stop(ctx.player()); });
 		ServerPlayNetworking.registerGlobalReceiver(MinionCmdC2S.TYPE, (p, ctx) -> MagicServer.minionCommand(ctx.player()));
-		ServerPlayNetworking.registerGlobalReceiver(WeaponSwingC2S.TYPE, (p, ctx) -> { var pl = ctx.player(); if (pl.getMainHandItem().is(com.maxi.registry.ModItems.DRUID_STAFF)) com.maxi.paths.nature.Druid.shoot(pl); else if (pl.getMainHandItem().is(com.maxi.registry.ModItems.BLOOD_SCYTHE)) com.maxi.paths.blood.Vampire.swing(pl); else com.maxi.paths.light.Paladin.swing(pl); });
+		ServerPlayNetworking.registerGlobalReceiver(WeaponSwingC2S.TYPE, (p, ctx) -> {
+			var pl = ctx.player();
+			com.maxi.magic.PathType[] all = com.maxi.magic.PathType.values();
+			if (p.path() < 0 || p.path() >= all.length || !pl.getMainHandItem().isEmpty()) return;
+			switch (all[p.path()]) {
+				case LIGHT -> com.maxi.paths.light.Paladin.swing(pl);
+				case NATURE -> com.maxi.paths.nature.Druid.shoot(pl);
+				case BLOOD -> com.maxi.paths.blood.Vampire.swing(pl);
+				default -> {}
+			}
+		});
 	}
 
 	// ---- helpers

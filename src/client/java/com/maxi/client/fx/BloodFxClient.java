@@ -23,7 +23,7 @@ public final class BloodFxClient {
 		if (mc.level == null || mc.isPaused()) return;
 		RandomSource r = mc.level.random;
 		for (var p : mc.level.players())
-			if (p.isInvisible() && p.getMainHandItem().is(com.maxi.registry.ModItems.BLOOD_SCYTHE)) HIDDEN.add(p.getId());
+			if (p.isInvisible() && com.maxi.client.WeaponShow.showing(p, com.maxi.registry.ModItems.BLOOD_SCYTHE)) HIDDEN.add(p.getId());
 		for (var en : mc.level.entitiesForRendering()) {
 			if (!(en instanceof com.maxi.paths.blood.NightEntity e)) continue;
 			switch (e.kind()) {

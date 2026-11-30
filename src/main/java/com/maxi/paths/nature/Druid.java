@@ -75,37 +75,16 @@ public final class Druid {
 
 	// ---------------------------------------------------------------- staff
 
-	public static boolean giveStaff(ServerPlayer p) {
-		var inv = p.getInventory();
-		for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(ModItems.DRUID_STAFF)) inv.setItem(i, ItemStack.EMPTY);
-		ItemStack held = p.getMainHandItem();
-		if (!held.isEmpty()) {
-			ItemStack copy = held.copy();
-			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-			if (!inv.add(copy)) { p.setItemInHand(InteractionHand.MAIN_HAND, copy); return false; }
-		}
-		p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DRUID_STAFF));
-		NatureFx.heal(p.serverLevel(), p.position().add(0, 1, 0), 0.8f);
-		sound(p.serverLevel(), p.position(), SoundEvents.AZALEA_LEAVES_PLACE, 1.2f, 1f);
-		return true;
-	}
-
-	static boolean hasStaff(ServerPlayer p) {
-		var inv = p.getInventory();
-		for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(ModItems.DRUID_STAFF)) return true;
-		return false;
-	}
-
 	private static final Map<UUID, Long> SHOT_READY = new HashMap<>();
 
 	/** Left click with the staff: a glowing seed that bursts into thorns on a foe and heals an ally it passes. */
 	public static void shoot(ServerPlayer p) {
 		MagicData d = MagicState.get(p);
-		if (!d.has(PathType.NATURE) || !p.getMainHandItem().is(ModItems.DRUID_STAFF) || p.isSpectator()) return;
+		if (!d.has(PathType.NATURE) || !p.getMainHandItem().isEmpty() || p.isSpectator()) return;
 		ServerLevel l = p.serverLevel();
 		long now = l.getGameTime();
 		if (SHOT_READY.getOrDefault(p.getUUID(), 0L) > now) return;
-		SHOT_READY.put(p.getUUID(), now + 8);
+		SHOT_READY.put(p.getUUID(), now + (long) Config.dmg("nature_m1_cooldown_ticks"));
 		Net.pose(p, Pose.THRUST.ordinal(), 8, "nature_m1");
 		Vec3 look = p.getLookAngle();
 		float yaw = p.yBodyRot * ((float) Math.PI / 180f);
@@ -465,7 +444,7 @@ public final class Druid {
 		if (e.kind() == GroveEntity.COCOON && e.target() instanceof ServerPlayer saved) saved.setInvulnerable(false);
 	}
 
-	/** Every second: sap refills (faster among plants); a lost staff comes back. */
+	/** Every second: sap refills (faster among plants). */
 	public static void passive(ServerPlayer p, MagicData d) {
 		if (!d.has(PathType.NATURE)) return;
 		ServerLevel l = p.serverLevel();
@@ -478,6 +457,5 @@ public final class Druid {
 		float rate = (v("nature_sap_regen") + Math.min(plants, 40) * v("nature_sap_regen_per_plant")) * (d.unlocked.contains("nature_p_regen") ? 2f : 1f);
 		d.sap = Math.min(d.maxSap(), d.sap + rate * (float) Config.D.resources.regenMultiplier);
 		d.dirty = true;
-		if (!hasStaff(p) && p.getInventory().getFreeSlot() >= 0 && !p.isSpectator()) p.getInventory().add(new ItemStack(ModItems.DRUID_STAFF));
 	}
 }

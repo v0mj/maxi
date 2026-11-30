@@ -296,7 +296,7 @@ public final class NecroSkills {
 		MagicData d = MagicState.get(p);
 		long now = p.serverLevel().getGameTime();
 		if (!d.unlocked.contains("necro_lichveil") || d.lichVeilReady > now) return false;
-		d.lichVeilReady = now + 12000;
+		d.lichVeilReady = now + (long) com.maxi.Config.dmg("necro_lichveil_cooldown_ticks");
 		d.dirty = true;
 		p.setHealth(8);
 		p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, (int) com.maxi.Config.dmg("necro_try_lich_veil_absorption_ticks"), 2));

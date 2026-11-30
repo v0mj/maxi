@@ -148,7 +148,8 @@ for (const [name, blow] of Object.entries(BLOWS)) {
 		right_item: { rotation: {} }, left_leg: { rotation: {} }, right_leg: { rotation: {} }, head: { rotation: {} } };
 	const frames = Math.round(blow.len * FPS);
 	for (let f = 0; f <= frames; f++) {
-		const t = f / FPS, key = t === 0 ? '0.0' : String(+t.toFixed(4));
+		// keys always carry a decimal point: an integer-like key ("1") would be listed first by JS and break PAL's order
+		const t = f / FPS, key = Number.isInteger(t) ? t.toFixed(1) : String(+t.toFixed(4));
 		const s = solve(sample(blow.keys, t));
 		worst = Math.max(worst, Math.abs(s.miss));
 		for (const bn of BONES) {

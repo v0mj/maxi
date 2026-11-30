@@ -39,10 +39,9 @@ public final class MagicServer {
 		d.unlocked.add(first);
 		autoBar(d, first);
 		if (path == PathType.EARTH) d.stamina = d.maxStamina();
-		if (path == PathType.BLOOD) com.maxi.paths.blood.Vampire.giveScythe(p);
-		if (path == PathType.NATURE) { d.sap = d.maxSap(); com.maxi.paths.nature.Druid.giveStaff(p); }
+		if (path == PathType.NATURE) d.sap = d.maxSap();
 		if (path == PathType.TIME) d.chronos = d.maxChronos();
-		if (path == PathType.LIGHT) { d.light = d.maxLight(); com.maxi.paths.light.Paladin.giveHammer(p); }
+		if (path == PathType.LIGHT) d.light = d.maxLight();
 		d.dirty = true;
 		ItemStack stack = p.getItemInHand(hand);
 		if (!p.getAbilities().instabuild) stack.shrink(1);
@@ -268,7 +267,18 @@ public final class MagicServer {
 			com.maxi.paths.time.TimeSkills.passive(p, d);
 			com.maxi.paths.light.Paladin.passive(p, d);
 			com.maxi.paths.blood.Vampire.passive(p, d);
+			purgeWeapons(p);
 		}
 		if (d.dirty && p.tickCount % 2 == 0) MagicState.sync(p);
+	}
+
+	/** Path weapons only exist while you attack (drawn by the clients); old ones still lying in an inventory are removed. */
+	static void purgeWeapons(ServerPlayer p) {
+		var inv = p.getInventory();
+		for (int i = 0; i < inv.getContainerSize(); i++) {
+			var st = inv.getItem(i);
+			if (st.is(com.maxi.registry.ModItems.LIGHT_HAMMER) || st.is(com.maxi.registry.ModItems.DRUID_STAFF) || st.is(com.maxi.registry.ModItems.BLOOD_SCYTHE))
+				inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+		}
 	}
 }

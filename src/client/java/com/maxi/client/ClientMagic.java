@@ -78,7 +78,8 @@ public final class ClientMagic {
 		if (l == null) return;
 		Entity e = l.getEntity(msg.entity());
 		if (e == null) return;
-		com.maxi.client.anim.ScytheSwing.onPose(e, msg.anim(), msg.ticks());
+		com.maxi.client.anim.WeaponSwing.onPose(e, msg.anim(), msg.ticks());
+		WeaponShow.onPose(e, msg.anim(), msg.ticks());
 		POSES.put(msg.entity(), new PoseState(Pose.byIndex(msg.pose()), e.tickCount, msg.ticks(), msg.anim()));
 	}
 
@@ -124,7 +125,8 @@ public final class ClientMagic {
 		com.maxi.client.anim.PlayerCasting.tick();
 		com.maxi.client.fx.HolyFxClient.tick();
 		com.maxi.client.fx.BloodFxClient.tick();
-		com.maxi.client.anim.ScytheSwing.tick();
+		com.maxi.client.anim.WeaponSwing.tick();
+		WeaponShow.tick();
 		Cutscene.tick();
 		ClientLevel l = Minecraft.getInstance().level;
 		if (l == null) { POSES.clear(); return; }

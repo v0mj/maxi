@@ -41,7 +41,13 @@ public final class PlayerCasting {
 	public static void init() {
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, 1500, player -> {
 			PlayerAnimationController c = new PlayerAnimationController(player, (ctl, state, set) -> PlayState.STOP);
-			c.setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL);
+			// first person shows the body (arms included) only while a pose or a charge is really playing: once it fades
+			// out (and during the empty "rest" clip after it) your own hand is back at once
+			c.setFirstPersonModeHandler(ctl -> {
+				String s = SHOWING.get(player.getId());
+				return s != null && !s.equals("out") ? FirstPersonMode.THIRD_PERSON_MODEL : FirstPersonMode.NONE;
+			});
+			c.setFirstPersonConfiguration(new com.zigythebird.playeranimcore.api.firstPerson.FirstPersonConfiguration(true, true, true, false));
 			// "particle_effects" keyframes in the animation json fire glow effects from a hand / foot
 			c.setParticleKeyframeHandler((tick, ctl, data, animData) -> {
 				if (data.getLocator().equals("hands")) {
@@ -76,6 +82,12 @@ public final class PlayerCasting {
 		HolyFxClient.keyframe(p.level(), effect, at);
 	}
 
+	/** Whether this player shows a skill pose or a charge right now (the hammer is not dragged then). */
+	public static boolean posing(int entityId) {
+		String s = SHOWING.get(entityId);
+		return s != null && !s.equals("out");
+	}
+
 	public static void tick() {
 		var level = Minecraft.getInstance().level;
 		if (level == null) { SHOWING.clear(); return; }
@@ -100,8 +112,8 @@ public final class PlayerCasting {
 			anim = get("charge_" + path);
 		} else {
 			ClientMagic.PoseState s = ClientMagic.POSES.get(id);
-			// scythe blows are played by ScytheSwing's own layer
-			if (s != null && s.pose() != Pose.NONE && !ScytheSwing.handles(s.anim())) {
+			// weapon blows (scythe, hammer) are played by WeaponSwing's own layer
+			if (s != null && s.pose() != Pose.NONE && !WeaponSwing.handles(s.anim())) {
 				float prog = (age - s.startAge()) / (float) Math.max(1, s.ticks());
 				// a skill can have its own animation (named after the skill id), else the generic pose
 				Animation own = s.anim().isEmpty() ? null : get(s.anim());

@@ -57,6 +57,9 @@ public final class DevHook {
 					cineFwd = new net.minecraft.world.phys.Vec3(-net.minecraft.util.Mth.sin(yaw), 0, net.minecraft.util.Mth.cos(yaw));
 				}
 				if (cine != 0) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			} else if (line.equals("resume")) {
+				// closes the pause menu, so dev commands that need the world running can follow
+				if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
 			} else if (line.equals("reload")) {
 				mc.reloadResourcePacks();
 			} else if (line.equals("hud off") || line.equals("hud on")) {

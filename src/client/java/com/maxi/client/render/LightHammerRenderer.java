@@ -64,7 +64,7 @@ public class LightHammerRenderer extends GeoItemRenderer<LightHammerItem> {
 		return bloomPass ? Color.ofARGB(255, 170, 125, 45) : Color.ofARGB(220, 230, 180, 80);
 	}
 
-	/** In Avatar form the hammer in your hands is twice its size. */
+	/** In Avatar form the hammer in your hands grows once more. */
 	static boolean avatar() {
 		var mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null) return false;
@@ -78,7 +78,7 @@ public class LightHammerRenderer extends GeoItemRenderer<LightHammerItem> {
 	                      boolean isReRender, float pt, int light, int overlay, int colour) {
 		super.preRender(ps, a, model, buf, vc, isReRender, pt, light, overlay, colour);
 		if (context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
-			if (avatar()) { ps.translate(0.5, 0, 0.5); ps.scale(1.8f, 1.8f, 1.8f); ps.translate(-0.5, 0, -0.5); }
+			if (avatar()) { ps.translate(0.5, 0, 0.5); ps.scale(1.4f, 1.4f, 1.4f); ps.translate(-0.5, 0, -0.5); }
 		}
 	}
 }

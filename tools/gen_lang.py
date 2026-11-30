@@ -9,6 +9,7 @@ T = {
     "path.maxi.water": ("Wasser", "Water"),
     "path.maxi.nature": ("Leben", "Life"),
     "path.maxi.time": ("Zeit", "Time"),
+    "path.maxi.light": ("Licht", "Light"),
     "item.maxi.scroll_time_accelerate": ("Schriftrolle: Beschleunigen", "Scroll: Accelerate"),
     "item.maxi.scroll_time_dilation": ("Schriftrolle: Dilatation", "Scroll: Dilation"),
     "entity.maxi.time_fx": ("Zeiteffekt", "Time Effect"),
@@ -304,6 +305,34 @@ SKILL.update({
     'light_aegis': ('Heiliger Schild', 'Holy Aegis', 'GEHEIM. Ein Turmschild aus Licht vor dir wirft 6 Sekunden lang alle Geschosse von vorn auf ihre Schützen zurück.', 'SECRET. A tower shield of light before you throws every projectile from the front back at its shooter for 6 seconds.'),
     'light_p_power': ('Gleißen', 'Brilliance', 'Lichtmagie verursacht 25 % mehr Schaden.', 'Light magic deals 25% more damage.'),
 })
+# Time: the active skills (the passives are further up)
+SKILL.update({
+    'time_slow': ('Zeitblase', 'Time Bubble', 'Eine Blase dort, wo du hinsiehst: Alles darin bewegt sich wie in Sirup.', 'A bubble where you look: everything inside moves as if through syrup.'),
+    'time_rewind': ('Zurückspulen', 'Rewind', 'Du springst zurück an den Ort, an dem du vor ein paar Sekunden warst, mit dem Leben von damals.', 'You snap back to where you were a few seconds ago, with the health you had then.'),
+    'time_haste': ('Eile', 'Haste', 'Für eine Weile läufst, springst und gräbst du schneller.', 'For a while you run, jump and dig faster.'),
+    'time_blink': ('Zeitsprung', 'Blink', 'Du springst ein Stück in Blickrichtung und lässt Nachbilder zurück.', 'You skip a few blocks ahead where you look, leaving afterimages behind.'),
+    'time_echo': ('Echo', 'Echo', 'Markiert das Ziel: Was es kurz danach an Schaden nimmt, trifft es ein zweites Mal.', 'Marks the target: the damage it takes shortly after strikes it a second time.'),
+    'time_foresight': ('Vorahnung', 'Foresight', 'Dem nächsten Treffer, der dich erwischen würde, bist du schon ausgewichen.', 'The next hit that would land on you, you have already stepped aside from.'),
+    'time_age': ('Altern', 'Wither Away', 'Das Ziel altert im Zeitraffer: geschwächt, verlangsamt und es zerfällt nach und nach zu Asche.', 'The target ages in fast-forward: weakened, slowed, and it crumbles to ash bit by bit.'),
+    'time_stasis': ('Stase', 'Stasis', 'Sperrt das Ziel in einen Kristall aus stehender Zeit. Schaden darauf wird gesammelt und bricht beim Ende auf einmal los.', 'Locks the target in a crystal of frozen time. Damage dealt to it is stored and lands all at once when it ends.'),
+    'time_stop': ('Zeitstillstand', 'Time Stop', 'MEISTERSCHAFT. Um dich herum bleibt die Zeit stehen: Gegner, Geschosse, alles erstarrt.', 'MASTERY. Time stands still around you: foes, projectiles, everything freezes.'),
+    'time_accelerate': ('Beschleunigen', 'Accelerate', 'GEHEIM. Um dich herum läuft die Zeit im Zeitraffer: Pflanzen wachsen, Öfen schmelzen schneller.', 'SECRET. Time runs in fast-forward around you: crops grow, furnaces smelt faster.'),
+    'time_dilation': ('Dilatation', 'Dilation', 'GEHEIM. Ein Feld langsamer Zeit um dich, nur du bewegst dich darin schneller.', 'SECRET. A field of slow time around you; only you move faster inside it.'),
+})
+
+# Light: path texts, items and entities that were missing
+T.update({
+    "gui.maxi.choose.light": ("Du bist ein heiliger Paladin: ein riesiger Lichthammer, Sprünge mit Schockwelle, Weihe, Urteil und ein Avatar aus Licht.", "You are a holy paladin: a giant hammer of light, leaps with shockwaves, consecration, judgement and an avatar of light."),
+    "gui.maxi.choose.res.light": ("Licht (lädt im Hellen schneller)", "Light (refills faster in bright places)"),
+    "gui.maxi.unit.light": ("Licht", "light"),
+    "msg.maxi.cost.light": ("Nicht genug Licht", "Not enough light"),
+    "item.maxi.light_hammer": ("Lichthammer", "Light Hammer"),
+    "item.maxi.scroll_light_angelfall": ("Schriftrolle: Engelssturz", "Scroll: Angelfall"),
+    "item.maxi.scroll_light_aegis": ("Schriftrolle: Heiliger Schild", "Scroll: Holy Aegis"),
+    "entity.maxi.holy": ("Lichtmagie", "Light Magic"),
+    "boss.maxi.arrive.urgrund": ("Der Boden bebt – etwas Uraltes erwacht…", "The ground shakes – something ancient awakens…"),
+})
+
 for k, (de, en, dd, ed) in SKILL.items():
     T["skill.maxi." + k] = (de, en)
     T["skill.maxi." + k + ".desc"] = (dd, ed)

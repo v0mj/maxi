@@ -54,7 +54,7 @@ public class BloodScytheRenderer extends GeoItemRenderer<BloodScytheItem> {
 		frameTime = ScytheTrail.now(pt);
 		// blows are body animations (the scythe turns through PAL's right_item bone), also in first person
 		boolean thirdPerson = ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
-		recordFor = thirdPerson && holder != null && com.maxi.client.anim.ScytheSwing.recording(holder, pt) ? holder.getId() : -1;
+		recordFor = thirdPerson && holder != null && com.maxi.client.anim.WeaponSwing.recording(holder, pt) ? holder.getId() : -1;
 		for (MaterialPasses.Pass p : MaterialPasses.Pass.values()) {
 			if (p == MaterialPasses.Pass.GLOW_BLOOM && ctx == ItemDisplayContext.GUI) continue;
 			pass = p;
