@@ -119,14 +119,13 @@ public final class Paladin {
 				// the cuts sweep a wide arc in front, the whirlwind all round
 				if (step < 2 && to.lengthSqr() > 0.01 && to.normalize().dot(fwd) < -0.2) continue;
 				smite(v, p, p, dmg, true);
-				SpellDamage.knock(v, p.position(), step == 2 ? 0.7 : 0.35, 0.15);
-				LightFx.impact(l, v.position().add(0, v.getBbHeight() * 0.5, 0), 0.35f);
+				// a clean cut: a nudge, a few sparks, no blast
+				SpellDamage.knock(v, p.position(), 0.12, 0.05);
+				LightFx.impact(l, v.position().add(0, v.getBbHeight() * 0.5, 0), 0.15f);
 				any = true;
 			}
-			if (any) Net.scytheHit(p);
-			if (step == 2) { LightFx.impact(l, p.position().add(0, 1, 0), 1.2f); Net.shake(l, p.position(), 8, 0.2f, 5); }
 			if (step == 2 && any && d.unlocked.contains("light_p_combo_heal")) { p.heal(v("light_combo_heal")); LightFx.heal(l, p.position().add(0, 1, 0), 0.8f); }
-			sound(l, p.position(), any ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_NODAMAGE, 0.8f, 1.4f);
+			if (any) sound(l, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.9f, 1.8f);
 			sound(l, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.5f, 1.4f + step * 0.2f);
 		});
 	}
@@ -158,14 +157,12 @@ public final class Paladin {
 			if (Targeting.flat(v.position().subtract(near)).length() > w) continue;
 			smite(v, p, p, v("light_leap") * power, true);
 			v.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0));
-			LightFx.impact(l, v.position().add(0, v.getBbHeight() * 0.5, 0), 0.5f);
+			LightFx.impact(l, v.position().add(0, v.getBbHeight() * 0.5, 0), 0.15f);
 		}
-		for (double s = 0; s <= len; s += 1.2) LightFx.impact(l, from.add(look.scale(s)).add(0, 1, 0), 0.25f);
+		for (double s = 0; s <= len; s += 1.5) LightFx.impact(l, from.add(look.scale(s)).add(0, 1, 0), 0.12f);
 		sound(l, from, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.2f, 1.6f);
 		p.teleportTo(to.x, to.y, to.z);
 		p.fallDistance = 0;
-		Vec3 at = groundUnder(l, to);
-		HolyEntity.spawn(l, HolyEntity.CRACKS, p, at, 1.4f, 30);
 		sound(l, to, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 1.7f);
 		sound(l, to, SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 1.8f);
 		return true;
@@ -189,12 +186,13 @@ public final class Paladin {
 		Vec3 at = groundUnder(l, p.position().add(Targeting.flat(p.getLookAngle()).scale(1.2)));
 		HolyEntity e = HolyEntity.spawn(l, HolyEntity.CONSECRATE, p, at, v("light_consecrate_radius"), ti("light_consecrate_ticks"));
 		e.power = power;
-		// the blade drawn in a full circle round you: everything near is cut before the runes settle
-		Vec3 feet = groundUnder(l, p.position());
-		shockwave(l, p, feet, 4.5f, v("light_consecrate_slam") * power, true);
-		HolyEntity.spawn(l, HolyEntity.CRACKS, p, feet, 4.5f, 40);
-		sound(l, feet, SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, 0.9f);
-		sound(l, at, SoundEvents.MACE_SMASH_GROUND, 1.5f, 0.8f);
+		// the blade drawn in a full circle round you: everything near is cut (no blast, no knock-back) before the runes settle
+		for (LivingEntity v : Targeting.around(p, p.position().add(0, 1, 0), 4.5)) {
+			smite(v, p, p, v("light_consecrate_slam") * power, true);
+			LightFx.impact(l, v.position().add(0, v.getBbHeight() * 0.5, 0), 0.15f);
+		}
+		sound(l, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 1.6f);
+		sound(l, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, 1.4f);
 		sound(l, at, SoundEvents.BELL_RESONATE, 1.5f, 1.2f);
 		return true;
 	}
