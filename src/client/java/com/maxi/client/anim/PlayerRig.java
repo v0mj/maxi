@@ -28,6 +28,8 @@ public final class PlayerRig implements GeoAnimatable {
 	public static final ResourceLocation ANIMATIONS = Maxi.id("animations/player_rig.animation.json");
 	/** Shadow Step's clips live with their effect (blockbench/shadow_step.bbmodel): the rig plays their body bones. */
 	public static final ResourceLocation SHADOW_ANIMATIONS = Maxi.id("animations/shadow_step.animation.json");
+	/** Event Horizon's clips (eh_*) likewise live with their effect (blockbench/event_horizon.bbmodel). */
+	public static final ResourceLocation HORIZON_ANIMATIONS = Maxi.id("animations/event_horizon.animation.json");
 	private static final Map<Integer, PlayerRig> RIGS = new HashMap<>();
 
 	public final int entityId;
@@ -55,7 +57,11 @@ public final class PlayerRig implements GeoAnimatable {
 
 	/** The animation file of the clip playing (shadow_step_* from their own file, everything else from the rig's). */
 	public ResourceLocation animationFile() { return file(clip); }
-	static ResourceLocation file(String clip) { return clip != null && clip.startsWith("shadow_step") ? SHADOW_ANIMATIONS : ANIMATIONS; }
+	static ResourceLocation file(String clip) {
+		if (clip != null && clip.startsWith("shadow_step")) return SHADOW_ANIMATIONS;
+		if (clip != null && clip.startsWith("eh_")) return HORIZON_ANIMATIONS;
+		return ANIMATIONS;
+	}
 
 	/** Whether the rig has a clip of this name. */
 	public static boolean has(String name) { return animation(name) != null; }

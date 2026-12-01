@@ -41,6 +41,7 @@ public final class ShadowSteps {
 
 	public static void register() {
 		Skills.skill("shadow_step", 25, 80, Pose.NONE, 0, ShadowSteps::step);
+		Skills.channel("shadow_event_horizon", 20, 240, Pose.NONE, 600, ShadowSteps::horizon);
 	}
 
 	public static boolean busy(ServerPlayer p) {
@@ -68,6 +69,16 @@ public final class ShadowSteps {
 		ShadowStepEntity.sound(l, at.add(0, 1, 0), SoundEvents.ILLUSIONER_PREPARE_MIRROR, 0.9f, 1.3f);
 		ShadowStepEntity.sound(l, at.add(0, 1, 0), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8f, 1.2f);
 		l.sendParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y + 0.2, at.z, 10, 0.5, 0.05, 0.5, 0.02);
+		return true;
+	}
+
+	/**
+	 * Event Horizon, held: the first tick summons its entity (which runs the whole cast on its own clock); while the hole is
+	 * held it costs umbra every tick. Out of umbra, the channel stops and the hole collapses.
+	 */
+	static boolean horizon(ServerPlayer p, MagicData d, float power, int t) {
+		if (t == 0) { EventHorizonEntity.spawn(p.serverLevel(), p); return true; }
+		if (t >= EventHorizonEntity.HOLD * 20) return MagicServer.upkeep(p, d, PathType.SHADOW, v("shadow_horizon_upkeep_per_second") / 20f);
 		return true;
 	}
 

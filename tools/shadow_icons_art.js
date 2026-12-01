@@ -3,7 +3,7 @@
 // for pixel into a PNG under assets/maxi/textures/gui/skill/.
 
 const DIR = 'C:\\Users\\v0mj\\Pictures\\Magic mod\\src\\main\\resources\\assets\\maxi\\textures\\gui\\skill\\';
-const PAL = { o: '#12081f', i: '#2a1a6e', v: '#5a1fd1', p: '#9b4dff', m: '#ff5fd8', b: '#4f8cff', w: '#ffffff', '*': '#ffffff', '+': '#bfe3ff' };
+const PAL = { o: '#12081f', i: '#2a1a6e', k: '#05020c', v: '#5a1fd1', p: '#9b4dff', m: '#ff5fd8', b: '#4f8cff', w: '#ffffff', '*': '#ffffff', '+': '#bfe3ff' };
 
 const ICONS = {
 	// Shadow Step: the little galaxy you become, streaking off with its nebula trail behind it
@@ -23,6 +23,25 @@ const ICONS = {
 		'bvo......+......',
 		'vo..............',
 		'o..*............',
+		'................',
+	],
+	// Event Horizon: a black hole, its tilted accretion ring burning magenta, a star being drawn in
+	shadow_event_horizon: [
+		'.......+........',
+		'................',
+		'....ooooooo.....',
+		'..oovvppvvvoo...',
+		'.ovpmmoooommpvo.',
+		'ovpmookkkkoompvo',
+		'opmokkkkkkkkomwo',
+		'ommokkkkkkkkommo',
+		'owmokkkkkkkkompo',
+		'ovpmookkkkoompvo',
+		'.ovpmmoooommpvo.',
+		'..oovvvppvvoo...',
+		'....ooooooo.....',
+		'............*...',
+		'..+.............',
 		'................',
 	],
 };

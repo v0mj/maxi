@@ -435,6 +435,8 @@
  "skill.maxi.time_accelerate.desc": "GEHEIM. Um dich herum läuft die Zeit im Zeitraffer: Pflanzen wachsen, Öfen schmelzen schneller.",
  "skill.maxi.time_dilation": "Dilatation",
  "skill.maxi.time_dilation.desc": "GEHEIM. Ein Feld langsamer Zeit um dich, nur du bewegst dich darin schneller.",
+ "skill.maxi.shadow_event_horizon": "Ereignishorizont",
+ "skill.maxi.shadow_event_horizon.desc": "HALTEN. Hände auf dem Rücken lädst du auf; dann erscheint über deiner Hand ein kleines Schwarzes Loch, das du über dich hebst. Solange du hältst, wächst es, zieht Gegner an und verschlingt den Boden ringsum (er kehrt später zurück). Lass los, und es stürzt in einer Druckwelle in sich zusammen.",
  "skill.maxi.shadow_step": "Schattenschritt",
  "skill.maxi.shadow_step.desc": "Du zerfällst zu einer kleinen Galaxie, rast als lebender Nebel bis zu 13 Blöcke in Blickrichtung und setzt dich am Ziel aus Sternenstaub wieder zusammen.",
  "skill.maxi.bone_spear": "Knochenpfahl",

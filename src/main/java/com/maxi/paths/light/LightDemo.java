@@ -155,6 +155,26 @@ public final class LightDemo {
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.blood.NightEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.bone.BoneEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		if (what.equals("reset")) return;
+		if (what.equals("shadow_event_horizon")) {
+			MagicData d = MagicState.get(p);
+			if (!d.has(PathType.SHADOW)) d.paths.add(PathType.SHADOW);
+			for (SkillNode n : Skills.of(PathType.SHADOW)) d.unlocked.add(n.id());
+			d.umbra = d.maxUmbra();
+			d.cooldowns.remove("shadow_event_horizon");
+			d.bar[0] = "shadow_event_horizon";
+			d.dirty = true;
+			emptyHand(p);
+			// something to swallow: a patch of earth in front
+			float yaw = stageYaw * net.minecraft.util.Mth.DEG_TO_RAD;
+			net.minecraft.world.phys.Vec3 fwd = new net.minecraft.world.phys.Vec3(-net.minecraft.util.Mth.sin(yaw), 0, net.minecraft.util.Mth.cos(yaw));
+			net.minecraft.core.BlockPos c = net.minecraft.core.BlockPos.containing(stage.add(fwd.scale(2.5)).subtract(0, 1, 0));
+			for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+				l.setBlock(c.offset(dx, 0, dz), (dx + dz) % 3 == 0 ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState() : net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+			}
+			Scheduler.after(10, () -> com.maxi.magic.MagicServer.startChannel(p, 0));
+			Scheduler.after(10 + 9 * 20, () -> com.maxi.magic.MagicServer.stopChannel(p));
+			return;
+		}
 		if (what.equals("shadow_step")) {
 			// the Shadow path, full umbra, then the step straight ahead along the stage
 			MagicData d = MagicState.get(p);

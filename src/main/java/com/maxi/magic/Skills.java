@@ -37,6 +37,7 @@ public final class Skills {
 		lightTree();
 		boneTree();
 		node("shadow_step", PathType.SHADOW, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
+		node("shadow_event_horizon", PathType.SHADOW, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, "shadow_step");
 		EarthSkills.register();
 		com.maxi.paths.light.Paladin.register();
 		com.maxi.paths.time.TimeSkills.register();

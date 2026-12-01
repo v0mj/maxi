@@ -70,6 +70,23 @@ async function build(name, slim) {
 		cube(shin, [x0, 0, -2], [4, 6, 4], [skin[0], skin[1] + 6]);
 		cube(shin, [x0, 0, -2], [4, 6, 4], [pants[0], pants[1] + 6], 0.25);
 	}
+	// Joint caps. Box UV on a half limb takes its top and bottom faces from the rows just above its sides: for a forearm or
+	// shin (uv shifted down 6) those are sleeve / upper-trouser rows, so the hand's underside and the bent elbow showed the
+	// shirt colour. The caps get the limb's real ends from the skin instead: hand and elbow the arm's underside (skin), sole
+	// the leg's underside, knee (shin top and thigh bottom) the leg's top (trousers).
+	Canvas.updateAll();
+	for (const c of Cube.all) {
+		const g = c.parent && c.parent.name;
+		const lower = /_(forearm|shin)$/.test(g), thigh = /_leg$/.test(g);
+		if (!lower && !thigh) continue;
+		const uv = Object.fromEntries(Object.entries(c.faces).map(([k, f]) => [k, f.uv.slice()]));
+		const up6 = r => [r[0], r[1] - 6, r[2], r[3] - 6];
+		c.box_uv = false;
+		for (const k in uv) c.faces[k].uv = uv[k];
+		if (/_forearm$/.test(g)) { c.faces.up.uv = up6(uv.down); c.faces.down.uv = up6(uv.down); }
+		else if (/_shin$/.test(g)) { c.faces.up.uv = up6(uv.up); c.faces.down.uv = up6(uv.down); }
+		else c.faces.down.uv = uv.up.slice();
+	}
 	Canvas.updateAll();
 }
 

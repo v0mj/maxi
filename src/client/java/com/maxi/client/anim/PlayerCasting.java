@@ -43,13 +43,16 @@ public final class PlayerCasting {
 		int id = p.getId(), age = p.tickCount;
 		if (WeaponSwing.owns(id)) { SHOWING.remove(id); return; }
 		String want = null, prev = SHOWING.get(id), clip = null;
-		// Shadow Step: the body dissolves and re-forms on the step's own clock (ShadowFxClient)
+		// Shadow abilities run the body on their own clock: Shadow Step (ShadowFxClient), Event Horizon (EventHorizonClient)
 		Object[] shadow = com.maxi.client.fx.ShadowFxClient.rig(p);
+		if (shadow == null) shadow = com.maxi.client.fx.EventHorizonClient.rig(p);
 		if (shadow != null) {
 			want = "shadow:" + shadow[0];
 			if (!want.equals(prev)) {
 				SHOWING.put(id, want);
-				PlayerRig.play(p, (String) shadow[0], 0, (Double) shadow[1], false);
+				boolean loop = shadow.length > 2 && (Boolean) shadow[2];
+				int fade = shadow.length > 3 ? (Integer) shadow[3] : 0;
+				PlayerRig.play(p, (String) shadow[0], fade, (Double) shadow[1], loop);
 			}
 			return;
 		}

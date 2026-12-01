@@ -435,6 +435,8 @@
  "skill.maxi.time_accelerate.desc": "SECRET. Time runs in fast-forward around you: crops grow, furnaces smelt faster.",
  "skill.maxi.time_dilation": "Dilation",
  "skill.maxi.time_dilation.desc": "SECRET. A field of slow time around you; only you move faster inside it.",
+ "skill.maxi.shadow_event_horizon": "Event Horizon",
+ "skill.maxi.shadow_event_horizon.desc": "HOLD. Hands behind your back, you charge it; then a small black hole appears above your hand and you raise it overhead. While you hold, it grows, drags foes in and devours the ground around it (it returns later). Let go and it collapses in a shockwave.",
  "skill.maxi.shadow_step": "Shadow Step",
  "skill.maxi.shadow_step.desc": "You dissolve into a tiny galaxy, race up to 13 blocks where you look as a living nebula and re-form from stardust at the destination.",
  "skill.maxi.bone_spear": "Bone Spear",
