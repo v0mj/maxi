@@ -26,10 +26,8 @@ import java.util.Map;
  */
 public final class PlayerRig implements GeoAnimatable {
 	public static final ResourceLocation ANIMATIONS = Maxi.id("animations/player_rig.animation.json");
-	/** Shadow Step's clips live with their effect (blockbench/shadow_step.bbmodel): the rig plays their body bones. */
-	public static final ResourceLocation SHADOW_ANIMATIONS = Maxi.id("animations/shadow_step.animation.json");
-	/** Event Horizon's clips (eh_*) likewise live with their effect (blockbench/event_horizon.bbmodel). */
-	public static final ResourceLocation HORIZON_ANIMATIONS = Maxi.id("animations/event_horizon.animation.json");
+	/** The Decay path's clips (decay_*, dcv_* for a body being decayed), from blockbench/decay_poses.bbmodel. */
+	public static final ResourceLocation DECAY_ANIMATIONS = Maxi.id("animations/decay.animation.json");
 	/** Skeleton rip's clips for caster (rip_*) and victim (ripv_*), from blockbench/skeleton_rip.bbmodel. */
 	public static final ResourceLocation RIP_ANIMATIONS = Maxi.id("animations/skeleton_rip.animation.json");
 	/** Skeletal overgrowth's clips (ovg_*), body bones and growth bones in one file (blockbench/bone_overgrowth_anim.bbmodel). */
@@ -67,11 +65,10 @@ public final class PlayerRig implements GeoAnimatable {
 	public int plays() { return plays; }
 	private int plays;
 
-	/** The animation file of the clip playing (shadow_step_* from their own file, everything else from the rig's). */
+	/** The animation file of the clip playing (some paths keep their clips in their own file). */
 	public ResourceLocation animationFile() { return file(clip); }
 	static ResourceLocation file(String clip) {
-		if (clip != null && clip.startsWith("shadow_step")) return SHADOW_ANIMATIONS;
-		if (clip != null && clip.startsWith("eh_")) return HORIZON_ANIMATIONS;
+		if (clip != null && (clip.startsWith("decay_") || clip.startsWith("dcv_"))) return DECAY_ANIMATIONS;
 		if (clip != null && clip.startsWith("rip")) return RIP_ANIMATIONS;
 		if (clip != null && clip.startsWith("ovg_")) return OVERGROWTH_ANIMATIONS;
 		return ANIMATIONS;

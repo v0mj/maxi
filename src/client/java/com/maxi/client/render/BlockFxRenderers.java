@@ -50,7 +50,7 @@ public final class BlockFxRenderers {
 			}
 			ps.translate(0, size / 2, 0);
 			float t = e.tickCount + pt;
-			float spin = e.mode() == FlyingBlockEntity.FLYING || e.mode() == FlyingBlockEntity.SWALLOW ? t * 22 : t * 1.2f;
+			float spin = e.mode() == FlyingBlockEntity.FLYING ? t * 22 : t * 1.2f;
 			ps.mulPose(Axis.YP.rotationDegrees(spin + e.getId() * 37));
 			ps.mulPose(Axis.XP.rotationDegrees(spin * 0.7f + e.getId() * 11));
 			BlockState s = e.magma() ? Blocks.MAGMA_BLOCK.defaultBlockState() : e.state();

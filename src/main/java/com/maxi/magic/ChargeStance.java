@@ -83,7 +83,7 @@ public final class ChargeStance {
 				case TIME -> d.chronos = Math.min(d.maxChronos(), d.chronos + (float) Config.dmg("charge_time_chronos_per_second") / 20f);
 				case LIGHT -> d.light = Math.min(d.maxLight(), d.light + (float) Config.dmg("charge_light_per_second") / 20f);
 				case BONE -> d.essence = Math.min(d.maxEssence(), d.essence + (float) Config.dmg("charge_bone_essence_per_second") / 20f);
-				case SHADOW -> d.umbra = Math.min(d.maxUmbra(), d.umbra + (float) Config.dmg("charge_shadow_umbra_per_second") / 20f);
+				case DECAY -> d.entropy = Math.min(d.maxEntropy(), d.entropy + (float) Config.dmg("charge_decay_entropy_per_second") / 20f);
 				case NECRO -> {
 					float f = SOUL_FRACTION.getOrDefault(p.getUUID(), 0f) + (float) Config.dmg("charge_necro_souls_per_second") / 20f;
 					while (f >= 1) { f -= 1; d.souls = Math.min(d.maxSouls(), d.souls + 1); }
@@ -145,10 +145,10 @@ public final class ChargeStance {
 				Fx.moving(l, Fx.opt(ModParticles.GLOW, PathType.LIGHT.color, 0.22f, 22, -0.01f), pos.add(Math.cos(a) * 1.5, 0.1, Math.sin(a) * 1.5), new Vec3(0, 0.04, 0));
 				if (t % 4 == 0) Fx.send(l, ParticleTypes.END_ROD, chest, 1, 0.8, 0.01);
 			}
-			case SHADOW -> { // violet motes drawn in to the feet, a few pale stars
+			case DECAY -> { // sickly green motes drawn in to the feet, flakes of rot drifting down
 				double a = t * 0.09;
-				Fx.moving(l, ParticleTypes.REVERSE_PORTAL, pos.add(Math.cos(a) * 1.5, 0.15, Math.sin(a) * 1.5), new Vec3(0, 0.02, 0));
-				if (t % 6 == 0) Fx.send(l, ParticleTypes.END_ROD, chest, 1, 0.9, 0.01);
+				Fx.moving(l, Fx.opt(ModParticles.GLOW, PathType.DECAY.color, 0.18f, 20, 0.01f), pos.add(Math.cos(a) * 1.5, 0.15, Math.sin(a) * 1.5), new Vec3(0, 0.03, 0));
+				if (t % 3 == 0) Fx.moving(l, new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.PODZOL.defaultBlockState()), chest.add(r.nextGaussian() * 0.4, 0.6, r.nextGaussian() * 0.4), Vec3.ZERO);
 			}
 			case BONE -> { // pale ash rising off the ground, splinters of bone
 				double a = t * 0.07;

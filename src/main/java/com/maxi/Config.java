@@ -25,7 +25,7 @@ public final class Config {
 
 	public static class Paths {
 		public String _info = "damage multiplier per path (1.0 = normal)";
-		public double earth = 1, blood = 1, necro = 1, water = 1, nature = 1, time = 1, light = 1, bone = 1, shadow = 1;
+		public double earth = 1, blood = 1, necro = 1, water = 1, nature = 1, time = 1, light = 1, bone = 1, decay = 1;
 	}
 
 	public static class Resources {
@@ -316,19 +316,31 @@ public final class Config {
 		ABILITY_DEFAULTS.putAll(BONE);
 	}
 
-	/** Shadow path values. Shadow Step: the out/in clips are played faster than authored so the whole step stays snappy. */
-	static final Map<String, Double> SHADOW = new LinkedHashMap<>();
+	/** Decay path values (took Shadow's place in 0.26.0). Decay intensity runs 0..100 per creature (paths/decay/Decay). */
+	static final Map<String, Double> DECAY = new LinkedHashMap<>();
 	static {
 		Object[] kv = {
-			"shadow_umbra_max", 100.0, "shadow_umbra_upgrade_1", 50.0, "shadow_umbra_upgrade_2", 50.0, "shadow_umbra_regen", 3.0,
-			"charge_shadow_umbra_per_second", 12.0, "shadow_power_passive_multiplier", 1.25,
-			"shadow_step_range", 13.0, "shadow_step_min_distance", 3.5, "shadow_step_dissolve_speed", 2.5, "shadow_step_reform_speed", 2.0,
-			"shadow_horizon_upkeep_per_second", 2.0, "shadow_horizon_grow_seconds", 8.0, "shadow_horizon_ground_radius", 4.0, "shadow_horizon_ground_radius_grown", 9.0,
-			"shadow_horizon_pull", 0.09, "shadow_horizon_tick_damage", 1.5, "shadow_horizon_burst", 8.0, "shadow_horizon_burst_grown", 18.0,
-			"shadow_horizon_blocks", 1.0, "shadow_horizon_blocks_per_second", 7.0, "shadow_horizon_block_heal_ticks", 600.0,
+			"decay_entropy_max", 100.0, "decay_entropy_upgrade_1", 60.0, "decay_entropy_regen", 1.5, "charge_decay_entropy_per_second", 12.0,
+			"decay_power_passive_multiplier", 1.3, "decay_entropy_per_decay", 0.08, "decay_entropy_per_kill", 8.0,
+			"decay_fade_delay_ticks", 60.0, "decay_fade_per_second", 6.0, "decay_fade_delay_ticks_lasting", 140.0, "decay_fade_per_second_lasting", 3.0,
+			"decay_tick_damage", 0.6, "decay_max_slow", 0.6, "decay_terminal_vulnerability", 0.2, "decay_terminal_max_ticks", 120.0, "decay_terminal_fall_back", 70.0,
+			"decay_player_resistance", 0.5,
+			"decay_flesh_range", 14.0, "decay_flesh_max_ticks", 140.0, "decay_flesh_rate", 0.9, "decay_flesh_upkeep_per_second", 5.0, "decay_flesh_tick_damage", 0.35, "decay_flesh_burst", 9.0, "decay_flesh_burst_ticks", 50.0,
+			"decay_ground_range", 18.0, "decay_ground_radius", 3.5, "decay_ground_ticks", 160.0, "decay_ground_rate", 5.0,
+			"decay_decompose_range", 20.0, "decay_decompose", 4.0, "decay_decompose_per_decay", 0.2,
+			"decay_roots_range", 18.0, "decay_roots_radius", 3.0, "decay_roots_hold_ticks", 60.0, "decay_roots", 3.0, "decay_roots_decay", 18.0,
+			"decay_plague_ticks", 160.0, "decay_plague_speed", 0.12, "decay_plague_radius", 2.6, "decay_plague_rate", 4.0,
+			"decay_wave_length", 13.0, "decay_wave", 5.0, "decay_wave_decay", 25.0,
+			"decay_grasp_range", 16.0, "decay_grasp", 12.0, "decay_grasp_decay", 30.0, "decay_grasp_hold_ticks", 36.0,
+			"decay_collapse_radius", 12.0, "decay_collapse", 4.0, "decay_collapse_per_decay", 0.25, "decay_collapse_spread", 20.0, "decay_collapse_min_decay", 35.0,
+			"decay_transform_ticks", 240.0, "decay_transform_multiplier", 1.5, "decay_transform_cost_multiplier", 0.7,
+			"decay_final_ticks", 300.0, "decay_final_ticks_enhanced", 400.0, "decay_final_radius", 8.0, "decay_final_rate", 4.0, "decay_final_multiplier", 2.0,
+			"decay_aura_radius", 4.0, "decay_aura_radius_2", 7.0, "decay_aura_rate", 1.5, "decay_aura_rate_2", 3.5,
+			"decay_spread_radius", 3.5, "decay_spread_share", 0.3, "decay_accel_multiplier", 1.4, "decay_resist", 0.2, "decay_regen_multiplier", 2.0,
+			"decay_regen_heal", 0.15,
 		};
-		for (int i = 0; i < kv.length; i += 2) SHADOW.put((String) kv[i], (Double) kv[i + 1]);
-		ABILITY_DEFAULTS.putAll(SHADOW);
+		for (int i = 0; i < kv.length; i += 2) DECAY.put((String) kv[i], (Double) kv[i + 1]);
+		ABILITY_DEFAULTS.putAll(DECAY);
 	}
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
@@ -349,7 +361,7 @@ public final class Config {
 		if (d.abilities == null) d.abilities = new LinkedHashMap<>();
 		for (String k : ORDER) d.abilities.putIfAbsent(k, ABILITY_DEFAULTS.get(k));
 		for (var e : BONE.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
-		for (var e : SHADOW.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
+		for (var e : DECAY.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
 		for (SkillNode n : Skills.all()) {
 			Skill s = Skills.get(n.id());
 			if (s != null) d.skills.putIfAbsent(n.id(), new SkillValues(s.cost(), s.cooldown()));
@@ -415,7 +427,7 @@ public final class Config {
 			case TIME -> D.damage.time;
 			case LIGHT -> D.damage.light;
 			case BONE -> D.damage.bone;
-			case SHADOW -> D.damage.shadow;
+			case DECAY -> D.damage.decay;
 		};
 	}
 }

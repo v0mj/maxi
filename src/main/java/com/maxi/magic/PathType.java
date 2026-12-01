@@ -9,7 +9,8 @@ public enum PathType {
 	TIME("time", 0xE8C860),
 	LIGHT("light", 0xFFE14A),
 	BONE("bone", 0xE8DCC4),
-	SHADOW("shadow", 0x9B4DFF);
+	/** Replaced Shadow in 0.26.0 (same slot: the ordinal is a bitmask bit); old saves say "shadow". */
+	DECAY("decay", 0x8DB83A);
 
 	public final String id;
 	public final int color;
@@ -21,6 +22,7 @@ public enum PathType {
 
 	public static PathType byId(String id) {
 		for (PathType p : values()) if (p.id.equals(id)) return p;
+		if ("shadow".equals(id)) return DECAY;
 		return null;
 	}
 

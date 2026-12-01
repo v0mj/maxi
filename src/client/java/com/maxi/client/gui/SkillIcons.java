@@ -83,7 +83,7 @@ public final class SkillIcons {
 			case TIME -> Items.CLOCK;
 			case LIGHT -> Items.GLOWSTONE_DUST;
 			case BONE -> Items.BONE;
-			case SHADOW -> Items.AMETHYST_SHARD;
+			case DECAY -> Items.ROTTEN_FLESH;
 		});
 	}
 }

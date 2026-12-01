@@ -27,7 +27,7 @@ public class MagicData {
 	public float chronos = 0;
 	public float light = 0;
 	public float essence = 0;
-	public float umbra = 0;
+	public float entropy = 0;
 	public long foresightUntil;
 	public boolean secondHeart;
 	public int minionMode; // 0 follow, 1 attack, 2 stay
@@ -68,6 +68,9 @@ public class MagicData {
 			Map.entry("blood_slash", 0), Map.entry("blood_siphon", 1), Map.entry("blood_lance", 1), Map.entry("blood_shield", 2),
 			Map.entry("blood_bind", 2), Map.entry("blood_mist", 2), Map.entry("blood_frenzy", 3), Map.entry("blood_hemorrhage", 3),
 			Map.entry("blood_p_range", 2), Map.entry("blood_exsanguinate", 5), Map.entry("blood_geyser", 0), Map.entry("blood_heartsight", 0));
+
+	/** Shadow's skills, gone with the path in 0.26.0 (Decay took its place): the points they had cost come back. */
+	private static final Map<String, Integer> OLD_SHADOW = Map.ofEntries(Map.entry("shadow_step", 0), Map.entry("shadow_event_horizon", 1));
 
 	/** A remade path (Light 0.8.0, Nature 0.9.0): drop its old skills, give their points back, unlock the new first skill. */
 	private void migrateRemoved(PathType path, Map<String, Integer> old) {
@@ -135,10 +138,9 @@ public class MagicData {
 		return m;
 	}
 
-	public float maxUmbra() {
-		float m = (float) com.maxi.Config.dmg("shadow_umbra_max");
-		if (unlocked.contains("shadow_p_cap1")) m += (float) com.maxi.Config.dmg("shadow_umbra_upgrade_1");
-		if (unlocked.contains("shadow_p_cap2")) m += (float) com.maxi.Config.dmg("shadow_umbra_upgrade_2");
+	public float maxEntropy() {
+		float m = (float) com.maxi.Config.dmg("decay_entropy_max");
+		if (unlocked.contains("decay_p_cap1")) m += (float) com.maxi.Config.dmg("decay_entropy_upgrade_1");
 		return m;
 	}
 
@@ -165,7 +167,7 @@ public class MagicData {
 			case TIME -> unlocked.contains("time_p_power") ? (float) com.maxi.Config.dmg("time_power_passive_multiplier") : 1f;
 			case LIGHT -> unlocked.contains("light_p_power") ? (float) com.maxi.Config.dmg("light_power_passive_multiplier") : 1f;
 			case BONE -> unlocked.contains("bone_p_power") ? (float) com.maxi.Config.dmg("bone_power_passive_multiplier") : 1f;
-			case SHADOW -> unlocked.contains("shadow_p_power") ? (float) com.maxi.Config.dmg("shadow_power_passive_multiplier") : 1f;
+			case DECAY -> unlocked.contains("decay_p_power") ? (float) com.maxi.Config.dmg("decay_power_passive_multiplier") : 1f;
 		};
 	}
 
@@ -176,7 +178,7 @@ public class MagicData {
 		unlocked.clear(); unlocked.addAll(keep);
 		Arrays.fill(bar, null);
 		cooldowns.clear();
-		stamina = 100; blood = 0; souls = 0; water = 0; sap = 0; chronos = 0; light = 0; essence = 0; umbra = 0;
+		stamina = 100; blood = 0; souls = 0; water = 0; sap = 0; chronos = 0; light = 0; essence = 0; entropy = 0;
 		dirty = true;
 	}
 
@@ -209,7 +211,7 @@ public class MagicData {
 		t.putFloat("chronos", chronos);
 		t.putFloat("light", light);
 		t.putFloat("essence", essence);
-		t.putFloat("umbra", umbra);
+		t.putFloat("entropy", entropy);
 		t.putLong("foresight", foresightUntil);
 		t.putBoolean("heart2", secondHeart);
 		t.putInt("mmode", minionMode);
@@ -237,7 +239,8 @@ public class MagicData {
 		for (Tag e : t.getList("paths", Tag.TAG_STRING)) { PathType p = PathType.byId(e.getAsString()); if (p != null) paths.add(p); }
 		CompoundTag prog = t.getCompound("prog");
 		for (PathType p : PathType.values()) {
-			CompoundTag c = prog.getCompound(p.id);
+			// Decay took Shadow's place in 0.26.0: its progress carries over
+			CompoundTag c = p == PathType.DECAY && !prog.contains(p.id) ? prog.getCompound("shadow") : prog.getCompound(p.id);
 			xp.put(p, c.getInt("xp")); level.put(p, c.getInt("lvl")); points.put(p, c.getInt("pts"));
 		}
 		for (Tag e : t.getList("unlocked", Tag.TAG_STRING)) unlocked.add(e.getAsString());
@@ -246,6 +249,7 @@ public class MagicData {
 		migrateRemoved(PathType.LIGHT, OLD_LIGHT);
 		migrateRemoved(PathType.NATURE, OLD_NATURE);
 		migrateRemoved(PathType.BLOOD, OLD_BLOOD);
+		migrateRemoved(PathType.DECAY, OLD_SHADOW);
 		CompoundTag cd = t.getCompound("cd");
 		for (String k : cd.getAllKeys()) cooldowns.put(k, cd.getLong(k));
 		stamina = t.contains("stamina") ? t.getFloat("stamina") : 100;
@@ -256,7 +260,7 @@ public class MagicData {
 		chronos = t.getFloat("chronos");
 		light = t.getFloat("light");
 		essence = t.getFloat("essence");
-		umbra = t.getFloat("umbra");
+		entropy = t.getFloat("entropy");
 		foresightUntil = t.getLong("foresight");
 		secondHeart = t.getBoolean("heart2");
 		minionMode = t.getInt("mmode");

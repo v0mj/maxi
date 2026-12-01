@@ -28,7 +28,7 @@ import net.minecraft.world.phys.*;
 
 /** A real terrain block torn loose: rises, orbits its owner, then flies as a projectile. */
 public class FlyingBlockEntity extends Projectile {
-	public static final int ORBIT = 0, FLYING = 1, RISING = 2, CHARGE = 3, SWALLOW = 4;
+	public static final int ORBIT = 0, FLYING = 1, RISING = 2, CHARGE = 3;
 	private static final EntityDataAccessor<BlockState> STATE = SynchedEntityData.defineId(FlyingBlockEntity.class, EntityDataSerializers.BLOCK_STATE);
 	private static final EntityDataAccessor<Integer> MODE = SynchedEntityData.defineId(FlyingBlockEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> OWNER_ID = SynchedEntityData.defineId(FlyingBlockEntity.class, EntityDataSerializers.INT);
@@ -47,9 +47,6 @@ public class FlyingBlockEntity extends Projectile {
 	private boolean pendingMagma;
 	private Vec3 chargeFrom;
 	private boolean fromGround;
-	/** SWALLOW: the black hole it falls into (EventHorizonEntity), where it started, and how long the fall takes. */
-	private int holeId = -1, swallowTicks = 14;
-	private Vec3 swallowFrom;
 
 	public FlyingBlockEntity(EntityType<? extends FlyingBlockEntity> type, Level level) {
 		super(type, level);
@@ -64,22 +61,6 @@ public class FlyingBlockEntity extends Projectile {
 		e.entityData.set(MODE, RISING);
 		e.entityData.set(OWNER_ID, owner.getId());
 		e.entityData.set(SLOT, slot);
-		level.addFreshEntity(e);
-		return e;
-	}
-
-	/** A block torn out by Event Horizon: it spirals into the hole, shrinking, and is gone at its core. */
-	public static FlyingBlockEntity swallowed(ServerLevel level, Entity owner, Vec3 from, BlockState state, Entity hole, int ticks) {
-		FlyingBlockEntity e = new FlyingBlockEntity(ModEntities.FLYING_BLOCK, level);
-		e.setOwner(owner);
-		e.setPos(from.subtract(0, 0.4, 0));
-		e.swallowFrom = e.position();
-		e.entityData.set(STATE, state);
-		e.entityData.set(MODE, SWALLOW);
-		e.entityData.set(OWNER_ID, owner.getId());
-		e.entityData.set(SIZE, 0.8f);
-		e.holeId = hole.getId();
-		e.swallowTicks = ticks;
 		level.addFreshEntity(e);
 		return e;
 	}
@@ -189,24 +170,6 @@ public class FlyingBlockEntity extends Projectile {
 		modeAge++;
 		if (level() instanceof ServerLevel l) {
 			Entity owner = getOwner();
-			if (mode() == SWALLOW) {
-				Entity hole = l.getEntity(holeId);
-				if (!(hole instanceof com.maxi.paths.shadow.EventHorizonEntity h) || h.ended()) { shatter(l, position()); return; }
-				float k = Math.min(1f, modeAge / (float) swallowTicks), ease = k * k * (3 - 2 * k);
-				Vec3 core = h.corePos().subtract(0, 0.4 * (1 - k), 0);
-				// a spiral fall: it swings round the core as it closes in
-				Vec3 to = core.subtract(swallowFrom), side = new Vec3(-to.z, 0, to.x).normalize();
-				double swing = Math.sin(k * Math.PI) * (0.9 + 0.12 * to.length()) * (1 - k * 0.5);
-				setPos(swallowFrom.lerp(core, ease).add(side.scale(swing)));
-				entityData.set(SIZE, 0.8f * (1 - 0.8f * k));
-				setDeltaMovement(Vec3.ZERO);
-				if (k >= 1) {
-					// swallowed: a few crumbs at the core, no full break cloud (a hole eats many of these)
-					l.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, state()), core.x, core.y, core.z, 3, 0.1, 0.1, 0.1, 0.02);
-					discard();
-				}
-				return;
-			}
 			if (mode() == CHARGE) {
 				if (owner == null || !owner.isAlive() || owner.level() != level()) { shatter(l, position()); return; }
 				Vec3 hover = hoverPoint(owner).subtract(0, size() / 2, 0);

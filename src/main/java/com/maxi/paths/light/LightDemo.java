@@ -57,12 +57,13 @@ public final class LightDemo {
 			d.light = d.maxLight();
 			d.sap = d.maxSap();
 			d.blood = d.maxBlood();
+			d.entropy = d.maxEntropy();
 			if (s.channelled()) {
-				// a held skill: keep it held for almost four seconds, then let go
-				Scheduler.repeat(0, 1, 75, t -> {
-					Net.pose(p, s.pose().ordinal(), 14, s.id());
-					return s.channel().tick(p, d, d.power(s.path()), t);
-				});
+				// a held skill, the way a player holds it (slot 5): almost four seconds, then let go
+				d.bar[4] = id;
+				d.cooldowns.remove(id);
+				MagicServer.startChannel(p, 4);
+				Scheduler.after(75, () -> MagicServer.stopChannel(p));
 				return;
 			}
 			if (s.fn().cast(p, d, d.power(s.path())) && s.pose() != Pose.NONE) Net.pose(p, s.pose().ordinal(), s.poseTicks(), s.id());
@@ -108,6 +109,16 @@ public final class LightDemo {
 		if (!d.has(PathType.BLOOD)) d.paths.add(PathType.BLOOD);
 		for (SkillNode n : Skills.of(PathType.BLOOD)) d.unlocked.add(n.id());
 		d.blood = d.maxBlood();
+		d.dirty = true;
+		emptyHand(p);
+	}
+
+	/** Gives the player the whole Decay path and full entropy. */
+	static void prepareDecay(ServerPlayer p) {
+		MagicData d = MagicState.get(p);
+		if (!d.has(PathType.DECAY)) d.paths.add(PathType.DECAY);
+		for (SkillNode n : Skills.of(PathType.DECAY)) d.unlocked.add(n.id());
+		d.entropy = d.maxEntropy();
 		d.dirty = true;
 		emptyHand(p);
 	}
@@ -173,13 +184,45 @@ public final class LightDemo {
 		});
 	}
 
+	/**
+	 * Rot by remaining life, side by side for 20 s: five creatures in an arc before you under the same decay, held at
+	 * 100, 80, 55, 30 and 8 % of their health (zombies and husks are carved, the skeleton wears the rot textures), standing
+	 * still (no AI), so the stages can be looked at and filmed.
+	 */
+	static void decayStages(ServerPlayer p, ServerLevel l) {
+		prepareDecay(p);
+		Vec3 f = com.maxi.magic.Targeting.flat(p.getLookAngle()).normalize();
+		float[] hp = {1f, 0.8f, 0.55f, 0.3f, 0.08f};
+		EntityType<?>[] kinds = {EntityType.ZOMBIE, EntityType.HUSK, EntityType.ZOMBIE, EntityType.SKELETON, EntityType.HUSK};
+		List<Mob> row = new ArrayList<>();
+		for (int i = 0; i < 5; i++) {
+			Vec3 pos = p.position().add(f.yRot((float) Math.toRadians((i - 2) * 17)).scale(5.5));
+			Mob m = (Mob) kinds[i].create(l);
+			Vec3 to = p.position().subtract(pos);
+			float face = (float) (Math.atan2(-to.x, to.z) * 180 / Math.PI);
+			m.moveTo(pos.x, pos.y, pos.z, face, 0);
+			m.setYHeadRot(face);
+			m.setYBodyRot(face);
+			m.setNoAi(true);
+			m.setSilent(true);
+			m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+			l.addFreshEntity(m);
+			row.add(m);
+		}
+		Scheduler.repeat(2, 5, 80, k -> {
+			for (int i = 0; i < 5; i++) { Mob m = row.get(i); if (m.isAlive()) { m.setHealth(200 * hp[i]); com.maxi.paths.decay.Decay.set(m, 50, p); } }
+			return true;
+		});
+		Scheduler.after(410, () -> row.forEach(Mob::discard));
+	}
+
 	public static void show(ServerPlayer p, String what) {
 		// how a player whose skeleton was ripped out sees the screen
 		if (what.equals("ripped")) { net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new Net.RippedS2C(100)); return; }
 		ServerLevel l = p.serverLevel();
-		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood"), bone = what.startsWith("bone");
+		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood"), bone = what.startsWith("bone"), decay = what.startsWith("decay");
 		if (what.equals("reset") || what.equals("cleanup") || what.startsWith("pose_")) { /* keep the weapon in hand */ }
-		else if (nature) prepareNature(p); else if (blood) prepareBlood(p); else if (bone) prepareBone(p); else prepare(p);
+		else if (nature) prepareNature(p); else if (blood) prepareBlood(p); else if (bone) prepareBone(p); else if (decay) prepareDecay(p); else prepare(p);
 		p.setGameMode(GameType.CREATIVE);
 		p.getAbilities().flying = false;
 		p.onUpdateAbilities();
@@ -199,7 +242,17 @@ public final class LightDemo {
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.bone.BoneEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		if (what.equals("reset")) return;
 		if (what.equals("bone_armor_dmg")) { overgrowthDamageTest(p, l); return; }
-		if (what.equals("bone_storm_pvp") || what.equals("bone_armor_pvp")) {
+		if (what.equals("decay_stages")) { decayStages(p, l); return; }
+		// decay_tier_<0..4>: the Decay path at the level that rots the own body to that tier (for looking at it)
+		if (what.startsWith("decay_tier_")) {
+			prepareDecay(p);
+			int t = Integer.parseInt(what.substring(11)), lvl = new int[]{0, 1, 6, 12, 20}[Math.max(0, Math.min(4, t))];
+			MagicData d = MagicState.get(p);
+			if (t == 0) d.paths.remove(PathType.DECAY); else d.level.put(PathType.DECAY, lvl);
+			d.dirty = true;
+			return;
+		}
+		if (what.equals("bone_storm_pvp") || what.equals("bone_armor_pvp") || what.equals("decay_flesh_pvp")) {
 			// skeleton rip on the other player online (two-client test): they stand 5 blocks ahead on the stage, facing you
 			// the victim: a player named Victim if there is one (two-client tests), else the first other one
 			ServerPlayer v = l.players().stream().filter(o -> o != p && o.getGameProfile().getName().equals("Victim")).findFirst()
@@ -224,41 +277,11 @@ public final class LightDemo {
 			cast(p, 20, what.substring(0, what.length() - 4), v);
 			return;
 		}
-		if (what.equals("shadow_event_horizon")) {
-			MagicData d = MagicState.get(p);
-			if (!d.has(PathType.SHADOW)) d.paths.add(PathType.SHADOW);
-			for (SkillNode n : Skills.of(PathType.SHADOW)) d.unlocked.add(n.id());
-			d.umbra = d.maxUmbra();
-			d.cooldowns.remove("shadow_event_horizon");
-			d.bar[0] = "shadow_event_horizon";
-			d.dirty = true;
-			emptyHand(p);
-			// something to swallow: a patch of earth in front
-			float yaw = stageYaw * net.minecraft.util.Mth.DEG_TO_RAD;
-			net.minecraft.world.phys.Vec3 fwd = new net.minecraft.world.phys.Vec3(-net.minecraft.util.Mth.sin(yaw), 0, net.minecraft.util.Mth.cos(yaw));
-			net.minecraft.core.BlockPos c = net.minecraft.core.BlockPos.containing(stage.add(fwd.scale(2.5)).subtract(0, 1, 0));
-			for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
-				l.setBlock(c.offset(dx, 0, dz), (dx + dz) % 3 == 0 ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState() : net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 3);
-			}
-			Scheduler.after(10, () -> com.maxi.magic.MagicServer.startChannel(p, 0));
-			Scheduler.after(10 + 9 * 20, () -> com.maxi.magic.MagicServer.stopChannel(p));
-			return;
-		}
-		if (what.equals("shadow_step")) {
-			// the Shadow path, full umbra, then the step straight ahead along the stage
-			MagicData d = MagicState.get(p);
-			if (!d.has(PathType.SHADOW)) d.paths.add(PathType.SHADOW);
-			for (SkillNode n : Skills.of(PathType.SHADOW)) d.unlocked.add(n.id());
-			d.umbra = d.maxUmbra();
-			d.cooldowns.remove("shadow_step");
-			d.dirty = true;
-			emptyHand(p);
-			cast(p, 10, "shadow_step", null);
-			return;
-		}
 		boolean close = what.equals("m1") || what.equals("nature_rebirth") || what.equals("light_consecrate") || what.equals("light_bastion") || what.equals("light_avatar")
 				|| what.equals("blood_m1") || what.equals("bone_m1") || what.equals("bone_armor") || what.equals("bone_sovereign") || what.equals("blood_moon") || what.equals("blood_cloak") || what.equals("blood_lord");
 		List<Mob> foes = foes(l, stage, stageYaw, close, blood ? EntityType.VINDICATOR : EntityType.HUSK);
+		// Decomposition and Collapse need something already rotting
+		if (what.equals("decay_decompose") || what.equals("decay_collapse")) for (Mob m : foes) com.maxi.paths.decay.Decay.set(m, 70, p);
 		if (what.equals("nature_rebirth")) {
 			// lethal damage a second after the seed is laid: the cocoon (and its cutscene) should catch it
 			Scheduler.after(40, () -> { p.setGameMode(GameType.SURVIVAL); p.hurt(l.damageSources().magic(), 1000f); });

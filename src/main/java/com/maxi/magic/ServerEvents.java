@@ -42,7 +42,11 @@ public final class ServerEvents {
 				com.maxi.paths.fluid.FluidOrbs.tick(p, MagicState.get(p));
 			}
 			Minions.tick(server);
+			com.maxi.paths.decay.Decay.tick(server);
 		});
+		// a viewer who begins to see someone gets their rot (and a Decay walker's own look)
+		net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register((e, viewer) -> com.maxi.paths.decay.Decay.startTracking(viewer, e));
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> com.maxi.paths.decay.Decay.forget(h.player));
 		ServerTickEvents.END_WORLD_TICK.register(level -> TerrainHealer.get(level).tick(level));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			for (ServerLevel l : server.getAllLevels()) TerrainHealer.get(l).healAll(l);
@@ -147,6 +151,7 @@ public final class ServerEvents {
 
 	private static void afterDeath(LivingEntity dead, DamageSource src) {
 		if (!(dead.level() instanceof ServerLevel l)) return;
+		com.maxi.paths.decay.Decay.onDeath(dead);
 		boolean boss = dead instanceof BossBase bb && !bb.isMinion();
 		// path XP for spell kills
 		SpellDamage.Credit c = SpellDamage.credit(dead);

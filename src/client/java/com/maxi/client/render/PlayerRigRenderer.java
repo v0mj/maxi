@@ -55,6 +55,10 @@ public final class PlayerRigRenderer {
 	public static final Map<Integer, Map<String, Joint>> JOINTS = new HashMap<>();
 
 	private static AbstractClientPlayer drawing;
+	/** Colour of an extra pass over the rig (the rot of the Decay path), -1 for the plain skin pass. */
+	private static int tint = -1;
+	/** The player being drawn is rotting: its skin is not drawn, its carved body is (DecayBody). */
+	private static boolean carved;
 	private static boolean itemOnly;
 	/** Shadow Step's level cut through the body (rig px from the feet; NaN = none), which side stays, and the rig's root. */
 	private static float cutPx = Float.NaN;
@@ -87,8 +91,13 @@ public final class PlayerRigRenderer {
 		}
 
 		@Override
+		public software.bernie.geckolib.util.Color getRenderColor(PlayerRig a, float pt, int light) {
+			return tint == -1 ? software.bernie.geckolib.util.Color.WHITE : new software.bernie.geckolib.util.Color(tint);
+		}
+
+		@Override
 		public void renderCubesOfBone(PoseStack ps, GeoBone bone, VertexConsumer vc, int light, int overlay, int colour) {
-			if (!itemOnly) super.renderCubesOfBone(ps, bone, vc, light, overlay, colour);
+			if (!itemOnly && !carved) super.renderCubesOfBone(ps, bone, vc, light, overlay, colour);
 		}
 
 		/** With a cut: faces on the wrong side are dropped, faces across it end exactly at it (position and texture). */
@@ -136,10 +145,13 @@ public final class PlayerRigRenderer {
 		ps.scale(0.9375f, 0.9375f, 0.9375f);
 		drawing = p;
 		itemOnly = onlyItem;
-		float[] cut = com.maxi.client.fx.ShadowFxClient.cut(p, pt);
+		float[] cut = null; // a level cut through the body (Shadow Step had one); none now
 		if (cut != null) { cutPx = cut[0]; keepBelow = cut[1] > 0; ROOT_INV.set(ps.last().pose()).invert(); }
 		ResourceLocation skin = p.getSkin().texture();
+		int decayTier = DecayBody.tier(p);
+		carved = decayTier > 0 && cut == null;
 		RENDERER.render(ps, rig, buf, RenderType.entityTranslucent(skin), null, light, pt);
+		carved = false;
 		cutPx = Float.NaN;
 		itemOnly = false;
 		drawing = null;
@@ -147,6 +159,10 @@ public final class PlayerRigRenderer {
 		if (cut == null) renderItems(p, rig, buf, light, onlyItem);
 		// skeletal overgrowth: the bone grown out of the body, on the bones just drawn
 		if (cut == null && !onlyItem) OvergrowthRenderer.render(p, rig, pt, buf, light);
+		// a rotting player: the carved body on the rig's bones, green eyes when transformed
+		Joint head = JOINTS.getOrDefault(p.getId(), Map.of()).get("head");
+		if (cut == null && !onlyItem && decayTier > 0) DecayBody.render(p, decayTier, JOINTS.get(p.getId()), buf, light);
+		if (cut == null && !onlyItem && head != null) DecayHead.render(head.pose(), head.normal(), decayTier, com.maxi.client.fx.DecayClient.mode(p.getId()), p.tickCount + pt, buf, light, pt);
 	}
 
 	/** Where an item sits on the rig's right_item bone in a blow (Blockbench rig: blade_root / scythe root), and its scale. */

@@ -67,7 +67,7 @@ public final class ChargeAura {
 					case TIME -> TimeVisuals.aura(ps, buf, br, e, age, kk, self);
 					case LIGHT -> {} // the paladin gathers light through the charge stance motes (ChargeStance)
 					case BONE -> bone(ps, buf, br, e, age, kk, self);
-					case SHADOW -> {} // the shadow charge is the violet motes of ChargeStance
+					case DECAY -> {} // the decay charge is the green motes and falling rot of ChargeStance
 				}
 				ps.popPose();
 			}

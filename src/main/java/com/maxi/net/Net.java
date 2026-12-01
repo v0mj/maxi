@@ -82,6 +82,22 @@ public final class Net {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** Decay on a creature (paths/decay/Decay): intensity 0..100 and flags (1: being drained by Flesh Deterioration, by whom in drainer). */
+	public record DecayS2C(int entity, float value, int flags, int drainer) implements CustomPacketPayload {
+		public static final Type<DecayS2C> TYPE = ptype("decay");
+		public static final StreamCodec<FriendlyByteBuf, DecayS2C> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, DecayS2C::entity, ByteBufCodecs.FLOAT, DecayS2C::value,
+				ByteBufCodecs.VAR_INT, DecayS2C::flags, ByteBufCodecs.VAR_INT, DecayS2C::drainer, DecayS2C::new);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	/** How far a Decay walker's own body has rotted (tier 0..4) and what it wears (mode bits: 1 aura, 2 greater aura, 4 transformed, 8 the Final Decay). */
+	public record DecayLookS2C(int entity, int tier, int mode) implements CustomPacketPayload {
+		public static final Type<DecayLookS2C> TYPE = ptype("decay_look");
+		public static final StreamCodec<FriendlyByteBuf, DecayLookS2C> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, DecayLookS2C::entity, ByteBufCodecs.VAR_INT, DecayLookS2C::tier,
+				ByteBufCodecs.VAR_INT, DecayLookS2C::mode, DecayLookS2C::new);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	public record MinionCmdC2S(int unused) implements CustomPacketPayload {
 		public static final Type<MinionCmdC2S> TYPE = ptype("minion_cmd");
 		public static final StreamCodec<FriendlyByteBuf, MinionCmdC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, MinionCmdC2S::unused, MinionCmdC2S::new);
@@ -203,6 +219,8 @@ public final class Net {
 		PayloadTypeRegistry.playS2C().register(ScytheHitS2C.TYPE, rf(ScytheHitS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(BeamS2C.TYPE, rf(BeamS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(RipS2C.TYPE, rf(RipS2C.CODEC));
+		PayloadTypeRegistry.playS2C().register(DecayS2C.TYPE, rf(DecayS2C.CODEC));
+		PayloadTypeRegistry.playS2C().register(DecayLookS2C.TYPE, rf(DecayLookS2C.CODEC));
 
 		ServerPlayNetworking.registerGlobalReceiver(ChoosePathC2S.TYPE, (p, ctx) -> MagicServer.choosePath(ctx.player(), p.path()));
 		ServerPlayNetworking.registerGlobalReceiver(UnlockC2S.TYPE, (p, ctx) -> MagicServer.unlock(ctx.player(), p.node()));
