@@ -37,7 +37,8 @@ import java.util.List;
  *   0 .. 1.5 s      eh_charge  (loop)  hands crossed behind the back, charging
  *   1.5 .. 2.4 s    eh_summon          max charge: a hand comes round, the black hole is born above the palm
  *   2.4 .. 4.0 s    eh_raise           it is pushed up above the head; the hand goes back behind the back
- *   4.0 s ..        eh_hold    (loop)  the villain stance; the hole grows over the hold and swallows blocks and foes
+ *   4.0 s ..        eh_hold    (loop)  the villain stance; the hole climbs high above (RISE), swells to a giant (BIG),
+ *                                      grows on over the hold and tears the ground below up into itself
  *   release ..+1 s  eh_end             it whirls, everything is drawn in, flash, shockwave
  * </pre>
  * Let go before the charge is full and nothing happens. Released or out of umbra, the end plays from where it is.
@@ -46,6 +47,9 @@ public class EventHorizonEntity extends Entity {
 	public static final float CHARGE = 1.5f, SUMMON = 0.9f, RAISE = 1.6f, HOLD = CHARGE + SUMMON + RAISE, END_LEN = 1.0f;
 	/** Where the hole floats in the hold, from the caster's feet (model px 0,42,-20 at the player scale 0.9375): up, ahead. */
 	public static final double CORE_UP = 42 / 16.0 * 0.9375, CORE_AHEAD = 20 / 16.0 * 0.9375;
+	/** Once raised it climbs on its own over RISE s, LIFT_UP higher and LIFT_AHEAD further out, and swells to BIG times its size. */
+	public static final float RISE = 1.4f, BIG = 5.5f;
+	public static final double LIFT_UP = 6.5, LIFT_AHEAD = 2.0;
 
 	private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(EventHorizonEntity.class, EntityDataSerializers.INT);
 	/** Age (ticks) at which it was let go, -1 while held. */
@@ -91,10 +95,20 @@ public class EventHorizonEntity extends Entity {
 		return Mth.clamp((Math.min(t, until) - HOLD) / entityData.get(GROW_SECONDS), 0, 1);
 	}
 
-	/** The hole's centre in the hold, in the world. */
-	public Vec3 corePos() {
-		float yaw = getYRot() * Mth.DEG_TO_RAD;
-		return position().add(-Mth.sin(yaw) * CORE_AHEAD, CORE_UP, Mth.cos(yaw) * CORE_AHEAD);
+	/** How far it has climbed (0..1, eased) by time t (s), frozen once let go. */
+	public float lift(float t) {
+		float until = ended() ? endTick() / 20f : t;
+		float k = Mth.clamp((Math.min(t, until) - HOLD) / RISE, 0, 1);
+		return k * k * (3 - 2 * k);
+	}
+
+	/** The hole's centre in the hold, in the world, now. */
+	public Vec3 corePos() { return corePos(tickCount / 20f); }
+
+	public Vec3 corePos(float t) {
+		float yaw = getYRot() * Mth.DEG_TO_RAD, k = lift(t);
+		double up = CORE_UP + LIFT_UP * k, ahead = CORE_AHEAD + LIFT_AHEAD * k;
+		return position().add(-Mth.sin(yaw) * ahead, up, Mth.cos(yaw) * ahead);
 	}
 
 	static float v(String k) { return (float) Config.dmg(k); }
@@ -135,33 +149,45 @@ public class EventHorizonEntity extends Entity {
 		}
 		if (t == Math.round((CHARGE + SUMMON) * 20)) sound(l, core, SoundEvents.ILLUSIONER_PREPARE_BLINDNESS, 0.8f, 0.6f);
 		if (t < HOLD * 20) return;
-		float g = growth(t / 20f);
-		if ((t - Math.round(HOLD * 20)) % 40 == 0) sound(l, core, SoundEvents.BEACON_AMBIENT, 1.4f, 0.45f + 0.15f * g);
-		float radius = Mth.lerp(g, v("shadow_horizon_radius"), v("shadow_horizon_radius_grown"));
+		float g = growth(t / 20f), k = lift(t / 20f);
+		if (t == Math.round(HOLD * 20)) { // it leaves the hand and climbs
+			sound(l, core, SoundEvents.WARDEN_SONIC_CHARGE, 1.2f, 0.5f);
+			sound(l, core, SoundEvents.BEACON_POWER_SELECT, 1.0f, 0.5f);
+		}
+		if (k < 1 && t % 2 == 0) l.sendParticles(ParticleTypes.REVERSE_PORTAL, core.x, core.y, core.z, 6, 0.4, 0.4, 0.4, 0.05);
+		if ((t - Math.round(HOLD * 20)) % 40 == 0) sound(l, core, SoundEvents.BEACON_AMBIENT, 2.0f, 0.4f + 0.15f * g);
+		float radius = Mth.lerp(g, v("shadow_horizon_ground_radius"), v("shadow_horizon_ground_radius_grown"));
 		pull(l, p, core, radius, g);
-		if (v("shadow_horizon_blocks") > 0) eat(l, p, core, radius, g, t);
+		if (v("shadow_horizon_blocks") > 0 && k > 0.6f) eat(l, p, core, radius, g, t);
 	}
 
-	/** Foes are dragged towards the core and hurt close to it. */
+	/** Foes under and round the hole are dragged up into it and hurt close to it. */
 	void pull(ServerLevel l, ServerPlayer p, Vec3 core, float radius, float g) {
 		double reach = radius + 3;
-		for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(core, core).inflate(reach), e -> e != p && SpellDamage.canHit(p, e))) {
+		var box = new net.minecraft.world.phys.AABB(core.x - reach, core.y - 16, core.z - reach, core.x + reach, core.y + 5, core.z + reach);
+		for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, box, e -> e != p && SpellDamage.canHit(p, e))) {
 			Vec3 to = core.subtract(e.position().add(0, e.getBbHeight() / 2, 0));
-			double d = to.length();
-			if (d > reach || d < 0.01) continue;
-			e.setDeltaMovement(e.getDeltaMovement().scale(0.8).add(to.normalize().scale(v("shadow_horizon_pull") * (1 + g) * (1.2 - d / reach))));
+			double d = to.length(), flat = Math.sqrt(to.x * to.x + to.z * to.z);
+			if (flat > reach || d < 0.01) continue;
+			e.setDeltaMovement(e.getDeltaMovement().scale(0.8).add(to.normalize().scale(v("shadow_horizon_pull") * (1 + g) * (1.2 - flat / reach))));
 			e.hurtMarked = true;
-			if (d < 1.5 + 2 * g && tickCount % 10 == 0)
+			if (d < 2 + 2.5 * g && tickCount % 10 == 0)
 				SpellDamage.hurt(e, this, p, PathType.SHADOW, v("shadow_horizon_tick_damage") * (1 + g) * MagicStateHelper.power(p));
 		}
 	}
 
-	/** Natural blocks near the hole shake loose, are torn out (they come back later, TerrainHealer) and fly into it. */
+	/** The ground under the hole (its top blocks, natural ones only) shakes loose, is torn out (it comes back later,
+	 *  TerrainHealer) and flies up into it; the crater deepens while it is held. */
 	void eat(ServerLevel l, ServerPlayer p, Vec3 core, float radius, float g, int t) {
 		blockDebt += v("shadow_horizon_blocks_per_second") * (0.35f + 0.65f * g) / 20f;
 		for (int tries = 0; blockDebt >= 1 && tries < 12; tries++) {
-			Vec3 r = new Vec3(random.nextGaussian(), random.nextGaussian() - 0.6, random.nextGaussian()).normalize().scale(radius * Math.cbrt(random.nextDouble()));
-			BlockPos b = BlockPos.containing(core.add(r));
+			double a = random.nextDouble() * Math.PI * 2, r = radius * Math.sqrt(random.nextDouble());
+			int bx = Mth.floor(core.x + Math.cos(a) * r), bz = Mth.floor(core.z + Math.sin(a) * r);
+			int top = Integer.MIN_VALUE;
+			for (int y = Mth.floor(core.y) - 1; y > core.y - 18 && top == Integer.MIN_VALUE; y--)
+				if (!l.getBlockState(new BlockPos(bx, y, bz)).isAir()) top = y;
+			if (top == Integer.MIN_VALUE) continue;
+			BlockPos b = new BlockPos(bx, top, bz);
 			if (Math.abs(b.getX() + 0.5 - p.getX()) < 1.3 && Math.abs(b.getZ() + 0.5 - p.getZ()) < 1.3 && b.getY() < p.getY() + 0.1) continue;
 			BlockState s = l.getBlockState(b);
 			if (s.isAir() || !TerrainHealer.bendable(s) || loose.stream().anyMatch(x -> x.pos.equals(b))) continue;
@@ -177,7 +203,7 @@ public class EventHorizonEntity extends Entity {
 			it.remove();
 			BlockState torn = TerrainHealer.get(l).rip(l, x.pos, (int) v("shadow_horizon_block_heal_ticks"));
 			if (torn == null) continue;
-			FlyingBlockEntity.swallowed(l, p, Vec3.atCenterOf(x.pos), torn, this, 10 + random.nextInt(8));
+			FlyingBlockEntity.swallowed(l, p, Vec3.atCenterOf(x.pos), torn, this, 22 + random.nextInt(12));
 			l.playSound(null, x.pos, torn.getSoundType().getBreakSound(), SoundSource.PLAYERS, 0.35f, 0.6f);
 		}
 	}
@@ -189,7 +215,7 @@ public class EventHorizonEntity extends Entity {
 		sound(l, core, SoundEvents.WARDEN_SONIC_BOOM, 0.7f, 1.4f);
 		l.sendParticles(ParticleTypes.REVERSE_PORTAL, core.x, core.y, core.z, 40, 0.3, 0.3, 0.3, 0.6);
 		if (p == null) return;
-		float r = 3 + 3 * g, dmg = Mth.lerp(g, v("shadow_horizon_burst"), v("shadow_horizon_burst_grown")) * MagicStateHelper.power(p);
+		float r = 5 + 4 * g, dmg = Mth.lerp(g, v("shadow_horizon_burst"), v("shadow_horizon_burst_grown")) * MagicStateHelper.power(p);
 		for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(core, core).inflate(r), e -> e != p && SpellDamage.canHit(p, e))) {
 			if (e.position().distanceTo(core) > r + 1) continue;
 			SpellDamage.hurt(e, this, p, PathType.SHADOW, dmg);

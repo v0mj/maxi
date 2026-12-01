@@ -323,7 +323,7 @@ public final class Config {
 			"shadow_umbra_max", 100.0, "shadow_umbra_upgrade_1", 50.0, "shadow_umbra_upgrade_2", 50.0, "shadow_umbra_regen", 3.0,
 			"charge_shadow_umbra_per_second", 12.0, "shadow_power_passive_multiplier", 1.25,
 			"shadow_step_range", 13.0, "shadow_step_min_distance", 3.5, "shadow_step_dissolve_speed", 2.5, "shadow_step_reform_speed", 2.0,
-			"shadow_horizon_upkeep_per_second", 2.0, "shadow_horizon_grow_seconds", 8.0, "shadow_horizon_radius", 3.0, "shadow_horizon_radius_grown", 7.5,
+			"shadow_horizon_upkeep_per_second", 2.0, "shadow_horizon_grow_seconds", 8.0, "shadow_horizon_ground_radius", 4.0, "shadow_horizon_ground_radius_grown", 9.0,
 			"shadow_horizon_pull", 0.09, "shadow_horizon_tick_damage", 1.5, "shadow_horizon_burst", 8.0, "shadow_horizon_burst_grown", 18.0,
 			"shadow_horizon_blocks", 1.0, "shadow_horizon_blocks_per_second", 7.0, "shadow_horizon_block_heal_ticks", 600.0,
 		};

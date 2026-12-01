@@ -196,7 +196,7 @@ public class FlyingBlockEntity extends Projectile {
 				Vec3 core = h.corePos().subtract(0, 0.4 * (1 - k), 0);
 				// a spiral fall: it swings round the core as it closes in
 				Vec3 to = core.subtract(swallowFrom), side = new Vec3(-to.z, 0, to.x).normalize();
-				double swing = Math.sin(k * Math.PI) * 0.9 * (1 - k * 0.5);
+				double swing = Math.sin(k * Math.PI) * (0.9 + 0.12 * to.length()) * (1 - k * 0.5);
 				setPos(swallowFrom.lerp(core, ease).add(side.scale(swing)));
 				entityData.set(SIZE, 0.8f * (1 - 0.8f * k));
 				setDeltaMovement(Vec3.ZERO);

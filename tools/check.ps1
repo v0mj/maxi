@@ -8,10 +8,11 @@
 # -HoldKey a letter key held down instead (e.g. B for the charge stance); stills taken while it is held
 # -Cams    front | side (player's right) | back | left, or an angle in degrees round the body (0 = front)
 # -At      milliseconds after the trigger at which a still is taken
+# -Fov    field of view (default 30; raise it to see an effect high above)
 # -Dist    camera distance in blocks (8 shows the whole body); the dev "shot" camera looks at the chest with a 30° field of view, so the
 #          player fills the frame (the player's own field of view is put back afterwards)
 param([string[]]$Shots = @(), [string]$HoldKey = "", [string[]]$Cams = @("side", "front"), [int[]]$At = @(1200, 2400),
-      [string]$Out = "check.png", [int]$Tile = 600, [double]$Dist = 8)
+      [string]$Out = "check.png", [int]$Tile = 600, [double]$Dist = 8, [int]$Fov = 30)
 $root = Split-Path $PSScriptRoot -Parent
 $ANGLE = @{ front = 0; side = 90; right = 90; back = 180; left = 270 }
 $proc = Get-Process javaw, java -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like 'Minecraft*' } | Select-Object -First 1
@@ -36,7 +37,7 @@ $files = @()
 try {
 	foreach ($cam in $Cams) {
 		$a = if ($ANGLE.ContainsKey($cam)) { $ANGLE[$cam] } else { [double]$cam }
-		Send-Dev "resume", "hud off", "fov 30", "shot $a $Dist"; Start-Sleep -Milliseconds 1500
+		Send-Dev "resume", "hud off", "fov $Fov", "shot $a $Dist"; Start-Sleep -Milliseconds 1500
 		foreach ($r in $rows) {
 			if ($HoldKey) {
 				$vk = [byte][char]$HoldKey.ToUpper(); $sc = [byte][MaxiCheck]::MapVirtualKey($vk, 0)

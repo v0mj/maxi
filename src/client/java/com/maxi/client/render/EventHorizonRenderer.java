@@ -33,7 +33,8 @@ import java.util.WeakHashMap;
 /**
  * Draws Event Horizon's black hole (geo/event_horizon_fx: the effect bones of blockbench/event_horizon.bbmodel; the caster's
  * body is played on the player rig) at the caster's feet, turned with them, at the player scale. The clip follows the
- * entity's phase; over the hold the hole grows, and not evenly: rings and mist reach out further than the dark core.
+ * entity's phase. Raised, it climbs high above the caster and swells to a giant (EventHorizonEntity.lift); over the hold
+ * it grows on, and not evenly: rings and mist reach out further than the dark core.
  */
 public class EventHorizonRenderer extends EntityRenderer<EventHorizonEntity> {
 	static final ResourceLocation GEO = Maxi.id("geo/event_horizon_fx.geo.json"), TEX = Maxi.id("textures/entity/event_horizon.png"),
@@ -57,8 +58,8 @@ public class EventHorizonRenderer extends EntityRenderer<EventHorizonEntity> {
 	}
 
 	private static final Map<EventHorizonEntity, Fx> FX = new WeakHashMap<>();
-	/** How far the hole being drawn has grown (0..1). */
-	private static float growth;
+	/** How far the hole being drawn has grown (0..1) and climbed (0..1). */
+	private static float growth, lifted;
 
 	private static final GeoObjectRenderer<Fx> PASS = new GeoObjectRenderer<>(new GeoModel<Fx>() {
 		@Override public ResourceLocation getModelResource(Fx a) { return GEO; }
@@ -75,14 +76,14 @@ public class EventHorizonRenderer extends EntityRenderer<EventHorizonEntity> {
 		@Override
 		public void renderRecursively(PoseStack ps, Fx a, GeoBone bone, RenderType rt, MultiBufferSource buf, VertexConsumer vc,
 		                              boolean isReRender, float pt, int light, int overlay, int colour) {
-			if (growth > 0) {
+			if (growth > 0 || lifted > 0) {
 				String n = bone.getName();
 				float k = switch (n) {
 					case "sing" -> 1 + 0.9f * growth;
 					case "acc_a", "acc_b", "acc_c" -> 1 + 0.45f * growth;
-					case "mist" -> 1 + 0.6f * growth;
+					case "mist" -> 1 + 0.25f * growth;
 					case "lens" -> 1 + 0.5f * growth;
-					case "void" -> 1 - 0.25f * growth; // the void stays a hole while everything round it swells
+					case "void" -> (1 + 0.9f * lifted) * (1 + 0.3f * growth); // up high the dark core is the giant it should be
 					default -> 1;
 				};
 				if (k != 1) { bone.setScaleX(bone.getScaleX() * k); bone.setScaleY(bone.getScaleY() * k); bone.setScaleZ(bone.getScaleZ() * k); }
@@ -113,10 +114,18 @@ public class EventHorizonRenderer extends EntityRenderer<EventHorizonEntity> {
 		growth = e.growth(t);
 		ps.pushPose();
 		ps.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(pt, e.yRotO, e.getYRot())));
+		float k = lifted = e.lift(t);
+		if (k > 0) { // climbs from where the hand left it (forward is -Z here) and swells round its own centre
+			float s = 1 + (EventHorizonEntity.BIG - 1) * k;
+			double cu = EventHorizonEntity.CORE_UP, ca = EventHorizonEntity.CORE_AHEAD;
+			ps.translate(0, cu + EventHorizonEntity.LIFT_UP * k, -(ca + EventHorizonEntity.LIFT_AHEAD * k));
+			ps.scale(s, s, s);
+			ps.translate(0, -cu, ca);
+		}
 		ps.scale(0.9375f, 0.9375f, 0.9375f);
 		PASS.render(ps, fx, buf, null, null, LightTexture.FULL_BRIGHT, pt);
 		ps.popPose();
-		growth = 0;
+		growth = lifted = 0;
 		super.render(e, yaw, pt, ps, buf, light);
 	}
 

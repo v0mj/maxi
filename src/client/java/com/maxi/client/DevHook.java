@@ -23,7 +23,7 @@ public final class DevHook {
 	public static net.minecraft.world.phys.Vec3 anchor;
 	public static net.minecraft.world.phys.Vec3 cineFwd = new net.minecraft.world.phys.Vec3(0, 0, 1);
 	/** Check camera (cine 10): angle round the player's body (0 front, 90 right side) and distance in blocks. */
-	public static float shotAngle, shotDist = 8f;
+	public static float shotAngle, shotDist = 8f, shotLook, shotLift;
 	private static int savedFov = -1;
 
 	private DevHook() {}
@@ -61,9 +61,13 @@ public final class DevHook {
 				}
 				if (cine != 0) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 			} else if (line.startsWith("shot ") && mc.player != null) {
-				// check camera (tools/check.ps1): "shot <angle> <distance>", angle round the body (0 front, 90 right side, 180 back)
+				// check camera (tools/check.ps1): "shot <angle> <distance> [look up] [camera up]", angle round the body (0 front, 90 right side,
+				// 180 back); the optional heights (blocks) raise the point looked at and the camera, for effects high above
 				String[] a = line.substring(5).trim().split("\\s+");
-				try { shotAngle = Float.parseFloat(a[0]); shotDist = a.length > 1 ? Float.parseFloat(a[1]) : 8f; } catch (NumberFormatException e) { continue; }
+				try {
+					shotAngle = Float.parseFloat(a[0]); shotDist = a.length > 1 ? Float.parseFloat(a[1]) : 8f;
+					shotLook = a.length > 2 ? Float.parseFloat(a[2]) : 0; shotLift = a.length > 3 ? Float.parseFloat(a[3]) : 0;
+				} catch (NumberFormatException e) { continue; }
 				cine = 10;
 				cineStart = mc.level.getGameTime();
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
