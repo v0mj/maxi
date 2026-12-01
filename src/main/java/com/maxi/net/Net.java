@@ -129,6 +129,25 @@ public final class Net {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** Skeleton rip: the ragdoll's joints (offsets from origin, Ragdoll order), every tick while it moves. */
+	public record RipS2C(int entity, double x, double y, double z, boolean asleep, float[] joints) implements CustomPacketPayload {
+		public static final Type<RipS2C> TYPE = ptype("rip");
+		public static final StreamCodec<FriendlyByteBuf, RipS2C> CODEC = StreamCodec.of((buf, r) -> {
+			buf.writeVarInt(r.entity); buf.writeDouble(r.x); buf.writeDouble(r.y); buf.writeDouble(r.z); buf.writeBoolean(r.asleep);
+			buf.writeVarInt(r.joints.length);
+			for (float f : r.joints) buf.writeFloat(f);
+		}, buf -> {
+			int id = buf.readVarInt();
+			double x = buf.readDouble(), y = buf.readDouble(), z = buf.readDouble();
+			boolean asleep = buf.readBoolean();
+			int n = Math.min(buf.readVarInt(), 96);
+			float[] j = new float[n];
+			for (int i = 0; i < n; i++) j[i] = buf.readFloat();
+			return new RipS2C(id, x, y, z, asleep, j);
+		});
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	/** A blood scythe blow by this entity connected: clients freeze the swing briefly (hitstop). */
 	public record ScytheHitS2C(int entity) implements CustomPacketPayload {
 		public static final Type<ScytheHitS2C> TYPE = ptype("scythe_hit");
@@ -183,6 +202,7 @@ public final class Net {
 		PayloadTypeRegistry.playS2C().register(CutsceneS2C.TYPE, rf(CutsceneS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(ScytheHitS2C.TYPE, rf(ScytheHitS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(BeamS2C.TYPE, rf(BeamS2C.CODEC));
+		PayloadTypeRegistry.playS2C().register(RipS2C.TYPE, rf(RipS2C.CODEC));
 
 		ServerPlayNetworking.registerGlobalReceiver(ChoosePathC2S.TYPE, (p, ctx) -> MagicServer.choosePath(ctx.player(), p.path()));
 		ServerPlayNetworking.registerGlobalReceiver(UnlockC2S.TYPE, (p, ctx) -> MagicServer.unlock(ctx.player(), p.node()));

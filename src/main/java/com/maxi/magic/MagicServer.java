@@ -100,7 +100,7 @@ public final class MagicServer {
 
 	public static void startChannel(ServerPlayer p, int slot) {
 		ChargeStance.stop(p);
-		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || channelling(p) || com.maxi.paths.bone.Ossuary.ripped(p)) return;
+		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || channelling(p) || com.maxi.paths.bone.Ossuary.ripped(p) || com.maxi.paths.bone.SkeletonRipEntity.busy(p)) return;
 		MagicData d = MagicState.get(p);
 		Skill s = Skills.get(d.bar[slot]);
 		if (s == null || !s.channelled() || !d.unlocked.contains(s.id()) || !d.has(s.path())) { cast(p, slot); return; }
@@ -154,7 +154,7 @@ public final class MagicServer {
 
 	public static void cast(ServerPlayer p, int slot) {
 		ChargeStance.stop(p);
-		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || com.maxi.paths.bone.Ossuary.ripped(p) || com.maxi.paths.shadow.ShadowSteps.busy(p)) return;
+		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || com.maxi.paths.bone.Ossuary.ripped(p) || com.maxi.paths.bone.SkeletonRipEntity.busy(p) || com.maxi.paths.shadow.ShadowSteps.busy(p)) return;
 		MagicData d = MagicState.get(p);
 		Skill s = Skills.get(d.bar[slot]);
 		if (s == null || !d.unlocked.contains(s.id()) || !d.has(s.path())) return;

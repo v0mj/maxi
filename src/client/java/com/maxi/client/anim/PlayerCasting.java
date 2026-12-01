@@ -46,6 +46,8 @@ public final class PlayerCasting {
 		// Shadow abilities run the body on their own clock: Shadow Step (ShadowFxClient), Event Horizon (EventHorizonClient)
 		Object[] shadow = com.maxi.client.fx.ShadowFxClient.rig(p);
 		if (shadow == null) shadow = com.maxi.client.fx.EventHorizonClient.rig(p);
+		// skeleton rip: caster and victim on the rip's clock (RipClient)
+		if (shadow == null) shadow = com.maxi.client.fx.RipClient.rig(p);
 		if (shadow != null) {
 			want = "shadow:" + shadow[0];
 			if (!want.equals(prev)) {

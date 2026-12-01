@@ -7,6 +7,8 @@ out/
 # Dev game folders (worlds, logs, configs)
 run/
 run-server/
+run2/
+run3/
 
 # Release jars and videos -> GitHub Releases instead
 releases/

@@ -341,49 +341,30 @@ public final class Ossuary {
 	public static boolean ripped(ServerPlayer p) { return RIPPED.getOrDefault(p.getId(), 0L) > p.serverLevel().getGameTime(); }
 
 	/**
-	 * Skeleton rip: you reach out to the foe you look at and tear its skeleton out of it, a short cutscene circling it.
-	 * The skeleton (a real skeleton model, tools/gen_bone_models.js) is dragged out to you, twitches and collapses into
-	 * bones; the foe, its skeleton gone, is helpless for a while: it cannot move or fight (a player also cannot cast, sees
-	 * red at the edges of the screen and "Skeleton removed").
+	 * Skeleton rip: you reach out to the foe you look at, drag it in and tear its skeleton out of its body. The whole
+	 * execution (both cameras, both bodies, the skeleton as a physical ragdoll) runs on a SkeletonRipEntity; the foe,
+	 * its skeleton gone, is helpless for a while: it cannot move or fight (a player also cannot cast, sees red at the
+	 * edges of the screen and "Skeleton removed").
 	 */
 	static boolean rip(ServerPlayer p, MagicData d, float power) {
 		ServerLevel l = p.serverLevel();
+		if (SkeletonRipEntity.busy(p)) return false;
 		LivingEntity t = Targeting.lookEntity(p, v("bone_rip_range"));
 		if (t == null || friend(p, t)) { MagicServer.tell(p, "msg.maxi.bone.no_target"); return false; }
+		// a body whose skeleton is already being torn out (or gone) has nothing left to give
+		if (SkeletonRipEntity.busy(t) || t instanceof ServerPlayer tp && ripped(tp)) { MagicServer.tell(p, "msg.maxi.bone.no_target"); return false; }
 		boolean boss = t instanceof com.maxi.boss.BossBase;
 		int ticks = (int) (ti("bone_rip_ticks") * (sovereign(p) ? 1.5f : 1f) * (boss ? 0.4f : 1f));
-		Net.pose(p, Pose.PULL.ordinal(), 36, "bone_rip");
-		// the camera circles the space between you and the foe: the skeleton's way to you is in view
-		Net.cutscene(p, p.position().add(t.position()).scale(0.5), 46);
-		RIPPED.put(t.getId(), l.getGameTime() + ticks + 12);
-		// frozen the moment the hand closes on it
-		t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 12 + ticks, 9, false, false, true));
-		t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 12 + ticks, 9, false, false, true));
-		t.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 12 + ticks, 4, false, false, true));
-		if (t instanceof net.minecraft.world.entity.Mob m && !boss && !m.isNoAi()) {
-			m.setNoAi(true);
-			Scheduler.after(12 + ticks, () -> { if (m.isAlive()) m.setNoAi(false); });
-		}
-		if (t instanceof ServerPlayer vp) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(vp, new Net.RippedS2C(12 + ticks));
-		sound(l, t.position(), SoundEvents.WARDEN_HEARTBEAT, 1.5f, 0.6f);
-		// the yank: the skeleton tears out and is dragged to you
-		Scheduler.after(12, () -> {
-			if (!p.isAlive() || !t.isAlive()) return;
-			Vec3 to = p.position().add(Targeting.flat(p.getLookAngle()).normalize().scale(1.7)).add(0, 0.15, 0);
-			BoneEntity e = BoneEntity.spawn(l, BoneEntity.RIP, p, t.position(), Math.max(0.8f, t.getBbHeight() / 1.95f), 62);
-			Vec3 face = p.position().subtract(t.position());
-			e.setYRot((float) (Math.atan2(-face.x, face.z) * 180 / Math.PI));
-			e.yRotO = e.getYRot();
-			e.from = t.position();
-			e.to = to;
-			hurt(p, t, e, v("bone_rip") * power);
-			l.sendParticles(BONE_BITS, t.getX(), t.getY() + t.getBbHeight() * 0.6, t.getZ(), 24, 0.3, 0.5, 0.3, 0.15);
-			l.sendParticles(ParticleTypes.CRIT, t.getX(), t.getY() + t.getBbHeight() * 0.6, t.getZ(), 16, 0.3, 0.4, 0.3, 0.3);
-			sound(l, t.position(), SoundEvents.SKELETON_HURT, 2f, 0.5f);
-			sound(l, t.position(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 1f, 0.7f);
-			sound(l, t.position(), SoundEvents.BONE_BLOCK_BREAK, 1.5f, 0.5f);
-		});
+		SkeletonRipEntity e = SkeletonRipEntity.start(l, p, t, power, ticks);
+		RIPPED.put(t.getId(), l.getGameTime() + e.helpless());
 		return true;
+	}
+
+	/** A flat unit direction, or the flat part of fallback when v has none. */
+	static Vec3 flatOr(Vec3 v, Vec3 fallback) {
+		Vec3 f = new Vec3(v.x, 0, v.z);
+		if (f.lengthSqr() < 1e-4) f = new Vec3(fallback.x, 0, fallback.z);
+		return f.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : f.normalize();
 	}
 
 	/** Impaling row: pillars of bone burst out of the ground one after another along a line ahead of you. */
@@ -627,12 +608,6 @@ public final class Ossuary {
 				}
 				if (t % 4 == 0) for (LivingEntity v : foes(p, e.position().add(0, 0.8, 0), 1.0)) SpellDamage.knock(v, p.position(), 0.4, 0.1);
 			}
-			case BoneEntity.RIP -> {
-				float u = Math.min(1f, t / 16f), k = 1 - (1 - u) * (1 - u) * (1 - u);
-				e.setPos(e.from.lerp(e.to, k).add(0, Math.sin(u * Math.PI) * 0.6, 0));
-				if (t == 16) sound(l, e.position(), SoundEvents.SKELETON_AMBIENT, 1.5f, 0.5f);
-				if (t == 46) sound(l, e.position(), SoundEvents.SKELETON_DEATH, 1.5f, 0.7f);
-			}
 			case BoneEntity.SENTINEL -> {
 				if (t < 14) return; // still rising
 				if (--e.wait > 0) return;
@@ -668,16 +643,6 @@ public final class Ossuary {
 				}
 			}
 			case BoneEntity.WALL -> shatter(l, e.position().add(0, 0.8, 0), 0.9f);
-			case BoneEntity.RIP -> {
-				shatter(l, e.position().add(0, 0.4, 0), 1.2f);
-				// what is left of it: a few bones on the ground
-				for (int k = 0; k < 3; k++) {
-					var it = new net.minecraft.world.entity.item.ItemEntity(l, e.getX(), e.getY() + 0.3, e.getZ(), new ItemStack(Items.BONE));
-					it.setDeltaMovement((l.random.nextDouble() - 0.5) * 0.2, 0.2, (l.random.nextDouble() - 0.5) * 0.2);
-					l.addFreshEntity(it);
-				}
-				if (p != null) gain(p, v("bone_essence_per_shard"));
-			}
 			case BoneEntity.SENTINEL -> {
 				shatter(l, e.position().add(0, 1.5, 0), 1.4f);
 				if (p != null) gain(p, v("bone_essence_per_shard") * 2);

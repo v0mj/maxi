@@ -38,7 +38,15 @@ public final class DevHook {
 		var server = mc.getSingleplayerServer();
 		for (String line : lines) {
 			line = line.trim();
-			if (line.startsWith("/") && server != null && mc.player != null) {
+			if (line.startsWith("/") && server == null && mc.player != null) {
+				// on a dedicated server (two-client tests): send it as a chat command (the dev players are operators there)
+				mc.player.connection.sendCommand(line.substring(1));
+			} else if (line.equals("respawn") && mc.player != null) {
+				if (!mc.player.isAlive()) { mc.player.respawn(); mc.setScreen(null); }
+			} else if (line.startsWith("title ")) {
+				// names the window, so the test tools can film each client apart
+				mc.getWindow().setTitle(line.substring(6));
+			} else if (line.startsWith("/") && server != null && mc.player != null) {
 				String cmd = line.substring(1);
 				var uuid = mc.player.getUUID();
 				server.execute(() -> {

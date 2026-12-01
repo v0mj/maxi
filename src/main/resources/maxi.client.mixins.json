@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "com.maxi.mixin.client",
 	"compatibilityLevel": "JAVA_21",
-	"client": ["MinecraftMixin", "InventoryMixin", "ParticleEngineMixin", "CameraMixin", "PlayerRendererMixin", "ItemInHandLayerMixin", "FirstPersonScytheMixin", "WeaponLayerMixin", "WeaponFirstPersonMixin", "RigHandsMixin"],
+	"client": ["MinecraftMixin", "InventoryMixin", "ParticleEngineMixin", "CameraMixin", "PlayerRendererMixin", "ItemInHandLayerMixin", "FirstPersonScytheMixin", "WeaponLayerMixin", "WeaponFirstPersonMixin", "RigHandsMixin", "RipLockMixin", "RipTurnMixin", "RipFovMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

@@ -155,6 +155,31 @@ public final class LightDemo {
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.blood.NightEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.bone.BoneEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		if (what.equals("reset")) return;
+		if (what.equals("bone_storm_pvp")) {
+			// skeleton rip on the other player online (two-client test): they stand 5 blocks ahead on the stage, facing you
+			// the victim: a player named Victim if there is one (two-client tests), else the first other one
+			ServerPlayer v = l.players().stream().filter(o -> o != p && o.getGameProfile().getName().equals("Victim")).findFirst()
+					.orElse(l.players().stream().filter(o -> o != p).findFirst().orElse(null));
+			if (v == null) { p.sendSystemMessage(net.minecraft.network.chat.Component.literal("bone_storm_pvp: no second player online")); return; }
+			// foes left from other demos would stand in the way
+			for (Mob m : l.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(40))) m.discard();
+			float yaw = stageYaw * net.minecraft.util.Mth.DEG_TO_RAD;
+			Vec3 at = stage.add(-net.minecraft.util.Mth.sin(yaw) * 5, 0, net.minecraft.util.Mth.cos(yaw) * 5);
+			v.setGameMode(GameType.SURVIVAL);
+			v.teleportTo(l, at.x, at.y, at.z, stageYaw + 180, 0);
+			v.setHealth(v.getMaxHealth());
+			v.removeAllEffects();
+			// anyone else online watches from the side (spectating), level with the space between the two
+			Vec3 mid = stage.add(at).scale(0.5), side = new Vec3(net.minecraft.util.Mth.cos(yaw), 0, net.minecraft.util.Mth.sin(yaw));
+			for (ServerPlayer o : l.players()) if (o != p && o != v) {
+				Vec3 w = mid.add(side.scale(5.5)).add(0, 0.6, 0);
+				Vec3 look = mid.add(0, 1, 0).subtract(w);
+				o.setGameMode(GameType.SPECTATOR);
+				o.teleportTo(l, w.x, w.y, w.z, (float) (Math.atan2(-look.x, look.z) * 180 / Math.PI), (float) -(Math.atan2(look.y, look.horizontalDistance()) * 180 / Math.PI));
+			}
+			cast(p, 20, "bone_storm", v);
+			return;
+		}
 		if (what.equals("shadow_event_horizon")) {
 			MagicData d = MagicState.get(p);
 			if (!d.has(PathType.SHADOW)) d.paths.add(PathType.SHADOW);

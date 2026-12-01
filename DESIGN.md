@@ -101,14 +101,14 @@ Ressource **Knochenessenz** (100, +50 +50): lädt langsam (1,5/s), vor allem aus
 Stil: Vanilla. Alle Modelle klotzig aus Knochenblock-Textur (Seite, oben die Ringe), kein Glühen, keine Lichter, nur Vanilla-Partikel und -Sounds. Kein Zubehör am Spieler. Modelle `tools/gen_bone_models.js` (Bone-Präfixe `bone`/`end`), Icons `tools/bone_icons_art.js`.
 - **Linksklick – Knochenspeer werfen:** kleiner Speer fliegt mit der Spitze voran. Tippen = ein Speer (jeder dritte ein Fächer aus drei). Gedrückt halten lädt auf (1,5 s): bis zu 5 Speere, ×2,5 Schaden, schneller und weiter, voll geladen durchschlagend.
 - **Knochenpfahl:** Boden bröckelt, dann bricht ein Pfahl unter dem Ziel hervor (Kerker-Ziele ×1,5).
-- **Skelettraub** (ID `bone_storm`): Cutscene, du reißt dem Ziel das Skelett heraus (echtes Vanilla-Skelett-Modell, zappelt, zerfällt zu Knochen, lässt 3 Knochen fallen). Opfer 5 s wehrlos (keine Bewegung, kein Kampf, keine Zauber); Spieler sehen rote Bildschirmecken und „Skelett entfernt“.
+- **Skelettraub** (ID `bone_storm`, seit 0.24.0): Hinrichtung als Cutscene, die Wirker und Opfer gleich sehen (jeder mit eigener Kamera), Umstehende sehen sie in der Welt. Packen (Klauengriff, Opfer wird herangezogen), Herausziehen (Opfer biegt sich nach hinten, das Skelett wird aus der Brust gerissen, Kern voran, Glieder hängen nach, drei harte Rucke), Reißen (Wucht, Knochensplitter, Opfer sackt zusammen und liegt), dann ist das Skelett eine echte Ragdoll (Physik auf dem Server: Schwerkraft, Gelenkgrenzen, Aufprall, Nachfedern, kommt zur Ruhe), Schlusspose des Wirkers. Skelett: eigenes Modell, Elfenbein mit dunklen Rissen, geschwärzte Finger und Zehen, wenig Rot, blasses Leuchten beim Herausreißen. Liegt 10 s, zerfällt dann zu 3 Knochen. Opfer 5 s wehrlos (keine Bewegung, kein Kampf, keine Zauber); Spieler sehen rote Bildschirmecken und „Skelett entfernt“. Mobs: dasselbe ohne Körper-Posen.
 - **Gebeinkerker:** Brustkorb (Wirbelsäule, Rippen, Brustbein) schließt sich um das Ziel, passt sich der Größe des Mobs an.
 - **Knochenwall** (ID `bone_armor`): gebogener Wall vor dir, wirft Gegner zurück, Geschosse zerbrechen daran.
 - **Pfahlreihe:** wachsende Pfähle in einer Linie.
 - **Passive:** Tiefes Mark I/II, Lebendes Mark, Markhunger, Morsche Knochen, Splitterbruch, Knochenmacht.
 - **Meisterschaft – Knochenherrscher:** Ring aus Pfählen, 15 s Fächerwürfe die durchschlagen, stärkere Zauber, Essenz ×3, Pfähle unter dem nächsten Gegner.
 - **Schriftrollen:** **Knochensprung** (ID `bone_wings`: Pfahl schleudert dich hoch, Schleichen = Sturzflug) und **Knochenwächter** (Säule mit Skelettschädel, wirft Speere).
-Dev: `/maxi demo show bone_<skill>`, `bone_m1`, `ripped` (Opfer-Bildschirm).
+Dev: `/maxi demo show bone_<skill>`, `bone_m1`, `ripped` (Opfer-Bildschirm), `bone_storm_pvp` (Skelettraub auf einen zweiten Spieler, Test mit zwei Clients).
 
 ## Schatten – kosmischer Wanderer (v0.22, im Aufbau)
 Ressource **Schattenkraft** (100): lädt von selbst (3/s), schneller in der Ladehaltung (12/s).

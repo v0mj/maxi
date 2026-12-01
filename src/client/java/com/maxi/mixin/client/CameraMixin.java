@@ -65,6 +65,17 @@ public abstract class CameraMixin {
 		setRotation((float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f, (float) -(Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG));
 	}
 
+	/** Skeleton rip: the caster's and the victim's cutscene camera (RipClient.Cam). */
+	@Inject(method = "setup", at = @At("TAIL"))
+	private void maxi$rip(BlockGetter level, Entity e, boolean detached, boolean mirror, float pt, CallbackInfo ci) {
+		if (!com.maxi.client.fx.RipClient.Cam.active() || e.level() == null) return;
+		net.minecraft.world.phys.Vec3[] s = com.maxi.client.fx.RipClient.Cam.shot(pt);
+		if (s == null) return;
+		net.minecraft.world.phys.Vec3 d = s[1].subtract(s[0]);
+		setPosition(s[0].x, s[0].y, s[0].z);
+		setRotation((float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f, (float) -(Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG));
+	}
+
 	@Inject(method = "setup", at = @At("TAIL"))
 	private void maxi$shake(BlockGetter level, Entity e, boolean detached, boolean mirror, float pt, CallbackInfo ci) {
 		if (ClientMagic.shakeTicks <= 0 || ClientMagic.shakeMax <= 0) return;

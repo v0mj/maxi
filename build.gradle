@@ -30,6 +30,22 @@ loom {
 			programArgs "--width", "1600", "--height", "900"
 			// gradlew runClient -Pworld=<save folder> opens that world straight away
 			if (project.hasProperty('world')) programArgs "--quickPlaySingleplayer", project.property('world').toString()
+			// two-client tests on the dev server (gradlew runServer): -Puser=<name> -Pjoin=localhost
+			if (project.hasProperty('user')) programArgs "--username", project.property('user').toString()
+			if (project.hasProperty('join')) programArgs "--quickPlayMultiplayer", project.property('join').toString()
+		}
+		// the second client of a two-client test, in its own folder: gradlew runClient2 -Puser2=<name>
+		client2 {
+			client()
+			runDir "run2"
+			programArgs "--width", "1280", "--height", "720", "--quickPlayMultiplayer", "localhost"
+			if (project.hasProperty('user2')) programArgs "--username", project.property('user2').toString()
+		}
+		// a third client that only watches (two-client tests: does a bystander see it too?): gradlew runClient3
+		client3 {
+			client()
+			runDir "run3"
+			programArgs "--width", "1280", "--height", "720", "--quickPlayMultiplayer", "localhost", "--username", "Watcher"
 		}
 		server { runDir "run-server" }
 	}

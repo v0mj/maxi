@@ -72,6 +72,7 @@ public class MaxiClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Net.ScytheHitS2C.TYPE, (p, c) -> com.maxi.client.anim.WeaponSwing.onHit(p.entity()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.CutsceneS2C.TYPE, (p, c) -> Cutscene.start(new net.minecraft.world.phys.Vec3(p.x(), p.y(), p.z()), p.ticks()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.BeamS2C.TYPE, (p, c) -> ClientMagic.onBeam(p));
+		ClientPlayNetworking.registerGlobalReceiver(Net.RipS2C.TYPE, (p, c) -> com.maxi.client.fx.RipClient.onJoints(p));
 		ClientPlayNetworking.registerGlobalReceiver(Net.RippedS2C.TYPE, (p, c) -> com.maxi.client.gui.RipOverlay.start(p.ticks()));
 		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> {
 			ClientMagic.DATA.resetPaths();
@@ -103,6 +104,7 @@ public class MaxiClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.BONE, com.maxi.client.render.BoneRenderer::new);
 		EntityRendererRegistry.register(ModEntities.SHADOW_STEP, com.maxi.client.render.ShadowStepRenderer::new);
 		EntityRendererRegistry.register(ModEntities.EVENT_HORIZON, com.maxi.client.render.EventHorizonRenderer::new);
+		EntityRendererRegistry.register(ModEntities.SKELETON_RIP, com.maxi.client.render.SkeletonRipRenderer::new);
 		EntityRendererRegistry.register(ModEntities.FLUID_ORB, com.maxi.client.render.FluidRenderers.Orb::new);
 		EntityRendererRegistry.register(ModEntities.FLUID_FX, com.maxi.client.render.FluidRenderers.Shape::new);
 		EntityRendererRegistry.register(ModEntities.STONE_COLOSSUS, BossRenderers.Colossus::new);
