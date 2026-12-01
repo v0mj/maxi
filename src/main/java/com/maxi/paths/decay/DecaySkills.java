@@ -154,6 +154,9 @@ public final class DecaySkills {
 		Net.shake(l, mid(target), 6, 0.25f, 4);
 	}
 
+	/** Tick the grasping hand closes on its prey: the end of its rise clip (1.6 s, geo/decay_hand). */
+	static final int GRASP_CRUSH = 32;
+
 	// ---------------------------------------------------------------- spells
 
 	static boolean ground(ServerPlayer p, MagicData d, float power) {
@@ -195,8 +198,19 @@ public final class DecaySkills {
 		LivingEntity t = Targeting.lookEntity(p, v("decay_roots_range"));
 		Vec3 at = ground(l, t != null && !SpellDamage.ally(p, t) ? t.position() : Targeting.lookPoint(p, v("decay_roots_range")));
 		float r = v("decay_roots_radius") * (finalDecay(p) ? 1.6f : 1f);
-		DecayEntity e = DecayEntity.spawn(l, DecayEntity.ROOTS, p, at, r / 3f, ti("decay_roots_hold_ticks") + DecayEntity.END + 8);
-		e.power = power;
+		int life = ti("decay_roots_hold_ticks") + DecayEntity.END + 20;
+		// roots break out round every foe there and wind up round its body; with nobody there, they rise and grasp at air
+		List<LivingEntity> caught = foes(p, at, r);
+		if (caught.isEmpty()) DecayEntity.spawn(l, DecayEntity.ROOTS, p, at, 1f, life).power = power;
+		for (LivingEntity o : caught) {
+			Vec3 g = ground(l, o.position());
+			DecayEntity e = DecayEntity.spawn(l, DecayEntity.ROOTS, p, g, Math.max(0.8f, o.getBbHeight() / 1.8f), life);
+			e.power = power;
+			e.anchor = o.position();
+			e.setTarget(o);
+			BlockState under = l.getBlockState(BlockPos.containing(g.x, g.y - 0.5, g.z));
+			if (!under.isAir()) l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, under), g.x, g.y + 0.1, g.z, 24, 0.7, 0.1, 0.7, 0.12);
+		}
 		sound(l, at, SoundEvents.ROOTED_DIRT_BREAK, 2f, 0.5f);
 		sound(l, at, SoundEvents.WARDEN_DIG, 0.8f, 1.2f);
 		return true;
@@ -236,14 +250,13 @@ public final class DecaySkills {
 		LivingEntity t = Targeting.lookEntity(p, v("decay_grasp_range"));
 		if (t == null || SpellDamage.ally(p, t)) { MagicServer.tell(p, "msg.maxi.decay.no_target"); return false; }
 		Vec3 at = ground(l, t.position());
-		DecayEntity e = DecayEntity.spawn(l, DecayEntity.HAND, p, at, Math.max(1f, t.getBbWidth() * 1.3f), ti("decay_grasp_hold_ticks") + 14 + DecayEntity.END);
+		DecayEntity e = DecayEntity.spawn(l, DecayEntity.HAND, p, at, Math.max(1f, t.getBbWidth() * 1.3f), ti("decay_grasp_hold_ticks") + GRASP_CRUSH + DecayEntity.END);
 		e.setYRot(p.getYRot());
 		e.yRotO = e.getYRot();
 		e.setTarget(t);
 		e.power = power;
 		BlockState under = l.getBlockState(BlockPos.containing(at.x, at.y - 0.5, at.z));
 		if (!under.isAir()) l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, under), at.x, at.y + 0.1, at.z, 40, 1.2, 0.2, 1.2, 0.2);
-		sound(l, at, SoundEvents.WARDEN_EMERGE, 1f, 1.3f);
 		sound(l, at, SoundEvents.ROOTED_DIRT_BREAK, 2f, 0.5f);
 		return true;
 	}
@@ -339,22 +352,28 @@ public final class DecaySkills {
 				if (t % 30 == 0) sound(l, e.position(), SoundEvents.MUD_STEP, 1f, 0.5f);
 			}
 			case DecayEntity.ROOTS -> {
-				float r = 3f * e.size();
-				if (t == 6) {
-					// the roots close on whoever stands there
-					for (LivingEntity o : foes(p, e.position(), r)) {
-						e.hit.add(o.getId());
-						hurt(p, o, v("decay_roots") * e.power);
-						Decay.apply(p, o, v("decay_roots_decay"));
-					}
-					l.sendParticles(Decay.ROT, e.getX(), e.getY() + 0.3, e.getZ(), 30, r * 0.5, 0.2, r * 0.5, 0);
-				}
-				if (t > 6 && !e.ending()) for (int id : e.hit) if (l.getEntity(id) instanceof LivingEntity o && o.isAlive()) {
-					// held: whatever it tries, it stays where the roots caught it
+				if (!(e.target() instanceof LivingEntity o)) return;
+				if (!o.isAlive()) { e.close(); return; }
+				if (!e.ending()) {
+					// held where the roots caught it, whatever it tries
+					if (o.position().distanceToSqr(e.anchor) > 0.09) { if (o instanceof ServerPlayer sp) sp.teleportTo(e.anchor.x, o.getY(), e.anchor.z); else o.setPos(e.anchor.x, o.getY(), e.anchor.z); }
 					o.setDeltaMovement(0, Math.min(0, o.getDeltaMovement().y), 0);
 					o.hurtMarked = true;
 					o.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 4, 6, false, false, false));
-					if (t % 20 == 0) Decay.apply(p, o, 3);
+				}
+				// the roots reach the body and bite (0.6 s into their rise), then tighten once a second (the loop's squeeze)
+				if (t == 12) {
+					hurt(p, o, v("decay_roots") * e.power);
+					Decay.apply(p, o, v("decay_roots_decay"));
+					Vec3 c = mid(o);
+					l.sendParticles(Decay.FLESH, c.x, c.y, c.z, 8, 0.25, 0.4, 0.25, 0.08);
+					sound(l, c, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.6f, 0.5f);
+				}
+				if (t >= 22 && (t - 22) % 20 == 0 && !e.ending()) {
+					Decay.quietHurt(p, o, v("decay_roots") * 0.35f * e.power);
+					Decay.apply(p, o, 3);
+					sound(l, mid(o), SoundEvents.ROOTED_DIRT_STEP, 1f, 0.5f);
+					sound(l, mid(o), SoundEvents.BONE_BLOCK_HIT, 0.5f, 0.6f);
 				}
 			}
 			case DecayEntity.CLOUD -> {
@@ -389,7 +408,14 @@ public final class DecaySkills {
 			}
 			case DecayEntity.HAND -> {
 				if (!(e.target() instanceof LivingEntity o) || !o.isAlive()) { e.close(); return; }
-				int crush = 14, hold = ti("decay_grasp_hold_ticks");
+				int crush = GRASP_CRUSH, hold = ti("decay_grasp_hold_ticks");
+				if (t < 18 && t % 3 == 0) {
+					// the ground cracks and heaves before anything shows
+					BlockState under = l.getBlockState(BlockPos.containing(e.anchor.x, e.anchor.y - 0.5, e.anchor.z));
+					if (!under.isAir()) l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, under), e.anchor.x, e.anchor.y + 0.1, e.anchor.z, 8, 0.9, 0.05, 0.9, 0.1);
+					if (t % 6 == 0) sound(l, e.anchor, SoundEvents.ROOTED_DIRT_BREAK, 1.2f, 0.45f);
+				}
+				if (t == 12) sound(l, e.anchor, SoundEvents.WARDEN_EMERGE, 1f, 1.1f);
 				if (t < crush + hold) {
 					// held in the closing fingers, lifted a little
 					Vec3 at = e.anchor.add(0, t < crush ? 0 : Math.min(0.6, (t - crush) * 0.05), 0);
