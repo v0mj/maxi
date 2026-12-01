@@ -138,6 +138,7 @@ public final class Ui {
 			case TIME -> "textures/block/chiseled_quartz_block.png";
 			case LIGHT -> "textures/block/glowstone.png";
 			case BONE -> "textures/block/bone_block_side.png";
+			case SHADOW -> "textures/block/crying_obsidian.png";
 		});
 	}
 

@@ -26,6 +26,8 @@ import java.util.Map;
  */
 public final class PlayerRig implements GeoAnimatable {
 	public static final ResourceLocation ANIMATIONS = Maxi.id("animations/player_rig.animation.json");
+	/** Shadow Step's clips live with their effect (blockbench/shadow_step.bbmodel): the rig plays their body bones. */
+	public static final ResourceLocation SHADOW_ANIMATIONS = Maxi.id("animations/shadow_step.animation.json");
 	private static final Map<Integer, PlayerRig> RIGS = new HashMap<>();
 
 	public final int entityId;
@@ -51,11 +53,15 @@ public final class PlayerRig implements GeoAnimatable {
 
 	public boolean posesItem() { return posesItem; }
 
+	/** The animation file of the clip playing (shadow_step_* from their own file, everything else from the rig's). */
+	public ResourceLocation animationFile() { return file(clip); }
+	static ResourceLocation file(String clip) { return clip != null && clip.startsWith("shadow_step") ? SHADOW_ANIMATIONS : ANIMATIONS; }
+
 	/** Whether the rig has a clip of this name. */
 	public static boolean has(String name) { return animation(name) != null; }
 
 	static Animation animation(String name) {
-		BakedAnimations all = GeckoLibCache.getBakedAnimations().get(ANIMATIONS);
+		BakedAnimations all = GeckoLibCache.getBakedAnimations().get(file(name));
 		return all == null || name == null ? null : all.getAnimation(name);
 	}
 

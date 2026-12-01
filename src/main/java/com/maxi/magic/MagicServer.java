@@ -43,6 +43,7 @@ public final class MagicServer {
 		if (path == PathType.TIME) d.chronos = d.maxChronos();
 		if (path == PathType.LIGHT) d.light = d.maxLight();
 		if (path == PathType.BONE) d.essence = d.maxEssence();
+		if (path == PathType.SHADOW) d.umbra = d.maxUmbra();
 		d.dirty = true;
 		ItemStack stack = p.getItemInHand(hand);
 		if (!p.getAbilities().instabuild) stack.shrink(1);
@@ -133,6 +134,7 @@ public final class MagicServer {
 			case TIME -> { if (d.chronos < amount) return false; d.chronos -= amount; }
 			case LIGHT -> { if (d.light < amount) return false; d.light -= amount; }
 			case BONE -> { if (d.essence < amount) return false; d.essence -= amount; }
+			case SHADOW -> { if (d.umbra < amount) return false; d.umbra -= amount; }
 			case BLOOD -> { if (d.blood + (p.getHealth() - 1f) * 5f < amount) return false; payBlood(p, d, amount); }
 		}
 		d.dirty = true;
@@ -152,7 +154,7 @@ public final class MagicServer {
 
 	public static void cast(ServerPlayer p, int slot) {
 		ChargeStance.stop(p);
-		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || com.maxi.paths.bone.Ossuary.ripped(p)) return;
+		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || com.maxi.paths.bone.Ossuary.ripped(p) || com.maxi.paths.shadow.ShadowSteps.busy(p)) return;
 		MagicData d = MagicState.get(p);
 		Skill s = Skills.get(d.bar[slot]);
 		if (s == null || !d.unlocked.contains(s.id()) || !d.has(s.path())) return;
@@ -184,6 +186,7 @@ public final class MagicServer {
 			case TIME -> d.chronos >= com.maxi.Config.cost(s);
 			case LIGHT -> d.light >= com.maxi.Config.cost(s);
 			case BONE -> d.essence >= com.maxi.Config.cost(s);
+			case SHADOW -> d.umbra >= com.maxi.Config.cost(s);
 			case BLOOD -> d.blood + (p.getHealth() - 1f) * 5f >= com.maxi.Config.cost(s);
 		};
 	}
@@ -198,6 +201,7 @@ public final class MagicServer {
 			case TIME -> d.chronos -= com.maxi.Config.cost(s);
 			case LIGHT -> d.light -= com.maxi.Config.cost(s);
 			case BONE -> d.essence -= com.maxi.Config.cost(s);
+			case SHADOW -> d.umbra -= com.maxi.Config.cost(s);
 			case BLOOD -> payBlood(p, d, com.maxi.Config.cost(s));
 		}
 	}
@@ -266,6 +270,7 @@ public final class MagicServer {
 		if (d.chronos > d.maxChronos()) { d.chronos = d.maxChronos(); d.dirty = true; }
 		if (d.light > d.maxLight()) { d.light = d.maxLight(); d.dirty = true; }
 		if (d.essence > d.maxEssence()) { d.essence = d.maxEssence(); d.dirty = true; }
+		if (d.umbra > d.maxUmbra()) { d.umbra = d.maxUmbra(); d.dirty = true; }
 		if (p.tickCount % 20 == 0) {
 			com.maxi.paths.water.WaterSkills.passive(p, d);
 			com.maxi.paths.nature.Druid.passive(p, d); com.maxi.paths.nature.Druid.seedGlimmer(p);
@@ -273,6 +278,7 @@ public final class MagicServer {
 			com.maxi.paths.light.Paladin.passive(p, d);
 			com.maxi.paths.blood.Vampire.passive(p, d);
 			com.maxi.paths.bone.Ossuary.passive(p, d);
+			com.maxi.paths.shadow.ShadowSteps.passive(p, d);
 			purgeWeapons(p);
 		}
 		if (d.dirty && p.tickCount % 2 == 0) MagicState.sync(p);

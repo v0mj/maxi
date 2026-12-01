@@ -109,3 +109,8 @@ Stil: Vanilla. Alle Modelle klotzig aus Knochenblock-Textur (Seite, oben die Rin
 - **Meisterschaft – Knochenherrscher:** Ring aus Pfählen, 15 s Fächerwürfe die durchschlagen, stärkere Zauber, Essenz ×3, Pfähle unter dem nächsten Gegner.
 - **Schriftrollen:** **Knochensprung** (ID `bone_wings`: Pfahl schleudert dich hoch, Schleichen = Sturzflug) und **Knochenwächter** (Säule mit Skelettschädel, wirft Speere).
 Dev: `/maxi demo show bone_<skill>`, `bone_m1`, `ripped` (Opfer-Bildschirm).
+
+## Schatten – kosmischer Wanderer (v0.22, im Aufbau)
+Ressource **Schattenkraft** (100): lädt von selbst (3/s), schneller in der Ladehaltung (12/s).
+- **Schattenschritt:** Du zerfällst zu einer kleinen Galaxie (violett, Magenta, Indigo, Sterne), rast als lebender Nebel bis zu 13 Blöcke in Blickrichtung und setzt dich am Ziel aus Sternenstaub wieder zusammen (Beine, Rumpf, Arme, Kopf). Kosten 25, Abklingzeit 4 s.
+Weitere Schatten-Skills, Baum und Meisterskill folgen.

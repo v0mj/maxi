@@ -22,6 +22,9 @@ public final class DevHook {
 	/** When set, the film camera works round this fixed spot instead of following the player. */
 	public static net.minecraft.world.phys.Vec3 anchor;
 	public static net.minecraft.world.phys.Vec3 cineFwd = new net.minecraft.world.phys.Vec3(0, 0, 1);
+	/** Check camera (cine 10): angle round the player's body (0 front, 90 right side) and distance in blocks. */
+	public static float shotAngle, shotDist = 8f;
+	private static int savedFov = -1;
 
 	private DevHook() {}
 
@@ -57,6 +60,21 @@ public final class DevHook {
 					cineFwd = new net.minecraft.world.phys.Vec3(-net.minecraft.util.Mth.sin(yaw), 0, net.minecraft.util.Mth.cos(yaw));
 				}
 				if (cine != 0) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			} else if (line.startsWith("shot ") && mc.player != null) {
+				// check camera (tools/check.ps1): "shot <angle> <distance>", angle round the body (0 front, 90 right side, 180 back)
+				String[] a = line.substring(5).trim().split("\\s+");
+				try { shotAngle = Float.parseFloat(a[0]); shotDist = a.length > 1 ? Float.parseFloat(a[1]) : 8f; } catch (NumberFormatException e) { continue; }
+				cine = 10;
+				cineStart = mc.level.getGameTime();
+				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			} else if (line.startsWith("fov ")) {
+				// narrow field of view for check stills; "fov reset" gives the player's own back
+				String v = line.substring(4).trim();
+				if (v.equals("reset")) { if (savedFov >= 0) { mc.options.fov().set(savedFov); savedFov = -1; } }
+				else try {
+					if (savedFov < 0) savedFov = mc.options.fov().get();
+					mc.options.fov().set(Math.max(30, Math.min(110, Integer.parseInt(v))));
+				} catch (NumberFormatException ignored) {}
 			} else if (line.equals("resume")) {
 				// closes the pause menu, so dev commands that need the world running can follow
 				if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);

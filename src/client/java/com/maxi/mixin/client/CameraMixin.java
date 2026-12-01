@@ -41,6 +41,12 @@ public abstract class CameraMixin {
 			case 7 -> focus.add(fwd.scale(-5.5)).add(side.scale(-4.5)).add(0, 1.6, 0); // three-quarter view from behind the shoulder, close enough to read
 			case 8 -> focus.add(fwd.scale(-0.05)).add(0, 6, 0); // straight down onto the player (pose checks)
 			case 9 -> focus.add(side.scale(5)); // pure profile from the player's right (pose checks)
+			case 10 -> { // check camera: at a fixed angle round the body's own facing, level with the chest
+				float by = (e instanceof net.minecraft.world.entity.LivingEntity le ? Mth.rotLerp(pt, le.yBodyRotO, le.yBodyRot) : e.getYRot()) * Mth.DEG_TO_RAD;
+				net.minecraft.world.phys.Vec3 f = new net.minecraft.world.phys.Vec3(-Mth.sin(by), 0, Mth.cos(by)), right = new net.minecraft.world.phys.Vec3(-f.z, 0, f.x);
+				double a = com.maxi.client.DevHook.shotAngle * Mth.DEG_TO_RAD;
+				yield focus.add(f.scale(Math.cos(a)).add(right.scale(Math.sin(a))).scale(com.maxi.client.DevHook.shotDist));
+			}
 			default -> focus.add(fwd.scale(9)).add(side.scale(3)).add(0, 2.5, 0);
 		};
 		net.minecraft.world.phys.Vec3 d = focus.subtract(at);

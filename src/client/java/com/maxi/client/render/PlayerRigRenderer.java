@@ -56,7 +56,7 @@ public final class PlayerRigRenderer {
 	private static final GeoObjectRenderer<PlayerRig> RENDERER = new GeoObjectRenderer<>(new GeoModel<PlayerRig>() {
 		@Override public ResourceLocation getModelResource(PlayerRig r) { return drawing != null && drawing.getSkin().model() == PlayerSkin.Model.SLIM ? SLIM : WIDE; }
 		@Override public ResourceLocation getTextureResource(PlayerRig r) { return drawing != null ? drawing.getSkin().texture() : ResourceLocation.withDefaultNamespace("textures/entity/player/wide/steve.png"); }
-		@Override public ResourceLocation getAnimationResource(PlayerRig r) { return PlayerRig.ANIMATIONS; }
+		@Override public ResourceLocation getAnimationResource(PlayerRig r) { return r.animationFile(); }
 	}) {
 		@Override
 		public void preRender(PoseStack ps, PlayerRig a, BakedGeoModel model, @Nullable MultiBufferSource buf, @Nullable VertexConsumer vc,

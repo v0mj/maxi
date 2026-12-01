@@ -25,7 +25,7 @@ public final class Config {
 
 	public static class Paths {
 		public String _info = "damage multiplier per path (1.0 = normal)";
-		public double earth = 1, blood = 1, necro = 1, water = 1, nature = 1, time = 1, light = 1, bone = 1;
+		public double earth = 1, blood = 1, necro = 1, water = 1, nature = 1, time = 1, light = 1, bone = 1, shadow = 1;
 	}
 
 	public static class Resources {
@@ -316,6 +316,18 @@ public final class Config {
 		ABILITY_DEFAULTS.putAll(BONE);
 	}
 
+	/** Shadow path values. Shadow Step: the out/in clips are played faster than authored so the whole step stays snappy. */
+	static final Map<String, Double> SHADOW = new LinkedHashMap<>();
+	static {
+		Object[] kv = {
+			"shadow_umbra_max", 100.0, "shadow_umbra_upgrade_1", 50.0, "shadow_umbra_upgrade_2", 50.0, "shadow_umbra_regen", 3.0,
+			"charge_shadow_umbra_per_second", 12.0, "shadow_power_passive_multiplier", 1.25,
+			"shadow_step_range", 13.0, "shadow_step_min_distance", 3.5, "shadow_step_out_speed", 1.6, "shadow_step_in_speed", 1.3,
+		};
+		for (int i = 0; i < kv.length; i += 2) SHADOW.put((String) kv[i], (Double) kv[i + 1]);
+		ABILITY_DEFAULTS.putAll(SHADOW);
+	}
+
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 	public static Data D = new Data();
 
@@ -334,6 +346,7 @@ public final class Config {
 		if (d.abilities == null) d.abilities = new LinkedHashMap<>();
 		for (String k : ORDER) d.abilities.putIfAbsent(k, ABILITY_DEFAULTS.get(k));
 		for (var e : BONE.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
+		for (var e : SHADOW.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
 		for (SkillNode n : Skills.all()) {
 			Skill s = Skills.get(n.id());
 			if (s != null) d.skills.putIfAbsent(n.id(), new SkillValues(s.cost(), s.cooldown()));
@@ -399,6 +412,7 @@ public final class Config {
 			case TIME -> D.damage.time;
 			case LIGHT -> D.damage.light;
 			case BONE -> D.damage.bone;
+			case SHADOW -> D.damage.shadow;
 		};
 	}
 }

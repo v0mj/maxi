@@ -37,6 +37,8 @@ public final class ModEntities {
 			EntityType.Builder.<com.maxi.paths.light.HolyEntity>of(com.maxi.paths.light.HolyEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(1));
 	public static final EntityType<com.maxi.paths.bone.BoneEntity> BONE = reg("bone",
 			EntityType.Builder.<com.maxi.paths.bone.BoneEntity>of(com.maxi.paths.bone.BoneEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(1));
+	public static final EntityType<com.maxi.paths.shadow.ShadowStepEntity> SHADOW_STEP = reg("shadow_step",
+			EntityType.Builder.<com.maxi.paths.shadow.ShadowStepEntity>of(com.maxi.paths.shadow.ShadowStepEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(20));
 	public static final EntityType<MeteorEntity> METEOR = reg("meteor",
 			EntityType.Builder.<MeteorEntity>of(MeteorEntity::new, MobCategory.MISC).sized(3f, 3f).noSave().clientTrackingRange(16).updateInterval(1));
 	public static final EntityType<SpellProjectile> SPELL = reg("spell",

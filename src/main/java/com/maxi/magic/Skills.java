@@ -36,6 +36,7 @@ public final class Skills {
 				"time_stop", true, new String[]{"time_accelerate", "time_dilation"}, new boolean[]{true, true});
 		lightTree();
 		boneTree();
+		node("shadow_step", PathType.SHADOW, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
 		EarthSkills.register();
 		com.maxi.paths.light.Paladin.register();
 		com.maxi.paths.time.TimeSkills.register();
@@ -44,6 +45,7 @@ public final class Skills {
 		com.maxi.paths.blood.Vampire.register();
 		NecroSkills.register();
 		com.maxi.paths.bone.Ossuary.register();
+		com.maxi.paths.shadow.ShadowSteps.register();
 	}
 
 	/** Nature (druid): 5 spells, healing passives, mastery at the bottom, two secret scrolls. */
@@ -183,6 +185,7 @@ public final class Skills {
 			case TIME -> "time_stop";
 			case LIGHT -> "light_avatar";
 			case BONE -> "bone_sovereign";
+			case SHADOW -> "shadow_mastery"; // no mastery yet: the path has only Shadow Step so far
 		};
 	}
 

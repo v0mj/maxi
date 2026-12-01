@@ -155,6 +155,18 @@ public final class LightDemo {
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.blood.NightEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.bone.BoneEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		if (what.equals("reset")) return;
+		if (what.equals("shadow_step")) {
+			// the Shadow path, full umbra, then the step straight ahead along the stage
+			MagicData d = MagicState.get(p);
+			if (!d.has(PathType.SHADOW)) d.paths.add(PathType.SHADOW);
+			for (SkillNode n : Skills.of(PathType.SHADOW)) d.unlocked.add(n.id());
+			d.umbra = d.maxUmbra();
+			d.cooldowns.remove("shadow_step");
+			d.dirty = true;
+			emptyHand(p);
+			cast(p, 10, "shadow_step", null);
+			return;
+		}
 		boolean close = what.equals("m1") || what.equals("nature_rebirth") || what.equals("light_consecrate") || what.equals("light_bastion") || what.equals("light_avatar")
 				|| what.equals("blood_m1") || what.equals("bone_m1") || what.equals("bone_armor") || what.equals("bone_sovereign") || what.equals("blood_moon") || what.equals("blood_cloak") || what.equals("blood_lord");
 		List<Mob> foes = foes(l, stage, stageYaw, close, blood ? EntityType.VINDICATOR : EntityType.HUSK);

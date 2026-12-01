@@ -345,8 +345,16 @@ T.update({
     "item.maxi.scroll_bone_wings": ("Schriftrolle: Knochensprung", "Scroll: Bone Vault"),
     "item.maxi.scroll_bone_sentinel": ("Schriftrolle: Knochenwächter", "Scroll: Bone Sentinel"),
     "entity.maxi.bone": ("Knochenmagie", "Bone Magic"),
+    "path.maxi.shadow": ("Schatten", "Shadow"),
+    "gui.maxi.choose.shadow": ("Du wirst eins mit dem Nachthimmel: Du zerfällst zu einer kleinen Galaxie, reist als lebender Nebel und setzt dich aus Sternenstaub wieder zusammen.", "You become one with the night sky: you dissolve into a tiny galaxy, travel as a living nebula and re-form from stardust."),
+    "gui.maxi.choose.res.shadow": ("Schattenkraft (lädt sich von selbst auf)", "Umbra (refills on its own)"),
+    "gui.maxi.unit.shadow": ("Schattenkraft", "umbra"),
+    "msg.maxi.cost.shadow": ("Nicht genug Schattenkraft", "Not enough umbra"),
+    "msg.maxi.shadow.no_room": ("Dort ist kein Platz zum Landen", "No room to land there"),
+    "entity.maxi.shadow_step": ("Schattenschritt", "Shadow Step"),
 })
 SKILL.update({
+    'shadow_step': ('Schattenschritt', 'Shadow Step', 'Du zerfällst zu einer kleinen Galaxie, rast als lebender Nebel bis zu 13 Blöcke in Blickrichtung und setzt dich am Ziel aus Sternenstaub wieder zusammen.', 'You dissolve into a tiny galaxy, race up to 13 blocks where you look as a living nebula and re-form from stardust at the destination.'),
     'bone_spear': ('Knochenpfahl', 'Bone Spear', 'Der Boden bröckelt unter dem Ziel, dann bricht ein Pfahl aus Knochen hervor und spießt es auf. Sitzt es in einem Gebeinkerker, trifft er härter und sprengt den Kerker.', 'The ground crumbles under the target, then a pillar of bone bursts out and impales it. If it sits in a bone prison, the pillar hits harder and bursts the prison.'),
     'bone_storm': ('Skelettraub', 'Skeleton Rip', 'Du greifst nach dem Gegner, auf den du schaust, und reißt ihm das Skelett aus dem Leib. Das Skelett zappelt vor dir und zerfällt zu Knochen; der Gegner ist ohne Skelett 5 Sekunden lang wehrlos: Er kann sich nicht bewegen, nicht kämpfen und nicht zaubern.', 'You reach for the foe you look at and tear the skeleton out of its body. The skeleton twitches before you and falls apart into bones; without it the foe is helpless for 5 seconds: it cannot move, fight or cast.'),
     'bone_prison': ('Gebeinkerker', 'Bone Prison', 'Rippen aus Knochen wachsen aus dem Boden und schließen sich über dem Ziel. Es kann sich nicht bewegen; zerbricht der Kerker, splittert er in alles in der Nähe.', 'Ribs of bone grow out of the ground and close over the target. It cannot move; when the prison breaks it splinters into everything nearby.'),
