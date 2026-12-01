@@ -161,11 +161,12 @@ public final class Decay {
 	// ---------------------------------------------------------------- every tick
 
 	public static void tick(MinecraftServer server) {
-		for (Iterator<Map.Entry<Integer, State>> it = STATES.entrySet().iterator(); it.hasNext(); ) {
-			Map.Entry<Integer, State> en = it.next();
+		// over a copy: rot that kills spreads to the neighbours (onDeath, apply), which adds to and removes from STATES
+		for (Map.Entry<Integer, State> en : new ArrayList<>(STATES.entrySet())) {
 			State s = en.getValue();
+			if (STATES.get(en.getKey()) != s) continue;
 			Entity ent = s.level.getEntity(en.getKey());
-			if (!(ent instanceof LivingEntity e) || !e.isAlive()) { it.remove(); continue; }
+			if (!(ent instanceof LivingEntity e) || !e.isAlive()) { STATES.remove(en.getKey(), s); continue; }
 			long now = s.level.getGameTime();
 			ServerPlayer owner = s.owner == null ? null : server.getPlayerList().getPlayer(s.owner);
 			boolean lasting = owner != null && MagicState.get(owner).unlocked.contains("decay_p_lasting");
@@ -192,7 +193,7 @@ public final class Decay {
 			int flags = DRAINED.containsKey(e.getId()) ? 1 : 0;
 			int drainer = DRAINED.getOrDefault(e.getId(), -1);
 			if (Math.abs(s.v - s.sentV) >= 1.5f || flags != s.sentFlags || drainer != s.drainer || (s.v <= 0 && s.sentV > 0)) sync(e, s, flags, drainer);
-			if (s.v <= 0 && flags == 0) { slow(e, s); it.remove(); }
+			if (s.v <= 0 && flags == 0) { slow(e, s); STATES.remove(en.getKey(), s); }
 		}
 	}
 
