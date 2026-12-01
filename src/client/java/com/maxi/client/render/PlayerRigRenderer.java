@@ -21,6 +21,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
+import software.bernie.geckolib.cache.object.GeoQuad;
+import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.GeoModel;
@@ -52,6 +55,10 @@ public final class PlayerRigRenderer {
 
 	private static AbstractClientPlayer drawing;
 	private static boolean itemOnly;
+	/** Shadow Step's level cut through the body (rig px from the feet; NaN = none), which side stays, and the rig's root. */
+	private static float cutPx = Float.NaN;
+	private static boolean keepBelow;
+	private static final Matrix4f ROOT_INV = new Matrix4f();
 
 	private static final GeoObjectRenderer<PlayerRig> RENDERER = new GeoObjectRenderer<>(new GeoModel<PlayerRig>() {
 		@Override public ResourceLocation getModelResource(PlayerRig r) { return drawing != null && drawing.getSkin().model() == PlayerSkin.Model.SLIM ? SLIM : WIDE; }
@@ -82,6 +89,39 @@ public final class PlayerRigRenderer {
 		public void renderCubesOfBone(PoseStack ps, GeoBone bone, VertexConsumer vc, int light, int overlay, int colour) {
 			if (!itemOnly) super.renderCubesOfBone(ps, bone, vc, light, overlay, colour);
 		}
+
+		/** With a cut: faces on the wrong side are dropped, faces across it end exactly at it (position and texture). */
+		@Override
+		public void createVerticesOfQuad(GeoQuad quad, Matrix4f pose, Vector3f normal, VertexConsumer buf, int light, int overlay, int colour) {
+			if (Float.isNaN(cutPx)) { super.createVerticesOfQuad(quad, pose, normal, buf, light, overlay, colour); return; }
+			GeoVertex[] v = quad.vertices();
+			int n = v.length, kept = 0;
+			Vector4f[] w = new Vector4f[n];
+			float[] h = new float[n];
+			boolean[] keep = new boolean[n];
+			for (int i = 0; i < n; i++) {
+				w[i] = pose.transform(new Vector4f(v[i].position(), 1f));
+				h[i] = ROOT_INV.transform(new Vector4f(w[i])).y * 16f;
+				keep[i] = keepBelow ? h[i] <= cutPx : h[i] >= cutPx;
+				if (keep[i]) kept++;
+			}
+			if (kept == 0) return;
+			if (kept == n) { super.createVerticesOfQuad(quad, pose, normal, buf, light, overlay, colour); return; }
+			for (int i = 0; i < n; i++) {
+				float x = w[i].x, y = w[i].y, z = w[i].z, u = v[i].texU(), tv = v[i].texV();
+				if (!keep[i]) {
+					int a = (i + n - 1) % n, b = (i + 1) % n, j = -1;
+					if (keep[a] && keep[b]) j = Math.abs(h[a] - h[i]) >= Math.abs(h[b] - h[i]) ? a : b;
+					else if (keep[a]) j = a;
+					else if (keep[b]) j = b;
+					else for (int k = 0; k < n; k++) if (keep[k]) j = k;
+					float t = h[j] == h[i] ? 1f : Math.max(0f, Math.min(1f, (cutPx - h[i]) / (h[j] - h[i])));
+					x += (w[j].x - x) * t; y += (w[j].y - y) * t; z += (w[j].z - z) * t;
+					u += (v[j].texU() - u) * t; tv += (v[j].texV() - tv) * t;
+				}
+				buf.addVertex(x, y, z, colour, u, tv, overlay, light, normal.x(), normal.y(), normal.z());
+			}
+		}
 	};
 
 	/** Whether this player is drawn with the rig now. */
@@ -95,12 +135,15 @@ public final class PlayerRigRenderer {
 		ps.scale(0.9375f, 0.9375f, 0.9375f);
 		drawing = p;
 		itemOnly = onlyItem;
+		float[] cut = com.maxi.client.fx.ShadowFxClient.cut(p, pt);
+		if (cut != null) { cutPx = cut[0]; keepBelow = cut[1] > 0; ROOT_INV.set(ps.last().pose()).invert(); }
 		ResourceLocation skin = p.getSkin().texture();
 		RENDERER.render(ps, rig, buf, RenderType.entityTranslucent(skin), null, light, pt);
+		cutPx = Float.NaN;
 		itemOnly = false;
 		drawing = null;
 		ps.popPose();
-		renderItems(p, rig, buf, light, onlyItem);
+		if (cut == null) renderItems(p, rig, buf, light, onlyItem);
 	}
 
 	/** Where an item sits on the rig's right_item bone in a blow (Blockbench rig: blade_root / scythe root), and its scale. */

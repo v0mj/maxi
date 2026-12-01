@@ -70,6 +70,8 @@ public class ShadowStepRenderer extends EntityRenderer<ShadowStepEntity> {
 
 	private static final Map<ShadowStepEntity, Fx[]> FX = new WeakHashMap<>();
 	private static boolean hideGalaxy;
+	/** Height (px) of the body cut, where fx_ring rides while the body dissolves or re-forms; -1 = its own animation. */
+	private static float ringCut = -1;
 
 	private static final GeoObjectRenderer<Fx> PASS = new GeoObjectRenderer<>(new GeoModel<Fx>() {
 		@Override public ResourceLocation getModelResource(Fx a) { return GEO; }
@@ -82,6 +84,17 @@ public class ShadowStepRenderer extends EntityRenderer<ShadowStepEntity> {
 			super.preRender(ps, a, model, buf, vc, isReRender, pt, light, overlay, colour);
 			ps.translate(-0.5f, -0.51f, -0.5f); // the object renderer centres on a block; the effect stands on the origin
 			model.getBone("fx_cloud").ifPresent(b -> b.setHidden(hideGalaxy));
+		}
+
+		@Override
+		public void renderRecursively(PoseStack ps, Fx a, software.bernie.geckolib.cache.object.GeoBone bone, RenderType rt, MultiBufferSource buf,
+		                              VertexConsumer vc, boolean isReRender, float pt, int light, int overlay, int colour) {
+			if (ringCut >= 0 && bone.getName().equals("fx_ring")) {
+				bone.setPosY(ringCut * 0.9375f); // the player rig is drawn at the vanilla player scale
+				bone.setScaleX(0.65f); bone.setScaleY(0.65f); bone.setScaleZ(0.65f);
+				bone.setRotX(0); bone.setRotZ(0);
+			}
+			super.renderRecursively(ps, a, bone, rt, buf, vc, isReRender, pt, light, overlay, colour);
 		}
 
 		@Override
@@ -104,6 +117,8 @@ public class ShadowStepRenderer extends EntityRenderer<ShadowStepEntity> {
 		float facing = 180 - e.getYRot();
 		if (t < e.travelEnd()) {
 			hideGalaxy = t >= e.arrive();
+			float c = t < e.outEnd() ? com.maxi.client.fx.ShadowFxClient.outCut(t * e.outSpeed()) : -1;
+			ringCut = c > 0 && c < 33 ? c : -1;
 			ps.pushPose();
 			ps.mulPose(Axis.YP.rotationDegrees(facing));
 			if (t >= e.outEnd()) {
@@ -116,6 +131,8 @@ public class ShadowStepRenderer extends EntityRenderer<ShadowStepEntity> {
 		}
 		if (t >= e.arrive()) {
 			hideGalaxy = false;
+			float c = com.maxi.client.fx.ShadowFxClient.inCut((t - e.arrive()) * e.inSpeed());
+			ringCut = c > 0 && c < 33 ? c : -1;
 			var o = e.offset();
 			ps.pushPose();
 			ps.translate(o.x, o.y, o.z);
@@ -124,6 +141,7 @@ public class ShadowStepRenderer extends EntityRenderer<ShadowStepEntity> {
 			ps.popPose();
 		}
 		hideGalaxy = false;
+		ringCut = -1;
 		super.render(e, yaw, pt, ps, buf, light);
 	}
 

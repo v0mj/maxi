@@ -110,12 +110,12 @@ public class ShadowStepEntity extends Entity {
 		if (t == arrive) {
 			sound(l, dest.add(0, 1, 0), SoundEvents.ENDERMAN_TELEPORT, 0.9f, 0.75f);
 			sound(l, dest.add(0, 1, 0), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 0.8f);
-			l.sendParticles(ParticleTypes.REVERSE_PORTAL, dest.x, dest.y + 1.2, dest.z, 30, 0.6, 0.6, 0.6, 0.15);
-			l.sendParticles(ParticleTypes.END_ROD, dest.x, dest.y + 1.2, dest.z, 6, 0.4, 0.4, 0.4, 0.05);
+			l.sendParticles(ParticleTypes.REVERSE_PORTAL, dest.x, dest.y + 1.2, dest.z, 10, 0.5, 0.5, 0.5, 0.1);
+			l.sendParticles(ParticleTypes.END_ROD, dest.x, dest.y + 1.2, dest.z, 2, 0.4, 0.4, 0.4, 0.03);
 		}
 		if (t == arrive + Math.round(1.45f / inSpeed() * 20)) {
 			sound(l, dest.add(0, 1.6, 0), SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.4f);
-			l.sendParticles(ParticleTypes.END_ROD, dest.x, dest.y + 1.6, dest.z, 8, 0.45, 0.5, 0.45, 0.04);
+			l.sendParticles(ParticleTypes.END_ROD, dest.x, dest.y + 1.6, dest.z, 3, 0.4, 0.4, 0.4, 0.03);
 		}
 	}
 

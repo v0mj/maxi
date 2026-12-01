@@ -322,7 +322,7 @@ public final class Config {
 		Object[] kv = {
 			"shadow_umbra_max", 100.0, "shadow_umbra_upgrade_1", 50.0, "shadow_umbra_upgrade_2", 50.0, "shadow_umbra_regen", 3.0,
 			"charge_shadow_umbra_per_second", 12.0, "shadow_power_passive_multiplier", 1.25,
-			"shadow_step_range", 13.0, "shadow_step_min_distance", 3.5, "shadow_step_out_speed", 1.6, "shadow_step_in_speed", 1.3,
+			"shadow_step_range", 13.0, "shadow_step_min_distance", 3.5, "shadow_step_dissolve_speed", 2.5, "shadow_step_reform_speed", 2.0,
 		};
 		for (int i = 0; i < kv.length; i += 2) SHADOW.put((String) kv[i], (Double) kv[i + 1]);
 		ABILITY_DEFAULTS.putAll(SHADOW);

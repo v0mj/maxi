@@ -62,12 +62,12 @@ public final class ShadowSteps {
 		if (dest == null) { MagicServer.tell(p, "msg.maxi.shadow.no_room"); return false; }
 		float dist = (float) dest.distanceTo(p.position());
 		float sw = switchTime((dist * 16f) - ARRIVE_FROM);
-		ShadowStepEntity e = ShadowStepEntity.spawn(l, p, dest, sw, v("shadow_step_out_speed"), v("shadow_step_in_speed"));
+		ShadowStepEntity e = ShadowStepEntity.spawn(l, p, dest, sw, v("shadow_step_dissolve_speed"), v("shadow_step_reform_speed"));
 		ACTIVE.put(p.getUUID(), e);
 		Vec3 at = p.position();
 		ShadowStepEntity.sound(l, at.add(0, 1, 0), SoundEvents.ILLUSIONER_PREPARE_MIRROR, 0.9f, 1.3f);
 		ShadowStepEntity.sound(l, at.add(0, 1, 0), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8f, 1.2f);
-		l.sendParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y + 0.2, at.z, 24, 0.5, 0.05, 0.5, 0.02);
+		l.sendParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y + 0.2, at.z, 10, 0.5, 0.05, 0.5, 0.02);
 		return true;
 	}
 
