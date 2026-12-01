@@ -24,12 +24,6 @@ public final class Net {
 	}
 
 	// ---- client -> server
-	public record ChoosePathC2S(String path) implements CustomPacketPayload {
-		public static final Type<ChoosePathC2S> TYPE = ptype("choose_path");
-		public static final StreamCodec<FriendlyByteBuf, ChoosePathC2S> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, ChoosePathC2S::path, ChoosePathC2S::new);
-		public Type<? extends CustomPacketPayload> type() { return TYPE; }
-	}
-
 	public record UnlockC2S(String node) implements CustomPacketPayload {
 		public static final Type<UnlockC2S> TYPE = ptype("unlock");
 		public static final StreamCodec<FriendlyByteBuf, UnlockC2S> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, UnlockC2S::node, UnlockC2S::new);
@@ -123,11 +117,6 @@ public final class Net {
 		public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
-	public record OpenChoiceS2C(int unused) implements CustomPacketPayload {
-		public static final Type<OpenChoiceS2C> TYPE = ptype("open_choice");
-		public static final StreamCodec<FriendlyByteBuf, OpenChoiceS2C> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, OpenChoiceS2C::unused, OpenChoiceS2C::new);
-		public Type<? extends CustomPacketPayload> type() { return TYPE; }
-	}
 
 	/** anim: skill id; the client plays that player animation if one exists, else the generic pose. */
 	public record PoseS2C(int entity, int pose, int ticks, String anim) implements CustomPacketPayload {
@@ -199,7 +188,6 @@ public final class Net {
 	}
 
 	public static void init() {
-		PayloadTypeRegistry.playC2S().register(ChoosePathC2S.TYPE, rf(ChoosePathC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(UnlockC2S.TYPE, rf(UnlockC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(SetBarC2S.TYPE, rf(SetBarC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(CastC2S.TYPE, rf(CastC2S.CODEC));
@@ -210,7 +198,6 @@ public final class Net {
 		PayloadTypeRegistry.playC2S().register(ThrowReleaseC2S.TYPE, rf(ThrowReleaseC2S.CODEC));
 		PayloadTypeRegistry.playS2C().register(RippedS2C.TYPE, rf(RippedS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(SyncS2C.TYPE, rf(SyncS2C.CODEC));
-		PayloadTypeRegistry.playS2C().register(OpenChoiceS2C.TYPE, rf(OpenChoiceS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(ConfigS2C.TYPE, rf(ConfigS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(ChargeFxS2C.TYPE, rf(ChargeFxS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(PoseS2C.TYPE, rf(PoseS2C.CODEC));
@@ -222,7 +209,6 @@ public final class Net {
 		PayloadTypeRegistry.playS2C().register(DecayS2C.TYPE, rf(DecayS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(DecayLookS2C.TYPE, rf(DecayLookS2C.CODEC));
 
-		ServerPlayNetworking.registerGlobalReceiver(ChoosePathC2S.TYPE, (p, ctx) -> MagicServer.choosePath(ctx.player(), p.path()));
 		ServerPlayNetworking.registerGlobalReceiver(UnlockC2S.TYPE, (p, ctx) -> MagicServer.unlock(ctx.player(), p.node()));
 		ServerPlayNetworking.registerGlobalReceiver(SetBarC2S.TYPE, (p, ctx) -> MagicServer.setBar(ctx.player(), p.slot(), p.skill()));
 		ServerPlayNetworking.registerGlobalReceiver(CastC2S.TYPE, (p, ctx) -> MagicServer.cast(ctx.player(), p.slot()));

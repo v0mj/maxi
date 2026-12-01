@@ -3,8 +3,12 @@
 Fabric 1.21.1, eigenständig, multiplayer-sicher (Server entscheidet alles). Mod-ID `maxi`.
 
 ## Pfade & Fortschritt
-- **Grimoire** (craftbar): Rechtsklick → Pfad wählen (Erde / Blut / Nekromantie). Wird verbraucht.
-- Zweites Grimoire = zweiter Pfad → **Hybrid**, keine Meisterschaft möglich (Warnung). Schon gemeistert → gesperrt.
+- **Grimoires** (0.27.0, wie Teufelsfrüchte): jeder Pfad hat sein eigenes Grimoire (`grimoire_<pfad>`, eigenes handgezeichnetes Icon, `tools/grimoire_icons_art.js`). Rechtsklick halten (2 s, Lese-Pose, Glyphen) → genau dieser Pfad erwacht, das Buch wird verbraucht. Keine Pfadwahl mehr.
+  - Seltenheit: Gewöhnlich (Erde, Wasser, Leben), Ungewöhnlich (Blut, Licht, Knochen), Selten (Nekromantie, Verfall), Legendär (Zeit).
+  - Fundorte: Truhen passender Strukturen (`LootInjector`), Bosse (Koloss → Erde, Gräfin → Blut, Knochenkönig → Knochen/Nekro, je 35 %, mit Ritual 70 %; Urgrund immer Zeit/Verfall/Nekro).
+  - **Unbeschriebenes Grimoire** (`maxi:grimoire`, craftbar, auch in Dungeons): lesen (1,5 s) → wird zu einem zufälligen Grimoire eines Pfades, den man noch nicht hat (Gewicht nach Seltenheit: 22/9/3/1). Das neue Buch kann man behalten, tauschen oder lesen. Alte Universal-Grimoires werden so zu unbeschriebenen.
+  - Fund: beim ersten Mal im Inventar Klang + Glyphen; ab Selten Titel auf dem Bildschirm und Nachricht an den ganzen Server.
+- Zweites Grimoire = zweiter Pfad → **Hybrid**, keine Meisterschaft möglich (Tooltip warnt). Zwei Pfade oder schon gemeistert → das Buch lässt sich nicht lesen.
 - **Spiegel des Vergessens** (sehr selten): setzt Pfade, Skillpunkte, Leiste zurück. Zweites Herz + gelernte Schriftrollen bleiben.
 - Pfad-XP durch Zaubern und Kills mit Zaubern; jedes Level = 1 Skillpunkt für diesen Pfad.
 - **Skilltree** per Taste `K`: 8 Skills + Passive + Meisterschaft (nur wer genau 1 Pfad hat).

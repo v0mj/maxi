@@ -1,7 +1,6 @@
 package com.maxi.client;
 
 import com.maxi.client.fx.MaxiParticle;
-import com.maxi.client.gui.PathChoiceScreen;
 import com.maxi.client.gui.SkillHud;
 import com.maxi.client.gui.SkillTreeScreen;
 import com.maxi.client.render.BlockFxRenderers;
@@ -66,7 +65,7 @@ public class MaxiClient implements ClientModInitializer {
 			ps.popPose();
 		});
 		ClientPlayNetworking.registerGlobalReceiver(Net.ConfigS2C.TYPE, (p, c) -> com.maxi.Config.apply(p.json()));
-		ClientPlayNetworking.registerGlobalReceiver(Net.OpenChoiceS2C.TYPE, (p, c) -> Minecraft.getInstance().setScreen(new PathChoiceScreen()));
+		com.maxi.item.PathGrimoireItem.clientData = () -> ClientMagic.DATA;
 		ClientPlayNetworking.registerGlobalReceiver(Net.PoseS2C.TYPE, (p, c) -> ClientMagic.onPose(p));
 		ClientPlayNetworking.registerGlobalReceiver(Net.ShakeS2C.TYPE, (p, c) -> ClientMagic.onShake(p));
 		ClientPlayNetworking.registerGlobalReceiver(Net.ScytheHitS2C.TYPE, (p, c) -> com.maxi.client.anim.WeaponSwing.onHit(p.entity()));

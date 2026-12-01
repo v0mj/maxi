@@ -7,7 +7,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": ["com.maxi.Maxi"],
-		"client": ["com.maxi.client.MaxiClient"]
+		"client": ["com.maxi.client.MaxiClient"],
+		"fabric-datagen": ["com.maxi.datagen.MaxiDataGen"]
 	},
 	"mixins": [
 		"maxi.mixins.json",

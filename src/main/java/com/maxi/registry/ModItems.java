@@ -14,12 +14,20 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.List;
 
 public final class ModItems {
 	private static final List<Item> ALL = new ArrayList<>();
 
+	/** The blank grimoire (id kept from the old universal one, so those turn into blank ones). */
 	public static final Item GRIMOIRE = reg("grimoire", new GrimoireItem(props().rarity(Rarity.UNCOMMON)));
+	/** One grimoire per path: reading it awakens that path. */
+	public static final Map<PathType, Item> GRIMOIRES = new EnumMap<>(PathType.class);
+	static {
+		for (PathType p : PathType.values()) GRIMOIRES.put(p, reg("grimoire_" + p.id, new PathGrimoireItem(props(), p)));
+	}
 	public static final Item OBLIVION_MIRROR = reg("oblivion_mirror", new OblivionMirrorItem(props().rarity(Rarity.EPIC)));
 	public static final Item SECOND_HEART = reg("second_heart", new SecondHeartItem(props().rarity(Rarity.EPIC)));
 	public static final Item LIGHT_HAMMER = reg("light_hammer", new com.maxi.paths.light.LightHammerItem(props().rarity(Rarity.EPIC)));
@@ -64,6 +72,8 @@ public final class ModItems {
 		ALL.add(item);
 		return Registry.register(BuiltInRegistries.ITEM, Maxi.id(id), item);
 	}
+
+	public static Item grimoire(PathType p) { return GRIMOIRES.get(p); }
 
 	public static List<Item> scrolls(PathType p) {
 		return SCROLLS.stream().filter(i -> ((SecretScrollItem) i).path == p).toList();

@@ -90,6 +90,7 @@ public class BoneKing extends BossBase {
 		List<ItemStack> out = new ArrayList<>();
 		out.add(new ItemStack(ModItems.BONE_CROWN));
 		out.add(pick(l, ModItems.scrolls(PathType.NECRO)));
+		if (l.random.nextFloat() < (ritual ? 0.7f : 0.35f)) out.add(new ItemStack(ModItems.grimoire(l.random.nextBoolean() ? PathType.BONE : PathType.NECRO)));
 		if (ritual && l.random.nextFloat() < 0.5f) out.add(randomScroll(l));
 		return out;
 	}

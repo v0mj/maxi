@@ -18,31 +18,7 @@ def item(name, pal, rows):
     ITEMS[name] = (pal, rows)
 
 
-# ---------------------------------------------------------------- grimoire
-item("grimoire", {
-    "O": "#1a0a2c",
-    "d": "#3a1862", "m": "#5a2d8f", "l": "#7a4ab4", "h": "#9d70d6",   # leather
-    "y": "#fbe98a", "g": "#f0c040", "G": "#b07818",                    # gold
-    "D": "#8a3fd0", "a": "#c06bff", "A": "#e8b8ff", "w": "#ffffff",    # amethyst
-    "p": "#f0e6c8", "q": "#c9b98e",                                    # pages
-}, [
-    "................",
-    ".OOOOOOOOOOOOOO.",
-    ".OyghhhhhhhgGOO.",
-    ".OgdhlllllllGpO.",
-    ".OmdhlllDlllmqO.",
-    ".OmdhllDaDllmpO.",
-    ".OgdhlDaAaDlmqO.",
-    ".OmdhDaAwAaDmpO.",
-    ".OmdhDaAwAaDmqO.",
-    ".OgdhlDaAaDlmpO.",
-    ".OmdhllDaDllmqO.",
-    ".OmdhlllDlllmpO.",
-    ".OgdmmmmmmmmGqO.",
-    ".OGgdddddddgGOO.",
-    ".OOOOOOOOOOOOOO.",
-    "................",
-])
+# (the grimoires are hand-drawn in Blockbench: tools/grimoire_icons_art.js)
 
 # --------------------------------------------------------- oblivion_mirror
 item("oblivion_mirror", {

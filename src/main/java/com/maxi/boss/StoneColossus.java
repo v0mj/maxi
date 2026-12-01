@@ -73,6 +73,7 @@ public class StoneColossus extends BossBase {
 		List<ItemStack> out = new ArrayList<>();
 		out.add(new ItemStack(ModItems.STONE_CORE));
 		out.add(pick(l, ModItems.scrolls(com.maxi.magic.PathType.EARTH)));
+		if (l.random.nextFloat() < (ritual ? 0.7f : 0.35f)) out.add(new ItemStack(ModItems.grimoire(com.maxi.magic.PathType.EARTH)));
 		if (ritual && l.random.nextFloat() < 0.5f) out.add(randomScroll(l));
 		return out;
 	}

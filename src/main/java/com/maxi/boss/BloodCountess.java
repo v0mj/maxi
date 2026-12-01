@@ -112,6 +112,7 @@ public class BloodCountess extends BossBase {
 		List<ItemStack> out = new ArrayList<>();
 		out.add(new ItemStack(ModItems.BLOOD_ROSE));
 		out.add(pick(l, ModItems.scrolls(PathType.BLOOD)));
+		if (l.random.nextFloat() < (ritual ? 0.7f : 0.35f)) out.add(new ItemStack(ModItems.grimoire(PathType.BLOOD)));
 		if (l.random.nextFloat() < (ritual ? 0.25f : 0.1f)) out.add(new ItemStack(ModItems.SECOND_HEART));
 		if (ritual && l.random.nextFloat() < 0.5f) out.add(randomScroll(l));
 		return out;

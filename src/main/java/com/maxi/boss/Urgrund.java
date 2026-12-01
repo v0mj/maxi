@@ -156,6 +156,9 @@ public class Urgrund extends BossBase {
 	protected List<ItemStack> loot(ServerLevel l, boolean ritual) {
 		List<ItemStack> out = new ArrayList<>();
 		out.add(new ItemStack(ModItems.OBLIVION_MIRROR));
+		// the primordial boss always leaves a rare grimoire: Time half of the time, else Decay or Necromancy
+		float g = l.random.nextFloat();
+		out.add(new ItemStack(ModItems.grimoire(g < 0.5f ? com.maxi.magic.PathType.TIME : g < 0.75f ? com.maxi.magic.PathType.DECAY : com.maxi.magic.PathType.NECRO)));
 		out.add(randomScroll(l));
 		out.add(randomScroll(l));
 		if (l.random.nextFloat() < (ritual ? 0.4f : 0.25f)) out.add(new ItemStack(ModItems.SECOND_HEART));

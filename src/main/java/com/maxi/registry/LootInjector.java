@@ -1,5 +1,7 @@
 package com.maxi.registry;
 
+import com.maxi.magic.PathType;
+
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
@@ -44,7 +46,39 @@ public final class LootInjector {
 				new Rule(BuiltInLootTables.END_CITY_TREASURE, 0.06f, List.of(ModItems.SCROLL_ACCELERATE, ModItems.SCROLL_DILATION)),
 				new Rule(BuiltInLootTables.JUNGLE_TEMPLE, 0.12f, List.of(ModItems.SCROLL_REBIRTH, ModItems.SCROLL_SPRING)),
 				new Rule(BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_RARE, 0.08f, List.of(ModItems.SCROLL_REBIRTH, ModItems.SCROLL_SPRING)),
-				new Rule(BuiltInLootTables.VILLAGE_PLAINS_HOUSE, 0.02f, List.of(ModItems.SCROLL_REBIRTH, ModItems.SCROLL_SPRING))
+				new Rule(BuiltInLootTables.VILLAGE_PLAINS_HOUSE, 0.02f, List.of(ModItems.SCROLL_REBIRTH, ModItems.SCROLL_SPRING)),
+
+				// grimoires: each path where it belongs; common ones turn up often, legendary Time only in the deep and the End
+				new Rule(BuiltInLootTables.SIMPLE_DUNGEON, 0.10f, List.of(ModItems.GRIMOIRE)),
+				new Rule(BuiltInLootTables.ABANDONED_MINESHAFT, 0.06f, List.of(ModItems.GRIMOIRE)),
+				new Rule(BuiltInLootTables.STRONGHOLD_CORRIDOR, 0.06f, List.of(ModItems.GRIMOIRE)),
+				new Rule(BuiltInLootTables.ABANDONED_MINESHAFT, 0.07f, List.of(ModItems.grimoire(PathType.EARTH))),
+				new Rule(BuiltInLootTables.DESERT_PYRAMID, 0.08f, List.of(ModItems.grimoire(PathType.EARTH))),
+				new Rule(BuiltInLootTables.SIMPLE_DUNGEON, 0.05f, List.of(ModItems.grimoire(PathType.EARTH))),
+				new Rule(BuiltInLootTables.SHIPWRECK_TREASURE, 0.10f, List.of(ModItems.grimoire(PathType.WATER))),
+				new Rule(BuiltInLootTables.BURIED_TREASURE, 0.12f, List.of(ModItems.grimoire(PathType.WATER))),
+				new Rule(BuiltInLootTables.UNDERWATER_RUIN_BIG, 0.08f, List.of(ModItems.grimoire(PathType.WATER))),
+				new Rule(BuiltInLootTables.JUNGLE_TEMPLE, 0.12f, List.of(ModItems.grimoire(PathType.NATURE))),
+				new Rule(BuiltInLootTables.VILLAGE_PLAINS_HOUSE, 0.03f, List.of(ModItems.grimoire(PathType.NATURE))),
+				new Rule(BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_RARE, 0.06f, List.of(ModItems.grimoire(PathType.NATURE))),
+				new Rule(BuiltInLootTables.BASTION_TREASURE, 0.12f, List.of(ModItems.grimoire(PathType.BLOOD))),
+				new Rule(BuiltInLootTables.BASTION_OTHER, 0.04f, List.of(ModItems.grimoire(PathType.BLOOD))),
+				new Rule(BuiltInLootTables.RUINED_PORTAL, 0.03f, List.of(ModItems.grimoire(PathType.BLOOD))),
+				new Rule(BuiltInLootTables.DESERT_PYRAMID, 0.04f, List.of(ModItems.grimoire(PathType.LIGHT))),
+				new Rule(BuiltInLootTables.TRIAL_CHAMBERS_REWARD, 0.05f, List.of(ModItems.grimoire(PathType.LIGHT))),
+				new Rule(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS, 0.10f, List.of(ModItems.grimoire(PathType.LIGHT))),
+				new Rule(BuiltInLootTables.SIMPLE_DUNGEON, 0.05f, List.of(ModItems.grimoire(PathType.BONE))),
+				new Rule(BuiltInLootTables.NETHER_BRIDGE, 0.07f, List.of(ModItems.grimoire(PathType.BONE))),
+				new Rule(BuiltInLootTables.STRONGHOLD_CORRIDOR, 0.04f, List.of(ModItems.grimoire(PathType.BONE))),
+				new Rule(BuiltInLootTables.ANCIENT_CITY, 0.06f, List.of(ModItems.grimoire(PathType.NECRO))),
+				new Rule(BuiltInLootTables.STRONGHOLD_LIBRARY, 0.06f, List.of(ModItems.grimoire(PathType.NECRO))),
+				new Rule(BuiltInLootTables.WOODLAND_MANSION, 0.08f, List.of(ModItems.grimoire(PathType.NECRO))),
+				new Rule(BuiltInLootTables.WOODLAND_MANSION, 0.06f, List.of(ModItems.grimoire(PathType.DECAY))),
+				new Rule(BuiltInLootTables.ANCIENT_CITY, 0.05f, List.of(ModItems.grimoire(PathType.DECAY))),
+				new Rule(BuiltInLootTables.PILLAGER_OUTPOST, 0.03f, List.of(ModItems.grimoire(PathType.DECAY))),
+				new Rule(BuiltInLootTables.END_CITY_TREASURE, 0.04f, List.of(ModItems.grimoire(PathType.TIME))),
+				new Rule(BuiltInLootTables.ANCIENT_CITY, 0.02f, List.of(ModItems.grimoire(PathType.TIME))),
+				new Rule(BuiltInLootTables.STRONGHOLD_LIBRARY, 0.02f, List.of(ModItems.grimoire(PathType.TIME)))
 		);
 		LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
 			if (!source.isBuiltin()) return;

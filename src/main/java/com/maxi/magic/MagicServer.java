@@ -21,16 +21,19 @@ public final class MagicServer {
 		p.displayClientMessage(Component.translatable(key, args).withStyle(ChatFormatting.GRAY), true);
 	}
 
-	public static void choosePath(ServerPlayer p, String pathId) {
-		PathType path = PathType.byId(pathId);
-		if (path == null) return;
-		InteractionHand hand = null;
-		for (InteractionHand h : InteractionHand.values()) if (p.getItemInHand(h).is(ModItems.GRIMOIRE)) hand = h;
-		if (hand == null) return;
+	/** Why this player cannot take up the path (a lang key), or null if a grimoire of it would awaken it. */
+	public static String pathBlocker(MagicData d, PathType path) {
+		if (d.has(path)) return "msg.maxi.path.already";
+		if (d.paths.size() >= 2) return "msg.maxi.path.max";
+		if (d.mastered()) return "msg.maxi.path.mastered";
+		return null;
+	}
+
+	/** Awaken a path from its grimoire (server side; the caller consumes the book). False if the rules forbid it. */
+	public static boolean unlockPath(ServerPlayer p, PathType path) {
 		MagicData d = MagicState.get(p);
-		if (d.has(path)) { tell(p, "msg.maxi.path.already"); return; }
-		if (d.paths.size() >= 2) { tell(p, "msg.maxi.path.max"); return; }
-		if (d.mastered()) { tell(p, "msg.maxi.path.mastered"); return; }
+		String why = pathBlocker(d, path);
+		if (why != null) { tell(p, why); return false; }
 		d.paths.add(path);
 		d.points.put(path, 1);
 		d.level.put(path, 0);
@@ -45,14 +48,17 @@ public final class MagicServer {
 		if (path == PathType.BONE) d.essence = d.maxEssence();
 		if (path == PathType.DECAY) d.entropy = d.maxEntropy();
 		d.dirty = true;
-		ItemStack stack = p.getItemInHand(hand);
-		if (!p.getAbilities().instabuild) stack.shrink(1);
 		ServerLevel level = p.serverLevel();
 		Fx.pathAwaken(level, p, path);
 		level.playSound(null, p.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8f, 0.7f);
+		level.playSound(null, p.blockPosition(), com.maxi.item.Grimoires.awakenSound(path), SoundSource.PLAYERS, 1f, 0.9f);
+		p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(6, 40, 16));
+		p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.translatable(path.nameKey()).withColor(path.color)));
+		p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.translatable("title.maxi.path.awakened").withStyle(ChatFormatting.GRAY)));
 		p.sendSystemMessage(Component.translatable("msg.maxi.path.chosen", Component.translatable(path.nameKey()).withColor(path.color)));
 		if (d.hybrid()) p.sendSystemMessage(Component.translatable("msg.maxi.path.hybrid").withStyle(ChatFormatting.DARK_RED));
 		MagicState.sync(p);
+		return true;
 	}
 
 	private static void autoBar(MagicData d, String skill) {
