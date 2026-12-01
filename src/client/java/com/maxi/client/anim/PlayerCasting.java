@@ -48,6 +48,8 @@ public final class PlayerCasting {
 		if (shadow == null) shadow = com.maxi.client.fx.EventHorizonClient.rig(p);
 		// skeleton rip: caster and victim on the rip's clock (RipClient)
 		if (shadow == null) shadow = com.maxi.client.fx.RipClient.rig(p);
+		// skeletal overgrowth: the overgrown body on the overgrowth's clock (OvergrowthClient)
+		if (shadow == null) shadow = com.maxi.client.fx.OvergrowthClient.rig(p);
 		if (shadow != null) {
 			want = "shadow:" + shadow[0];
 			if (!want.equals(prev)) {

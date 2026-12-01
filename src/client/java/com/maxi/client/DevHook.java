@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * Dev only: lets tools drive the running game for filming. Every second it reads maxi_dev.txt in
  * the game folder, runs each line and deletes the file. Lines: "/command" (run as the player with
- * full rights on the integrated server), "camera first|back|front", "cine orbit|side|front|off"
+ * full rights on the integrated server), "walk <ticks>" / "swing" (real input), "camera first|back|front", "cine orbit|side|front|off"
  * (a film camera that circles the scene or watches it from the side, looking at the action).
  */
 public final class DevHook {
@@ -28,8 +28,13 @@ public final class DevHook {
 
 	private DevHook() {}
 
+	/** Ticks the forward key is still held for ("walk <ticks>"). */
+	private static int walkTicks;
+
 	static void tick(Minecraft mc) {
-		if (!FabricLoader.getInstance().isDevelopmentEnvironment() || ++clock % 20 != 0) return;
+		if (!FabricLoader.getInstance().isDevelopmentEnvironment()) return;
+		if (walkTicks > 0 && --walkTicks == 0) mc.options.keyUp.setDown(false);
+		if (++clock % 20 != 0) return;
 		mc.options.pauseOnLostFocus = false;
 		Path f = mc.gameDirectory.toPath().resolve("maxi_dev.txt");
 		if (!Files.exists(f)) return;
@@ -43,6 +48,13 @@ public final class DevHook {
 				mc.player.connection.sendCommand(line.substring(1));
 			} else if (line.equals("respawn") && mc.player != null) {
 				if (!mc.player.isAlive()) { mc.player.respawn(); mc.setScreen(null); }
+			} else if (line.startsWith("walk ")) {
+				// real input for tests: holds the forward key for that many ticks
+				try { walkTicks = Integer.parseInt(line.substring(5).trim()); } catch (NumberFormatException e) { continue; }
+				mc.options.keyUp.setDown(true);
+			} else if (line.equals("swing")) {
+				// real input for tests: one press of the attack key
+				net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(mc.options.keyAttack.saveString()));
 			} else if (line.startsWith("title ")) {
 				// names the window, so the test tools can film each client apart
 				mc.getWindow().setTitle(line.substring(6));

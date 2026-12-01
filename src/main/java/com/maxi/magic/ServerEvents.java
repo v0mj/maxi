@@ -80,6 +80,8 @@ public final class ServerEvents {
 			if (taken > 0) com.maxi.paths.time.TimeControl.recordDamage(e, taken);
 			if (src.getEntity() instanceof ServerPlayer p && src.getDirectEntity() == p && !src.is(SpellDamage.SPELL) && taken > 0)
 				com.maxi.paths.blood.Vampire.onMeleeHit(p, e, taken);
+			if (src.getEntity() instanceof LivingEntity a && src.getDirectEntity() == a && !src.is(SpellDamage.SPELL) && taken > 0)
+				com.maxi.paths.bone.BoneOvergrowthEntity.onMelee(a, e);
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, src, amount) -> !(e instanceof ServerPlayer p && (com.maxi.paths.nature.Druid.tryRebirth(p) || NecroSkills.tryLichVeil(p))));
 		ServerLivingEntityEvents.AFTER_DEATH.register(ServerEvents::afterDeath);

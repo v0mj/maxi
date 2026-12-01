@@ -32,6 +32,8 @@ public final class PlayerRig implements GeoAnimatable {
 	public static final ResourceLocation HORIZON_ANIMATIONS = Maxi.id("animations/event_horizon.animation.json");
 	/** Skeleton rip's clips for caster (rip_*) and victim (ripv_*), from blockbench/skeleton_rip.bbmodel. */
 	public static final ResourceLocation RIP_ANIMATIONS = Maxi.id("animations/skeleton_rip.animation.json");
+	/** Skeletal overgrowth's clips (ovg_*), body bones and growth bones in one file (blockbench/bone_overgrowth_anim.bbmodel). */
+	public static final ResourceLocation OVERGROWTH_ANIMATIONS = Maxi.id("animations/bone_overgrowth.animation.json");
 	private static final Map<Integer, PlayerRig> RIGS = new HashMap<>();
 
 	public final int entityId;
@@ -57,12 +59,21 @@ public final class PlayerRig implements GeoAnimatable {
 
 	public boolean posesItem() { return posesItem; }
 
+	/** The clip as last asked for (OvergrowthRenderer plays the same on the growth): name (null: none), loop, speed, blend, and a count of play calls. */
+	public String clip() { return clip; }
+	public boolean loops() { return loop; }
+	public double speed() { return speed; }
+	public int fade() { return fade; }
+	public int plays() { return plays; }
+	private int plays;
+
 	/** The animation file of the clip playing (shadow_step_* from their own file, everything else from the rig's). */
 	public ResourceLocation animationFile() { return file(clip); }
 	static ResourceLocation file(String clip) {
 		if (clip != null && clip.startsWith("shadow_step")) return SHADOW_ANIMATIONS;
 		if (clip != null && clip.startsWith("eh_")) return HORIZON_ANIMATIONS;
 		if (clip != null && clip.startsWith("rip")) return RIP_ANIMATIONS;
+		if (clip != null && clip.startsWith("ovg_")) return OVERGROWTH_ANIMATIONS;
 		return ANIMATIONS;
 	}
 
@@ -80,6 +91,7 @@ public final class PlayerRig implements GeoAnimatable {
 		Animation a = animation(clip);
 		if (a == null) return;
 		r.restart = clip.equals(r.clip);
+		r.plays++;
 		r.clip = clip;
 		r.loop = loop;
 		r.speed = speed;

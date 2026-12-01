@@ -47,11 +47,12 @@ public final class PlayerRigRenderer {
 	static final ResourceLocation WIDE = Maxi.id("geo/player_rig.geo.json"), SLIM = Maxi.id("geo/player_rig_slim.geo.json");
 
 	/** Bones whose pose is kept every frame: for the held items and for particle keyframes (RigFx). */
-	static final Set<String> TRACKED = Set.of("right_item", "right_forearm", "left_forearm", "right_shin", "left_shin", "torso", "head");
+	static final Set<String> TRACKED = Set.of("right_item", "body", "torso", "head", "right_arm", "right_forearm", "left_arm", "left_forearm",
+			"right_leg", "right_shin", "left_leg", "left_shin");
 
 	/** The last drawn pose of each tracked bone, per player: the matrix at the bone and its pivot (model units). */
-	record Joint(Matrix4f pose, org.joml.Matrix3f normal, Vector3f pivot) {}
-	static final Map<Integer, Map<String, Joint>> JOINTS = new HashMap<>();
+	public record Joint(Matrix4f pose, org.joml.Matrix3f normal, Vector3f pivot) {}
+	public static final Map<Integer, Map<String, Joint>> JOINTS = new HashMap<>();
 
 	private static AbstractClientPlayer drawing;
 	private static boolean itemOnly;
@@ -144,6 +145,8 @@ public final class PlayerRigRenderer {
 		drawing = null;
 		ps.popPose();
 		if (cut == null) renderItems(p, rig, buf, light, onlyItem);
+		// skeletal overgrowth: the bone grown out of the body, on the bones just drawn
+		if (cut == null && !onlyItem) OvergrowthRenderer.render(p, rig, pt, buf, light);
 	}
 
 	/** Where an item sits on the rig's right_item bone in a blow (Blockbench rig: blade_root / scythe root), and its scale. */

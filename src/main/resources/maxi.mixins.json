@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "com.maxi.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": ["MobMixin"],
+	"mixins": ["LivingEntityMixin", "MobMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

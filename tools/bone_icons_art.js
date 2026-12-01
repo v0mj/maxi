@@ -108,14 +108,18 @@ const ICONS = {
 		fill(g, R(6, 0, 9, 2), 'wkK');
 		return out(g);
 	},
-	bone_armor: () => { // a wall of bone, an arrow breaking on it
+	bone_armor: () => { // skeletal overgrowth: a dark hunched body, bone bursting out of its shoulders and back, a claw
 		const g = mk();
-		ground(g, 14);
-		fill(g, R(1, 8, 14, 13), 'kKd');
-		fill(g, R(2, 5, 6, 7), 'kKd'); fill(g, R(9, 6, 13, 7), 'kKd'); fill(g, R(3, 3, 4, 4), 'kKd'); fill(g, R(11, 4, 12, 5), 'kKd');
-		px(g, [[2, 5], [3, 5], [4, 5], [5, 5], [6, 5], [9, 6], [10, 6], [11, 6], [12, 6], [13, 6], [3, 3], [4, 3], [11, 4], [12, 4]], 'w');
-		line(g, 1, 11, 14, 11, 'd');
-		line(g, 7, 0, 9, 3, 's'); px(g, [[6, 4], [8, 5], [10, 4]], 'S');
+		fill(g, R(6, 4, 9, 7), 'hhh'); fill(g, R(4, 8, 11, 12), 'hhh'); fill(g, R(5, 13, 6, 15), 'hhh'); fill(g, R(9, 13, 10, 15), 'hhh');
+		fill(g, R(2, 9, 3, 12), 'hhh');
+		// the bone: plates over the shoulders and the skull, spikes tearing out
+		fill(g, R(9, 6, 12, 8), 'kKd'); fill(g, R(3, 7, 5, 8), 'kKd'); fill(g, R(6, 3, 9, 4), 'wkK'); fill(g, R(6, 9, 8, 10), 'kKd');
+		line(g, 12, 6, 15, 1, 'k', 'K'); px(g, [[15, 0], [14, 1]], 'w');
+		line(g, 3, 6, 1, 2, 'K'); px(g, [[1, 1]], 'w');
+		line(g, 7, 2, 7, 0, 'K'); line(g, 9, 2, 10, 0, 'K'); px(g, [[7, 0], [10, 0]], 'w');
+		line(g, 11, 12, 13, 15, 'K'); line(g, 12, 11, 14, 13, 'K');
+		px(g, [[12, 8], [4, 8], [8, 4], [11, 12]], 'm');
+		px(g, [[13, 4], [2, 5]], '+');
 		return out(g);
 	},
 	bone_impale: () => { // a row of pillars, each one taller

@@ -130,6 +130,49 @@ public final class LightDemo {
 		for (int i = 0; i < 3 * rounds; i++) Scheduler.after(delay + i * 15, () -> com.maxi.paths.blood.Vampire.swing(p));
 	}
 
+	/**
+	 * Skeletal overgrowth, measured: the same hits (magic, a player's melee, an arrow, fall) on the victim (the player named
+	 * Victim, else a husk 4 blocks ahead) before, while overgrown and after it has broken away; the health lost by each is
+	 * written to the chat and the log. Overgrowth for 6 s here.
+	 */
+	static void overgrowthDamageTest(ServerPlayer p, ServerLevel l) {
+		LivingEntity v = l.players().stream().filter(o -> o != p && o.getGameProfile().getName().equals("Victim")).findFirst().orElse(null);
+		if (v == null) {
+			Vec3 at = p.position().add(com.maxi.magic.Targeting.flat(p.getLookAngle()).normalize().scale(4));
+			Mob m = EntityType.HUSK.create(l);
+			m.moveTo(at.x, at.y, at.z, p.getYRot() + 180, 0);
+			m.setNoAi(true);
+			m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+			l.addFreshEntity(m);
+			v = m;
+		} else ((ServerPlayer) v).setGameMode(GameType.SURVIVAL);
+		LivingEntity t = v;
+		java.util.function.Consumer<String> round = when -> {
+			StringBuilder sb = new StringBuilder("overgrowth dmg " + when + ":");
+			Object[][] hits = {{"magic", l.damageSources().magic()}, {"melee", l.damageSources().playerAttack(p)},
+					{"arrow", l.damageSources().arrow(null, p)}, {"fall", l.damageSources().fall()}};
+			for (Object[] h : hits) {
+				t.removeAllEffects();
+				t.setHealth(t.getMaxHealth());
+				t.invulnerableTime = 0;
+				float before = t.getHealth();
+				t.hurt((net.minecraft.world.damagesource.DamageSource) h[1], 10f);
+				sb.append(' ').append(h[0]).append('=').append(String.format(java.util.Locale.ROOT, "%.2f", before - t.getHealth()));
+			}
+			t.setHealth(t.getMaxHealth());
+			t.invulnerableTime = 0;
+			com.maxi.Maxi.LOG.info(sb.toString());
+			p.sendSystemMessage(net.minecraft.network.chat.Component.literal(sb.toString()));
+		};
+		Scheduler.after(5, () -> round.accept("before"));
+		Scheduler.after(10, () -> com.maxi.paths.bone.BoneOvergrowthEntity.debugStart(l, p, t, 120));
+		Scheduler.after(10 + com.maxi.paths.bone.BoneOvergrowthEntity.FORMED + 20, () -> round.accept("overgrown"));
+		Scheduler.after(10 + com.maxi.paths.bone.BoneOvergrowthEntity.FORMED + 120 + com.maxi.paths.bone.BoneOvergrowthEntity.SHED + 10, () -> {
+			round.accept("after (overgrown=" + com.maxi.paths.bone.BoneOvergrowthEntity.overgrown(t) + ")");
+			if (t instanceof Mob) t.discard();
+		});
+	}
+
 	public static void show(ServerPlayer p, String what) {
 		// how a player whose skeleton was ripped out sees the screen
 		if (what.equals("ripped")) { net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new Net.RippedS2C(100)); return; }
@@ -155,7 +198,8 @@ public final class LightDemo {
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.blood.NightEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.bone.BoneEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		if (what.equals("reset")) return;
-		if (what.equals("bone_storm_pvp")) {
+		if (what.equals("bone_armor_dmg")) { overgrowthDamageTest(p, l); return; }
+		if (what.equals("bone_storm_pvp") || what.equals("bone_armor_pvp")) {
 			// skeleton rip on the other player online (two-client test): they stand 5 blocks ahead on the stage, facing you
 			// the victim: a player named Victim if there is one (two-client tests), else the first other one
 			ServerPlayer v = l.players().stream().filter(o -> o != p && o.getGameProfile().getName().equals("Victim")).findFirst()
@@ -177,7 +221,7 @@ public final class LightDemo {
 				o.setGameMode(GameType.SPECTATOR);
 				o.teleportTo(l, w.x, w.y, w.z, (float) (Math.atan2(-look.x, look.z) * 180 / Math.PI), (float) -(Math.atan2(look.y, look.horizontalDistance()) * 180 / Math.PI));
 			}
-			cast(p, 20, "bone_storm", v);
+			cast(p, 20, what.substring(0, what.length() - 4), v);
 			return;
 		}
 		if (what.equals("shadow_event_horizon")) {

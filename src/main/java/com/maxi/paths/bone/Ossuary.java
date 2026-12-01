@@ -16,7 +16,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
@@ -30,7 +29,7 @@ import java.util.*;
 
 /**
  * Bone: you command the skeleton of the world, in plain vanilla bone. Left click throws small bone spears (every third
- * throw a fan of three); five spells (bone spear, skeleton rip, bone prison, bone wall, impaling row), the mastery
+ * throw a fan of three); five spells (bone spear, skeleton rip, bone prison, skeletal overgrowth, impaling row), the mastery
  * Bone Sovereign and two secret scrolls (bone vault, bone sentinel). Resource: bone essence, won back by hitting with
  * bone, by kills and by bone that breaks. Visuals: BoneEntity (vanilla-style Blockbench models) + vanilla particles and
  * sounds. Everything that hurts, costs or lasts is decided here on the server.
@@ -47,7 +46,7 @@ public final class Ossuary {
 	public static void register() {
 		Skills.skill("bone_spear", 18, 100, Pose.RAISE, 14, Ossuary::spear);
 		Skills.skill("bone_prison", 25, 260, Pose.PULL, 14, Ossuary::prison);
-		Skills.skill("bone_armor", 25, 300, Pose.SLAM, 14, Ossuary::wall);
+		Skills.skill("bone_armor", 25, 500, Pose.NONE, 30, Ossuary::overgrowth);
 		Skills.skill("bone_storm", 30, 400, Pose.NONE, 36, Ossuary::rip);
 		Skills.skill("bone_impale", 35, 240, Pose.SLAM, 16, Ossuary::impale);
 		Skills.skill("bone_sovereign", 80, 2400, Pose.RAISE, 30, Ossuary::sovereign);
@@ -302,35 +301,17 @@ public final class Ossuary {
 	}
 
 	/**
-	 * Bone wall: a curved wall of bone tears up out of the ground a few steps before you. Foes standing there are thrown
-	 * back, projectiles from the front break on it (each one feeds essence), it crumbles after a few seconds.
+	 * Skeletal overgrowth: the skeleton of the foe you look at is forced to grow out of its body until it is a hulking
+	 * monstrosity of bone, heavy and slow but armoured: it takes bone_overgrowth_reduction less damage of every kind for
+	 * bone_overgrowth_ticks, then the bone breaks away. The whole transformation runs on a BoneOvergrowthEntity.
 	 */
-	static boolean wall(ServerPlayer p, MagicData d, float power) {
+	static boolean overgrowth(ServerPlayer p, MagicData d, float power) {
 		ServerLevel l = p.serverLevel();
-		Vec3 look = Targeting.flat(p.getLookAngle());
-		if (look.lengthSqr() < 1e-4) return false;
-		look = look.normalize();
-		int half = sovereign(p) ? 3 : 2;
-		float yaw = p.getYRot();
-		for (int k = -half; k <= half; k++) {
-			Vec3 dir = look.yRot((float) Math.toRadians(-k * 17));
-			Vec3 at = ground(l, p.position().add(dir.scale(v("bone_wall_distance"))));
-			float segYaw = yaw + k * 17;
-			int delay = Math.abs(k) * 2;
-			Scheduler.after(delay, () -> {
-				if (!p.isAlive()) return;
-				BoneEntity e = BoneEntity.spawn(l, BoneEntity.WALL, p, at, 1f, ti("bone_wall_ticks"));
-				e.setYRot(segYaw);
-				e.yRotO = segYaw;
-				e.power = power;
-				for (LivingEntity v : foes(p, at.add(0, 0.8, 0), 1.3)) {
-					hurt(p, v, e, v("bone_wall") * power);
-					SpellDamage.knock(v, p.position(), 0.9, 0.35);
-				}
-				erupt(l, at, 0.9f);
-			});
-		}
-		sound(l, p.position(), SoundEvents.BONE_BLOCK_PLACE, 1.6f, 0.6f);
+		LivingEntity t = Targeting.lookEntity(p, v("bone_overgrowth_range"));
+		if (t == null || friend(p, t) || BoneOvergrowthEntity.overgrown(t) || SkeletonRipEntity.busy(t)) { MagicServer.tell(p, "msg.maxi.bone.no_target"); return false; }
+		BoneOvergrowthEntity.start(l, p, t, ti("bone_overgrowth_ticks"));
+		// the caster's hand clenches and twists the bone into growing
+		Net.pose(p, Pose.RAISE.ordinal(), 30, "ovg_cast");
 		return true;
 	}
 
@@ -596,18 +577,6 @@ public final class Ossuary {
 				v.setDeltaMovement(0, Math.min(0, v.getDeltaMovement().y), 0);
 				v.hurtMarked = true;
 			}
-			case BoneEntity.WALL -> {
-				// projectiles from foes break on the wall; foes are kept out
-				AABB box = e.getBoundingBox().inflate(0.9, 1.4, 0.9).move(0, 0.8, 0);
-				for (Projectile pr : l.getEntitiesOfClass(Projectile.class, box)) {
-					if (pr.getOwner() == p || pr.getOwner() instanceof LivingEntity o && friend(p, o)) continue;
-					shatter(l, pr.position(), 0.3f);
-					pr.discard();
-					gain(p, v("bone_essence_per_shard") * 0.5f);
-					sound(l, pr.position(), SoundEvents.SHIELD_BLOCK, 1f, 0.8f);
-				}
-				if (t % 4 == 0) for (LivingEntity v : foes(p, e.position().add(0, 0.8, 0), 1.0)) SpellDamage.knock(v, p.position(), 0.4, 0.1);
-			}
 			case BoneEntity.SENTINEL -> {
 				if (t < 14) return; // still rising
 				if (--e.wait > 0) return;
@@ -642,7 +611,6 @@ public final class Ossuary {
 					gain(p, v("bone_essence_per_shard"));
 				}
 			}
-			case BoneEntity.WALL -> shatter(l, e.position().add(0, 0.8, 0), 0.9f);
 			case BoneEntity.SENTINEL -> {
 				shatter(l, e.position().add(0, 1.5, 0), 1.4f);
 				if (p != null) gain(p, v("bone_essence_per_shard") * 2);

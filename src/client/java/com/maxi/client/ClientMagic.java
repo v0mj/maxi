@@ -128,6 +128,7 @@ public final class ClientMagic {
 		com.maxi.client.fx.ShadowFxClient.tick();
 		com.maxi.client.fx.EventHorizonClient.tick();
 		com.maxi.client.fx.RipClient.tick();
+		com.maxi.client.fx.OvergrowthClient.tick();
 		com.maxi.client.anim.WeaponSwing.tick();
 		WeaponShow.tick();
 		Cutscene.tick();

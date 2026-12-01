@@ -39,6 +39,8 @@ public final class ModEntities {
 			EntityType.Builder.<com.maxi.paths.bone.BoneEntity>of(com.maxi.paths.bone.BoneEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(1));
 	public static final EntityType<com.maxi.paths.bone.SkeletonRipEntity> SKELETON_RIP = reg("skeleton_rip",
 			EntityType.Builder.<com.maxi.paths.bone.SkeletonRipEntity>of(com.maxi.paths.bone.SkeletonRipEntity::new, MobCategory.MISC).sized(0.6f, 0.4f).noSave().clientTrackingRange(10).updateInterval(1));
+	public static final EntityType<com.maxi.paths.bone.BoneOvergrowthEntity> BONE_OVERGROWTH = reg("bone_overgrowth",
+			EntityType.Builder.<com.maxi.paths.bone.BoneOvergrowthEntity>of(com.maxi.paths.bone.BoneOvergrowthEntity::new, MobCategory.MISC).sized(0.3f, 0.3f).noSave().clientTrackingRange(10).updateInterval(2));
 	public static final EntityType<com.maxi.paths.shadow.ShadowStepEntity> SHADOW_STEP = reg("shadow_step",
 			EntityType.Builder.<com.maxi.paths.shadow.ShadowStepEntity>of(com.maxi.paths.shadow.ShadowStepEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(20));
 	public static final EntityType<com.maxi.paths.shadow.EventHorizonEntity> EVENT_HORIZON = reg("event_horizon",

@@ -305,7 +305,7 @@ public final class Config {
 			"bone_m1", 6.0, "bone_javelin_speed", 2.0, "bone_m1_cooldown_ticks", 8.0, "bone_m1_fan_cooldown_ticks", 12.0,
 			"bone_pillar_ticks", 40.0, "bone_spear", 12.0, "bone_spear_range", 24.0, "bone_spear_warn_ticks", 6.0,
 			"bone_prison", 4.0, "bone_prison_range", 20.0, "bone_prison_ticks", 70.0, "bone_prison_burst", 5.0, "bone_prison_spear_multiplier", 1.5,
-			"bone_wall", 4.0, "bone_wall_ticks", 120.0, "bone_wall_distance", 2.8,
+			"bone_overgrowth_range", 16.0, "bone_overgrowth_ticks", 300.0, "bone_overgrowth_reduction", 0.55, "bone_overgrowth_slow", 0.3,
 			"bone_rip", 8.0, "bone_rip_range", 12.0, "bone_rip_ticks", 100.0, "bone_m1_charge_max_ticks", 30.0, "bone_shard", 4.0, "bone_splinter_multiplier", 0.6,
 			"bone_impale", 9.0, "bone_impale_length", 14.0,
 			"bone_sovereign_ticks", 300.0, "bone_sovereign_formation", 6.0, "bone_sovereign_formation_ticks", 30.0, "bone_sovereign_weapon_multiplier", 1.3,
