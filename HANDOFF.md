@@ -1,4 +1,4 @@
-# Übergabe – Maxi (Stand 01.12.2026, Version 0.22.2)
+# Übergabe – Maxi (Stand 01.12.2026, Version 0.22.3)
 
 Fabric-1.21.1-Magie-Mod `maxi` (Mojang-Mappings + Parchment), für einen Server mit Freunden.
 Design: `DESIGN.md` · Projektregeln: `CLAUDE.md` (Visual-Regeln, Release-Ablauf) · Antworten an den User auf Deutsch.
