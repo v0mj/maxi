@@ -318,6 +318,12 @@ SKILL.update({
     'time_stop': ('Zeitstillstand', 'Time Stop', 'MEISTERSCHAFT. Um dich herum bleibt die Zeit stehen: Gegner, Geschosse, alles erstarrt.', 'MASTERY. Time stands still around you: foes, projectiles, everything freezes.'),
     'time_accelerate': ('Beschleunigen', 'Accelerate', 'GEHEIM. Um dich herum läuft die Zeit im Zeitraffer: Pflanzen wachsen, Öfen schmelzen schneller.', 'SECRET. Time runs in fast-forward around you: crops grow, furnaces smelt faster.'),
     'time_dilation': ('Dilatation', 'Dilation', 'GEHEIM. Ein Feld langsamer Zeit um dich, nur du bewegst dich darin schneller.', 'SECRET. A field of slow time around you; only you move faster inside it.'),
+    'time_p_cap1': ('Tiefe Zeit', 'Deep Time', 'Mehr Chronos.', 'More chronos.'),
+    'time_p_cap2': ('Unendliche Zeit', 'Endless Time', 'Noch mehr Chronos.', 'Even more chronos.'),
+    'time_p_haste': ('Lange Eile', 'Lasting Haste', 'Eile hält länger.', 'Haste lasts longer.'),
+    'time_p_regen': ('Fließende Zeit', 'Flowing Time', 'Chronos kehrt schneller zurück.', 'Chronos returns faster.'),
+    'time_p_rewind': ('Weiter zurück', 'Further Back', 'Zurückspulen bringt dich weiter in die Vergangenheit.', 'Rewind takes you further into the past.'),
+    'time_p_power': ('Herr der Zeit', 'Master of Time', 'Alle Fähigkeiten der Zeit sind stärker.', 'All Time abilities are stronger.'),
 })
 
 # Light: path texts, items and entities that were missing

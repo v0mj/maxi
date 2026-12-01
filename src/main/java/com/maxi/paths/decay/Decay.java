@@ -122,10 +122,13 @@ public final class Decay {
 		return taken;
 	}
 
+	/** Decay damage against a player is scaled down (PvP: decay_player_damage_multiplier); 1 for anything else. */
+	public static float pvp(LivingEntity e) { return e instanceof net.minecraft.world.entity.player.Player ? v("decay_player_damage_multiplier") : 1f; }
+
 	/** Damage from rot: it eats, it does not push (the body keeps its motion; a player is told so). */
 	public static boolean quietHurt(ServerPlayer owner, LivingEntity e, float dmg) {
 		Vec3 v = e.getDeltaMovement();
-		boolean hit = SpellDamage.hurt(e, owner, owner, PathType.DECAY, dmg);
+		boolean hit = SpellDamage.hurt(e, owner, owner, PathType.DECAY, dmg * pvp(e));
 		if (hit) { e.setDeltaMovement(v); e.hurtMarked = true; }
 		return hit;
 	}
@@ -166,9 +169,10 @@ public final class Decay {
 			long now = s.level.getGameTime();
 			ServerPlayer owner = s.owner == null ? null : server.getPlayerList().getPlayer(s.owner);
 			boolean lasting = owner != null && MagicState.get(owner).unlocked.contains("decay_p_lasting");
-			// fading once nothing feeds it
-			if (now - s.last > ti(lasting ? "decay_fade_delay_ticks_lasting" : "decay_fade_delay_ticks"))
-				s.v = Math.max(0, s.v - v(lasting ? "decay_fade_per_second_lasting" : "decay_fade_per_second") / 20f);
+			// fading once nothing feeds it (a player shakes it off sooner and faster: decay_player_fade_multiplier)
+			float pf = e instanceof ServerPlayer ? Math.max(0.1f, v("decay_player_fade_multiplier")) : 1f;
+			if (now - s.last > ti(lasting ? "decay_fade_delay_ticks_lasting" : "decay_fade_delay_ticks") / pf)
+				s.v = Math.max(0, s.v - v(lasting ? "decay_fade_per_second_lasting" : "decay_fade_per_second") * pf / 20f);
 			// never held at the brink for ever
 			int st = stage(s.v);
 			if (st >= 4) { if (s.terminalSince < 0) s.terminalSince = now; else if (now - s.terminalSince > ti("decay_terminal_max_ticks")) { s.v = v("decay_terminal_fall_back"); s.terminalSince = -1; } }
@@ -201,7 +205,7 @@ public final class Decay {
 
 	/** The slow follows the intensity, never past decay_max_slow (a body is never frozen in place). */
 	private static void slow(LivingEntity e, State s) {
-		float want = s.v <= 0 ? 0 : v("decay_max_slow") * (float) Math.pow(s.v / 100f, 1.15);
+		float want = s.v <= 0 ? 0 : v(e instanceof ServerPlayer ? "decay_max_slow_player" : "decay_max_slow") * (float) Math.pow(s.v / 100f, 1.15);
 		if (Math.abs(want - s.slowSet) < 0.015f && !(want == 0 && s.slowSet != 0)) return;
 		s.slowSet = want;
 		AttributeInstance a = e.getAttribute(Attributes.MOVEMENT_SPEED);

@@ -54,7 +54,12 @@ public final class Config {
 		public Map<String, SkillValues> skills = new LinkedHashMap<>();
 		public String _treeInfo = "skill tree: points to unlock and minimum path level";
 		public Map<String, NodeValues> tree = new LinkedHashMap<>();
+		/** Which balance pass of the Decay path this file has (older files get its values once, on load). */
+		public int decayBalance = 0;
 	}
+
+	/** The Decay balance pass the built-in values belong to (0.26.1). */
+	static final int DECAY_BALANCE = 2;
 
 	/** Built-in damage values of every ability. */
 	@SuppressWarnings("unchecked")
@@ -321,22 +326,23 @@ public final class Config {
 	static {
 		Object[] kv = {
 			"decay_entropy_max", 100.0, "decay_entropy_upgrade_1", 60.0, "decay_entropy_regen", 1.5, "charge_decay_entropy_per_second", 12.0,
-			"decay_power_passive_multiplier", 1.3, "decay_entropy_per_decay", 0.08, "decay_entropy_per_kill", 8.0,
-			"decay_fade_delay_ticks", 60.0, "decay_fade_per_second", 6.0, "decay_fade_delay_ticks_lasting", 140.0, "decay_fade_per_second_lasting", 3.0,
-			"decay_tick_damage", 0.6, "decay_max_slow", 0.6, "decay_terminal_vulnerability", 0.2, "decay_terminal_max_ticks", 120.0, "decay_terminal_fall_back", 70.0,
-			"decay_player_resistance", 0.5,
-			"decay_flesh_range", 14.0, "decay_flesh_max_ticks", 140.0, "decay_flesh_rate", 0.9, "decay_flesh_upkeep_per_second", 5.0, "decay_flesh_tick_damage", 0.35, "decay_flesh_burst", 9.0, "decay_flesh_burst_ticks", 50.0,
-			"decay_ground_range", 18.0, "decay_ground_radius", 3.5, "decay_ground_ticks", 160.0, "decay_ground_rate", 5.0,
-			"decay_decompose_range", 20.0, "decay_decompose", 4.0, "decay_decompose_per_decay", 0.2,
-			"decay_roots_range", 18.0, "decay_roots_radius", 3.0, "decay_roots_hold_ticks", 60.0, "decay_roots", 3.0, "decay_roots_decay", 18.0,
-			"decay_plague_ticks", 160.0, "decay_plague_speed", 0.12, "decay_plague_radius", 2.6, "decay_plague_rate", 4.0,
-			"decay_wave_length", 13.0, "decay_wave", 5.0, "decay_wave_decay", 25.0,
-			"decay_grasp_range", 16.0, "decay_grasp", 12.0, "decay_grasp_decay", 30.0, "decay_grasp_hold_ticks", 36.0,
-			"decay_collapse_radius", 12.0, "decay_collapse", 4.0, "decay_collapse_per_decay", 0.25, "decay_collapse_spread", 20.0, "decay_collapse_min_decay", 35.0,
-			"decay_transform_ticks", 240.0, "decay_transform_multiplier", 1.5, "decay_transform_cost_multiplier", 0.7,
-			"decay_final_ticks", 300.0, "decay_final_ticks_enhanced", 400.0, "decay_final_radius", 8.0, "decay_final_rate", 4.0, "decay_final_multiplier", 2.0,
-			"decay_aura_radius", 4.0, "decay_aura_radius_2", 7.0, "decay_aura_rate", 1.5, "decay_aura_rate_2", 3.5,
-			"decay_spread_radius", 3.5, "decay_spread_share", 0.3, "decay_accel_multiplier", 1.4, "decay_resist", 0.2, "decay_regen_multiplier", 2.0,
+			"decay_power_passive_multiplier", 1.25, "decay_entropy_per_decay", 0.08, "decay_entropy_per_kill", 8.0,
+			"decay_fade_delay_ticks", 60.0, "decay_fade_per_second", 8.0, "decay_fade_delay_ticks_lasting", 140.0, "decay_fade_per_second_lasting", 4.0,
+			"decay_tick_damage", 0.35, "decay_max_slow", 0.5, "decay_max_slow_player", 0.3, "decay_terminal_vulnerability", 0.15, "decay_terminal_max_ticks", 120.0, "decay_terminal_fall_back", 70.0,
+			"decay_player_resistance", 0.5, "decay_player_damage_multiplier", 0.5, "decay_player_fade_multiplier", 2.0,
+			"decay_flesh_range", 14.0, "decay_flesh_max_ticks", 140.0, "decay_flesh_rate", 0.7, "decay_flesh_upkeep_per_second", 6.0, "decay_flesh_tick_damage", 0.3,
+			"decay_flesh_burst", 5.0, "decay_flesh_burst_per_decay", 0.06, "decay_flesh_burst_ticks", 50.0,
+			"decay_ground_range", 18.0, "decay_ground_radius", 3.5, "decay_ground_ticks", 160.0, "decay_ground_rate", 4.0,
+			"decay_decompose_range", 20.0, "decay_decompose", 4.0, "decay_decompose_per_decay", 0.16,
+			"decay_roots_range", 18.0, "decay_roots_radius", 3.0, "decay_roots_hold_ticks", 60.0, "decay_roots", 3.0, "decay_roots_decay", 16.0,
+			"decay_plague_ticks", 160.0, "decay_plague_speed", 0.12, "decay_plague_radius", 2.6, "decay_plague_rate", 3.5,
+			"decay_wave_length", 13.0, "decay_wave", 5.0, "decay_wave_decay", 22.0,
+			"decay_grasp_range", 16.0, "decay_grasp", 10.0, "decay_grasp_decay", 28.0, "decay_grasp_hold_ticks", 36.0,
+			"decay_collapse_radius", 12.0, "decay_collapse", 4.0, "decay_collapse_per_decay", 0.18, "decay_collapse_spread", 15.0, "decay_collapse_min_decay", 35.0,
+			"decay_transform_ticks", 240.0, "decay_transform_multiplier", 1.4, "decay_transform_cost_multiplier", 0.75,
+			"decay_final_ticks", 300.0, "decay_final_ticks_enhanced", 400.0, "decay_final_radius", 8.0, "decay_final_rate", 3.0, "decay_final_multiplier", 1.8,
+			"decay_aura_radius", 4.0, "decay_aura_radius_2", 6.0, "decay_aura_rate", 1.2, "decay_aura_rate_2", 2.4,
+			"decay_spread_radius", 3.5, "decay_spread_share", 0.25, "decay_accel_multiplier", 1.3, "decay_resist", 0.2, "decay_regen_multiplier", 2.0,
 			"decay_regen_heal", 0.15,
 		};
 		for (int i = 0; i < kv.length; i += 2) DECAY.put((String) kv[i], (Double) kv[i + 1]);
@@ -361,12 +367,16 @@ public final class Config {
 		if (d.abilities == null) d.abilities = new LinkedHashMap<>();
 		for (String k : ORDER) d.abilities.putIfAbsent(k, ABILITY_DEFAULTS.get(k));
 		for (var e : BONE.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
-		for (var e : DECAY.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
+		// the Decay path was rebalanced after its first release: a file written before gets the new values once
+		boolean rebalance = d.decayBalance < DECAY_BALANCE;
+		for (var e : DECAY.entrySet()) { if (rebalance) d.abilities.put(e.getKey(), e.getValue()); else d.abilities.putIfAbsent(e.getKey(), e.getValue()); }
 		for (SkillNode n : Skills.all()) {
 			Skill s = Skills.get(n.id());
+			if (s != null && rebalance && n.path() == PathType.DECAY) d.skills.put(n.id(), new SkillValues(s.cost(), s.cooldown()));
 			if (s != null) d.skills.putIfAbsent(n.id(), new SkillValues(s.cost(), s.cooldown()));
 			if (n.kind() != SkillNode.Kind.SECRET) d.tree.putIfAbsent(n.id(), new NodeValues(n.cost(), n.minLevel()));
 		}
+		d.decayBalance = DECAY_BALANCE;
 	}
 
 	/** Server: read (or create) config/maxi.json and write it back complete. */

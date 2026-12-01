@@ -42,15 +42,15 @@ public final class DecaySkills {
 	private DecaySkills() {}
 
 	public static void register() {
-		Skills.channel("decay_flesh", 6, 40, Pose.RAISE, ti("decay_flesh_max_ticks") > 0 ? ti("decay_flesh_max_ticks") : 140, DecaySkills::flesh);
-		Skills.skill("decay_ground", 18, 160, Pose.SLAM, 14, DecaySkills::ground);
-		Skills.skill("decay_decompose", 20, 120, Pose.THRUST, 14, DecaySkills::decompose);
-		Skills.skill("decay_roots", 22, 240, Pose.RAISE, 16, DecaySkills::roots);
-		Skills.skill("decay_plague", 25, 280, Pose.THRUST, 16, DecaySkills::plague);
-		Skills.skill("decay_wave", 28, 200, Pose.THRUST, 16, DecaySkills::wave);
-		Skills.skill("decay_grasp", 32, 320, Pose.RAISE, 18, DecaySkills::grasp);
-		Skills.skill("decay_collapse", 35, 400, Pose.SLAM, 18, DecaySkills::collapse);
-		Skills.skill("decay_transform", 30, 1200, Pose.RAISE, 30, DecaySkills::transform);
+		Skills.channel("decay_flesh", 8, 60, Pose.RAISE, ti("decay_flesh_max_ticks") > 0 ? ti("decay_flesh_max_ticks") : 140, DecaySkills::flesh);
+		Skills.skill("decay_ground", 20, 200, Pose.SLAM, 14, DecaySkills::ground);
+		Skills.skill("decay_decompose", 22, 140, Pose.THRUST, 14, DecaySkills::decompose);
+		Skills.skill("decay_roots", 24, 280, Pose.RAISE, 16, DecaySkills::roots);
+		Skills.skill("decay_plague", 26, 300, Pose.THRUST, 16, DecaySkills::plague);
+		Skills.skill("decay_wave", 28, 220, Pose.THRUST, 16, DecaySkills::wave);
+		Skills.skill("decay_grasp", 34, 360, Pose.RAISE, 18, DecaySkills::grasp);
+		Skills.skill("decay_collapse", 38, 440, Pose.SLAM, 18, DecaySkills::collapse);
+		Skills.skill("decay_transform", 35, 1200, Pose.RAISE, 30, DecaySkills::transform);
 		Skills.skill("decay_final", 80, 2400, Pose.RAISE, 40, DecaySkills::finalDecay);
 	}
 
@@ -69,7 +69,7 @@ public final class DecaySkills {
 		return out;
 	}
 
-	static boolean hurt(ServerPlayer p, LivingEntity e, float dmg) { return SpellDamage.hurt(e, p, p, PathType.DECAY, dmg); }
+	static boolean hurt(ServerPlayer p, LivingEntity e, float dmg) { return SpellDamage.hurt(e, p, p, PathType.DECAY, dmg * Decay.pvp(e)); }
 
 	/** The hand the rot flows from (right hand, a little ahead). */
 	public static Vec3 hand(ServerPlayer p) {
@@ -147,7 +147,7 @@ public final class DecaySkills {
 		Decay.DRAINED.remove(dr[0]);
 		if (!burst || !(l.getEntity(dr[0]) instanceof LivingEntity target) || !target.isAlive()) return;
 		float power = MagicState.get(p).power(PathType.DECAY);
-		hurt(p, target, (v("decay_flesh_burst") + Decay.intensity(target) * 0.1f) * power);
+		hurt(p, target, (v("decay_flesh_burst") + Decay.intensity(target) * v("decay_flesh_burst_per_decay")) * power);
 		Decay.apply(p, target, 10);
 		burst(l, mid(target), 1.2f);
 		Net.beam(l, hand(p), mid(target), PathType.DECAY.color, 1);

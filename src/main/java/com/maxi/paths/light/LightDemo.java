@@ -216,6 +216,53 @@ public final class LightDemo {
 		Scheduler.after(410, () -> row.forEach(Mob::discard));
 	}
 
+	/**
+	 * Decay balance, measured: Flesh Deterioration held for 4 s (then let go) on the player named Victim if one is online,
+	 * else on a zombie (20 health, no AI, fire resistant) 4.5 blocks ahead; the target's health and decay every second
+	 * for 8 s go to the chat and the log.
+	 */
+	static void decayBalance(ServerPlayer p, ServerLevel l) {
+		prepareDecay(p);
+		LivingEntity v = l.players().stream().filter(o -> o != p && o.getGameProfile().getName().equals("Victim")).findFirst().orElse(null);
+		if (v == null) {
+			Vec3 at = p.position().add(com.maxi.magic.Targeting.flat(p.getLookAngle()).normalize().scale(4.5));
+			Mob m = EntityType.ZOMBIE.create(l);
+			m.moveTo(at.x, at.y, at.z, p.getYRot() + 180, 0);
+			m.setNoAi(true);
+			m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 400, 0));
+			l.addFreshEntity(m);
+			v = m;
+		} else {
+			ServerPlayer vp = (ServerPlayer) v;
+			vp.setGameMode(GameType.SURVIVAL);
+			vp.setHealth(vp.getMaxHealth());
+			vp.removeAllEffects();
+			Vec3 at = p.position().add(com.maxi.magic.Targeting.flat(p.getLookAngle()).normalize().scale(4.5));
+			vp.teleportTo(l, at.x, at.y, at.z, p.getYRot() + 180, 0);
+		}
+		LivingEntity t = v;
+		Scheduler.after(10, () -> p.lookAt(EntityAnchorArgument.Anchor.EYES, t.getEyePosition()));
+		Scheduler.after(12, () -> {
+			MagicData d = MagicState.get(p);
+			d.bar[4] = "decay_flesh";
+			d.cooldowns.remove("decay_flesh");
+			d.entropy = d.maxEntropy();
+			MagicServer.startChannel(p, 4);
+		});
+		Scheduler.after(12 + 80, () -> MagicServer.stopChannel(p));
+		StringBuilder sb = new StringBuilder("decay balance (" + (t instanceof ServerPlayer ? "player" : "zombie") + ", health/decay per s):");
+		Scheduler.repeat(12, 20, 17, k -> {
+			sb.append(String.format(java.util.Locale.ROOT, " %ds=%.1f/%.0f", k, t.isAlive() ? t.getHealth() : 0f, com.maxi.paths.decay.Decay.intensity(t)));
+			if (k == 16 || !t.isAlive()) {
+				com.maxi.Maxi.LOG.info(sb.toString());
+				p.sendSystemMessage(net.minecraft.network.chat.Component.literal(sb.toString()));
+				if (t instanceof Mob) t.discard();
+				return false;
+			}
+			return true;
+		});
+	}
+
 	public static void show(ServerPlayer p, String what) {
 		// how a player whose skeleton was ripped out sees the screen
 		if (what.equals("ripped")) { net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new Net.RippedS2C(100)); return; }
@@ -243,6 +290,7 @@ public final class LightDemo {
 		if (what.equals("reset")) return;
 		if (what.equals("bone_armor_dmg")) { overgrowthDamageTest(p, l); return; }
 		if (what.equals("decay_stages")) { decayStages(p, l); return; }
+		if (what.equals("decay_balance")) { decayBalance(p, l); return; }
 		// decay_tier_<0..4>: the Decay path at the level that rots the own body to that tier (for looking at it)
 		if (what.startsWith("decay_tier_")) {
 			prepareDecay(p);
