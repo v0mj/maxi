@@ -57,6 +57,15 @@ public final class Targeting {
 				x -> x.isAlive() && x.position().distanceTo(c) <= r + x.getBbWidth() * 0.5 && SpellDamage.canHit(owner, x));
 	}
 
+	/**
+	 * The same entities as around(owner, c, r), searched for in box only: for a long thin shape (a beam, a dash) pass a box
+	 * round the shape instead of the cube round its centre. box must touch the bounding box of every target that is wanted.
+	 */
+	public static List<LivingEntity> around(Entity owner, Vec3 c, double r, AABB box) {
+		return owner.level().getEntitiesOfClass(LivingEntity.class, box,
+				x -> x.isAlive() && x.position().distanceTo(c) <= r + x.getBbWidth() * 0.5 && SpellDamage.canHit(owner, x));
+	}
+
 	public static LivingEntity nearest(Entity owner, Vec3 c, double r) {
 		return around(owner, c, r).stream().min(Comparator.comparingDouble(x -> x.distanceToSqr(c))).orElse(null);
 	}

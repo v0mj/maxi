@@ -16,6 +16,15 @@ public final class ModSounds {
 	/** Bone path: something summoned out of the bone (low trial spawner call). */
 	public static final SoundEvent BONE_SUMMON = make("bone.summon");
 
+	/** Decay path: corruption spreading over the ground (low sculk spread). */
+	public static final SoundEvent DECAY_SPREAD = make("decay.spread");
+	/** Decay path: the rot's heartbeat. */
+	public static final SoundEvent DECAY_PULSE = make("decay.pulse");
+	/** Decay path: wet rot giving way. */
+	public static final SoundEvent DECAY_SQUELCH = make("decay.squelch");
+	/** Decay path: something bursting with rot. */
+	public static final SoundEvent DECAY_BURST = make("decay.burst");
+
 	private ModSounds() {}
 
 	private static SoundEvent make(String id) {

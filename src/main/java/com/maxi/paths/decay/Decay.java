@@ -48,11 +48,12 @@ public final class Decay {
 
 	public static final int CONTAMINATION = 10, DETERIORATION = 35, DECOMPOSITION = 60, TERMINAL = 85;
 	static final ResourceLocation SLOW = Maxi.id("decay_slow");
-	static final DustParticleOptions SICK = new DustParticleOptions(new Vector3f(0.45f, 0.62f, 0.18f), 0.8f);
-	static final DustParticleOptions ROT = new DustParticleOptions(new Vector3f(0.24f, 0.17f, 0.09f), 1.0f);
-	static final BlockParticleOption FLAKES = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.PODZOL.defaultBlockState());
-	static final ItemParticleOption FLESH = new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.ROTTEN_FLESH));
-	static final ItemParticleOption BONE = new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.BONE_MEAL));
+	// the Decay path's own particles (docs/decay-style.md; client BoneParticle): toxic motes, dark rot dust, spores, rot chunks
+	static final com.maxi.fx.GlowOptions SICK = com.maxi.fx.Fx.opt(com.maxi.registry.ModParticles.TOXIC, 0x7FC93A, 0.9f, 18, -0.01f);
+	static final com.maxi.fx.GlowOptions ROT = com.maxi.fx.Fx.opt(com.maxi.registry.ModParticles.SPORE, 0x2A1D13, 0.6f, 30, 0.002f);
+	static final com.maxi.fx.GlowOptions FLAKES = com.maxi.fx.Fx.opt(com.maxi.registry.ModParticles.SPORE, 0xFFFFFF, 0.7f, 50, -0.004f);
+	static final com.maxi.fx.GlowOptions FLESH = com.maxi.fx.Fx.opt(com.maxi.registry.ModParticles.ROT_CHUNK, 0xFFFFFF, 1.1f, 30, 1.0f);
+	static final com.maxi.fx.GlowOptions BONE = com.maxi.fx.Fx.opt(com.maxi.registry.ModParticles.ROT_CHUNK, 0xFFFFFF, 0.8f, 26, 1.1f);
 
 	static float v(String k) { return (float) Config.dmg(k); }
 	static int ti(String k) { return (int) Config.dmg(k); }
@@ -254,7 +255,7 @@ public final class Decay {
 		gain(owner, v("decay_entropy_per_kill") * (0.5f + stage(s.v) * 0.25f));
 		Vec3 c = dead.position().add(0, dead.getBbHeight() * 0.5, 0);
 		l.sendParticles(FLESH, c.x, c.y, c.z, 12, 0.3, 0.3, 0.3, 0.1);
-		l.sendParticles(Fx.opt(ModParticles.GLOW, PathType.DECAY.color, 0.3f, 18, 0.01f), c.x, c.y, c.z, 10, 0.4, 0.4, 0.4, 0.04);
+		l.sendParticles(Fx.opt(ModParticles.TOXIC, 0x7FC93A, 0.3f, 18, 0.01f), c.x, c.y, c.z, 10, 0.4, 0.4, 0.4, 0.04);
 		if (MagicState.get(owner).unlocked.contains("decay_p_spread") || DecaySkills.finalDecay(owner)) spread(owner, l, c, s.v, dead);
 	}
 

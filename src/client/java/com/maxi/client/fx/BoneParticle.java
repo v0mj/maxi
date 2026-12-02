@@ -90,6 +90,50 @@ public final class BoneParticle {
 		public ParticleRenderType getRenderType() { return MaxiParticle.ADDITIVE; }
 	}
 
+	/** Decay spore: drifts slowly, sways, barely sinks or rises, world-lit; shrinks through its frames. */
+	static final class SporeParticle extends TextureSheetParticle {
+		private final SpriteSet sprites;
+		private final float phase;
+
+		SporeParticle(ClientLevel l, double x, double y, double z, double vx, double vy, double vz, GlowOptions o, SpriteSet sprites) {
+			super(l, x, y, z, 0, 0, 0);
+			xd = vx; yd = vy; zd = vz;
+			this.sprites = sprites;
+			lifetime = Math.max(10, o.life() + random.nextInt(Math.max(1, o.life() / 2)));
+			gravity = o.gravity();
+			friction = 0.95f;
+			hasPhysics = false;
+			quadSize = o.size() * (0.05f + random.nextFloat() * 0.03f);
+			phase = random.nextFloat() * Mth.TWO_PI;
+			int c = o.color();
+			rCol = ((c >> 16) & 255) / 255f; gCol = ((c >> 8) & 255) / 255f; bCol = (c & 255) / 255f;
+			setSpriteFromAge(sprites);
+		}
+
+		@Override
+		public void tick() {
+			super.tick();
+			if (removed) return;
+			setSpriteFromAge(sprites);
+			xd += Mth.sin(age * 0.12f + phase) * 0.0012;
+			zd += Mth.cos(age * 0.1f + phase) * 0.0012;
+			float t = (float) age / lifetime;
+			alpha = t < 0.15f ? t / 0.15f : t > 0.7f ? 1 - (t - 0.7f) / 0.3f : 1;
+		}
+
+		@Override
+		public ParticleRenderType getRenderType() { return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT; }
+	}
+
+	public static final class Spore implements ParticleProvider<GlowOptions> {
+		private final SpriteSet sprites;
+		public Spore(SpriteSet sprites) { this.sprites = sprites; }
+		@Override
+		public Particle createParticle(GlowOptions o, ClientLevel l, double x, double y, double z, double vx, double vy, double vz) {
+			return MaxiParticle.budget(l) ? new SporeParticle(l, x, y, z, vx, vy, vz, o, sprites) : null;
+		}
+	}
+
 	public static final class Shard implements ParticleProvider<GlowOptions> {
 		private final SpriteSet sprites;
 		public Shard(SpriteSet sprites) { this.sprites = sprites; }

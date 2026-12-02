@@ -98,7 +98,27 @@ public class DecayEntity extends Entity implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>(this, "main", 2, s -> s.setAndContinue(ending() ? ENDING : RISE)));
+		controllers.add(new AnimationController<>(this, "main", 2, s -> s.setAndContinue(ending() ? ENDING : RISE))
+				.setSoundKeyframeHandler(ev -> keyframeSound(ev.getKeyframeData().getSound()))
+				.setParticleKeyframeHandler(ev -> keyframeParticles(ev.getKeyframeData().getEffect())));
+	}
+
+	/** Client: a sound keyframe of the clip (tools/gen_decay_models.js events), played quietly where the piece is. */
+	private void keyframeSound(String id) {
+		net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+		if (rl == null) return;
+		net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getOptional(rl).ifPresent(snd ->
+				level().playLocalSound(getX(), getY() + 0.5, getZ(), snd, net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 0.9f + random.nextFloat() * 0.2f, false));
+	}
+
+	/** Client: maxi:spores = a few spores drifting up off the piece and a couple of toxic motes. */
+	private void keyframeParticles(String effect) {
+		if (!"maxi:spores".equals(effect)) return;
+		double r = 1.2 * size();
+		for (int i = 0; i < 6; i++)
+			level().addParticle(Decay.FLAKES, getX() + (random.nextDouble() - 0.5) * 2 * r, getY() + 0.2 + random.nextDouble() * 1.2, getZ() + (random.nextDouble() - 0.5) * 2 * r, 0, 0.01, 0);
+		for (int i = 0; i < 2; i++)
+			level().addParticle(Decay.SICK, getX() + (random.nextDouble() - 0.5) * r, getY() + 0.3, getZ() + (random.nextDouble() - 0.5) * r, 0, 0.02, 0);
 	}
 
 	@Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }

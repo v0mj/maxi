@@ -128,8 +128,10 @@ public final class ClientMagic {
 		com.maxi.client.fx.RipClient.tick();
 		com.maxi.client.fx.OvergrowthClient.tick();
 		com.maxi.client.fx.DecayClient.tick();
+		long perfT0 = com.maxi.client.perf.ClientPerf.begin();
 		com.maxi.client.anim.WeaponSwing.tick();
 		WeaponShow.tick();
+		com.maxi.client.perf.ClientPerf.endTick("WeaponSwing.tick + WeaponShow.tick", perfT0);
 		Cutscene.tick();
 		ClientLevel l = Minecraft.getInstance().level;
 		if (l == null) { POSES.clear(); return; }

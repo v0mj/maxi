@@ -42,8 +42,9 @@ public final class DecayClient {
 	public static final int AURA = 1, AURA2 = 2, TRANSFORMED = 4, FINAL = 8;
 
 	static final DustParticleOptions BLACK = new DustParticleOptions(new Vector3f(0.08f, 0.07f, 0.05f), 0.55f);
-	static final DustParticleOptions SICK = new DustParticleOptions(new Vector3f(0.5f, 0.7f, 0.2f), 0.6f);
-	static final BlockParticleOption FLAKES = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.PODZOL.defaultBlockState());
+	// the path's own particles (docs/decay-style.md): small toxic motes, pale spores; the dark wisps stay vanilla dust
+	static final com.maxi.fx.GlowOptions SICK = Fx.opt(ModParticles.TOXIC, 0x7FC93A, 0.6f, 14, -0.008f);
+	static final com.maxi.fx.GlowOptions FLAKES = Fx.opt(ModParticles.SPORE, 0xFFFFFF, 0.6f, 40, -0.003f);
 	static final BlockParticleOption LEAVES = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.BROWN_TERRACOTTA.defaultBlockState());
 
 	public static void onDecay(Net.DecayS2C p) {
@@ -118,7 +119,7 @@ public final class DecayClient {
 			double wob = Math.sin(u * 9 - phase) * 0.18 * Math.sin(u * Math.PI);
 			Vec3 at = hand.add(d.scale(u)).add(side.scale(wob)).add(up.scale(Math.cos(u * 7 - phase) * 0.12 * Math.sin(u * Math.PI)));
 			Vec3 vel = d.normalize().scale(-0.05 - rnd.nextDouble() * 0.05);
-			if (i % 3 == 0) mc.level.addParticle(Fx.opt(ModParticles.GLOW, PathType.DECAY.color, 0.12f + rnd.nextFloat() * 0.08f, 8, 0), at.x, at.y, at.z, vel.x, vel.y, vel.z);
+			if (i % 3 == 0) mc.level.addParticle(Fx.opt(ModParticles.TOXIC, 0x7FC93A, 0.12f + rnd.nextFloat() * 0.08f, 8, 0), at.x, at.y, at.z, vel.x, vel.y, vel.z);
 			else if (i % 3 == 1) mc.level.addParticle(BLACK, at.x, at.y, at.z, vel.x, vel.y, vel.z);
 			else mc.level.addParticle(SICK, at.x, at.y, at.z, vel.x, vel.y, vel.z);
 		}
@@ -144,7 +145,7 @@ public final class DecayClient {
 		for (int i = 0; i < motes; i++) {
 			double a = spin + rnd.nextDouble() * Math.PI * 2, d = r * (0.75 + rnd.nextDouble() * 0.35);
 			double x = pos.x + Math.cos(a) * d, z = pos.z + Math.sin(a) * d, y = pos.y + 0.05 + rnd.nextDouble() * 1.85;
-			mc.level.addParticle(Fx.opt(ModParticles.GLOW, PathType.DECAY.color, 0.07f + rnd.nextFloat() * 0.06f, 18, -0.002f), x, y, z, -Math.sin(a) * 0.03, 0.006, Math.cos(a) * 0.03);
+			mc.level.addParticle(Fx.opt(ModParticles.TOXIC, 0x7FC93A, 0.07f + rnd.nextFloat() * 0.06f, 18, -0.002f), x, y, z, -Math.sin(a) * 0.03, 0.006, Math.cos(a) * 0.03);
 			if (rnd.nextInt(3) == 0) mc.level.addParticle(BLACK, x, y, z, -Math.sin(a) * 0.025, 0.01, Math.cos(a) * 0.025);
 			if (rnd.nextInt(12) == 0) mc.level.addParticle(FLAKES, x, y, z, 0, 0, 0);
 		}

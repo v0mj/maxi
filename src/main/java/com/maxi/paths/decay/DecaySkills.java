@@ -81,7 +81,7 @@ public final class DecaySkills {
 	static void burst(ServerLevel l, Vec3 c, float size) {
 		l.sendParticles(Decay.FLESH, c.x, c.y, c.z, (int) (10 + size * 10), 0.3 * size, 0.35 * size, 0.3 * size, 0.18);
 		l.sendParticles(Decay.ROT, c.x, c.y, c.z, (int) (14 + size * 12), 0.45 * size, 0.45 * size, 0.45 * size, 0);
-		l.sendParticles(Fx.opt(ModParticles.GLOW, PathType.DECAY.color, 0.4f, 16, 0.02f), c.x, c.y, c.z, (int) (8 + size * 8), 0.4 * size, 0.4 * size, 0.4 * size, 0.06);
+		l.sendParticles(Fx.opt(ModParticles.TOXIC, 0x7FC93A, 0.4f, 16, 0.02f), c.x, c.y, c.z, (int) (8 + size * 8), 0.4 * size, 0.4 * size, 0.4 * size, 0.06);
 		l.sendParticles(Decay.BONE, c.x, c.y, c.z, (int) (4 + size * 4), 0.3, 0.3, 0.3, 0.1);
 		sound(l, c, SoundEvents.SLIME_DEATH, 1.2f, 0.5f);
 		sound(l, c, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 0.5f * size, 1.5f);
@@ -123,7 +123,7 @@ public final class DecaySkills {
 		if (t % 10 == 9) Decay.quietHurt(p, target, v("decay_flesh_tick_damage") * power * ramp);
 		// the hand gathers rot; bits of the body tear away towards it
 		Vec3 h = hand(p), c = mid(target);
-		if (t % 2 == 0) l.sendParticles(Fx.opt(ModParticles.GLOW, PathType.DECAY.color, 0.16f, 12, -0.01f), h.x, h.y, h.z, 2, 0.08, 0.08, 0.08, 0.01);
+		if (t % 2 == 0) l.sendParticles(Fx.opt(ModParticles.TOXIC, 0x7FC93A, 0.16f, 12, -0.01f), h.x, h.y, h.z, 2, 0.08, 0.08, 0.08, 0.01);
 		if (t % 3 == 0) l.sendParticles(Decay.SICK, h.x, h.y, h.z, 1, 0.1, 0.1, 0.1, 0);
 		if (t % 4 == 0) l.sendParticles(Decay.FLAKES, c.x, c.y, c.z, 3, target.getBbWidth() * 0.4, target.getBbHeight() * 0.3, target.getBbWidth() * 0.4, 0);
 		if (t % 10 == 0) {
@@ -131,7 +131,7 @@ public final class DecaySkills {
 			sound(l, c, SoundEvents.SLIME_SQUISH_SMALL, 0.8f, 0.6f);
 		}
 		if (t % 20 == 0) sound(l, c, SoundEvents.WARDEN_HEARTBEAT, 0.7f, 0.6f + Math.min(0.6f, t / 120f));
-		if (t == ti("decay_flesh_burst_ticks")) { sound(l, h, SoundEvents.SCULK_SHRIEKER_SHRIEK, 0.5f, 1.4f); l.sendParticles(Fx.opt(ModParticles.GLOW, PathType.DECAY.color, 0.3f, 14, 0f), h.x, h.y, h.z, 10, 0.15, 0.15, 0.15, 0.05); }
+		if (t == ti("decay_flesh_burst_ticks")) { sound(l, h, SoundEvents.SCULK_SHRIEKER_SHRIEK, 0.5f, 1.4f); l.sendParticles(Fx.opt(ModParticles.TOXIC, 0x7FC93A, 0.3f, 14, 0f), h.x, h.y, h.z, 10, 0.15, 0.15, 0.15, 0.05); }
 		return true;
 	}
 
@@ -292,7 +292,7 @@ public final class DecaySkills {
 		Vec3 c = p.position().add(0, 1.1, 0);
 		l.sendParticles(Decay.FLESH, c.x, c.y, c.z, 20, 0.4, 0.6, 0.4, 0.1);
 		l.sendParticles(Decay.ROT, c.x, c.y, c.z, 30, 0.6, 0.8, 0.6, 0);
-		l.sendParticles(Fx.opt(ModParticles.GLOW, PathType.DECAY.color, 0.35f, 24, -0.02f), c.x, c.y, c.z, 20, 0.5, 0.8, 0.5, 0.04);
+		l.sendParticles(Fx.opt(ModParticles.TOXIC, 0x7FC93A, 0.35f, 24, -0.02f), c.x, c.y, c.z, 20, 0.5, 0.8, 0.5, 0.04);
 		sound(l, c, SoundEvents.ZOMBIE_VILLAGER_CONVERTED, 1.2f, 0.6f);
 		sound(l, c, SoundEvents.SCULK_CATALYST_BLOOM, 1.5f, 0.5f);
 		Decay.updateLook(p, d);
@@ -314,7 +314,7 @@ public final class DecaySkills {
 			if (!p.isAlive()) return false;
 			Vec3 c = p.position().add(0, 1.1, 0);
 			l.sendParticles(Decay.FLESH, c.x, c.y, c.z, 4, 0.3, 0.5, 0.3, 0.06);
-			l.sendParticles(Fx.opt(ModParticles.GLOW, PathType.DECAY.color, 0.3f, 18, -0.03f), c.x, c.y, c.z, 6, 0.4, 0.6, 0.4, 0.03);
+			l.sendParticles(Fx.opt(ModParticles.TOXIC, 0x7FC93A, 0.3f, 18, -0.03f), c.x, c.y, c.z, 6, 0.4, 0.6, 0.4, 0.03);
 			if (i % 2 == 0) sound(l, c, SoundEvents.SLIME_SQUISH, 0.8f, 0.5f + i * 0.04f);
 			return true;
 		});
@@ -327,7 +327,7 @@ public final class DecaySkills {
 			float r = v("decay_final_radius");
 			for (LivingEntity o : foes(p, at, r)) { Decay.apply(p, o, 20); SpellDamage.knock(o, at, 0.6, 0.3); }
 			burst(l, at.add(0, 1, 0), 2f);
-			l.sendParticles(Decay.ROT, at.x, at.y + 0.3, at.z, 80, r * 0.4, 0.2, r * 0.4, 0.02);
+			l.sendParticles(Decay.ROT, at.x, at.y + 0.3, at.z, 40, r * 0.4, 0.2, r * 0.4, 0.02);
 			sound(l, at, SoundEvents.WARDEN_ROAR, 1f, 0.6f);
 			sound(l, at, SoundEvents.SCULK_SHRIEKER_SHRIEK, 1.5f, 0.4f);
 			Net.shake(l, at, 20, 0.6f, 12);
@@ -442,7 +442,7 @@ public final class DecaySkills {
 				if (t % 2 == 0) {
 					double a = l.random.nextDouble() * Math.PI * 2, d = Math.sqrt(l.random.nextDouble()) * r;
 					l.sendParticles(Decay.ROT, e.getX() + Math.cos(a) * d, e.getY() + 0.15, e.getZ() + Math.sin(a) * d, 1, 0.05, 0.05, 0.05, 0);
-					l.sendParticles(Fx.opt(ModParticles.GLOW, PathType.DECAY.color, 0.2f, 30, -0.015f), e.getX() + Math.cos(a) * d * 0.5, e.getY() + 0.3, e.getZ() + Math.sin(a) * d * 0.5, 1, 0.05, 0.05, 0.05, 0.01);
+					l.sendParticles(Fx.opt(ModParticles.TOXIC, 0x7FC93A, 0.2f, 30, -0.015f), e.getX() + Math.cos(a) * d * 0.5, e.getY() + 0.3, e.getZ() + Math.sin(a) * d * 0.5, 1, 0.05, 0.05, 0.05, 0.01);
 				}
 				if (t % 40 == 0) sound(l, e.position(), SoundEvents.SCULK_CATALYST_BLOOM, 0.7f, 0.5f);
 			}

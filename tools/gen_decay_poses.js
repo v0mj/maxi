@@ -84,6 +84,22 @@ const CLIPS = {
 		[1, P({ body: [-8, 8, 4], lift: -0.8, head: [-10, 10, 0], right_arm: [-70, 0, 20], right_forearm: [-80, 0, 0], left_arm: [20, 0, -30], left_forearm: [-40, 0, 0], right_shin: [14, 0, 0], left_shin: [10, 0, 0] })]] },
 };
 
+// The organic overlay every cast gets (docs/decay-style.md, "unsettling"): before the cast starts the head snaps to a wrong
+// angle and a shoulder hitches (a tic), and in the final hold the head twitches and the body sags a little.
+function organic(clip) {
+	const ks = clip.keys.map(k => [k[0], k[1]]);
+	const first = ks[0][1], next = ks[1][0];
+	const tic = W(first, { head: [first.head[0] - 8, first.head[1] + 6, 14], body: [first.body[0], first.body[1], -5],
+		right_arm: [first.right_arm[0], first.right_arm[1], first.right_arm[2] + 10] });
+	ks.splice(1, 0, [Math.min(0.07 * clip.len, next * 0.4), tic]);
+	const last = ks[ks.length - 1], prev = ks[ks.length - 2];
+	if (last[0] - prev[0] > 0.2) {
+		const lp = last[1];
+		ks.splice(ks.length - 1, 0, [prev[0] + (last[0] - prev[0]) * 0.55, W(lp, { head: [lp.head[0] + 6, lp.head[1] - 8, -10], lift: lp.lift - 0.3 })]);
+	}
+	return ks;
+}
+
 const group = name => Group.all.find(g => g.name === name);
 function key(anim, bone, channel, t, v, interp) {
 	anim.getBoneAnimator(group(bone)).addKeyframe({ channel, time: Math.round(t * 1000) / 1000, interpolation: interp, data_points: [{ x: v[0], y: v[1], z: v[2] }] });
@@ -102,7 +118,7 @@ if (DP_MODE === 'build') {
 	const t2 = group('torso2'); if (t2) t2.name = 'torso';
 	for (const [name, clip] of Object.entries(CLIPS)) {
 		const anim = new Animation({ name, length: clip.len, loop: clip.loop ? 'loop' : 'hold', snapping: 100 }).add(false);
-		clip.keys.forEach(([t, p], i) => {
+		(clip.loop ? clip.keys : organic(clip)).forEach(([t, p], i) => {
 			const interp = i === 0 ? L : C;
 			const comp = Math.abs(p.body[0]) < 60 ? p.body[0] : 0;
 			for (const b of BONES) {

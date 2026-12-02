@@ -139,6 +139,15 @@ public final class PlayerRigRenderer {
 
 	/** Draws the player on the rig at the current pose stack origin (the player's feet). */
 	public static void render(AbstractClientPlayer p, float pt, PoseStack ps, MultiBufferSource buf, int light, boolean onlyItem) {
+		long perfT0 = com.maxi.client.perf.ClientPerf.begin();
+		try {
+			render0(p, pt, ps, buf, light, onlyItem);
+		} finally {
+			com.maxi.client.perf.ClientPerf.end("PlayerRigRenderer.render", perfT0);
+		}
+	}
+
+	private static void render0(AbstractClientPlayer p, float pt, PoseStack ps, MultiBufferSource buf, int light, boolean onlyItem) {
 		PlayerRig rig = PlayerRig.of(p);
 		ps.pushPose();
 		ps.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot)));

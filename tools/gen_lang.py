@@ -37,6 +37,10 @@ T = {
     "subtitles.maxi.bone.crack": ("Knochen splittert", "Bone cracks"),
     "subtitles.maxi.bone.rune": ("Runen erwachen", "Runes wake"),
     "subtitles.maxi.bone.summon": ("Knochen ruft", "Bone calls"),
+    "subtitles.maxi.decay.spread": ("Fäulnis breitet sich aus", "Rot spreads"),
+    "subtitles.maxi.decay.pulse": ("Fäulnis pocht", "Rot throbs"),
+    "subtitles.maxi.decay.squelch": ("Fäulnis quatscht", "Rot squelches"),
+    "subtitles.maxi.decay.burst": ("Fäulnis platzt", "Rot bursts"),
     "entity.maxi.tether": ("Blutkette", "Blood Chain"),
 
     # items

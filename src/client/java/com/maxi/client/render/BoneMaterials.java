@@ -41,7 +41,7 @@ public final class BoneMaterials {
 
 	private static boolean warned;
 
-	private static RenderType veil(ResourceLocation id, ResourceLocation tex) {
+	static RenderType veil(ResourceLocation id, ResourceLocation tex) {
 		try {
 			RenderType rt = VeilRenderType.get(id, tex.toString());
 			if (rt == null && !warned) { warned = true; Maxi.LOG.warn("Bone material {} unavailable, using the vanilla glow", id); }

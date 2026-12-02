@@ -1,8 +1,8 @@
 package com.maxi.client.render;
 
-import com.maxi.paths.light.HolyEntity;
+import com.maxi.client.fx.HolyFxClient;
+import com.maxi.client.perf.ClientPerf;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.LightTexture;
@@ -26,20 +26,19 @@ public class LightBodyLayer extends RenderLayer<AbstractClientPlayer, PlayerMode
 	public void render(PoseStack ps, MultiBufferSource buf, int light, AbstractClientPlayer p, float limbSwing, float limbAmount,
 	                   float pt, float age, float headYaw, float headPitch) {
 		if (p.isInvisible() || !awakened(p)) return;
+		long perfT0 = ClientPerf.begin();
 		float pulse = 0.8f + 0.2f * Mth.sin(age * 0.25f);
 		getParentModel().renderToBuffer(ps, buf.getBuffer(HolyRenderTypes.glow(HolyRenderTypes.WHITE)), LightTexture.FULL_BRIGHT,
 				OverlayTexture.NO_OVERLAY, FastColor.ARGB32.color((int) (210 * pulse), 255, 225, 150));
 		// the bloom pass needs full alpha; its strength comes from the colour
 		getParentModel().renderToBuffer(ps, buf.getBuffer(HolyRenderTypes.bloom(HolyRenderTypes.WHITE)), LightTexture.FULL_BRIGHT,
 				OverlayTexture.NO_OVERLAY, FastColor.ARGB32.color(255, (int) (210 * pulse), (int) (160 * pulse), (int) (70 * pulse)));
+		ClientPerf.end("LightBodyLayer.render", perfT0);
 	}
 
 	/** Whether this player has an awakening of light running (its effect entity follows them). */
 	public static boolean awakened(Entity p) {
-		var level = Minecraft.getInstance().level;
-		if (level == null) return false;
-		for (var e : level.entitiesForRendering())
-			if (e instanceof HolyEntity h && h.kind() == HolyEntity.AWAKEN && h.ownerId() == p.getId()) return true;
-		return false;
+		// looked up once per frame and player: the set is rebuilt once per client tick (HolyFxClient.tick), not by a scan of every entity here
+		return HolyFxClient.awakened(p.getId());
 	}
 }

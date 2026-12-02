@@ -92,6 +92,7 @@ public final class MaxiCommands {
 							"/maxi cast <skill> <ziele> [wirker] [sekunden] – Wirker zaubert auf jedes Ziel (kostenlos; gehaltene Skills so lange)",
 							"/maxi decay <ziele> <0..100> – Verfall auf Kreaturen setzen (0 = weg)",
 							"/maxi boss <colossus|countess|king|urgrund> [ritual]",
+							"/maxi perf start [label] | stop | status – Profiler: Bericht in run/perf/ (docs/perf.md)",
 							"/maxi reload – config/maxi.json neu laden")).withStyle(ChatFormatting.GRAY), false);
 					return 1;
 				})
@@ -147,6 +148,12 @@ public final class MaxiCommands {
 				}))
 				.then(players(Commands.literal("fill"), (c, p) -> { fill(MagicState.get(p)); return "Aufgefüllt"; }))
 				.then(players(Commands.literal("heart"), (c, p) -> { MagicState.get(p).secondHeart = true; return "Zweites Herz eingepflanzt"; }))
+				// /maxi perf start [label] | stop | status: dev profiler (docs/perf.md), reports in run/perf/
+				.then(Commands.literal("perf")
+						.then(Commands.literal("start").executes(c -> perf(c, com.maxi.perf.Perf.start(c.getSource().getServer(), null)))
+								.then(Commands.argument("label", StringArgumentType.word()).executes(c -> perf(c, com.maxi.perf.Perf.start(c.getSource().getServer(), StringArgumentType.getString(c, "label"))))))
+						.then(Commands.literal("stop").executes(c -> perf(c, com.maxi.perf.Perf.stop(c.getSource().getServer()))))
+						.then(Commands.literal("status").executes(c -> perf(c, com.maxi.perf.Perf.running() ? "Perf-Messung läuft." : "Keine Perf-Messung aktiv."))))
 				.then(Commands.literal("demo").then(Commands.literal("light").executes(c -> {
 					com.maxi.paths.light.LightDemo.run(c.getSource().getPlayerOrException());
 					return 1;
@@ -185,6 +192,11 @@ public final class MaxiCommands {
 				.then(Commands.literal("boss").then(Commands.argument("kind", StringArgumentType.word()).suggests(BOSS_S)
 						.executes(c -> boss(c, false))
 						.then(Commands.argument("ritual", BoolArgumentType.bool()).executes(c -> boss(c, BoolArgumentType.getBool(c, "ritual"))))))));
+	}
+
+	private static int perf(CommandContext<CommandSourceStack> c, String msg) {
+		c.getSource().sendSuccess(() -> Component.literal("[Maxi] " + msg).withStyle(ChatFormatting.GRAY), true);
+		return 1;
 	}
 
 	/** Every resource full, every cooldown gone. */

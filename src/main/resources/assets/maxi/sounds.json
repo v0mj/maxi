@@ -2,37 +2,159 @@
   "bone.erupt": {
     "subtitle": "subtitles.maxi.bone.erupt",
     "sounds": [
-      {"name": "minecraft:block/deepslate/break1", "pitch": 0.55, "volume": 1.0},
-      {"name": "minecraft:block/deepslate/break3", "pitch": 0.6, "volume": 1.0},
-      {"name": "minecraft:block/basalt/break2", "pitch": 0.6, "volume": 1.0},
-      {"name": "minecraft:block/basalt/break4", "pitch": 0.55, "volume": 1.0}
+      {
+        "name": "minecraft:block/deepslate/break1",
+        "pitch": 0.55,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block/deepslate/break3",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block/basalt/break2",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block/basalt/break4",
+        "pitch": 0.55,
+        "volume": 1.0
+      }
     ]
   },
   "bone.crack": {
     "subtitle": "subtitles.maxi.bone.crack",
     "sounds": [
-      {"name": "minecraft:block/bone_block/break1", "pitch": 0.8},
-      {"name": "minecraft:block/bone_block/break2", "pitch": 0.75},
-      {"name": "minecraft:block/bone_block/break3", "pitch": 0.85},
-      {"name": "minecraft:block/bone_block/break4", "pitch": 0.7},
-      {"name": "minecraft:block/bone_block/break5", "pitch": 0.8}
+      {
+        "name": "minecraft:block/bone_block/break1",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block/bone_block/break2",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:block/bone_block/break3",
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:block/bone_block/break4",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/bone_block/break5",
+        "pitch": 0.8
+      }
     ]
   },
   "bone.rune": {
     "subtitle": "subtitles.maxi.bone.rune",
     "sounds": [
-      {"name": "minecraft:block/amethyst/resonate1", "pitch": 0.6, "volume": 0.7},
-      {"name": "minecraft:block/amethyst/resonate2", "pitch": 0.55, "volume": 0.7},
-      {"name": "minecraft:block/amethyst/resonate3", "pitch": 0.6, "volume": 0.7},
-      {"name": "minecraft:block/amethyst/resonate4", "pitch": 0.5, "volume": 0.7}
+      {
+        "name": "minecraft:block/amethyst/resonate1",
+        "pitch": 0.6,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate2",
+        "pitch": 0.55,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate3",
+        "pitch": 0.6,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate4",
+        "pitch": 0.5,
+        "volume": 0.7
+      }
     ]
   },
   "bone.summon": {
     "subtitle": "subtitles.maxi.bone.summon",
     "sounds": [
-      {"name": "minecraft:block/trial_spawner/detect_player1", "pitch": 0.55},
-      {"name": "minecraft:block/trial_spawner/detect_player2", "pitch": 0.5},
-      {"name": "minecraft:block/trial_spawner/detect_player3", "pitch": 0.6}
+      {
+        "name": "minecraft:block/trial_spawner/detect_player1",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block/trial_spawner/detect_player2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/trial_spawner/detect_player3",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "decay.spread": {
+    "subtitle": "subtitles.maxi.decay.spread",
+    "sounds": [
+      {
+        "name": "minecraft:block/sculk/spread1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/sculk/spread3",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block/sculk/spread5",
+        "pitch": 0.65
+      }
+    ]
+  },
+  "decay.pulse": {
+    "subtitle": "subtitles.maxi.decay.pulse",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/heartbeat_1",
+        "pitch": 0.7,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_2",
+        "pitch": 0.65,
+        "volume": 0.8
+      }
+    ]
+  },
+  "decay.squelch": {
+    "subtitle": "subtitles.maxi.decay.squelch",
+    "sounds": [
+      {
+        "name": "minecraft:mob/slime/big1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/slime/big2",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block/honeyblock/break1",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "decay.burst": {
+    "subtitle": "subtitles.maxi.decay.burst",
+    "sounds": [
+      {
+        "name": "minecraft:mob/slime/attack1",
+        "pitch": 0.45
+      },
+      {
+        "name": "minecraft:block/sculk/break2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/zombie/infect",
+        "pitch": 0.6
+      }
     ]
   }
 }

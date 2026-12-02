@@ -41,6 +41,7 @@ public class MaxiClient implements ClientModInitializer {
 		com.maxi.client.fx.TimeFxClient.init();
 		com.maxi.client.fx.ShockwaveClient.init();
 		com.maxi.client.fx.BoneTrailClient.init();
+		com.maxi.client.perf.ClientPerf.init();
 		TREE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.maxi"));
 		TOGGLE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.maxi"));
 		CHARGE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.charge", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.maxi"));
@@ -93,6 +94,9 @@ public class MaxiClient implements ClientModInitializer {
 		pf.register(ModParticles.FLASH, MaxiParticle.Provider::new);
 		pf.register(ModParticles.BONE_SHARD, com.maxi.client.fx.BoneParticle.Shard::new);
 		pf.register(ModParticles.SPECTRAL, com.maxi.client.fx.BoneParticle.Mote::new);
+		pf.register(ModParticles.ROT_CHUNK, com.maxi.client.fx.BoneParticle.Shard::new);
+		pf.register(ModParticles.TOXIC, com.maxi.client.fx.BoneParticle.Mote::new);
+		pf.register(ModParticles.SPORE, com.maxi.client.fx.BoneParticle.Spore::new);
 
 		EntityModelLayerRegistry.registerModelLayer(BossRenderers.HUMANOID, BossRenderers::humanoidLayer);
 		com.maxi.client.render.FxModels.register();
@@ -147,7 +151,9 @@ public class MaxiClient implements ClientModInitializer {
 			}
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			long perfT0 = com.maxi.client.perf.ClientPerf.begin();
 			ClientMagic.tick();
+			com.maxi.client.perf.ClientPerf.endTick("ClientMagic.tick (all Maxi client tick work)", perfT0);
 			if (mc.player == null) { ClientMagic.channelSlot = -1; return; }
 			DevHook.tick(mc);
 			// Light path: every swing of the light hammer is one blow of the combo

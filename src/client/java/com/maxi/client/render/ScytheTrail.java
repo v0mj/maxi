@@ -86,6 +86,15 @@ public final class ScytheTrail {
 	public static void renderWorld(WorldRenderContext ctx) {
 		var mc = Minecraft.getInstance();
 		if (mc.level == null || WORLD.isEmpty()) return;
+		long perfT0 = com.maxi.client.perf.ClientPerf.begin();
+		try {
+			renderWorld0(ctx, mc);
+		} finally {
+			com.maxi.client.perf.ClientPerf.end("ScytheTrail.renderWorld", perfT0);
+		}
+	}
+
+	private static void renderWorld0(WorldRenderContext ctx, Minecraft mc) {
 		PoseStack ps = ctx.matrixStack();
 		MultiBufferSource buf = ctx.consumers();
 		if (ps == null || buf == null) return;

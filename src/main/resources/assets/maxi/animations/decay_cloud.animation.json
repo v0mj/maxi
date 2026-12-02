@@ -35,6 +35,11 @@
 						}
 					}
 				}
+			},
+			"sound_effects": {
+				"0.2": {
+					"effect": "maxi:decay.squelch"
+				}
 			}
 		},
 		"loop": {
@@ -1330,6 +1335,82 @@
 							"lerp_mode": "catmullrom"
 						}
 					}
+				},
+				"skull": {
+					"position": {
+						"0.0": [
+							0,
+							0,
+							0
+						],
+						"1.6": {
+							"pre": [
+								0,
+								1.2,
+								-0.8
+							],
+							"post": [
+								0,
+								1.2,
+								-0.8
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"4.0": {
+							"post": [
+								0,
+								0,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						}
+					},
+					"scale": {
+						"0.0": [
+							0.85,
+							0.85,
+							0.85
+						],
+						"1.6": {
+							"pre": [
+								1.06,
+								1.06,
+								1.06
+							],
+							"post": [
+								1.06,
+								1.06,
+								1.06
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"2.4": {
+							"post": [
+								1,
+								1,
+								1
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"4.0": {
+							"post": [
+								0.85,
+								0.85,
+								0.85
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			},
+			"sound_effects": {
+				"1.6": {
+					"effect": "maxi:decay.pulse"
+				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "maxi:spores"
 				}
 			}
 		},

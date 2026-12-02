@@ -46,6 +46,11 @@ const BUILD = {
 			const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 38, w = 14 + r() * 14, l = 12 + r() * 14;
 			box(spread, k % 3 ? 'rot' : 'mire', [Math.cos(a) * d, 0.3 + r() * 0.5, Math.sin(a) * d], [w, 0.6 + r() * 0.6, l], [0, r() * 90, 0]);
 		}
+		// glowing cracks running out from the middle (the light lives low, in the ground)
+		for (let k = 0; k < 9; k++) {
+			const a = k / 9 * Math.PI * 2 + r() * 0.4, len = 18 + r() * 20;
+			box(spread, 'crack', [Math.cos(a) * len / 2, 1.5, Math.sin(a) * len / 2], [len, 0.3, 1.4], [0, -a / D, 0]);
+		}
 		const fungi = grp('fungi', root, [0, 0, 0]);
 		for (let k = 0; k < 11; k++) {
 			const a = r() * Math.PI * 2, d = 10 + r() * 34, x = Math.cos(a) * d, z = Math.sin(a) * d, h = 1.5 + r() * 3, cap = 2.5 + r() * 2.5;
@@ -88,6 +93,12 @@ const BUILD = {
 			const p = grp('puff' + k, spin, [Math.cos(a) * d, 14 + r() * 18, Math.sin(a) * d]);
 			box(p, k % 4 ? 'puff' : 'puffdark', [Math.cos(a) * d, 14 + r() * 18, Math.sin(a) * d], [s, s * 0.8, s], [r() * 30, r() * 90, r() * 30]);
 		}
+		// a skull that surfaces in the front of the smoke: a bright core, dark sockets, nose and jaw gap
+		const skull = grp('skull', root, [0, 26, -10]);
+		box(skull, 'core', [0, 27, -8], [16, 13, 10]);
+		for (const sx of [1, -1]) box(skull, 'puffdark', [sx * 4, 29, -13.2], [4.5, 4, 1.2]);
+		box(skull, 'puffdark', [0, 25, -13.2], [2, 3, 1.2]);
+		box(skull, 'puffdark', [0, 21.8, -12.6], [9, 1.2, 1.2]);
 	},
 	wave() {
 		const r = rng(41), root = grp('wave', null, [0, 0, 0]);
@@ -204,6 +215,9 @@ const CLIPS = {
 		key(A.loop, 'spin', 'rotation', 0, [0, 0, 0], 'linear'); key(A.loop, 'spin', 'rotation', 4, [0, 360, 0], 'linear');
 		for (let k = 0; k < 22; k++) { const o = (k * 0.37) % 1.5; key(A.loop, 'puff' + k, 'position', 0, [0, 0, 0], 'linear'); key(A.loop, 'puff' + k, 'position', 1 + o, [0, 2.5, 0]); key(A.loop, 'puff' + k, 'position', 4, [0, 0, 0]);
 			key(A.loop, 'puff' + k, 'scale', 0, s3(1), 'linear'); key(A.loop, 'puff' + k, 'scale', 2 + o, s3(1.15)); key(A.loop, 'puff' + k, 'scale', 4, s3(1)); }
+		// the skull breathes: it swells out of the smoke and sinks back in
+		key(A.loop, 'skull', 'scale', 0, s3(0.85), 'linear'); key(A.loop, 'skull', 'scale', 1.6, s3(1.06)); key(A.loop, 'skull', 'scale', 2.4, s3(1.0)); key(A.loop, 'skull', 'scale', 4, s3(0.85));
+		key(A.loop, 'skull', 'position', 0, [0, 0, 0], 'linear'); key(A.loop, 'skull', 'position', 1.6, [0, 1.2, -0.8]); key(A.loop, 'skull', 'position', 4, [0, 0, 0]);
 		key(A.end, 'cloud', 'scale', 0, s3(1), 'linear'); key(A.end, 'cloud', 'scale', 0.6, s3(0.2));
 		key(A.end, 'cloud', 'position', 0, [0, 0, 0], 'linear'); key(A.end, 'cloud', 'position', 0.6, [0, 8, 0]);
 	},

@@ -2,6 +2,7 @@ package com.maxi.client.render;
 
 import com.maxi.Maxi;
 import com.maxi.client.fx.HolyFxClient;
+import com.maxi.client.perf.ClientPerf;
 import com.maxi.paths.light.HolyEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -37,6 +38,7 @@ public class HolyRenderer extends GeoEntityRenderer<HolyEntity> {
 
 	@Override
 	public void render(HolyEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
+		long perfT0 = ClientPerf.begin();
 		bloomPass = false;
 		super.render(e, yaw, pt, ps, buf, light);
 		bloomPass = true;
@@ -44,6 +46,7 @@ public class HolyRenderer extends GeoEntityRenderer<HolyEntity> {
 		bloomPass = false;
 		float a = alpha(e, pt);
 		if (a > 0.02f) HolyFxClient.lasting(e.getId(), e.getPosition(pt).add(0, e.kind() == HolyEntity.AVATAR ? 1.5 : 1, 0), lightRadius(e), a * lightBright(e));
+		ClientPerf.end("HolyRenderer.render", perfT0);
 	}
 
 	@Override

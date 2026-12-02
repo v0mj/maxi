@@ -315,6 +315,16 @@
 						}
 					}
 				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "maxi:decay.spread"
+				}
+			},
+			"particle_effects": {
+				"0.2": {
+					"effect": "maxi:spores"
+				}
 			}
 		},
 		"loop": {

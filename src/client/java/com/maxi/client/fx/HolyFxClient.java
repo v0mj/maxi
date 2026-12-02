@@ -1,11 +1,14 @@
 package com.maxi.client.fx;
 
+import com.maxi.client.perf.ClientPerf;
+import com.maxi.paths.light.HolyEntity;
 import com.maxi.paths.light.LightFx;
 import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.api.client.render.light.data.PointLightData;
 import foundry.veil.api.client.render.light.renderer.LightRenderHandle;
 import foundry.veil.api.quasar.particle.ParticleEmitter;
 import foundry.veil.api.quasar.particle.ParticleSystemManager;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
@@ -43,14 +46,23 @@ public final class HolyFxClient {
 	/** Short light flashes alive at once: every Veil point light costs a full lighting pass over its radius. */
 	private static final int MAX_FLASHES = 10;
 
+	/**
+	 * Quasar particles alive at once past which no new emitter is started (every live particle costs a block-collision query,
+	 * an entity query and a light lookup each tick; Veil itself only stops at 10000). Below it nothing changes.
+	 */
+	private static final int MAX_QUASAR_LIVE = 2500;
+	/** The emitter ids as resource locations, so emit() does not build one per call. */
+	private static final Map<String, ResourceLocation> EMITTER_IDS = new HashMap<>();
+
 	public static void emit(String id, Vec3 at) {
 		var mc = Minecraft.getInstance();
 		if (mc.level == null) return;
 		int cap = switch (mc.options.particles().get()) { case ALL -> EMITS_PER_TICK; case DECREASED -> EMITS_PER_TICK / 2; case MINIMAL -> 2; };
 		if (emits >= cap) return;
-		emits++;
 		ParticleSystemManager pm = VeilRenderSystem.renderer().getParticleManager();
-		ParticleEmitter e = pm.createEmitter(ResourceLocation.fromNamespaceAndPath("maxi", id));
+		if (pm.getParticleCount() > MAX_QUASAR_LIVE) return;
+		emits++;
+		ParticleEmitter e = pm.createEmitter(EMITTER_IDS.computeIfAbsent(id, k -> ResourceLocation.fromNamespaceAndPath("maxi", k)));
 		if (e == null) return;
 		e.setPosition(at.x, at.y, at.z);
 		pm.addParticleSystem(e);
@@ -109,7 +121,19 @@ public final class HolyFxClient {
 	public static void flash(Vec3 at, float radius, float bright, int life) { flash(at, radius, bright, life, R, G, B); }
 
 	public static void flash(Vec3 at, float radius, float bright, int life, float r, float g, float b) {
-		if (FLASHES.size() >= MAX_FLASHES) { Flash old = FLASHES.remove(0); if (old.h().isValid()) old.h().free(); }
+		if (FLASHES.size() >= MAX_FLASHES) {
+			Flash old = FLASHES.remove(0);
+			if (old.h().isValid()) {
+				// the oldest light takes over as the new flash: same picture, no free and re-add of a Veil light per flash
+				PointLightData od = old.h().getLightData();
+				od.setPosition(at.x, at.y, at.z);
+				od.setRadius(radius);
+				od.setColor(r, g, b);
+				od.setBrightness(bright);
+				FLASHES.add(new Flash(old.h(), bright, life, new int[]{0}));
+				return;
+			}
+		}
 		PointLightData d = new PointLightData().setPosition(at.x, at.y, at.z).setRadius(radius).setColor(r, g, b);
 		d.setBrightness(bright);
 		FLASHES.add(new Flash(VeilRenderSystem.renderer().getLightRenderer().addLight(d), bright, life, new int[]{0}));
@@ -129,10 +153,26 @@ public final class HolyFxClient {
 		h.getLightData().setBrightness(bright);
 	}
 
+	/** Entity ids of the players with an awakening of light running, rebuilt once per client tick (renderers ask per frame). */
+	private static final IntOpenHashSet AWAKENED = new IntOpenHashSet();
+
+	/** Whether this player has an awakening of light running (its HolyEntity follows them). */
+	public static boolean awakened(int playerId) { return !AWAKENED.isEmpty() && AWAKENED.contains(playerId); }
+
 	/** Every client tick: fade the flashes, drop lights whose entity is gone. */
 	public static void tick() {
+		long perfT0 = ClientPerf.begin();
+		tick0();
+		ClientPerf.endTick("HolyFxClient.tick", perfT0);
+	}
+
+	private static void tick0() {
 		var level = Minecraft.getInstance().level;
 		emits = 0;
+		AWAKENED.clear();
+		if (level != null)
+			for (var e : level.entitiesForRendering())
+				if (e instanceof HolyEntity h && h.kind() == HolyEntity.AWAKEN) AWAKENED.add(h.ownerId());
 		for (Iterator<Flash> it = FLASHES.iterator(); it.hasNext(); ) {
 			Flash f = it.next();
 			int a = ++f.age()[0];

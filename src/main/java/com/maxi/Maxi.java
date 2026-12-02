@@ -34,6 +34,7 @@ public class Maxi implements ModInitializer {
 		MagicState.init();
 		Skills.init();
 		Net.init();
+		com.maxi.perf.Perf.init();
 		ServerEvents.init();
 		Rituals.init();
 		BossSpawning.init();

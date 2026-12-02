@@ -30,9 +30,16 @@ public class DecayRenderer extends GeoEntityRenderer<DecayEntity> {
 		this.shadowRadius = 0;
 	}
 
+	/** 0 = painted model, 1 = its glow mask through the corruption shader (smoke for the cloud). */
+	private int pass;
+
 	@Override
 	public void render(DecayEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
+		// the cloud is only smoke (no solid cubes); everything else: painted model, then the pulsing veins
+		if (e.kind() != DecayEntity.CLOUD) { pass = 0; super.render(e, yaw, pt, ps, buf, light); }
+		pass = 1;
 		super.render(e, yaw, pt, ps, buf, light);
+		pass = 0;
 		if (e.kind() == DecayEntity.CLOUD || e.kind() == DecayEntity.BLIGHT || e.kind() == DecayEntity.GROUND) {
 			float fade = e.ending() ? Math.max(0, (e.life() - e.tickCount - pt) / DecayEntity.END) : Math.min(1, (e.tickCount + pt) / 10f);
 			float radius = e.kind() == DecayEntity.BLIGHT ? 9 : 4.5f * e.size();
@@ -50,6 +57,17 @@ public class DecayRenderer extends GeoEntityRenderer<DecayEntity> {
 
 	@Override
 	public RenderType getRenderType(DecayEntity e, ResourceLocation tex, @Nullable MultiBufferSource buf, float pt) {
-		return e.kind() == DecayEntity.CLOUD ? RenderType.entityTranslucent(tex) : RenderType.entityCutoutNoCull(tex);
+		String m = DecayEntity.MODEL[Mth.clamp(e.kind(), 0, DecayEntity.MODEL.length - 1)];
+		if (pass == 1) return e.kind() == DecayEntity.CLOUD ? DecayMaterials.smoke(DecayMaterials.glow(m)) : DecayMaterials.corruption(DecayMaterials.glow(m));
+		return RenderType.entityCutoutNoCull(tex);
+	}
+
+	/** Glow pass: vertex alpha is the corruption shader's life: it creeps in as the piece rises and is eaten away at its end. */
+	@Override
+	public software.bernie.geckolib.util.Color getRenderColor(DecayEntity e, float pt, int light) {
+		if (pass != 1) return super.getRenderColor(e, pt, light);
+		float t = e.tickCount + pt;
+		float life = Math.min(Mth.clamp(t / 8f, 0, 1), Mth.clamp((e.life() - t) / DecayEntity.END, 0, 1));
+		return software.bernie.geckolib.util.Color.ofARGB((int) (life * 255), 255, 255, 255);
 	}
 }

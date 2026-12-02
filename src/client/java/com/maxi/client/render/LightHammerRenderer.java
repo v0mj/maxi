@@ -1,7 +1,6 @@
 package com.maxi.client.render;
 
 import com.maxi.Maxi;
-import com.maxi.paths.light.HolyEntity;
 import com.maxi.paths.light.LightHammerItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -48,6 +47,7 @@ public class LightHammerRenderer extends GeoItemRenderer<LightHammerItem> {
 
 	@Override
 	public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack ps, MultiBufferSource buf, int light, int overlay) {
+		long perfT0 = com.maxi.client.perf.ClientPerf.begin();
 		context = ctx;
 		float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
 		frameTime = ScytheTrail.now(pt);
@@ -61,6 +61,7 @@ public class LightHammerRenderer extends GeoItemRenderer<LightHammerItem> {
 			super.renderByItem(stack, ctx, ps, buf, light, overlay);
 			bloomPass = false;
 		}
+		com.maxi.client.perf.ClientPerf.end("LightHammerRenderer.renderByItem", perfT0);
 	}
 
 	@Override
@@ -77,9 +78,7 @@ public class LightHammerRenderer extends GeoItemRenderer<LightHammerItem> {
 	static boolean avatar() {
 		var mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null) return false;
-		for (var e : mc.level.entitiesForRendering())
-			if (e instanceof HolyEntity h && h.kind() == HolyEntity.AWAKEN && h.ownerId() == mc.player.getId()) return true;
-		return false;
+		return com.maxi.client.fx.HolyFxClient.awakened(mc.player.getId()); // cached per client tick, no entity scan per draw
 	}
 
 	@Override

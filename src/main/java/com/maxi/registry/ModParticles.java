@@ -22,6 +22,12 @@ public final class ModParticles {
 	public static final ParticleType<GlowOptions> BONE_SHARD = make("bone_shard");
 	/** Bone path: a small spectral mote that drifts up and fades (additive, colour = tint). */
 	public static final ParticleType<GlowOptions> SPECTRAL = make("spectral");
+	/** Decay path: a chunk of rot (flesh, fungus, bark, bone) that tumbles and settles (world-lit). */
+	public static final ParticleType<GlowOptions> ROT_CHUNK = make("rot_chunk");
+	/** Decay path: a toxic mote that rises and fades (additive, colour = tint). */
+	public static final ParticleType<GlowOptions> TOXIC = make("toxic");
+	/** Decay path: a pale spore that drifts slowly and sways (world-lit). */
+	public static final ParticleType<GlowOptions> SPORE = make("spore");
 
 	private ModParticles() {}
 

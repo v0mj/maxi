@@ -305,7 +305,9 @@ public final class Paladin {
 		Vec3 end = hit.getType() == HitResult.Type.MISS ? eye.add(look.scale(24)) : hit.getLocation();
 		Vec3 path = end.subtract(eye);
 		double len = path.length();
-		for (LivingEntity v : Targeting.around(p, eye.add(path.scale(0.5)), len / 2 + 1.5)) {
+		// only what the beam can touch is searched for (the centre of a target must be within 1.1 of the line): the same targets as the
+		// sphere round the beam's middle, without looking through a 27-block cube for a thin line
+		for (LivingEntity v : Targeting.around(p, eye.add(path.scale(0.5)), len / 2 + 1.5, new net.minecraft.world.phys.AABB(eye, end).inflate(1.2))) {
 			Vec3 mid = v.position().add(0, v.getBbHeight() * 0.5, 0), rel = mid.subtract(eye);
 			double along = Math.max(0, Math.min(len, rel.dot(path) / len));
 			if (mid.distanceTo(eye.add(path.scale(along / len))) > 1.1) continue;

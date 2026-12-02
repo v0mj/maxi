@@ -70,6 +70,19 @@
 						}
 					}
 				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "maxi:decay.spread"
+				},
+				"0.9": {
+					"effect": "maxi:decay.burst"
+				}
+			},
+			"particle_effects": {
+				"0.9": {
+					"effect": "maxi:spores"
+				}
 			}
 		},
 		"loop": {
@@ -127,6 +140,11 @@
 							"lerp_mode": "catmullrom"
 						}
 					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "maxi:decay.pulse"
 				}
 			}
 		},
