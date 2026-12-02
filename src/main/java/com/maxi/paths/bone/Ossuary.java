@@ -388,6 +388,7 @@ public final class Ossuary {
 		p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, life, 0, false, true, true));
 		p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, life, 1, false, true, true));
 		Vec3 at = ground(l, p.position());
+		BoneEntity.spawn(l, BoneEntity.CIRCLE, p, at.add(0, 0.02, 0), 1f, life); // purely visual: rings of light under you
 		for (int k = 0; k < 8; k++) {
 			double a = k * Math.PI / 4;
 			pillar(l, p, at.add(Math.cos(a) * 3.4, 0, Math.sin(a) * 3.4), 0.8f, v("bone_sovereign_formation") * power, true, 6 + (k % 2) * 3);
@@ -566,6 +567,7 @@ public final class Ossuary {
 		int t = e.tickCount;
 		switch (e.kind()) {
 			case BoneEntity.JAVELIN -> javelinTick(l, e, p, t);
+			case BoneEntity.CIRCLE -> e.setPos(p.getX(), p.onGround() ? p.getY() : e.getY(), p.getZ()); // the sovereign circle stays under you
 			case BoneEntity.PRISON -> {
 				if (!(e.target() instanceof LivingEntity v) || !v.isAlive()) { e.fadeOut(2); return; }
 				// held in the middle of the cage: pulled back whenever it tries to leave

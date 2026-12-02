@@ -27,9 +27,9 @@ import java.util.Set;
  * is decided on the server.
  */
 public class BoneEntity extends Entity implements GeoEntity {
-	public static final int PILLAR = 0, PRISON = 1, WALL = 2, JAVELIN = 3, SENTINEL = 4, RIP = 5;
+	public static final int PILLAR = 0, PRISON = 1, WALL = 2, JAVELIN = 3, SENTINEL = 4, RIP = 5, CIRCLE = 6;
 	/** Model file (geo/bone_<model>.geo.json) per kind. */
-	public static final String[] MODEL = {"pillar", "prison", "wall", "javelin", "sentinel", "skeleton"};
+	public static final String[] MODEL = {"pillar", "prison", "wall", "javelin", "sentinel", "skeleton", "circle"};
 
 	private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(BoneEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> LIFE = SynchedEntityData.defineId(BoneEntity.class, EntityDataSerializers.INT);
@@ -115,7 +115,7 @@ public class BoneEntity extends Entity implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>(this, "main", 0, s -> s.setAndContinue(kind() == RIP ? RIPPED : kind() == PRISON || kind() == SENTINEL ? RISE : LOOP)));
+		controllers.add(new AnimationController<>(this, "main", 0, s -> s.setAndContinue(kind() == RIP ? RIPPED : kind() == PRISON || kind() == SENTINEL || kind() == CIRCLE ? RISE : LOOP)));
 	}
 
 	@Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }

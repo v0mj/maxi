@@ -1,0 +1,78 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.bone_circle",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 3.5,
+				"visible_bounds_offset": [0, 1.75, 0]
+			},
+			"bones": [
+				{
+					"name": "circle",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "ring_outer",
+					"parent": "circle",
+					"pivot": [0, 0.2, 0],
+					"cubes": [
+						{
+							"origin": [-24, 0.195, -24],
+							"size": [48, 0.01, 48],
+							"uv": {
+								"north": {"uv": [62, 48], "uv_size": [48, 1]},
+								"east": {"uv": [48, 78], "uv_size": [48, 1]},
+								"south": {"uv": [0, 78], "uv_size": [48, 1]},
+								"west": {"uv": [0, 79], "uv_size": [48, 1]},
+								"up": {"uv": [48, 48], "uv_size": [-48, -48]},
+								"down": {"uv": [96, 48], "uv_size": [-48, -48]}
+							}
+						}
+					]
+				},
+				{
+					"name": "ring_mid",
+					"parent": "circle",
+					"pivot": [0, 1.2, 0],
+					"cubes": [
+						{
+							"origin": [-15, 1.195, -15],
+							"size": [30, 0.01, 30],
+							"uv": {
+								"north": {"uv": [48, 79], "uv_size": [30, 1]},
+								"east": {"uv": [0, 80], "uv_size": [30, 1]},
+								"south": {"uv": [78, 79], "uv_size": [30, 1]},
+								"west": {"uv": [30, 80], "uv_size": [30, 1]},
+								"up": {"uv": [126, 30], "uv_size": [-30, -30]},
+								"down": {"uv": [30, 78], "uv_size": [-30, -30]}
+							}
+						}
+					]
+				},
+				{
+					"name": "ring_inner",
+					"parent": "circle",
+					"pivot": [0, 2.6, 0],
+					"cubes": [
+						{
+							"origin": [-8, 2.595, -8],
+							"size": [16, 0.01, 16],
+							"uv": {
+								"north": {"uv": [60, 80], "uv_size": [16, 1]},
+								"east": {"uv": [92, 80], "uv_size": [16, 1]},
+								"south": {"uv": [76, 80], "uv_size": [16, 1]},
+								"west": {"uv": [108, 80], "uv_size": [16, 1]},
+								"up": {"uv": [46, 64], "uv_size": [-16, -16]},
+								"down": {"uv": [62, 64], "uv_size": [-16, -16]}
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

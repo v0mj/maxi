@@ -150,6 +150,28 @@ function paintFace(ctx, glow, f) {
 			px(i, j, edge ? P.spec[2] : P.spec[1]);
 			gp(i, j, edge ? P.spec[2] : P.spec[0]);
 		}
+	} else if (mat === 'circle') {
+		// rings drawn only into the glow mask; the solid pass stays empty and the cutout drops it
+		if (d !== 'up' && d !== 'down') return;
+		const R = Math.min(w, h) / 2, cx = w / 2, cy = h / 2;
+		for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+			const dx = i + 0.5 - cx, dy = j + 0.5 - cy, r = Math.hypot(dx, dy) / R, a = Math.atan2(dy, dx);
+			const sector = Math.floor((a + Math.PI) / (Math.PI * 2) * 24);
+			let col = null;
+			if (r > 0.94 && r <= 1.0) col = P.spec[2];
+			else if (r > 0.8 && r <= 0.9 && sector % 2 === 0) col = sector % 6 === 0 ? P.spec[1] : P.turq[0]; // glyph band
+			else if (r > 0.7 && r <= 0.75) col = P.spec[2];
+			else if (r <= 0.7) { // hexagram
+				for (let k = 0; k < 6; k++) {
+					const t0 = k * Math.PI / 3, t1 = t0 + 2 * Math.PI / 3;
+					const ax = Math.cos(t0) * 0.7 * R, ay = Math.sin(t0) * 0.7 * R, bx = Math.cos(t1) * 0.7 * R, by = Math.sin(t1) * 0.7 * R;
+					const ex = bx - ax, ey = by - ay, L = Math.hypot(ex, ey);
+					if (Math.abs((dx - ax) * ey - (dy - ay) * ex) / L < 0.55) { col = P.turq[0]; break; }
+				}
+				if (r < 0.14 && r > 0.08) col = P.spec[1];
+			}
+			if (col) gp(i, j, col);
+		}
 	} else {
 		for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) px(i, j, rng() < 0.3 ? P.char[1] : P.char[0]);
 	}
@@ -245,8 +267,155 @@ async function javelin() {
 	return img.W + 'x' + img.H;
 }
 
+// ---------------------------------------------------------------- the bone prison: a ribcage closed round the victim
+// A spine of vertebrae behind the victim, ribs growing round both sides to a breastbone in front, an arch over the top,
+// spirit cores where ribs meet bone. 1 block wide inside and 2 high at scale 1; the renderer scales it to the caged mob.
+function seg(g, mat, p, q, w) {
+	const v = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], L = Math.hypot(...v);
+	const pitch = Math.asin(v[1] / L) * 180 / Math.PI, yaw = Math.atan2(v[0], v[2]) * 180 / Math.PI;
+	return box(g, mat, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], [w, w, L + w * 0.6], [-pitch, yaw, 0]);
+}
+async function prison() {
+	await project('bone_prison');
+	const root = grp('prison');
+	const R = 9, H = 32;
+	const a = clip('rise', 0.7, false);
+	const spine = grp('spine', root, [0, 0, R]);
+	for (let y = 0; y < H - 2; y += 3) {
+		box(spine, 'bone', [0, y + 1, R], [4, 2, 4]);
+		box(spine, 'char', [0, y + 2.5, R], [3, 1, 3]);
+		box(spine, 'bone', [0, y + 1.25, R + 3], [1, 1.5, 2]);
+	}
+	keys(a, spine, 'position', [[0, [0, -H, 0]], [0.25, [0, 1, 0], 'catmullrom'], [0.32, [0, 0, 0], 'catmullrom']]);
+	for (let i = 0; i < 4; i++) {
+		const y = 14 + i * 5.5;
+		const rib = grp('rib' + i, root, [0, y, R]);
+		for (const sd of [1, -1]) {
+			let prev = null;
+			for (let k = 0; k <= 8; k++) {
+				const th = k * 22.5 * Math.PI / 180, rr = R * (1 - 0.08 * Math.sin(th));
+				const pt = [sd * rr * Math.sin(th), y - 9 * Math.pow(k / 8, 1.4), rr * Math.cos(th)];
+				if (prev) seg(rib, 'bone', prev, pt, i === 0 ? 1.4 : 1.8);
+				prev = pt;
+			}
+		}
+		box(rib, 'spirit', [0, y - 9, -R - 0.6], [1.2, 1.2, 1.2]);
+		const d0 = 0.2 + i * 0.07;
+		keys(a, rib, 'scale', [[0, [0, 1, 0]], [d0, [0, 1, 0]], [d0 + 0.2, [1.08, 1, 1.08], 'catmullrom'], [d0 + 0.28, [1, 1, 1], 'catmullrom']]);
+	}
+	const top = grp('top', root, [0, H, 0]);
+	box(top, 'bone', [0, 15, -R], [2.4, 24, 2.4], [0, 0, 0], true);
+	let prev = [0, H - 2, R];
+	for (let k = 1; k <= 8; k++) {
+		const th = k * 22.5 * Math.PI / 180;
+		const pt = [0, (H - 2) + 4 * Math.sin(th) - (k / 8) * 4, R * Math.cos(th)];
+		seg(top, 'bone', prev, pt, 2);
+		prev = pt;
+	}
+	box(top, 'gold', [0, H + 1.5, 0], [3, 3, 3]);
+	box(top, 'spirit', [0, H + 3.4, 0], [1.2, 1.2, 1.2]);
+	keys(a, top, 'scale', [[0, [0, 0, 0]], [0.5, [0, 0, 0]], [0.62, [1.1, 1.1, 1.1], 'catmullrom'], [0.7, [1, 1, 1], 'catmullrom']]);
+	const gnd = grp('ground', root);
+	for (const [x, z, sz] of [[R, 2, 3], [-R, -2, 3], [6, -R + 1, 2.5], [-6, R - 1, 2.5], [-R + 1, 6, 2], [R - 1, -6, 2]])
+		box(gnd, 'stone', [x, sz / 2 - 0.5, z], [sz, sz, sz], [0, 22.5, 0]);
+	keys(clip('loop', 2, true), top, 'scale', [[0, [1, 1, 1]], [1, [1.03, 1.03, 1.03], 'catmullrom'], [2, [1, 1, 1], 'catmullrom']]);
+	const img = paint('prison');
+	save('prison', [24, 38, 26], img);
+	return img.W + 'x' + img.H;
+}
+
+// ---------------------------------------------------------------- a piece of the bone wall: a palisade of staves lashed by cross-bones
+async function wall() {
+	await project('bone_wall');
+	const root = grp('wall');
+	box(root, 'stone', [0, 1.5, 0], [17, 3, 7]);
+	box(root, 'stone', [-6, 3.5, 1.5], [4, 2, 3], [0, 15, 0]);
+	const staves = [[-6.2, 3, 21, 4], [-2.9, 3.4, 26, -2], [0.6, 4, 23, 3], [3.9, 3, 27, -3], [6.6, 2.6, 20, 5]];
+	for (const [x, w, h, r] of staves) {
+		const g = grp('stave', root, [x, 2, 0], [0, 0, r]);
+		box(g, 'bone', [x, 2 + h * 0.4, 0], [w, h * 0.8, w], [0, 0, 0], w >= 4);
+		box(g, 'bone', [x, 2 + h * 0.9, 0], [w - 1, h * 0.2, w - 1]);
+		box(g, 'bone', [x, 2 + h + 1, 0], [1, 2, 1]);
+	}
+	for (const y of [9, 16]) {
+		box(root, 'bone', [0, y, -2.2], [16, 1.5, 1.5]);
+		box(root, 'gold', [-1.6, y, -2.3], [1.2, 2, 2]);
+		box(root, 'gold', [4.8, y, -2.3], [1.2, 2, 2]);
+	}
+	keys(clip('loop', 1, true), root, 'rotation', [[0, [0, 0, 0]], [1, [0, 0, 0]]]);
+	const img = paint('wall');
+	save('wall', [20, 32, 10], img);
+	return img.W + 'x' + img.H;
+}
+
+// ---------------------------------------------------------------- the bone sentinel: a vertebra column on a stone plinth, crowned by a painted skull
+// The skull looks where the sentinel is turned (the renderer turns the whole model to the entity yaw); front = -Z.
+async function sentinel() {
+	await project('bone_sentinel');
+	const root = grp('sentinel');
+	const body = grp('body', root);
+	box(body, 'stone', [0, 2, 0], [11, 4, 11]);
+	box(body, 'stone', [0, 4.5, 0], [8, 1, 8], [0, 45, 0]);
+	let y = 5;
+	for (const [w, h] of [[8, 5], [7, 5], [7, 4], [6, 4]]) {
+		box(body, 'bone', [0, y + h / 2, 0], [w, h, w], [0, 0, 0], h >= 5);
+		box(body, 'bone', [0, y + h / 2, w / 2 + 1], [1.5, h - 1, 2]);
+		box(body, 'char', [0, y + h + 0.5, 0], [w - 2, 1, w - 2], [0, 45, 0]);
+		y += h + 1;
+	}
+	for (const sd of [1, -1]) {
+		box(body, 'bone', [sd * 5, 14, 0], [2, 6, 2], [0, 0, -sd * 20]);
+		box(body, 'bone', [sd * 6.5, 19.5, 0], [1.6, 6, 1.6], [0, 0, sd * 8]);
+		box(body, 'bone', [sd * 5.2, 24, -0.5], [1.2, 4, 1.2], [0, 0, sd * 35]);
+	}
+	const head = grp('head', body, [0, 28, 0]);
+	box(head, 'bone', [0, 32, 0.2], [8, 7, 8]);
+	box(head, 'bone', [0, 28.8, -0.6], [6, 2, 6]);
+	box(head, 'char', [0, 29.9, -3.62], [5, 0.6, 0.3]);
+	box(head, 'bone', [0, 34, -3.9], [8.2, 1.2, 1]);
+	for (const sd of [1, -1]) {
+		box(head, 'char', [sd * 1.9, 32.1, -3.86], [2.8, 2.4, 0.3], [0, 0, sd * 8]);
+		box(head, 'spirit', [sd * 1.9, 31.8, -3.95], [0.8, 0.8, 0.3]);
+	}
+	box(head, 'char', [0, 30.7, -3.86], [1.2, 1, 0.3]);
+	for (const [w, d, x, z] of [[8.6, 0.8, 0, -4.1], [8.6, 0.8, 0, 4.5], [0.8, 8.6, -4.3, 0.2], [0.8, 8.6, 4.3, 0.2]]) box(head, 'gold', [x, 35, z], [w, 1, d]);
+	for (const [x, z] of [[0, -4.4], [-3, -4.4], [3, -4.4], [-4.4, 0], [4.4, 0]]) box(head, 'gold', [x, 36.2, z + 0.2], [1, 1.6, 1]);
+	const a = clip('rise', 0.7, false);
+	keys(a, body, 'position', [[0, [0, -38, 0]], [0.38, [0, 2, 0], 'catmullrom'], [0.55, [0, -0.5, 0], 'catmullrom'], [0.7, [0, 0, 0], 'catmullrom']]);
+	keys(a, head, 'rotation', [[0, [25, 0, 0]], [0.45, [25, 0, 0]], [0.6, [-8, 0, 0], 'catmullrom'], [0.7, [0, 0, 0], 'catmullrom']]);
+	keys(clip('loop', 3, true), head, 'rotation', [[0, [0, 0, 0]], [1.5, [-3, 0, 0], 'catmullrom'], [3, [0, 0, 0], 'catmullrom']]);
+	const img = paint('sentinel');
+	save('sentinel', [16, 42, 16], img);
+	return img.W + 'x' + img.H;
+}
+
+// ---------------------------------------------------------------- the sovereign circle: three painted rings of light under the caster, turning at
+// different speeds and heights (glow mask only, drawn by the spectral shader). 3 blocks across.
+async function circle() {
+	await project('bone_circle');
+	ground = 0;
+	const root = grp('circle');
+	const outer = grp('ring_outer', root, [0, 0.2, 0]);
+	box(outer, 'circle', [0, 0.2, 0], [48, 0.01, 48]);
+	const mid = grp('ring_mid', root, [0, 1.2, 0]);
+	box(mid, 'circle', [0, 1.2, 0], [30, 0.01, 30]);
+	const inner = grp('ring_inner', root, [0, 2.6, 0]);
+	box(inner, 'circle', [0, 2.6, 0], [16, 0.01, 16]);
+	const a = clip('rise', 0.6, false);
+	keys(a, root, 'scale', [[0, [0.2, 1, 0.2]], [0.4, [1.08, 1, 1.08], 'catmullrom'], [0.6, [1, 1, 1], 'catmullrom']]);
+	keys(a, outer, 'rotation', [[0, [0, -90, 0]], [0.6, [0, 0, 0], 'catmullrom']]);
+	const l = clip('loop', 12, true);
+	keys(l, outer, 'rotation', [[0, [0, 0, 0]], [12, [0, 360, 0]]]);
+	keys(l, mid, 'rotation', [[0, [0, 0, 0]], [12, [0, -720, 0]]]);
+	keys(l, inner, 'rotation', [[0, [0, 0, 0]], [12, [0, 1080, 0]]]);
+	keys(l, inner, 'position', [[0, [0, 0, 0]], [3, [0, 0.6, 0], 'catmullrom'], [6, [0, 0, 0], 'catmullrom'], [9, [0, 0.6, 0], 'catmullrom'], [12, [0, 0, 0], 'catmullrom']]);
+	const img = paint('circle');
+	save('circle', [52, 6, 52], img);
+	return img.W + 'x' + img.H;
+}
+
 const only = typeof BP_ONLY !== 'undefined' ? BP_ONLY : null;
-const all = { pillar, javelin };
+const all = { pillar, javelin, prison, wall, sentinel, circle };
 const done = [];
 for (const [k, f] of Object.entries(all)) if (!only || only.includes(k)) done.push(k + ':' + (await f()) + ':' + Cube.all.length);
 return done;

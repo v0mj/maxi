@@ -1,0 +1,155 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"rise": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.6,
+			"bones": {
+				"circle": {
+					"scale": {
+						"0.0": [
+							0.2,
+							1,
+							0.2
+						],
+						"0.4": {
+							"pre": [
+								1.08,
+								1,
+								1.08
+							],
+							"post": [
+								1.08,
+								1,
+								1.08
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.6": {
+							"post": [
+								1,
+								1,
+								1
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"ring_outer": {
+					"rotation": {
+						"0.0": [
+							0,
+							90,
+							0
+						],
+						"0.6": {
+							"pre": [
+								0,
+								0,
+								0
+							],
+							"post": [
+								0,
+								0,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		},
+		"loop": {
+			"loop": true,
+			"animation_length": 12,
+			"bones": {
+				"ring_outer": {
+					"rotation": {
+						"0.0": [
+							0,
+							0,
+							0
+						],
+						"12.0": [
+							0,
+							-360,
+							0
+						]
+					}
+				},
+				"ring_mid": {
+					"rotation": {
+						"0.0": [
+							0,
+							0,
+							0
+						],
+						"12.0": [
+							0,
+							720,
+							0
+						]
+					}
+				},
+				"ring_inner": {
+					"rotation": {
+						"0.0": [
+							0,
+							0,
+							0
+						],
+						"12.0": [
+							0,
+							-1080,
+							0
+						]
+					},
+					"position": {
+						"0.0": [
+							0,
+							0,
+							0
+						],
+						"3.0": {
+							"pre": [
+								0,
+								0.6,
+								0
+							],
+							"post": [
+								0,
+								0.6,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"6.0": {
+							"post": [
+								0,
+								0,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"9.0": {
+							"post": [
+								0,
+								0.6,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"12.0": {
+							"post": [
+								0,
+								0,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		}
+	}
+}

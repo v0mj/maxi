@@ -5,34 +5,29 @@ import com.maxi.paths.bone.BoneEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.SkullBlock;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-import java.util.Map;
 
 /**
- * Draws every BoneEntity from its vanilla-style Blockbench model (geo/bone_<model>.geo.json) with the bone block's side
- * and top textures, lit by the world like any block. Pillars and wall pieces burst up out of the ground and sink back at
- * the end; a javelin flies point first, steady; the sentinel wears a vanilla skeleton skull, drawn by the skull renderer.
+ * Draws every BoneEntity from its Blockbench model (geo/bone_<model>.geo.json). Painted models (tools/gen_bone_painted.js,
+ * docs/bone-style.md) are drawn twice: their painted texture, lit by the world, then their glow mask through the spectral
+ * shader (BoneMaterials). Pillars and wall pieces burst up out of the ground and sink back at the end; a javelin flies
+ * point first, steady; the ripped skeleton keeps the vanilla skeleton texture.
  */
 public class BoneRenderer extends GeoEntityRenderer<BoneEntity> {
 	private BonePasses.Pass pass = BonePasses.Pass.SIDE;
 	/** Painted models (tools/gen_bone_painted.js): drawn once with their texture, then once with their glow mask. */
-	static final java.util.Set<String> PAINTED = java.util.Set.of("pillar", "javelin");
+	static final java.util.Set<String> PAINTED = java.util.Set.of("pillar", "javelin", "prison", "wall", "sentinel", "circle");
 	private boolean glowPass;
 	private String painted;
-	private final Map<SkullBlock.Type, SkullModelBase> skulls;
 
 	public BoneRenderer(EntityRendererProvider.Context ctx) {
 		super(ctx, new GeoModel<BoneEntity>() {
@@ -42,7 +37,6 @@ public class BoneRenderer extends GeoEntityRenderer<BoneEntity> {
 			@Override public ResourceLocation getAnimationResource(BoneEntity e) { return Maxi.id("animations/" + file(e) + ".animation.json"); }
 		});
 		this.shadowRadius = 0;
-		this.skulls = SkullBlockRenderer.createSkullRenderers(ctx.getModelSet());
 	}
 
 	@Override
@@ -68,19 +62,6 @@ public class BoneRenderer extends GeoEntityRenderer<BoneEntity> {
 			super.render(e, yaw, pt, ps, buf, light);
 		}
 		pass = BonePasses.Pass.SIDE;
-		if (e.kind() == BoneEntity.SENTINEL) skull(e, pt, ps, buf, light);
-	}
-
-	/** A vanilla skeleton skull on top of the sentinel's column, turned toward what it shoots at. */
-	private void skull(BoneEntity e, float pt, PoseStack ps, MultiBufferSource buf, int light) {
-		SkullModelBase model = skulls.get(SkullBlock.Types.SKELETON);
-		if (model == null) return;
-		ps.pushPose();
-		ps.translate(0, offsetY(e, pt) + 31 / 16f, 0);
-		RenderType rt = SkullBlockRenderer.getRenderType(SkullBlock.Types.SKELETON, null);
-		ps.translate(-0.5, 0, -0.5); // renderSkull draws the skull of a block at (0..1, 0, 0..1)
-		SkullBlockRenderer.renderSkull(null, 180 - Mth.rotLerp(pt, e.yRotO, e.getYRot()), 0, ps, buf, light, model, rt);
-		ps.popPose();
 	}
 
 	@Override
