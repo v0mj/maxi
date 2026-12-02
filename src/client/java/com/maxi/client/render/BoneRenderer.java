@@ -28,6 +28,10 @@ import java.util.Map;
  */
 public class BoneRenderer extends GeoEntityRenderer<BoneEntity> {
 	private BonePasses.Pass pass = BonePasses.Pass.SIDE;
+	/** Painted models (tools/gen_bone_painted.js): drawn once with their texture, then once with their glow mask. */
+	static final java.util.Set<String> PAINTED = java.util.Set.of("pillar", "javelin");
+	private boolean glowPass;
+	private String painted;
 	private final Map<SkullBlock.Type, SkullModelBase> skulls;
 
 	public BoneRenderer(EntityRendererProvider.Context ctx) {
@@ -48,6 +52,17 @@ public class BoneRenderer extends GeoEntityRenderer<BoneEntity> {
 		if (e.kind() == BoneEntity.JAVELIN && e.tickCount < 2 && e.ownerId() == (mc.player == null ? -1 : mc.player.getId()) && mc.options.getCameraType().isFirstPerson()) return;
 		// the ripped skeleton is a plain vanilla skeleton: one pass with its own texture
 		if (e.kind() == BoneEntity.RIP) { pass = BonePasses.Pass.SIDE; super.render(e, yaw, pt, ps, buf, light); return; }
+		String m = BoneEntity.MODEL[Mth.clamp(e.kind(), 0, BoneEntity.MODEL.length - 1)];
+		if (PAINTED.contains(m)) {
+			painted = m;
+			glowPass = false;
+			super.render(e, yaw, pt, ps, buf, light);
+			glowPass = true;
+			super.render(e, yaw, pt, ps, buf, light);
+			glowPass = false;
+			painted = null;
+			return;
+		}
 		for (BonePasses.Pass p : BonePasses.Pass.values()) {
 			pass = p;
 			super.render(e, yaw, pt, ps, buf, light);
@@ -70,7 +85,16 @@ public class BoneRenderer extends GeoEntityRenderer<BoneEntity> {
 
 	@Override
 	public RenderType getRenderType(BoneEntity e, ResourceLocation tex, @Nullable MultiBufferSource buf, float pt) {
+		if (painted != null) return glowPass ? BoneMaterials.spectral(BoneMaterials.glow(painted)) : BoneMaterials.solid(BoneMaterials.tex(painted));
 		return e.kind() == BoneEntity.RIP ? RenderType.entityCutoutNoCull(SKELETON) : BonePasses.type(pass);
+	}
+
+	/** Glow pass: vertex alpha is the spectral shader's life, so the runes burn out as the piece sinks away. */
+	@Override
+	public software.bernie.geckolib.util.Color getRenderColor(BoneEntity e, float pt, int light) {
+		if (!glowPass) return super.getRenderColor(e, pt, light);
+		float life = Mth.clamp((e.life() - e.tickCount - pt) / 10f, 0, 1);
+		return software.bernie.geckolib.util.Color.ofARGB((int) (life * 255), 255, 255, 255);
 	}
 
 	static final ResourceLocation SKELETON = ResourceLocation.withDefaultNamespace("textures/entity/skeleton/skeleton.png");
@@ -110,7 +134,7 @@ public class BoneRenderer extends GeoEntityRenderer<BoneEntity> {
 	public void preRender(PoseStack ps, BoneEntity e, BakedGeoModel model, @Nullable MultiBufferSource buf, @Nullable VertexConsumer vc,
 	                      boolean isReRender, float pt, int light, int overlay, int colour) {
 		super.preRender(ps, e, model, buf, vc, isReRender, pt, light, overlay, colour);
-		if (e.kind() != BoneEntity.RIP) BonePasses.showOnly(model, pass);
+		if (e.kind() != BoneEntity.RIP && painted == null) BonePasses.showOnly(model, pass);
 		float s = e.size();
 		ps.translate(0, offsetY(e, pt), 0);
 		switch (e.kind()) {
