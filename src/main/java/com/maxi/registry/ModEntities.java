@@ -23,10 +23,12 @@ public final class ModEntities {
 			EntityType.Builder.<com.maxi.fx.TetherEntity>of(com.maxi.fx.TetherEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(2));
 	public static final EntityType<com.maxi.fx.CageEntity> CAGE = reg("cage",
 			EntityType.Builder.<com.maxi.fx.CageEntity>of(com.maxi.fx.CageEntity::new, MobCategory.MISC).sized(1f, 1f).noSave().clientTrackingRange(10).updateInterval(20));
-	public static final EntityType<com.maxi.paths.fluid.FluidOrbEntity> FLUID_ORB = reg("fluid_orb",
-			EntityType.Builder.<com.maxi.paths.fluid.FluidOrbEntity>of(com.maxi.paths.fluid.FluidOrbEntity::new, MobCategory.MISC).sized(0.6f, 0.6f).noSave().clientTrackingRange(10).updateInterval(1));
-	public static final EntityType<com.maxi.paths.fluid.FluidFxEntity> FLUID_FX = reg("fluid_fx",
-			EntityType.Builder.<com.maxi.paths.fluid.FluidFxEntity>of(com.maxi.paths.fluid.FluidFxEntity::new, MobCategory.MISC).sized(1f, 1f).noSave().clientTrackingRange(10).updateInterval(1));
+	/** A thrown alchemist's vial (or the Catalyst flask). */
+	public static final EntityType<com.maxi.paths.alchemy.VialEntity> VIAL = reg("vial",
+			EntityType.Builder.<com.maxi.paths.alchemy.VialEntity>of(com.maxi.paths.alchemy.VialEntity::new, MobCategory.MISC).sized(0.3f, 0.3f).noSave().clientTrackingRange(8).updateInterval(1));
+	/** Visual-only alchemy constructs (cauldron, circle, stone, statue shell, puddle, homunculus flask). */
+	public static final EntityType<com.maxi.paths.alchemy.AlchemyFxEntity> ALCHEMY_FX = reg("alchemy_fx",
+			EntityType.Builder.<com.maxi.paths.alchemy.AlchemyFxEntity>of(com.maxi.paths.alchemy.AlchemyFxEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(2));
 	public static final EntityType<com.maxi.paths.nature.GroveEntity> GROVE = reg("grove",
 			EntityType.Builder.<com.maxi.paths.nature.GroveEntity>of(com.maxi.paths.nature.GroveEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(1));
 	public static final EntityType<com.maxi.paths.blood.NightEntity> NIGHT = reg("night",

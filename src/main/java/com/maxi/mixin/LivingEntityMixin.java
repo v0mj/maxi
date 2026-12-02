@@ -19,7 +19,11 @@ public class LivingEntityMixin {
 	private void maxi$overgrowth(DamageSource src, float amount, CallbackInfoReturnable<Float> cir) {
 		LivingEntity self = (LivingEntity) (Object) this;
 		if (self.level().isClientSide) return;
-		float k = BoneOvergrowthEntity.reduction(self, src, cir.getReturnValueF()) * com.maxi.paths.decay.Decay.damageFactor(self, src);
+		float k = BoneOvergrowthEntity.reduction(self, src, cir.getReturnValueF()) * com.maxi.paths.decay.Decay.damageFactor(self, src)
+				// the Alchemist: a frost elixir hardens its drinker; a brittle creature takes more from blows and arrows
+				// (alchemy spells already count the brittleness themselves)
+				* com.maxi.paths.alchemy.Alchemy.damageTaken(self)
+				* (src.is(com.maxi.magic.SpellDamage.SPELL) ? 1f : com.maxi.paths.alchemy.Alchemy.damageFactor(self));
 		if (k != 1f) cir.setReturnValue(cir.getReturnValueF() * k);
 	}
 }

@@ -26,7 +26,7 @@ public enum GrimoireTier {
 
 	public static GrimoireTier of(PathType p) {
 		return switch (p) {
-			case EARTH, WATER, NATURE -> COMMON;
+			case EARTH, ALCHEMY, NATURE -> COMMON;
 			case BLOOD, LIGHT, BONE -> UNCOMMON;
 			case NECRO, DECAY -> RARE;
 			case TIME -> LEGENDARY;

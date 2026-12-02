@@ -22,7 +22,9 @@ public class MagicData {
 	public float stamina = 100;
 	public float blood = 0;
 	public int souls = 0;
-	public float water = 0;
+	/** Alchemist: the element the next vial (and elixir) carries, 0 acid, 1 flame, 2 frost, 3 volatile; synced for the HUD. */
+	public int element;
+	public float reagents = 0;
 	public float sap = 0;
 	public float chronos = 0;
 	public float light = 0;
@@ -74,6 +76,12 @@ public class MagicData {
 	/** Shadow's skills, gone with the path in 0.26.0 (Decay took its place): the points they had cost come back. */
 	private static final Map<String, Integer> OLD_SHADOW = Map.ofEntries(Map.entry("shadow_step", 0), Map.entry("shadow_event_horizon", 1));
 
+	/** Water's skills, gone with the path in 0.30.0 (the Alchemist took its place): the points they had cost come back. */
+	private static final Map<String, Integer> OLD_WATER = Map.ofEntries(Map.entry("water_draw", 0), Map.entry("water_bolt", 1), Map.entry("water_whip", 1),
+			Map.entry("water_p_cap1", 1), Map.entry("water_wave", 2), Map.entry("water_bubble", 2), Map.entry("water_p_range", 2), Map.entry("water_heal", 2),
+			Map.entry("water_p_orbs", 2), Map.entry("water_whirlpool", 3), Map.entry("water_p_regen", 2), Map.entry("water_tide", 3), Map.entry("water_p_cap2", 3),
+			Map.entry("water_p_power", 3), Map.entry("water_tsunami", 5), Map.entry("water_ice", 0), Map.entry("water_steam", 0));
+
 	/** Ids of paths that were in the mod for one version and taken out again. */
 	private static final List<String> REMOVED_PATHS = List.of("sound", "illusion");
 
@@ -116,10 +124,10 @@ public class MagicData {
 		if (unlocked.contains("blood_p_pool2")) m += (float) com.maxi.Config.dmg("blood_upgrade_2");
 		return secondHeart ? m * (float) com.maxi.Config.dmg("blood_second_heart_multiplier") : m;
 	}
-	public float maxWater() {
-		float m = (float) com.maxi.Config.dmg("water_max");
-		if (unlocked.contains("water_p_cap1")) m += (float) com.maxi.Config.dmg("water_upgrade_1");
-		if (unlocked.contains("water_p_cap2")) m += (float) com.maxi.Config.dmg("water_upgrade_2");
+	public float maxReagents() {
+		float m = (float) com.maxi.Config.dmg("alchemy_reagents_max");
+		if (unlocked.contains("alchemy_p_cap1")) m += (float) com.maxi.Config.dmg("alchemy_reagents_upgrade_1");
+		if (unlocked.contains("alchemy_p_cap2")) m += (float) com.maxi.Config.dmg("alchemy_reagents_upgrade_2");
 		return m;
 	}
 	public float maxChronos() {
@@ -167,7 +175,7 @@ public class MagicData {
 			case EARTH -> unlocked.contains("earth_p_power") ? (float) com.maxi.Config.dmg("earth_power_passive_multiplier") : 1f;
 			case BLOOD -> unlocked.contains("blood_p_power") ? (float) com.maxi.Config.dmg("blood_power_passive_multiplier") : 1f;
 			case NECRO -> unlocked.contains("necro_p_power") ? (float) com.maxi.Config.dmg("necro_power_passive_multiplier") : 1f;
-			case WATER -> unlocked.contains("water_p_power") ? (float) com.maxi.Config.dmg("water_power_passive_multiplier") : 1f;
+			case ALCHEMY -> unlocked.contains("alchemy_p_power") ? (float) com.maxi.Config.dmg("alchemy_power_passive_multiplier") : 1f;
 			case NATURE -> unlocked.contains("nature_p_power") ? (float) com.maxi.Config.dmg("nature_power_passive_multiplier") : 1f;
 			case TIME -> unlocked.contains("time_p_power") ? (float) com.maxi.Config.dmg("time_power_passive_multiplier") : 1f;
 			case LIGHT -> unlocked.contains("light_p_power") ? (float) com.maxi.Config.dmg("light_power_passive_multiplier") : 1f;
@@ -183,7 +191,7 @@ public class MagicData {
 		unlocked.clear(); unlocked.addAll(keep);
 		Arrays.fill(bar, null);
 		cooldowns.clear();
-		stamina = 100; blood = 0; souls = 0; water = 0; sap = 0; chronos = 0; light = 0; essence = 0; entropy = 0;
+		stamina = 100; blood = 0; souls = 0; reagents = 0; sap = 0; chronos = 0; light = 0; essence = 0; entropy = 0;
 		dirty = true;
 	}
 
@@ -211,7 +219,8 @@ public class MagicData {
 		t.putFloat("stamina", stamina);
 		t.putFloat("blood", blood);
 		t.putInt("souls", souls);
-		t.putFloat("water", water);
+		t.putFloat("reagents", reagents);
+		t.putInt("element", element);
 		t.putFloat("sap", sap);
 		t.putFloat("chronos", chronos);
 		t.putFloat("light", light);
@@ -251,7 +260,8 @@ public class MagicData {
 		CompoundTag prog = t.getCompound("prog");
 		for (PathType p : PathType.values()) {
 			// Decay took Shadow's place in 0.26.0: its progress carries over
-			CompoundTag c = p == PathType.DECAY && !prog.contains(p.id) ? prog.getCompound("shadow") : prog.getCompound(p.id);
+			CompoundTag c = p == PathType.DECAY && !prog.contains(p.id) ? prog.getCompound("shadow")
+					: p == PathType.ALCHEMY && !prog.contains(p.id) ? prog.getCompound("water") : prog.getCompound(p.id);
 			xp.put(p, c.getInt("xp")); level.put(p, c.getInt("lvl")); points.put(p, c.getInt("pts"));
 		}
 		for (Tag e : t.getList("unlocked", Tag.TAG_STRING)) {
@@ -264,12 +274,14 @@ public class MagicData {
 		migrateRemoved(PathType.NATURE, OLD_NATURE);
 		migrateRemoved(PathType.BLOOD, OLD_BLOOD);
 		migrateRemoved(PathType.DECAY, OLD_SHADOW);
+		migrateRemoved(PathType.ALCHEMY, OLD_WATER);
 		CompoundTag cd = t.getCompound("cd");
 		for (String k : cd.getAllKeys()) cooldowns.put(k, cd.getLong(k));
 		stamina = t.contains("stamina") ? t.getFloat("stamina") : 100;
 		blood = t.getFloat("blood");
 		souls = t.getInt("souls");
-		water = t.getFloat("water");
+		reagents = t.getFloat("reagents");
+		element = t.getInt("element");
 		sap = t.getFloat("sap");
 		chronos = t.getFloat("chronos");
 		light = t.getFloat("light");

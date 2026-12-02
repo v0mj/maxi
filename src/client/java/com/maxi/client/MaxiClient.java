@@ -106,8 +106,8 @@ public class MaxiClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.SKELETON_RIP, com.maxi.client.render.SkeletonRipRenderer::new);
 		EntityRendererRegistry.register(ModEntities.DECAY, com.maxi.client.render.DecayRenderer::new);
 		EntityRendererRegistry.register(ModEntities.BONE_OVERGROWTH, com.maxi.client.render.OvergrowthRenderer.Marker::new);
-		EntityRendererRegistry.register(ModEntities.FLUID_ORB, com.maxi.client.render.FluidRenderers.Orb::new);
-		EntityRendererRegistry.register(ModEntities.FLUID_FX, com.maxi.client.render.FluidRenderers.Shape::new);
+		EntityRendererRegistry.register(ModEntities.VIAL, com.maxi.client.render.VialRenderer::new);
+		EntityRendererRegistry.register(ModEntities.ALCHEMY_FX, com.maxi.client.render.AlchemyRenderer::new);
 		EntityRendererRegistry.register(ModEntities.STONE_COLOSSUS, BossRenderers.Colossus::new);
 		EntityRendererRegistry.register(ModEntities.BLOOD_COUNTESS, BossRenderers.Countess::new);
 		EntityRendererRegistry.register(ModEntities.BONE_KING, BossRenderers.King::new);

@@ -34,7 +34,7 @@ import java.util.List;
  * makes players cast any skill at targets you name, /maxi decay sets the decay on any creatures.
  */
 public final class MaxiCommands {
-	private static final List<String> PATHS = List.of("earth", "blood", "necro", "water", "nature", "time", "light", "bone", "decay");
+	private static final List<String> PATHS = List.of("earth", "blood", "necro", "alchemy", "nature", "time", "light", "bone", "decay");
 	private static final List<String> BOSSES = List.of("colossus", "countess", "king", "urgrund");
 	private static final SuggestionProvider<CommandSourceStack> PATH_S = (c, b) -> SharedSuggestionProvider.suggest(PATHS, b);
 	private static final SuggestionProvider<CommandSourceStack> BOSS_S = (c, b) -> SharedSuggestionProvider.suggest(BOSSES, b);
@@ -192,7 +192,7 @@ public final class MaxiCommands {
 		m.stamina = m.maxStamina();
 		m.blood = m.maxBlood();
 		m.souls = m.maxSouls();
-		m.water = m.maxWater();
+		m.reagents = m.maxReagents();
 		m.sap = m.maxSap();
 		m.chronos = m.maxChronos();
 		m.light = m.maxLight();

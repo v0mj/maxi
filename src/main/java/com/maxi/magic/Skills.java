@@ -25,10 +25,7 @@ public final class Skills {
 				new String[]{"necro_reap", "necro_raise", "necro_bolt", "necro_sacrifice", "necro_call", "necro_curse", "necro_cage", "necro_corpse_burst"},
 				new String[]{"necro_p_minion1", "necro_p_souls", "necro_p_harvest", "necro_p_minionhp", "necro_p_minion2", "necro_p_power"},
 				"necro_bossraise", false, new String[]{"necro_soulstorm", "necro_lichveil"}, new boolean[]{true, false});
-		tree(PathType.WATER,
-				new String[]{"water_draw", "water_bolt", "water_whip", "water_wave", "water_bubble", "water_heal", "water_whirlpool", "water_tide"},
-				new String[]{"water_p_cap1", "water_p_range", "water_p_regen", "water_p_orbs", "water_p_cap2", "water_p_power"},
-				"water_tsunami", true, new String[]{"water_ice", "water_steam"}, new boolean[]{true, true});
+		alchemyTree();
 		natureTree();
 		tree(PathType.TIME,
 				new String[]{"time_slow", "time_rewind", "time_haste", "time_blink", "time_echo", "time_foresight", "time_age", "time_stasis"},
@@ -40,12 +37,35 @@ public final class Skills {
 		EarthSkills.register();
 		com.maxi.paths.light.Paladin.register();
 		com.maxi.paths.time.TimeSkills.register();
-		com.maxi.paths.water.WaterSkills.register();
+		com.maxi.paths.alchemy.AlchemySkills.register();
 		com.maxi.paths.nature.Druid.register();
 		com.maxi.paths.blood.Vampire.register();
 		NecroSkills.register();
 		com.maxi.paths.bone.Ossuary.register();
 		com.maxi.paths.decay.DecaySkills.register();
+	}
+
+	/**
+	 * The Alchemist: Vial Throw first. Transmutation and the reaction passives on the left, the Cauldron and the Elixir on the
+	 * right; the Catalyst joins them, the Philosopher's Stone at the bottom; two secret scrolls (Homunculus, Acid Rain).
+	 */
+	private static void alchemyTree() {
+		PathType p = PathType.ALCHEMY;
+		node("alchemy_vial", p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
+		node("alchemy_transmute", p, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, "alchemy_vial");
+		node("alchemy_p_cap1", p, SkillNode.Kind.PASSIVE, 3, 1, 1, 3, false, "alchemy_vial");
+		node("alchemy_cauldron", p, SkillNode.Kind.ACTIVE, 5, 1, 1, 3, true, "alchemy_vial");
+		node("alchemy_p_potent", p, SkillNode.Kind.PASSIVE, 1, 2, 2, 7, false, "alchemy_transmute");
+		node("alchemy_p_regen", p, SkillNode.Kind.PASSIVE, 3, 2, 2, 8, false, "alchemy_p_cap1");
+		node("alchemy_elixir", p, SkillNode.Kind.ACTIVE, 5, 2, 2, 7, true, "alchemy_cauldron");
+		node("alchemy_catalyst", p, SkillNode.Kind.ACTIVE, 2, 3, 3, 12, true, "alchemy_p_potent", "alchemy_p_regen");
+		node("alchemy_p_splash", p, SkillNode.Kind.PASSIVE, 5, 3, 2, 12, false, "alchemy_elixir");
+		node("alchemy_p_volatile", p, SkillNode.Kind.PASSIVE, 1, 4, 3, 17, false, "alchemy_catalyst");
+		node("alchemy_p_cap2", p, SkillNode.Kind.PASSIVE, 3, 4, 3, 17, false, "alchemy_p_regen");
+		node("alchemy_p_power", p, SkillNode.Kind.PASSIVE, 5, 4, 3, 19, false, "alchemy_p_splash");
+		node("alchemy_stone", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "alchemy_catalyst");
+		node("alchemy_homunculus", p, SkillNode.Kind.SECRET, 8, 1, 0, 0, true);
+		node("alchemy_acidrain", p, SkillNode.Kind.SECRET, 8, 3, 0, 0, true);
 	}
 
 	/** Nature (druid): 5 spells, healing passives, mastery at the bottom, two secret scrolls. */
@@ -209,7 +229,7 @@ public final class Skills {
 			case EARTH -> "earth_meteor";
 			case BLOOD -> "blood_lord";
 			case NECRO -> "necro_bossraise";
-			case WATER -> "water_tsunami";
+			case ALCHEMY -> "alchemy_stone";
 			case NATURE -> "nature_grove";
 			case TIME -> "time_stop";
 			case LIGHT -> "light_avatar";

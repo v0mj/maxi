@@ -62,16 +62,18 @@ const BOOKS = {
 		over: [[4, 14, '.'], [4, 13, 'O'], [9, 14, '.'], [10, 14, '.'], [9, 13, 'O'], [10, 13, 'O'], [13, 12, 'O'], [13, 13, '.'], [14, 13, '.']],
 	}),
 	// deep blue cover with foam-crested waves, a pearl in a silver setting, a shell clasp, a wave curling off the top
-	grimoire_water: book({
-		pal: { O: '#08142a', h: '#7cc2f6', l: '#4a92da', m: '#2c66ac', d: '#1d4884', k: '#12315e', f: '#dcf6ff',
-			w: '#ffffff', P: '#f6eef6', e: '#c4b4d6', S: '#d4e2ee', s: '#8aa2ba', p: '#e4ecf0', q: '#a8bccc' },
-		spine: 'sSssSssSssSs',
-		face: ['Sllllllls', 'lmmsSsmmd', 'lmSPwPsmd', 'lmSPPesmd', 'lmmsesmmd', 'mmmmmmmmd', 'mmmmmfffd', 'mmmmfhhhf', 'mmmfhmmdh', 'fffhmfhdh', 'hhhhhhhhd', 'skkkkkkks'],
+	// dark leather with brass corners and a brass-ringed round flask of pink potion on the cover, a stoppered vial
+	// hanging from the spine, a drip of potion running down the page side
+	grimoire_alchemy: book({
+		pal: { O: '#140c0a', h: '#7a4a32', l: '#5e3a28', m: '#48291c', d: '#341d14', k: '#22120c',
+			b: '#e0b05a', B: '#a87a2e', g: '#dff0f2', G: '#a8c4cc', p: '#e060b0', P: '#ff9ad6', W: '#ffffff', c: '#9a6a40',
+			q: '#ece0c2', r: '#c2b38f' },
+		spine: 'bmmBmmBmmBmb',
+		face: ['bhhhhhhhb', 'lmmmcmmmd', 'lmmmgmmmd', 'lmmGgGmmd', 'lmGgWgGmd', 'lmGPPpGmd', 'lmGpppGmd', 'lmmGpGmmd', 'lmmmbmmmd', 'lmmmmmmmd', 'lmmmmmmmd', 'bkkkkkkkb'],
 		edge: 'dddddddddddk',
-		page: PAGES,
-		over: [[12, 0, 'f'], [13, 0, 'h'], [13, 1, 'f'], [14, 1, 'O'], [14, 2, 'O'],
-			[14, 6, 's'], [15, 6, 'O'], [14, 7, 'P'], [15, 7, 'e'], [14, 8, 's'], [15, 8, 'O'],
-			[5, 14, 'h'], [5, 15, 'O'], [6, 15, 'O'], [4, 15, 'O'], [10, 14, 'h'], [10, 15, 'O']],
+		page: 'qrqrqrqrqrq',
+		over: [[1, 6, 'B'], [0, 6, 'O'], [1, 7, 'g'], [0, 7, 'O'], [1, 8, 'p'], [0, 8, 'O'], [1, 9, 'O'],
+			[13, 9, 'p'], [13, 10, 'P'], [13, 11, 'p']],
 	}),
 	// wooden plank cover, a vine winding up with leaves, a pink blossom, leaves breaking out of the corners
 	grimoire_nature: book({

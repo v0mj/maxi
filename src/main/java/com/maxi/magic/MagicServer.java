@@ -47,6 +47,7 @@ public final class MagicServer {
 		if (path == PathType.LIGHT) d.light = d.maxLight();
 		if (path == PathType.BONE) d.essence = d.maxEssence();
 		if (path == PathType.DECAY) d.entropy = d.maxEntropy();
+		if (path == PathType.ALCHEMY) d.reagents = d.maxReagents();
 		d.dirty = true;
 		ServerLevel level = p.serverLevel();
 		Fx.pathAwaken(level, p, path);
@@ -136,7 +137,7 @@ public final class MagicServer {
 		switch (path) {
 			case EARTH -> { if (d.stamina < amount) return false; d.stamina -= amount; }
 			case NECRO -> { if (d.souls < amount) return false; d.souls -= (int) Math.ceil(amount); }
-			case WATER -> { if (d.water < amount) return false; d.water -= amount; }
+			case ALCHEMY -> { if (d.reagents < amount) return false; d.reagents -= amount; }
 			case NATURE -> { if (d.sap < amount) return false; d.sap -= amount; }
 			case TIME -> { if (d.chronos < amount) return false; d.chronos -= amount; }
 			case LIGHT -> { if (d.light < amount) return false; d.light -= amount; }
@@ -188,7 +189,7 @@ public final class MagicServer {
 		return switch (s.path()) {
 			case EARTH -> d.stamina >= com.maxi.Config.cost(s);
 			case NECRO -> d.souls >= com.maxi.Config.cost(s);
-			case WATER -> d.water >= com.maxi.Config.cost(s);
+			case ALCHEMY -> d.reagents >= com.maxi.Config.cost(s);
 			case NATURE -> d.sap >= com.maxi.Config.cost(s);
 			case TIME -> d.chronos >= com.maxi.Config.cost(s);
 			case LIGHT -> d.light >= com.maxi.Config.cost(s);
@@ -203,7 +204,7 @@ public final class MagicServer {
 		switch (s.path()) {
 			case EARTH -> d.stamina -= com.maxi.Config.cost(s);
 			case NECRO -> d.souls -= (int) com.maxi.Config.cost(s);
-			case WATER -> d.water -= com.maxi.Config.cost(s);
+			case ALCHEMY -> d.reagents -= com.maxi.Config.cost(s);
 			case NATURE -> d.sap -= com.maxi.Config.cost(s);
 			case TIME -> d.chronos -= com.maxi.Config.cost(s);
 			case LIGHT -> d.light -= com.maxi.Config.cost(s);
@@ -280,14 +281,14 @@ public final class MagicServer {
 		}
 		if (d.blood > d.maxBlood()) { d.blood = d.maxBlood(); d.dirty = true; }
 		if (d.souls > d.maxSouls()) { d.souls = d.maxSouls(); d.dirty = true; }
-		if (d.water > d.maxWater()) { d.water = d.maxWater(); d.dirty = true; }
+		if (d.reagents > d.maxReagents()) { d.reagents = d.maxReagents(); d.dirty = true; }
 		if (d.sap > d.maxSap()) { d.sap = d.maxSap(); d.dirty = true; }
 		if (d.chronos > d.maxChronos()) { d.chronos = d.maxChronos(); d.dirty = true; }
 		if (d.light > d.maxLight()) { d.light = d.maxLight(); d.dirty = true; }
 		if (d.essence > d.maxEssence()) { d.essence = d.maxEssence(); d.dirty = true; }
 		if (d.entropy > d.maxEntropy()) { d.entropy = d.maxEntropy(); d.dirty = true; }
 		if (p.tickCount % 20 == 0) {
-			com.maxi.paths.water.WaterSkills.passive(p, d);
+			com.maxi.paths.alchemy.Alchemy.passive(p, d);
 			com.maxi.paths.nature.Druid.passive(p, d); com.maxi.paths.nature.Druid.seedGlimmer(p);
 			com.maxi.paths.time.TimeSkills.passive(p, d);
 			com.maxi.paths.light.Paladin.passive(p, d);

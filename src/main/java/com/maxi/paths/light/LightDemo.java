@@ -123,6 +123,16 @@ public final class LightDemo {
 		emptyHand(p);
 	}
 
+	/** Gives the player the whole Alchemy path (secrets too) and full reagents. */
+	static void prepareAlchemy(ServerPlayer p) {
+		MagicData d = MagicState.get(p);
+		if (!d.has(PathType.ALCHEMY)) d.paths.add(PathType.ALCHEMY);
+		for (SkillNode n : Skills.of(PathType.ALCHEMY)) d.unlocked.add(n.id());
+		d.reagents = d.maxReagents();
+		d.dirty = true;
+		emptyHand(p);
+	}
+
 	/** Gives the player the whole Bone path and full essence. */
 	static void prepareBone(ServerPlayer p) {
 		MagicData d = MagicState.get(p);
@@ -267,9 +277,9 @@ public final class LightDemo {
 		// how a player whose skeleton was ripped out sees the screen
 		if (what.equals("ripped")) { net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new Net.RippedS2C(100)); return; }
 		ServerLevel l = p.serverLevel();
-		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood"), bone = what.startsWith("bone"), decay = what.startsWith("decay");
+		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood"), bone = what.startsWith("bone"), decay = what.startsWith("decay"), alchemy = what.startsWith("alchemy");
 		if (what.equals("reset") || what.equals("cleanup") || what.startsWith("pose_")) { /* keep the weapon in hand */ }
-		else if (nature) prepareNature(p); else if (blood) prepareBlood(p); else if (bone) prepareBone(p); else if (decay) prepareDecay(p); else prepare(p);
+		else if (nature) prepareNature(p); else if (blood) prepareBlood(p); else if (bone) prepareBone(p); else if (decay) prepareDecay(p); else if (alchemy) prepareAlchemy(p); else prepare(p);
 		p.setGameMode(GameType.CREATIVE);
 		p.getAbilities().flying = false;
 		p.onUpdateAbilities();
@@ -326,10 +336,13 @@ public final class LightDemo {
 			return;
 		}
 		boolean close = what.equals("m1") || what.equals("nature_rebirth") || what.equals("light_consecrate") || what.equals("light_bastion") || what.equals("light_avatar")
-				|| what.equals("blood_m1") || what.equals("bone_m1") || what.equals("bone_armor") || what.equals("bone_sovereign") || what.equals("blood_moon") || what.equals("blood_cloak") || what.equals("blood_lord");
+				|| what.equals("blood_m1") || what.equals("bone_m1") || what.equals("bone_armor") || what.equals("bone_sovereign") || what.equals("blood_moon") || what.equals("blood_cloak") || what.equals("blood_lord")
+				|| what.equals("alchemy_elixir") || what.equals("alchemy_stone") || what.equals("alchemy_homunculus");
 		List<Mob> foes = foes(l, stage, stageYaw, close, blood ? EntityType.VINDICATOR : EntityType.HUSK);
 		// Decomposition and Collapse need something already rotting
 		if (what.equals("decay_decompose") || what.equals("decay_collapse")) for (Mob m : foes) com.maxi.paths.decay.Decay.set(m, 70, p);
+		// Transmutation turns only ordinary mobs into sheep (the stage foes are given boss-like health): make them ordinary
+		if (what.equals("alchemy_transmute")) for (Mob m : foes) { m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(20); m.setHealth(20); }
 		if (what.equals("nature_rebirth")) {
 			// lethal damage a second after the seed is laid: the cocoon (and its cutscene) should catch it
 			Scheduler.after(40, () -> { p.setGameMode(GameType.SURVIVAL); p.hurt(l.damageSources().magic(), 1000f); });

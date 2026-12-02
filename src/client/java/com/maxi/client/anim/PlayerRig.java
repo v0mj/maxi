@@ -28,6 +28,8 @@ public final class PlayerRig implements GeoAnimatable {
 	public static final ResourceLocation ANIMATIONS = Maxi.id("animations/player_rig.animation.json");
 	/** The Decay path's clips (decay_*, dcv_* for a body being decayed), from blockbench/decay_poses.bbmodel. */
 	public static final ResourceLocation DECAY_ANIMATIONS = Maxi.id("animations/decay.animation.json");
+	/** The Alchemist's clips (alchemy_*, charge_alchemy), from blockbench/alchemy_poses.bbmodel (tools/gen_alchemy_poses.js). */
+	public static final ResourceLocation ALCHEMY_ANIMATIONS = Maxi.id("animations/alchemy.animation.json");
 	/** Skeleton rip's clips for caster (rip_*) and victim (ripv_*), from blockbench/skeleton_rip.bbmodel. */
 	public static final ResourceLocation RIP_ANIMATIONS = Maxi.id("animations/skeleton_rip.animation.json");
 	/** Skeletal overgrowth's clips (ovg_*), body bones and growth bones in one file (blockbench/bone_overgrowth_anim.bbmodel). */
@@ -70,6 +72,7 @@ public final class PlayerRig implements GeoAnimatable {
 	static ResourceLocation file(String clip) {
 		if (clip != null && (clip.startsWith("decay_") || clip.startsWith("dcv_"))) return DECAY_ANIMATIONS;
 		if (clip != null && clip.startsWith("rip")) return RIP_ANIMATIONS;
+		if (clip != null && (clip.startsWith("alchemy_") || clip.equals("charge_alchemy"))) return ALCHEMY_ANIMATIONS;
 		if (clip != null && clip.startsWith("ovg_")) return OVERGROWTH_ANIMATIONS;
 		return ANIMATIONS;
 	}

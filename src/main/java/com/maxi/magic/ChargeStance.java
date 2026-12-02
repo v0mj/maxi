@@ -78,7 +78,7 @@ public final class ChargeStance {
 			switch (path) {
 				case EARTH -> d.stamina = Math.min(d.maxStamina(), d.stamina + (float) Config.dmg("charge_earth_stamina_per_second") / 20f);
 				case BLOOD -> d.blood = Math.min(d.maxBlood(), d.blood + (float) Config.dmg("charge_blood_per_second") / 20f);
-				case WATER -> d.water = Math.min(d.maxWater(), d.water + (float) Config.dmg("charge_water_per_second") / 20f);
+				case ALCHEMY -> d.reagents = Math.min(d.maxReagents(), d.reagents + (float) Config.dmg("charge_alchemy_reagents_per_second") / 20f);
 				case NATURE -> d.sap = Math.min(d.maxSap(), d.sap + (float) Config.dmg("charge_nature_sap_per_second") / 20f);
 				case TIME -> d.chronos = Math.min(d.maxChronos(), d.chronos + (float) Config.dmg("charge_time_chronos_per_second") / 20f);
 				case LIGHT -> d.light = Math.min(d.maxLight(), d.light + (float) Config.dmg("charge_light_per_second") / 20f);
@@ -129,10 +129,14 @@ public final class ChargeStance {
 				if (t % 6 == 0) Fx.moving(l, ParticleTypes.SCULK_SOUL, pos.add(0, p.getBbHeight() + 0.3, 0), new Vec3(r.nextGaussian() * 0.02, 0.04, r.nextGaussian() * 0.02));
 				if (t % 4 == 0) Fx.send(l, ParticleTypes.SMOKE, pos.add(0, 0.1, 0), 2, 1.0, 0.01);
 			}
-			case WATER -> { // splashes on the ripples and drips from the band
-				double a = r.nextDouble() * Mth.TWO_PI, d = 0.5 + r.nextDouble() * 2.2;
-				Fx.send(l, ParticleTypes.SPLASH, pos.add(Math.cos(a) * d, 0.1, Math.sin(a) * d), 3, 0.1, 0.1);
-				Fx.send(l, ParticleTypes.DRIPPING_WATER, chest.add(Math.cos(a) * 1.25, -0.2, Math.sin(a) * 1.25), 1, 0.05, 0);
+			case ALCHEMY -> { // bubbles of four colours rising round you as if from a cauldron, a faint witch-light
+				double a = t * 0.12;
+				int[] cols = {0x8CE03A, 0xFF7A2A, 0x8FE8FF, 0xB060FF};
+				for (int k = 0; k < 2; k++) {
+					double b = a + k * Math.PI;
+					Fx.moving(l, Fx.opt(ModParticles.GLOW, cols[(t / 6 + k) % 4], 0.15f, 18, -0.02f), pos.add(Math.cos(b) * 1.3, 0.1, Math.sin(b) * 1.3), new Vec3(0, 0.05, 0));
+				}
+				if (t % 5 == 0) Fx.send(l, ParticleTypes.WITCH, chest, 1, 0.5, 0.02);
 			}
 			case TIME -> { // golden sparks ticking round like a second hand, sand trickling down
 				double a = -t * 0.105;

@@ -68,7 +68,7 @@ public final class Grimoires {
 			case EARTH -> SoundEvents.ANVIL_LAND;
 			case BLOOD -> SoundEvents.WARDEN_HEARTBEAT;
 			case NECRO -> SoundEvents.SOUL_ESCAPE.value();
-			case WATER -> SoundEvents.CONDUIT_ACTIVATE;
+			case ALCHEMY -> SoundEvents.BREWING_STAND_BREW;
 			case NATURE -> SoundEvents.FLOWERING_AZALEA_PLACE;
 			case TIME -> SoundEvents.BELL_RESONATE;
 			case LIGHT -> SoundEvents.BEACON_ACTIVATE;

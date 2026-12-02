@@ -1,0 +1,123 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.alchemy_cloud",
+				"texture_width": 16,
+				"texture_height": 16,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 1.5,
+				"visible_bounds_offset": [0, 0.25, 0]
+			},
+			"bones": [
+				{
+					"name": "cloud",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "dark_puffs",
+					"parent": "cloud",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-7, -1, -7], "size": [14, 4, 14], "uv": [0, 0]},
+						{"origin": [-13.14121, -1, 5.01722], "size": [11, 6, 11], "uv": [0, 0]},
+						{"origin": [-15.05951, 1, -3.71885], "size": [13, 4, 13], "uv": [0, 0]},
+						{"origin": [-16.86373, -2, -8.51722], "size": [9, 6, 9], "uv": [0, 0]},
+						{"origin": [-10.79007, 0, -12.78115], "size": [11, 4, 11], "uv": [0, 0]},
+						{"origin": [-6.5, 0, -19.5], "size": [13, 6, 13], "uv": [0, 0]},
+						{"origin": [0.79007, -1, -11.78115], "size": [9, 4, 9], "uv": [0, 0]},
+						{"origin": [6.86373, -1, -9.51722], "size": [11, 6, 11], "uv": [0, 0]},
+						{"origin": [2.05951, 1, -3.71885], "size": [13, 4, 13], "uv": [0, 0]},
+						{"origin": [3.14121, -2, 6.01722], "size": [9, 6, 9], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "liquid_belly",
+					"parent": "cloud",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-7, -1.6, 2.56218], "size": [7, 1.2, 7], "uv": [0, 0]},
+						{"origin": [-10.5, -1.6, -3.5], "size": [7, 1.2, 7], "uv": [0, 0]},
+						{"origin": [-7, -1.6, -9.56218], "size": [7, 1.2, 7], "uv": [0, 0]},
+						{"origin": [0, -1.6, -9.56218], "size": [7, 1.2, 7], "uv": [0, 0]},
+						{"origin": [3.5, -1.6, -3.5], "size": [7, 1.2, 7], "uv": [0, 0]},
+						{"origin": [0, -1.6, 2.56218], "size": [7, 1.2, 7], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "liquid_drip0",
+					"parent": "cloud",
+					"pivot": [0, -2, 3],
+					"cubes": [
+						{"origin": [-0.25, -4.1, 2.75], "size": [0.5, 2.2, 0.5], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "liquid_drip1",
+					"parent": "cloud",
+					"pivot": [-4.49951, -2, 5.36231],
+					"cubes": [
+						{"origin": [-4.74951, -4.1, 5.11231], "size": [0.5, 2.2, 0.5], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "liquid_drip2",
+					"parent": "cloud",
+					"pivot": [-10.83289, -2, 1.91013],
+					"cubes": [
+						{"origin": [-11.08289, -4.1, 1.66013], "size": [0.5, 2.2, 0.5], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "liquid_drip3",
+					"parent": "cloud",
+					"pivot": [-2.59808, -2, -1.5],
+					"cubes": [
+						{"origin": [-2.84808, -4.1, -1.75], "size": [0.5, 2.2, 0.5], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "liquid_drip4",
+					"parent": "cloud",
+					"pivot": [-2.39414, -2, -6.57785],
+					"cubes": [
+						{"origin": [-2.64414, -4.1, -6.82785], "size": [0.5, 2.2, 0.5], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "liquid_drip5",
+					"parent": "cloud",
+					"pivot": [3.76222, -2, -10.33662],
+					"cubes": [
+						{"origin": [3.51222, -4.1, -10.58662], "size": [0.5, 2.2, 0.5], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "liquid_drip6",
+					"parent": "cloud",
+					"pivot": [2.59808, -2, -1.5],
+					"cubes": [
+						{"origin": [2.34808, -4.1, -1.75], "size": [0.5, 2.2, 0.5], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "liquid_drip7",
+					"parent": "cloud",
+					"pivot": [6.89365, -2, 1.21554],
+					"cubes": [
+						{"origin": [6.64365, -4.1, 0.96554], "size": [0.5, 2.2, 0.5], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "liquid_drip8",
+					"parent": "cloud",
+					"pivot": [7.07066, -2, 8.42649],
+					"cubes": [
+						{"origin": [6.82066, -4.1, 8.17649], "size": [0.5, 2.2, 0.5], "uv": [0, 0]}
+					]
+				}
+			]
+		}
+	]
+}

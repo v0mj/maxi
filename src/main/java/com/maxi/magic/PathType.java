@@ -4,7 +4,8 @@ public enum PathType {
 	EARTH("earth", 0xE0B060),
 	BLOOD("blood", 0xFF2236),
 	NECRO("necro", 0x5CFFB4),
-	WATER("water", 0x3F9CFF),
+	/** The Alchemist (0.30.0, took Water's slot: the ordinal is a bitmask bit); old saves say "water". */
+	ALCHEMY("alchemy", 0xE060B0),
 	NATURE("nature", 0x6BD43A),
 	TIME("time", 0xE8C860),
 	LIGHT("light", 0xFFE14A),
@@ -23,6 +24,7 @@ public enum PathType {
 	public static PathType byId(String id) {
 		for (PathType p : values()) if (p.id.equals(id)) return p;
 		if ("shadow".equals(id)) return DECAY;
+		if ("water".equals(id)) return ALCHEMY;
 		return null;
 	}
 

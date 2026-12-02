@@ -62,7 +62,7 @@ public final class ChargeAura {
 					case EARTH -> earth(ps, buf, br, e, age, kk, self);
 					case BLOOD -> blood(ps, buf, br, e, age, kk, self);
 					case NECRO -> necro(ps, buf, e, age, kk, self);
-					case WATER -> water(ps, buf, br, e, age, kk, self);
+					case ALCHEMY -> {} // the alchemist's charge is the rising coloured bubbles of ChargeStance
 					case NATURE -> nature(ps, buf, br, e, age, kk, self);
 					case TIME -> TimeVisuals.aura(ps, buf, br, e, age, kk, self);
 					case LIGHT -> {} // the paladin gathers light through the charge stance motes (ChargeStance)

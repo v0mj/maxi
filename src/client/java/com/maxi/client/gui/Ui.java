@@ -133,7 +133,7 @@ public final class Ui {
 			case EARTH -> "textures/block/rooted_dirt.png";
 			case BLOOD -> "textures/block/crimson_nylium_side.png";
 			case NECRO -> "textures/block/soul_soil.png";
-			case WATER -> "textures/block/prismarine_bricks.png";
+			case ALCHEMY -> "textures/block/polished_blackstone_bricks.png";
 			case NATURE -> "textures/block/moss_block.png";
 			case TIME -> "textures/block/chiseled_quartz_block.png";
 			case LIGHT -> "textures/block/glowstone.png";

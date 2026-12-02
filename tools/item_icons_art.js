@@ -1,4 +1,4 @@
-// Hand-drawn 16x16 item textures that were still vanilla placeholders: the Light, Life and Bone scrolls (in the style of
+// Hand-drawn 16x16 item textures that were still vanilla placeholders: the Light, Life, Bone and Alchemist scrolls (in the style of
 // the existing scrolls: a rolled scroll with a ribbon and a seal in the path's colour) and the two elixirs of wisdom.
 // Run inside Blockbench (MCP eval_code, reads this file with Blockbench.read); writes assets/maxi/textures/item/<id>.png.
 
@@ -15,6 +15,7 @@ const PATH = {
 	light: { e: '#fffbe6', f: '#ffe27a', g: '#b8861a', l: '#fff6c8', m: '#f0b92a', n: '#8a5a10', o: '#ffffff', p: '#a8741a' },
 	nature: { e: '#e0ffc8', f: '#6bd43a', g: '#2f7d32', l: '#c8f0a0', m: '#4caf50', n: '#1d4d1f', o: '#f0ffe0', p: '#2f6d32' },
 	bone: { e: '#ffffff', f: '#e8dcc4', g: '#9c947a', l: '#f4efe0', m: '#cfc7ab', n: '#4a4234', o: '#ffffff', p: '#8a836c' },
+	alchemy: { e: '#ffd6ee', f: '#e060b0', g: '#8a2a6a', l: '#f0d090', m: '#e0b05a', n: '#6a4618', o: '#ffffff', p: '#a87a2e' },
 };
 
 // an elixir: a round flask with a cork, a glowing liquid and a sparkle; the great one is taller with a gold collar
@@ -28,6 +29,7 @@ const ITEMS = {
 	scroll_light_angelfall: [SCROLL, PATH.light], scroll_light_aegis: [SCROLL2, PATH.light],
 	scroll_nature_rebirth: [SCROLL, PATH.nature], scroll_nature_spring: [SCROLL2, PATH.nature],
 	scroll_bone_wings: [SCROLL, PATH.bone], scroll_bone_sentinel: [SCROLL2, PATH.bone],
+	scroll_alchemy_homunculus: [SCROLL, PATH.alchemy], scroll_alchemy_acidrain: [SCROLL2, PATH.alchemy],
 	wisdom_elixir: [ELIXIR.map((r, y) => y === 2 ? '.+....ahha......' : r), {}, ELIX],
 	great_wisdom_elixir: [GREAT.map((r, y) => y === 3 ? '.+....awwa....+.' : r), {}, ELIX],
 };

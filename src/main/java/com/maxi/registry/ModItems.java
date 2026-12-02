@@ -42,8 +42,8 @@ public final class ModItems {
 	public static final Item SCROLL_BLOODRAIN = reg("scroll_blood_rain", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.BLOOD, "blood_rain"));
 	public static final Item SCROLL_SOULSTORM = reg("scroll_necro_soulstorm", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.NECRO, "necro_soulstorm"));
 	public static final Item SCROLL_LICHVEIL = reg("scroll_necro_lichveil", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.NECRO, "necro_lichveil"));
-	public static final Item SCROLL_ICE = reg("scroll_water_ice", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.WATER, "water_ice"));
-	public static final Item SCROLL_STEAM = reg("scroll_water_steam", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.WATER, "water_steam"));
+	public static final Item SCROLL_HOMUNCULUS = reg("scroll_alchemy_homunculus", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.ALCHEMY, "alchemy_homunculus"));
+	public static final Item SCROLL_ACIDRAIN = reg("scroll_alchemy_acidrain", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.ALCHEMY, "alchemy_acidrain"));
 	public static final Item SCROLL_REBIRTH = reg("scroll_nature_rebirth", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.NATURE, "nature_rebirth"));
 	public static final Item SCROLL_ACCELERATE = reg("scroll_time_accelerate", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.TIME, "time_accelerate"));
 	public static final Item SCROLL_DILATION = reg("scroll_time_dilation", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.TIME, "time_dilation"));
@@ -62,7 +62,7 @@ public final class ModItems {
 	public static final Item SCROLL_AEGIS = reg("scroll_light_aegis", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.LIGHT, "light_aegis"));
 	public static final Item SCROLL_BONE_WINGS = reg("scroll_bone_wings", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.BONE, "bone_wings"));
 	public static final Item SCROLL_BONE_SENTINEL = reg("scroll_bone_sentinel", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.BONE, "bone_sentinel"));
-	public static final List<Item> SCROLLS = List.of(SCROLL_BONE_WINGS, SCROLL_BONE_SENTINEL, SCROLL_ANGELFALL, SCROLL_AEGIS, SCROLL_MAGMA, SCROLL_GRAVITY, SCROLL_SERVANTS, SCROLL_BLOODRAIN, SCROLL_SOULSTORM, SCROLL_LICHVEIL, SCROLL_ICE, SCROLL_STEAM, SCROLL_REBIRTH, SCROLL_SPRING, SCROLL_ACCELERATE, SCROLL_DILATION);
+	public static final List<Item> SCROLLS = List.of(SCROLL_BONE_WINGS, SCROLL_BONE_SENTINEL, SCROLL_ANGELFALL, SCROLL_AEGIS, SCROLL_MAGMA, SCROLL_GRAVITY, SCROLL_SERVANTS, SCROLL_BLOODRAIN, SCROLL_SOULSTORM, SCROLL_LICHVEIL, SCROLL_HOMUNCULUS, SCROLL_ACIDRAIN, SCROLL_REBIRTH, SCROLL_SPRING, SCROLL_ACCELERATE, SCROLL_DILATION);
 
 	private ModItems() {}
 

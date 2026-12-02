@@ -1,0 +1,69 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"form": {
+			"animation_length": 0.05,
+			"bones": {
+				"vial": {
+					"scale": {
+						"0.0": [
+							1,
+							1,
+							1
+						],
+						"0.05": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			}
+		},
+		"loop": {
+			"loop": true,
+			"animation_length": 0.6,
+			"bones": {
+				"vial": {
+					"rotation": {
+						"0.0": [
+							0,
+							0,
+							0
+						],
+						"0.3": [
+							-180,
+							-90,
+							40
+						],
+						"0.6": [
+							-360,
+							-180,
+							80
+						]
+					}
+				}
+			}
+		},
+		"end": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.1,
+			"bones": {
+				"vial": {
+					"scale": {
+						"0.0": [
+							1,
+							1,
+							1
+						],
+						"0.1": [
+							0,
+							0,
+							0
+						]
+					}
+				}
+			}
+		}
+	}
+}

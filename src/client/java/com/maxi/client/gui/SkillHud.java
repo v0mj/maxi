@@ -162,7 +162,7 @@ public final class SkillHud {
 		return switch (p) {
 			case EARTH -> d.stamina / d.maxStamina();
 			case BLOOD -> d.blood / d.maxBlood();
-			case WATER -> d.water / d.maxWater();
+			case ALCHEMY -> d.reagents / d.maxReagents();
 			case NATURE -> d.sap / d.maxSap();
 			case TIME -> d.chronos / d.maxChronos();
 			case LIGHT -> d.light / d.maxLight();
@@ -176,7 +176,7 @@ public final class SkillHud {
 		return switch (p) {
 			case EARTH -> (int) d.stamina + (d.orbitCount > 0 ? "  ◆" + d.orbitCount : "");
 			case BLOOD -> String.valueOf((int) d.blood);
-			case WATER -> String.valueOf((int) d.water);
+			case ALCHEMY -> (int) d.reagents + "  " + net.minecraft.client.resources.language.I18n.get("alchemy.maxi.element." + d.element);
 			case NATURE -> String.valueOf((int) d.sap);
 			case TIME -> String.valueOf((int) d.chronos);
 			case LIGHT -> String.valueOf((int) d.light);
@@ -190,7 +190,7 @@ public final class SkillHud {
 		return switch (s.path()) {
 			case EARTH -> d.stamina >= com.maxi.Config.cost(s);
 			case NECRO -> d.souls >= com.maxi.Config.cost(s);
-			case WATER -> d.water >= com.maxi.Config.cost(s);
+			case ALCHEMY -> d.reagents >= com.maxi.Config.cost(s);
 			case NATURE -> d.sap >= com.maxi.Config.cost(s);
 			case TIME -> d.chronos >= com.maxi.Config.cost(s);
 			case LIGHT -> d.light >= com.maxi.Config.cost(s);

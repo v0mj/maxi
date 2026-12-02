@@ -26,6 +26,9 @@ public final class MaxiDataGen implements DataGeneratorEntrypoint {
 		public void generateItemModels(ItemModelGenerators g) {
 			g.generateFlatItem(ModItems.GRIMOIRE, ModelTemplates.FLAT_ITEM);
 			ModItems.GRIMOIRES.values().forEach(i -> g.generateFlatItem(i, ModelTemplates.FLAT_ITEM));
+			// the Alchemist's secret scrolls (0.30.0); the older scrolls keep their hand-written models
+			g.generateFlatItem(ModItems.SCROLL_HOMUNCULUS, ModelTemplates.FLAT_ITEM);
+			g.generateFlatItem(ModItems.SCROLL_ACIDRAIN, ModelTemplates.FLAT_ITEM);
 		}
 	}
 }

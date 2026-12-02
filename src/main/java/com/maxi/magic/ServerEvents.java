@@ -39,10 +39,10 @@ public final class ServerEvents {
 				MagicServer.tickPlayer(p);
 				tickStates(p);
 				com.maxi.paths.Familiars.tick(p, MagicState.get(p));
-				com.maxi.paths.fluid.FluidOrbs.tick(p, MagicState.get(p));
 			}
 			Minions.tick(server);
 			com.maxi.paths.decay.Decay.tick(server);
+			com.maxi.paths.alchemy.Alchemy.tick(server);
 		});
 		// a viewer who begins to see someone gets their rot (and a Decay walker's own look)
 		net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register((e, viewer) -> com.maxi.paths.decay.Decay.startTracking(viewer, e));
@@ -55,7 +55,6 @@ public final class ServerEvents {
 			Minions.clear();
 			com.maxi.paths.time.TimeControl.clear();
 			com.maxi.paths.Familiars.clear();
-			com.maxi.paths.fluid.FluidOrbs.clear();
 		});
 		ServerPlayConnectionEvents.JOIN.register((h, s, server) -> {
 			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(h.getPlayer(), new com.maxi.net.Net.ConfigS2C(com.maxi.Config.json()));
@@ -86,6 +85,10 @@ public final class ServerEvents {
 				com.maxi.paths.blood.Vampire.onMeleeHit(p, e, taken);
 			if (src.getEntity() instanceof LivingEntity a && src.getDirectEntity() == a && !src.is(SpellDamage.SPELL) && taken > 0)
 				com.maxi.paths.bone.BoneOvergrowthEntity.onMelee(a, e);
+			// the Alchemist: an acid elixir marks whoever you strike; a frost elixir marks whoever strikes you
+			if (src.getEntity() instanceof ServerPlayer p && src.getDirectEntity() == p && !src.is(SpellDamage.SPELL) && taken > 0)
+				com.maxi.paths.alchemy.Alchemy.onMelee(p, e);
+			if (taken > 0) com.maxi.paths.alchemy.Alchemy.onHurt(e, src);
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, src, amount) -> !(e instanceof ServerPlayer p && (com.maxi.paths.nature.Druid.tryRebirth(p) || NecroSkills.tryLichVeil(p))));
 		ServerLivingEntityEvents.AFTER_DEATH.register(ServerEvents::afterDeath);
@@ -115,7 +118,6 @@ public final class ServerEvents {
 			if (pr.getOwner() == p || Minions.allied(pr.getOwner(), p)) continue;
 			if (pr instanceof com.maxi.paths.earth.FlyingBlockEntity fb && fb.orbiting()) continue;
 			if (pr instanceof com.maxi.paths.SpellProjectile sp && sp.mode() != com.maxi.paths.SpellProjectile.FLY) continue;
-			if (pr instanceof com.maxi.paths.fluid.FluidOrbEntity fo && fo.mode() != com.maxi.paths.fluid.FluidOrbEntity.FLY) continue;
 			if (pr instanceof net.minecraft.world.entity.projectile.AbstractArrow ar && ar.onGround()) continue;
 			Vec3 v = pr.getDeltaMovement();
 			if (v.lengthSqr() < 0.01 || c.subtract(pr.position()).dot(v) <= 0) continue; // not coming at us
@@ -132,8 +134,8 @@ public final class ServerEvents {
 		// minions never hurt their owner or each other, and the owner never hurts them by accident
 		if (src.getEntity() != null && src.getEntity() != e && Minions.allied(src.getEntity(), e)) return false;
 		if (com.maxi.paths.time.TimeControl.absorb(e, amount)) return false;
-		// your own spells (fireball blasts, splashes) never hurt you
-		if (src.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile pr && pr.getOwner() == e && pr instanceof com.maxi.paths.fluid.FluidOrbEntity) return false;
+		// your own vials and their splashes never hurt you
+		if (com.maxi.paths.alchemy.Alchemy.ownSplash(e, src)) return false;
 		if (e instanceof ServerPlayer p) {
 			MagicData d = MagicState.get(p);
 			long now = p.serverLevel().getGameTime();
@@ -160,6 +162,8 @@ public final class ServerEvents {
 
 		// bone: every kill feeds the marrow
 		if (killer != null) com.maxi.paths.bone.Ossuary.onKill(killer, dead);
+		// the Philosopher's Stone: alchemy kills leave gold
+		if (killer != null) com.maxi.paths.alchemy.Alchemy.onKill(dead, killer);
 
 		// blood: killing a bleeding creature floods you with its blood
 		if (killer != null && dead.hasEffect(ModEffects.BLEEDING)) {

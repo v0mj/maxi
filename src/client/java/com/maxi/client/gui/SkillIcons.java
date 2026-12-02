@@ -78,7 +78,7 @@ public final class SkillIcons {
 			case EARTH -> Items.GRASS_BLOCK;
 			case BLOOD -> Items.REDSTONE;
 			case NECRO -> Items.SKELETON_SKULL;
-			case WATER -> Items.WATER_BUCKET;
+			case ALCHEMY -> Items.BREWING_STAND;
 			case NATURE -> Items.OAK_SAPLING;
 			case TIME -> Items.CLOCK;
 			case LIGHT -> Items.GLOWSTONE_DUST;

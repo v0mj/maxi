@@ -1,0 +1,172 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.alchemy_statue",
+				"texture_width": 16,
+				"texture_height": 16,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 4.1,
+				"visible_bounds_offset": [0, 0.95, 0]
+			},
+			"bones": [
+				{
+					"name": "statue",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "stone_p00",
+					"parent": "statue",
+					"pivot": [0, 8, 5.5],
+					"cubes": [
+						{"origin": [-5.25, 0.5, 4.8], "size": [10.5, 15, 1.4], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "dark_c00",
+					"parent": "stone_p00",
+					"pivot": [0, 8, 5.5],
+					"cubes": [
+						{"origin": [-0.95, 3.75, 4.75], "size": [0.3, 10.5, 1.5], "pivot": [-0.8, 9, 5.5], "rotation": [0, 0, 18], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "stone_p01",
+					"parent": "statue",
+					"pivot": [-5.5, 8, 0],
+					"rotation": [0, -90, 0],
+					"cubes": [
+						{"origin": [-10.75, 0.5, -0.7], "size": [10.5, 15, 1.4], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "dark_c01",
+					"parent": "stone_p01",
+					"pivot": [-5.5, 8, 0],
+					"cubes": [
+						{"origin": [-5.65, 3.75, -1.55], "size": [0.3, 10.5, 1.5], "pivot": [-5.5, 9, -0.8], "rotation": [0, -90, 18], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "stone_p02",
+					"parent": "statue",
+					"pivot": [0, 8, -5.5],
+					"rotation": [0, -180, 0],
+					"cubes": [
+						{"origin": [-5.25, 0.5, -6.2], "size": [10.5, 15, 1.4], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "dark_c02",
+					"parent": "stone_p02",
+					"pivot": [0, 8, -5.5],
+					"cubes": [
+						{"origin": [0.65, 3.75, -6.25], "size": [0.3, 10.5, 1.5], "pivot": [0.8, 9, -5.5], "rotation": [0, -180, 18], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "stone_p03",
+					"parent": "statue",
+					"pivot": [5.5, 8, 0],
+					"rotation": [0, -270, 0],
+					"cubes": [
+						{"origin": [0.25, 0.5, -0.7], "size": [10.5, 15, 1.4], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "dark_c03",
+					"parent": "stone_p03",
+					"pivot": [5.5, 8, 0],
+					"cubes": [
+						{"origin": [5.35, 3.75, 0.05], "size": [0.3, 10.5, 1.5], "pivot": [5.5, 9, 0.8], "rotation": [0, -270, 18], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "stone_p10",
+					"parent": "statue",
+					"pivot": [0, 22, 5.5],
+					"cubes": [
+						{"origin": [-5.25, 15, 4.8], "size": [10.5, 14, 1.4], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "dark_c10",
+					"parent": "stone_p10",
+					"pivot": [0, 22, 5.5],
+					"cubes": [
+						{"origin": [-0.95, 18.1, 4.75], "size": [0.3, 9.8, 1.5], "pivot": [-0.8, 23, 5.5], "rotation": [0, 0, 18], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "stone_p11",
+					"parent": "statue",
+					"pivot": [-5.5, 22, 0],
+					"rotation": [0, -90, 0],
+					"cubes": [
+						{"origin": [-10.75, 15, -0.7], "size": [10.5, 14, 1.4], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "dark_c11",
+					"parent": "stone_p11",
+					"pivot": [-5.5, 22, 0],
+					"cubes": [
+						{"origin": [-5.65, 18.1, -1.55], "size": [0.3, 9.8, 1.5], "pivot": [-5.5, 23, -0.8], "rotation": [0, -90, 18], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "stone_p12",
+					"parent": "statue",
+					"pivot": [0, 22, -5.5],
+					"rotation": [0, -180, 0],
+					"cubes": [
+						{"origin": [-5.25, 15, -6.2], "size": [10.5, 14, 1.4], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "dark_c12",
+					"parent": "stone_p12",
+					"pivot": [0, 22, -5.5],
+					"cubes": [
+						{"origin": [0.65, 18.1, -6.25], "size": [0.3, 9.8, 1.5], "pivot": [0.8, 23, -5.5], "rotation": [0, -180, 18], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "stone_p13",
+					"parent": "statue",
+					"pivot": [5.5, 22, 0],
+					"rotation": [0, -270, 0],
+					"cubes": [
+						{"origin": [0.25, 15, -0.7], "size": [10.5, 14, 1.4], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "dark_c13",
+					"parent": "stone_p13",
+					"pivot": [5.5, 22, 0],
+					"cubes": [
+						{"origin": [5.35, 18.1, 0.05], "size": [0.3, 9.8, 1.5], "pivot": [5.5, 23, 0.8], "rotation": [0, -270, 18], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "stone_cap",
+					"parent": "statue",
+					"pivot": [0, 30, 0],
+					"cubes": [
+						{"origin": [-4.5, 29.5, -4.5], "size": [9, 2, 9], "uv": [0, 0]},
+						{"origin": [-3, 31.25, -3], "size": [6, 1.5, 6], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "stone_base",
+					"parent": "statue",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-6.5, 0, -6.5], "size": [13, 1, 13], "uv": [0, 0]}
+					]
+				}
+			]
+		}
+	]
+}

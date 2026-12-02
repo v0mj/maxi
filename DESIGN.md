@@ -4,7 +4,7 @@ Fabric 1.21.1, eigenständig, multiplayer-sicher (Server entscheidet alles). Mod
 
 ## Pfade & Fortschritt
 - **Grimoires** (0.27.0, wie Teufelsfrüchte): jeder Pfad hat sein eigenes Grimoire (`grimoire_<pfad>`, eigenes handgezeichnetes Icon, `tools/grimoire_icons_art.js`). Rechtsklick halten (2 s, Lese-Pose, Glyphen) → genau dieser Pfad erwacht, das Buch wird verbraucht. Keine Pfadwahl mehr.
-  - Seltenheit: Gewöhnlich (Erde, Wasser, Leben), Ungewöhnlich (Blut, Licht, Knochen), Selten (Nekromantie, Verfall), Legendär (Zeit).
+  - Seltenheit: Gewöhnlich (Erde, Alchemie, Leben), Ungewöhnlich (Blut, Licht, Knochen), Selten (Nekromantie, Verfall), Legendär (Zeit).
   - Fundorte: Truhen passender Strukturen (`LootInjector`), Bosse (Koloss → Erde, Gräfin → Blut, Knochenkönig → Knochen/Nekro, je 35 %, mit Ritual 70 %; Urgrund immer Zeit/Verfall/Nekro).
   - **Unbeschriebenes Grimoire** (`maxi:grimoire`, craftbar, auch in Dungeons): lesen (1,5 s) → wird zu einem zufälligen Grimoire eines Pfades, den man noch nicht hat (Gewicht nach Seltenheit: 22/9/3/1). Das neue Buch kann man behalten, tauschen oder lesen. Alte Universal-Grimoires werden so zu unbeschriebenen.
   - Fund: beim ersten Mal im Inventar Klang + Glyphen; ab Selten Titel auf dem Bildschirm und Nachricht an den ganzen Server.
@@ -69,11 +69,20 @@ Ritual (schwer, Boss stärker, besserer Loot) oder seltener Welt-Spawn.
 ## Look
 Cineastisch leuchtend: additive Glow-Partikel, helle Kerne, Spuren; Ganzkörper-Zauberposen (3rd Person).
 
-## Wasser – Wasser aus der Umgebung (v3.1)
-Wasserziehen holt echte Wasserquellen (heilen zurück), Regen oder einen Wassereimer. Vorrat schwebt als Wasserkugeln hinter dir.
-Skills: Wasserziehen, Wassergeschoss, Wasserpeitsche (halten), Welle, Wasserblase, Heilquelle, Strudel (halten), Springflut.
-Meisterschaft: Tsunami · Schriftrollen: Frostgriff, Dampfstoß (Schiffswracks, Ozeanruinen)
-
+## Alchemie – Der Alchemist (seit 0.30.0, ersetzt Wasser)
+Farben: Glas, Kork, Messing, schwarzes Eisen und die vier Elemente – Säure (Grün 0x8CE03A), Flamme (Orange 0xFF7A2A), Frost (Eisblau 0x8FE8FF), Flüchtig (Violett 0xB060FF); Pfadfarbe Trank-Pink 0xE060B0. Alte Wasser-Spielstände: Pfad, Level und Punkte gehen auf Alchemie über, die Punkte der Wasser-Skills kommen zurück; die Wasser-Schriftrollen gibt es nicht mehr.
+Ressource **Reagenzien** (`reagents`, 100, +50 +50): füllen sich langsam, schneller durch Reaktionen und die Sammelhaltung. `MagicData.element` ist das Element der nächsten Phiole (HUD zeigt es).
+- **Elemente und Reaktionen** (`paths/alchemy/Alchemy`): Jede Kreatur trägt höchstens ein Element-Mal. Ein zweites, anderes Element löst eine Reaktion aus: Säure + Flamme = brennender Schleim (Lache), Säure + Frost = spröde (mehr Schaden), Flamme + Frost = Dampfstoß (Schaden, Blindheit), Flüchtig + alles = Detonation (ohne Blockschaden).
+- Modelle `tools/gen_alchemy_models.js` (`alchemy_vial/cauldron/circle/stone/statue/puddle/homunculus/cloud`, Bone-Präfixe glass/liquid/metal/iron/stone/cork/dark/hot), Posen `tools/gen_alchemy_poses.js` (`alchemy.animation.json`), Icons `tools/alchemy_icons_art.js`, Renderer `VialRenderer`, `AlchemyRenderer`.
+- **Phiolenwurf** (`alchemy_vial`): Phiole im Bogen, jeder Wurf das nächste Element (Säure → Flamme → Frost → mit Passiv Flüchtig).
+- **Transmutation** (`alchemy_transmute`): Kreis unter dem Ziel; Mobs werden kurz zum Schaf (getötet: der Mob kehrt schwer verletzt zurück), Spieler und Bosse erstarren zu Stein.
+- **Hexenkessel** (`alchemy_cauldron`): brodelnder Kessel, wirft jede Sekunde eine zufällige Phiole.
+- **Elixier** (`alchemy_elixir`): trinkt das aktuelle Element – Säure ätzt mit jedem Schlag, Flamme umhüllt dich mit Feuer, Frost panzert dich.
+- **Katalysator** (`alchemy_catalyst`): großer Kolben, alle Male im Umkreis reagieren auf einmal.
+- **Meisterschaft – Stein der Weisen** (`alchemy_stone`, 15 s): schwebender roter Stein, Kreis unter dir, Phiolen-Fächer, Reaktionen doppelt, Transmutation in der Fläche, Gold von gefallenen Gegnern.
+- **Schriftrollen:** **Homunkulus** (kleines Glaswesen wirft 30 s Phiolen) und **Säureregen** (Wolke über dem Ziel).
+- Passive: Tiefe Taschen I/II, Destillation, Starke Mischungen, Weite Spritzer, Flüchtige Formel, Meister der Elemente.
+Dev: `/maxi demo show alchemy_<skill>`.
 ## Leben (früher Natur) – Druide (v0.9, Neubau 2026-11-30; seit 0.11.1 heißt der Pfad „Leben“, interne ID bleibt `nature`)
 Ersetzt den alten Natur-Pfad komplett, kein alter Code wird übernommen. Ressource bleibt „Saft“.
 Stil: uralt und mächtig, guter Heiler. Holz, Moos, Blätter (Vanilla-Texturen auf Blockbench-Modellen) mit grün-goldenem Glühen (Veil-Bloom), Blütenblätter und Sporen als Quasar-Partikel, eigene Posen auf dem Spieler-Rig.
