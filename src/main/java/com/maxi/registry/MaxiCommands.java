@@ -198,7 +198,7 @@ public final class MaxiCommands {
 		m.light = m.maxLight();
 		m.essence = m.maxEssence();
 		m.entropy = m.maxEntropy();
-		m.resonance = m.maxResonance();
+		m.mirage = m.maxMirage();
 		m.cooldowns.clear();
 	}
 

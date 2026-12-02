@@ -68,7 +68,7 @@ public final class ChargeAura {
 					case LIGHT -> {} // the paladin gathers light through the charge stance motes (ChargeStance)
 					case BONE -> bone(ps, buf, br, e, age, kk, self);
 					case DECAY -> {} // the decay charge is the green motes and falling rot of ChargeStance
-					case SOUND -> {} // the sound charge is the tightening rings of ChargeStance
+					case ILLUSION -> {} // the illusion charge is the circling mirror slivers of ChargeStance
 				}
 				ps.popPose();
 			}

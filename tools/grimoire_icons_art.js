@@ -132,17 +132,16 @@ const BOOKS = {
 			[10, 1, 'N'], [10, 0, 'O'], [11, 1, '.'], [12, 1, '.'], [12, 2, 'O'], [13, 2, '.'], [11, 2, 'G'],
 			[5, 14, 'o'], [5, 15, 'G'], [10, 14, 'g'], [13, 9, 'x']],
 	}),
-	// deep indigo cover with a cyan resonance emblem (concentric rings round a violet core) and a waveform under it,
-	// a tuning fork rising from the top, sound arcs leaving the page side
-	grimoire_sound: book({
-		pal: { O: '#0b0820', h: '#4a3cb0', l: '#3a2c9c', m: '#2a1f78', d: '#1e1660', k: '#130e44',
-			c: '#5ce8ff', C: '#2fb0d8', w: '#e8f6ff', v: '#9a6cff', V: '#6a44c8', p: '#e4ecf8', q: '#a8b4d0' },
-		spine: 'VddcddcddcdV',
-		face: ['vhhhhhhhv', 'lmmmmmmmd', 'lmmCcCmmd', 'lmCmmmCmd', 'lCmmcmmCd', 'lcmcwcmcd', 'lCmmcmmCd', 'lmCmmmCmd', 'lmmCcCmmd', 'lmcmmmcmd', 'lcmcmcmcd', 'vkkkkkkkv'],
-		edge: 'dddddddddddk',
-		page: 'pqpqpqpqpqp',
-		over: [[7, 7, 'v'], [6, 0, 'c'], [8, 0, 'c'], [5, 0, 'O'], [9, 0, 'O'], [7, 0, 'O'], [6, 1, 'C'], [7, 1, 'w'], [8, 1, 'C'],
-			[15, 6, 'c'], [15, 7, 'C'], [15, 8, 'c'], [15, 5, 'O'], [15, 9, 'O']],
+	// deep violet cover holding a silver hand mirror whose glass shows a pale glint, silver corners and page edges,
+	// a shard of mirror breaking out at the top corner
+	grimoire_illusion: book({
+		pal: { O: '#0c0a1c', v: '#7a50d8', u: '#4e3296', j: '#2a1d5e', V: '#5a3aa8',
+			g: '#d8dce8', G: '#9aa0b4', l: '#c8b8f0', w: '#ece6ff', W: '#ffffff', c: '#7fe8ff' },
+		spine: 'gVVgVVgVVgVg',
+		face: ['gvvvvvvvg', 'vuuGgGuuj', 'vuGlwlGuj', 'vuGwWlGuj', 'vuGlwlGuj', 'vuGllcGuj', 'vuuGgGuuj', 'vuuuGuuuj', 'vuuugVuuj', 'vuuuGuuuj', 'vuuuuuuuj', 'gjjjjjjjg'],
+		edge: 'uuuuuuuuuuuj',
+		page: 'gGgGgGgGgGg',
+		over: [[12, 1, 'l'], [13, 1, 'w'], [12, 0, 'O'], [13, 0, 'O'], [14, 1, 'O'], [13, 2, 'W']],
 	}),
 	// the blank grimoire: violet leather, silver corners, a dull amethyst that has not chosen yet, a locked clasp
 	grimoire: book({

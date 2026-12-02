@@ -25,7 +25,7 @@ public final class Config {
 
 	public static class Paths {
 		public String _info = "damage multiplier per path (1.0 = normal)";
-		public double earth = 1, blood = 1, necro = 1, water = 1, nature = 1, time = 1, light = 1, bone = 1, decay = 1, sound = 1;
+		public double earth = 1, blood = 1, necro = 1, water = 1, nature = 1, time = 1, light = 1, bone = 1, decay = 1, illusion = 1;
 	}
 
 	public static class Resources {
@@ -350,34 +350,33 @@ public final class Config {
 	}
 
 	/**
-	 * Sound path values (Resonance Overlord, 0.28.0). Resonance comes from landing sound abilities (per target hit, more for
-	 * several at once, interrupts and combos of different skills), a slow trickle and the charge stance.
+	 * Illusion path values (Infinite Reflections, 0.29.0). Mirage comes from deceiving: foes that strike or chase an illusion,
+	 * real hits landed soon after repositioning, a dodged blow; every foe pays out only now and then (illusion_deceive_cooldown_ticks).
 	 */
-	static final Map<String, Double> SOUND = new LinkedHashMap<>();
+	static final Map<String, Double> ILLUSION = new LinkedHashMap<>();
 	static {
 		Object[] kv = {
-			"sound_resonance_max", 100.0, "sound_resonance_regen", 0.6, "charge_sound_resonance_per_second", 12.0, "sound_power_passive_multiplier", 1.25,
-			"sound_gain_per_hit", 2.0, "sound_gain_per_extra_target", 1.5, "sound_gain_cast_cap", 10.0, "sound_gain_interrupt", 5.0,
-			"sound_gain_combo_step", 1.0, "sound_combo_window_ticks", 60.0, "sound_combo_max", 4.0, "sound_feedback_per_hit", 1.5,
-			"sound_movement_threshold", 0.6, "sound_movement_speed", 0.15,
-			"sound_interrupt_chance", 0.15, "sound_interrupt_chance_disruptive", 0.4, "sound_disrupt_ticks", 20.0,
-			"sound_deep_per_stack", 0.06, "sound_deep_max_stacks", 5.0, "sound_deep_ticks", 80.0,
-			"sound_boom", 7.0, "sound_boom_splash", 3.5, "sound_boom_splash_radius", 2.5, "sound_boom_speed", 1.6, "sound_boom_range", 28.0,
-			"sound_boom_charge_ticks", 6.0, "sound_boom_knockback", 0.5,
-			"sound_fist", 9.0, "sound_fist_range", 3.5, "sound_fist_burst", 4.0, "sound_fist_burst_radius", 3.0, "sound_fist_wave", 5.0,
-			"sound_fist_wave_radius", 5.0, "sound_fist_windup_ticks", 5.0,
-			"sound_cage_range", 20.0, "sound_cage_radius", 3.5, "sound_cage_radius_overlord", 5.0, "sound_cage_ticks", 100.0, "sound_cage_tick", 1.5,
-			"sound_cage_bounces", 3.0, "sound_cage_bounces_overlord", 6.0, "sound_cage_wall", 1.0, "sound_cage_burst", 6.0,
-			"sound_break", 2.0, "sound_break_radius", 5.0, "sound_break_disrupt_ticks", 30.0, "sound_break_disrupt_ticks_overlord", 50.0,
-			"sound_break_knockback", 1.2, "sound_break_projectile_radius", 6.0, "sound_break_window_ticks", 10.0, "sound_break_parry_gain", 8.0,
-			"sound_quake_radius", 9.0, "sound_quake_radius_overlord", 13.0, "sound_quake_wave", 4.0, "sound_quake_final", 9.0,
-			"sound_quake_waves", 3.0, "sound_quake_waves_overlord", 5.0, "sound_quake_channel_ticks", 20.0, "sound_quake_wave_gap_ticks", 8.0,
-			"sound_quake_knockup", 0.6,
-			"sound_overlord_ticks", 300.0, "sound_overlord_boom_speed", 1.6, "sound_overlord_boom_multiplier", 1.5, "sound_overlord_multiplier", 1.3,
-			"sound_overlord_boom_cooldown_multiplier", 0.5,
+			"illusion_mirage_max", 100.0, "illusion_mirage_regen", 0.8, "charge_illusion_mirage_per_second", 12.0,
+			"illusion_gain_hit", 2.0, "illusion_gain_decoy_struck", 5.0, "illusion_gain_retarget", 1.5, "illusion_gain_reposition_hit", 3.0,
+			"illusion_gain_misdirect", 12.0, "illusion_gain_endless", 2.0, "illusion_deceive_cooldown_ticks", 100.0, "illusion_gain_cast_cap", 12.0,
+			"illusion_clone_health", 2.0, "illusion_retarget_radius", 12.0, "illusion_retarget_radius_presence", 18.0,
+			"illusion_retarget_chance", 0.5, "illusion_retarget_chance_presence", 0.85, "illusion_deceived_ticks", 100.0,
+			"illusion_mimic_delay_ticks", 6.0, "illusion_mimic_delay_ticks_replication", 3.0, "illusion_replication_life_multiplier", 1.5,
+			"illusion_doubles_count", 3.0, "illusion_doubles_count_infinite", 5.0, "illusion_doubles_ticks", 200.0, "illusion_doubles_spread", 2.6,
+			"illusion_step_distance", 6.0, "illusion_step_decoy_ticks", 30.0, "illusion_step_chain", 3.0, "illusion_step_chain_window_ticks", 40.0,
+			"illusion_momentum_multiplier", 1.4, "illusion_momentum_ticks", 80.0, "illusion_reposition_window_ticks", 60.0,
+			"illusion_assault_range", 16.0, "illusion_assault_clones", 4.0, "illusion_assault_clones_infinite", 8.0, "illusion_assault_radius", 5.0,
+			"illusion_assault", 12.0, "illusion_assault_waves_infinite", 2.0,
+			"illusion_prison_range", 18.0, "illusion_prison_radius", 5.0, "illusion_prison_radius_infinite", 7.0, "illusion_prison_ticks", 140.0,
+			"illusion_prison_tick", 1.0, "illusion_prison_burst", 6.0, "illusion_prison_phantoms", 3.0, "illusion_prison_phantoms_infinite", 6.0,
+			"illusion_prison_lunge_ticks", 30.0,
+			"illusion_misdirect_range", 20.0, "illusion_misdirect_window_ticks", 60.0, "illusion_misdirect_radius_infinite", 10.0,
+			"illusion_misdirect_clones_infinite", 2.0, "illusion_misdirect_reposition", 3.0,
+			"illusion_shatter_ticks", 60.0,
+			"illusion_infinite_ticks", 300.0, "illusion_infinite_multiplier", 1.3, "illusion_infinite_life_multiplier", 1.5, "illusion_infinite_orbiters", 2.0,
 		};
-		for (int i = 0; i < kv.length; i += 2) SOUND.put((String) kv[i], (Double) kv[i + 1]);
-		ABILITY_DEFAULTS.putAll(SOUND);
+		for (int i = 0; i < kv.length; i += 2) ILLUSION.put((String) kv[i], (Double) kv[i + 1]);
+		ABILITY_DEFAULTS.putAll(ILLUSION);
 	}
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
@@ -398,7 +397,7 @@ public final class Config {
 		if (d.abilities == null) d.abilities = new LinkedHashMap<>();
 		for (String k : ORDER) d.abilities.putIfAbsent(k, ABILITY_DEFAULTS.get(k));
 		for (var e : BONE.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
-		for (var e : SOUND.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
+		for (var e : ILLUSION.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
 		// the Decay path was rebalanced after its first release: a file written before gets the new values once
 		boolean rebalance = d.decayBalance < DECAY_BALANCE;
 		for (var e : DECAY.entrySet()) { if (rebalance) d.abilities.put(e.getKey(), e.getValue()); else d.abilities.putIfAbsent(e.getKey(), e.getValue()); }
@@ -470,7 +469,7 @@ public final class Config {
 			case LIGHT -> D.damage.light;
 			case BONE -> D.damage.bone;
 			case DECAY -> D.damage.decay;
-			case SOUND -> D.damage.sound;
+			case ILLUSION -> D.damage.illusion;
 		};
 	}
 }

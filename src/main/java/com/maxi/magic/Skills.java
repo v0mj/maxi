@@ -37,7 +37,7 @@ public final class Skills {
 		lightTree();
 		boneTree();
 		decayTree();
-		soundTree();
+		illusionTree();
 		EarthSkills.register();
 		com.maxi.paths.light.Paladin.register();
 		com.maxi.paths.time.TimeSkills.register();
@@ -47,7 +47,7 @@ public final class Skills {
 		NecroSkills.register();
 		com.maxi.paths.bone.Ossuary.register();
 		com.maxi.paths.decay.DecaySkills.register();
-		com.maxi.paths.sound.SoundSkills.register();
+		com.maxi.paths.illusion.IllusionSkills.register();
 	}
 
 	/** Nature (druid): 5 spells, healing passives, mastery at the bottom, two secret scrolls. */
@@ -160,23 +160,23 @@ public final class Skills {
 	}
 
 	/**
-	 * Sound (Resonance Overlord): Sonic Boom first. The left branch strikes (Vibration Fist, Disruptive Frequency), the right one
-	 * controls (Frequency Break, Resonance Cage, Deep Resonance); Feedback Loop and Silent Movement run down the middle.
-	 * Worldquake joins them, Harmonic Amplification under it, the Overlord at the bottom. No secrets.
+	 * Illusion (Infinite Reflections): Mirror Doubles first. The left branch deceives in close combat (Phantom Step, Phantom
+	 * Momentum, False Assault), the right one controls (Mirror Prison, Shattered Perception, Reality Misdirection); Perfect
+	 * Replication and Deceptive Presence run down the middle, Endless Reflections joins both. Infinite Reflections at the bottom.
 	 */
-	private static void soundTree() {
-		PathType p = PathType.SOUND;
-		node("sound_boom", p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
-		node("sound_fist", p, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, "sound_boom");
-		node("sound_p_feedback", p, SkillNode.Kind.PASSIVE, 3, 1, 1, 3, false, "sound_boom");
-		node("sound_break", p, SkillNode.Kind.ACTIVE, 5, 1, 1, 3, true, "sound_boom");
-		node("sound_p_disrupt", p, SkillNode.Kind.PASSIVE, 1, 2, 2, 7, false, "sound_fist");
-		node("sound_p_movement", p, SkillNode.Kind.PASSIVE, 3, 2, 2, 8, false, "sound_p_feedback");
-		node("sound_cage", p, SkillNode.Kind.ACTIVE, 5, 2, 2, 7, true, "sound_break");
-		node("sound_quake", p, SkillNode.Kind.ACTIVE, 2, 3, 3, 12, true, "sound_p_disrupt", "sound_p_movement");
-		node("sound_p_deep", p, SkillNode.Kind.PASSIVE, 5, 3, 2, 12, false, "sound_cage");
-		node("sound_p_power", p, SkillNode.Kind.PASSIVE, 4, 4, 3, 17, false, "sound_quake", "sound_p_deep");
-		node("sound_overlord", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "sound_quake");
+	private static void illusionTree() {
+		PathType p = PathType.ILLUSION;
+		node("illusion_doubles", p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
+		node("illusion_step", p, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, "illusion_doubles");
+		node("illusion_p_replication", p, SkillNode.Kind.PASSIVE, 3, 1, 1, 3, false, "illusion_doubles");
+		node("illusion_prison", p, SkillNode.Kind.ACTIVE, 5, 1, 1, 3, true, "illusion_doubles");
+		node("illusion_p_momentum", p, SkillNode.Kind.PASSIVE, 0, 2, 2, 7, false, "illusion_step");
+		node("illusion_assault", p, SkillNode.Kind.ACTIVE, 2, 2, 2, 7, true, "illusion_step");
+		node("illusion_p_presence", p, SkillNode.Kind.PASSIVE, 3, 2, 2, 8, false, "illusion_p_replication");
+		node("illusion_p_shatter", p, SkillNode.Kind.PASSIVE, 5, 2, 2, 7, false, "illusion_prison");
+		node("illusion_misdirect", p, SkillNode.Kind.ACTIVE, 4, 3, 3, 12, true, "illusion_p_presence", "illusion_p_shatter");
+		node("illusion_p_endless", p, SkillNode.Kind.PASSIVE, 2, 4, 3, 17, false, "illusion_assault", "illusion_misdirect");
+		node("illusion_infinite", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "illusion_assault", "illusion_misdirect");
 	}
 
 	/** Lays out one path: s1 at the top, two branches, mastery at the bottom, secrets in a side column. */
@@ -237,7 +237,7 @@ public final class Skills {
 			case LIGHT -> "light_avatar";
 			case BONE -> "bone_sovereign";
 			case DECAY -> "decay_final";
-			case SOUND -> "sound_overlord";
+			case ILLUSION -> "illusion_infinite";
 		};
 	}
 

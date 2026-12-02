@@ -43,7 +43,7 @@ public final class ServerEvents {
 			}
 			Minions.tick(server);
 			com.maxi.paths.decay.Decay.tick(server);
-			com.maxi.paths.sound.Resonance.tick(server);
+			com.maxi.paths.illusion.Illusion.tick(server);
 		});
 		// a viewer who begins to see someone gets their rot (and a Decay walker's own look)
 		net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register((e, viewer) -> com.maxi.paths.decay.Decay.startTracking(viewer, e));
@@ -83,6 +83,7 @@ public final class ServerEvents {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, src, base, taken, blocked) -> {
 			if (e instanceof ServerPlayer hit && taken > 0) ChargeStance.interrupt(hit);
 			if (taken > 0) com.maxi.paths.time.TimeControl.recordDamage(e, taken);
+			if (taken > 0) com.maxi.paths.illusion.Illusion.afterDamage(e, src, taken);
 			if (src.getEntity() instanceof ServerPlayer p && src.getDirectEntity() == p && !src.is(SpellDamage.SPELL) && taken > 0)
 				com.maxi.paths.blood.Vampire.onMeleeHit(p, e, taken);
 			if (src.getEntity() instanceof LivingEntity a && src.getDirectEntity() == a && !src.is(SpellDamage.SPELL) && taken > 0)
@@ -133,8 +134,8 @@ public final class ServerEvents {
 		// minions never hurt their owner or each other, and the owner never hurts them by accident
 		if (src.getEntity() != null && src.getEntity() != e && Minions.allied(src.getEntity(), e)) return false;
 		if (com.maxi.paths.time.TimeControl.absorb(e, amount)) return false;
-		// Frequency Break: a blow that lands inside its timing window is cancelled and its attacker thrown off
-		if (!com.maxi.paths.sound.Resonance.allowDamage(e, src, amount)) return false;
+		// Reality Misdirection: a marked foe's blow in the window strikes the false self instead
+		if (!com.maxi.paths.illusion.Illusion.allowDamage(e, src, amount)) return false;
 		// your own spells (fireball blasts, splashes) never hurt you
 		if (src.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile pr && pr.getOwner() == e && pr instanceof com.maxi.paths.fluid.FluidOrbEntity) return false;
 		if (e instanceof ServerPlayer p) {

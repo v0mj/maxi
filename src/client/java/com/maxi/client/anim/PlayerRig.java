@@ -28,8 +28,8 @@ public final class PlayerRig implements GeoAnimatable {
 	public static final ResourceLocation ANIMATIONS = Maxi.id("animations/player_rig.animation.json");
 	/** The Decay path's clips (decay_*, dcv_* for a body being decayed), from blockbench/decay_poses.bbmodel. */
 	public static final ResourceLocation DECAY_ANIMATIONS = Maxi.id("animations/decay.animation.json");
-	/** The Sound path's clips (sound_*, charge_sound), from blockbench/sound_poses.bbmodel (tools/gen_sound_poses.js). */
-	public static final ResourceLocation SOUND_ANIMATIONS = Maxi.id("animations/sound.animation.json");
+	/** The Illusion path's clips (illusion_*, charge_illusion), from blockbench/illusion_poses.bbmodel (tools/gen_illusion_poses.js). */
+	public static final ResourceLocation ILLUSION_ANIMATIONS = Maxi.id("animations/illusion.animation.json");
 	/** Skeleton rip's clips for caster (rip_*) and victim (ripv_*), from blockbench/skeleton_rip.bbmodel. */
 	public static final ResourceLocation RIP_ANIMATIONS = Maxi.id("animations/skeleton_rip.animation.json");
 	/** Skeletal overgrowth's clips (ovg_*), body bones and growth bones in one file (blockbench/bone_overgrowth_anim.bbmodel). */
@@ -72,7 +72,7 @@ public final class PlayerRig implements GeoAnimatable {
 	static ResourceLocation file(String clip) {
 		if (clip != null && (clip.startsWith("decay_") || clip.startsWith("dcv_"))) return DECAY_ANIMATIONS;
 		if (clip != null && clip.startsWith("rip")) return RIP_ANIMATIONS;
-		if (clip != null && (clip.startsWith("sound_") || clip.equals("charge_sound"))) return SOUND_ANIMATIONS;
+		if (clip != null && (clip.startsWith("illusion_") || clip.equals("charge_illusion"))) return ILLUSION_ANIMATIONS;
 		if (clip != null && clip.startsWith("ovg_")) return OVERGROWTH_ANIMATIONS;
 		return ANIMATIONS;
 	}

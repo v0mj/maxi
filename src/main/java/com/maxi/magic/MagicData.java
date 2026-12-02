@@ -28,7 +28,7 @@ public class MagicData {
 	public float light = 0;
 	public float essence = 0;
 	public float entropy = 0;
-	public float resonance = 0;
+	public float mirage = 0;
 	public long foresightUntil;
 	public boolean secondHeart;
 	public int minionMode; // 0 follow, 1 attack, 2 stay
@@ -72,6 +72,11 @@ public class MagicData {
 
 	/** Shadow's skills, gone with the path in 0.26.0 (Decay took its place): the points they had cost come back. */
 	private static final Map<String, Integer> OLD_SHADOW = Map.ofEntries(Map.entry("shadow_step", 0), Map.entry("shadow_event_horizon", 1));
+
+	/** Sound's skills, gone with the path in 0.29.0 (Illusion took its place): the points they had cost come back. */
+	private static final Map<String, Integer> OLD_SOUND = Map.ofEntries(Map.entry("sound_boom", 0), Map.entry("sound_fist", 1), Map.entry("sound_break", 1),
+			Map.entry("sound_p_feedback", 1), Map.entry("sound_p_disrupt", 2), Map.entry("sound_p_movement", 2), Map.entry("sound_cage", 2),
+			Map.entry("sound_quake", 3), Map.entry("sound_p_deep", 2), Map.entry("sound_p_power", 3), Map.entry("sound_overlord", 5));
 
 	/** A remade path (Light 0.8.0, Nature 0.9.0): drop its old skills, give their points back, unlock the new first skill. */
 	private void migrateRemoved(PathType path, Map<String, Integer> old) {
@@ -145,7 +150,7 @@ public class MagicData {
 		return m;
 	}
 
-	public float maxResonance() { return (float) com.maxi.Config.dmg("sound_resonance_max"); }
+	public float maxMirage() { return (float) com.maxi.Config.dmg("illusion_mirage_max"); }
 
 	public float maxSap() {
 		float m = (float) com.maxi.Config.dmg("nature_sap_max");
@@ -171,7 +176,7 @@ public class MagicData {
 			case LIGHT -> unlocked.contains("light_p_power") ? (float) com.maxi.Config.dmg("light_power_passive_multiplier") : 1f;
 			case BONE -> unlocked.contains("bone_p_power") ? (float) com.maxi.Config.dmg("bone_power_passive_multiplier") : 1f;
 			case DECAY -> unlocked.contains("decay_p_power") ? (float) com.maxi.Config.dmg("decay_power_passive_multiplier") : 1f;
-			case SOUND -> unlocked.contains("sound_p_power") ? (float) com.maxi.Config.dmg("sound_power_passive_multiplier") : 1f;
+			case ILLUSION -> 1f;
 		};
 	}
 
@@ -182,7 +187,7 @@ public class MagicData {
 		unlocked.clear(); unlocked.addAll(keep);
 		Arrays.fill(bar, null);
 		cooldowns.clear();
-		stamina = 100; blood = 0; souls = 0; water = 0; sap = 0; chronos = 0; light = 0; essence = 0; entropy = 0; resonance = 0;
+		stamina = 100; blood = 0; souls = 0; water = 0; sap = 0; chronos = 0; light = 0; essence = 0; entropy = 0; mirage = 0;
 		dirty = true;
 	}
 
@@ -216,7 +221,7 @@ public class MagicData {
 		t.putFloat("light", light);
 		t.putFloat("essence", essence);
 		t.putFloat("entropy", entropy);
-		t.putFloat("resonance", resonance);
+		t.putFloat("mirage", mirage);
 		t.putLong("foresight", foresightUntil);
 		t.putBoolean("heart2", secondHeart);
 		t.putInt("mmode", minionMode);
@@ -245,7 +250,8 @@ public class MagicData {
 		CompoundTag prog = t.getCompound("prog");
 		for (PathType p : PathType.values()) {
 			// Decay took Shadow's place in 0.26.0: its progress carries over
-			CompoundTag c = p == PathType.DECAY && !prog.contains(p.id) ? prog.getCompound("shadow") : prog.getCompound(p.id);
+			CompoundTag c = p == PathType.DECAY && !prog.contains(p.id) ? prog.getCompound("shadow")
+					: p == PathType.ILLUSION && !prog.contains(p.id) ? prog.getCompound("sound") : prog.getCompound(p.id);
 			xp.put(p, c.getInt("xp")); level.put(p, c.getInt("lvl")); points.put(p, c.getInt("pts"));
 		}
 		for (Tag e : t.getList("unlocked", Tag.TAG_STRING)) unlocked.add(e.getAsString());
@@ -255,6 +261,7 @@ public class MagicData {
 		migrateRemoved(PathType.NATURE, OLD_NATURE);
 		migrateRemoved(PathType.BLOOD, OLD_BLOOD);
 		migrateRemoved(PathType.DECAY, OLD_SHADOW);
+		migrateRemoved(PathType.ILLUSION, OLD_SOUND);
 		CompoundTag cd = t.getCompound("cd");
 		for (String k : cd.getAllKeys()) cooldowns.put(k, cd.getLong(k));
 		stamina = t.contains("stamina") ? t.getFloat("stamina") : 100;
@@ -266,7 +273,7 @@ public class MagicData {
 		light = t.getFloat("light");
 		essence = t.getFloat("essence");
 		entropy = t.getFloat("entropy");
-		resonance = t.getFloat("resonance");
+		mirage = t.getFloat("mirage");
 		foresightUntil = t.getLong("foresight");
 		secondHeart = t.getBoolean("heart2");
 		minionMode = t.getInt("mmode");

@@ -84,7 +84,7 @@ public final class SkillIcons {
 			case LIGHT -> Items.GLOWSTONE_DUST;
 			case BONE -> Items.BONE;
 			case DECAY -> Items.ROTTEN_FLESH;
-			case SOUND -> Items.GOAT_HORN;
+			case ILLUSION -> Items.TINTED_GLASS;
 		});
 	}
 }

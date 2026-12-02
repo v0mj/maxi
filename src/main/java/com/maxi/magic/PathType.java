@@ -11,8 +11,8 @@ public enum PathType {
 	BONE("bone", 0xE8DCC4),
 	/** Replaced Shadow in 0.26.0 (same slot: the ordinal is a bitmask bit); old saves say "shadow". */
 	DECAY("decay", 0x8DB83A),
-	/** Resonance Overlord (0.28.0): sound waves, vibration, frequency. Electric cyan over deep indigo. */
-	SOUND("sound", 0x5CE0F0);
+	/** Infinite Reflections (0.29.0, took Sound's place: the ordinal is a bitmask bit); old saves say "sound". */
+	ILLUSION("illusion", 0x9B7BF0);
 
 	public final String id;
 	public final int color;
@@ -25,6 +25,7 @@ public enum PathType {
 	public static PathType byId(String id) {
 		for (PathType p : values()) if (p.id.equals(id)) return p;
 		if ("shadow".equals(id)) return DECAY;
+		if ("sound".equals(id)) return ILLUSION;
 		return null;
 	}
 
