@@ -57,6 +57,11 @@
 						}
 					}
 				}
+			},
+			"particle_effects": {
+				"0.4": {
+					"effect": "maxi:spectral"
+				}
 			}
 		},
 		"loop": {

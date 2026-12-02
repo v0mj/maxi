@@ -78,6 +78,19 @@
 						}
 					}
 				}
+			},
+			"sound_effects": {
+				"0.3833": {
+					"effect": "maxi:bone.crack"
+				},
+				"0.6": {
+					"effect": "maxi:bone.rune"
+				}
+			},
+			"particle_effects": {
+				"0.6": {
+					"effect": "maxi:spectral"
+				}
 			}
 		},
 		"loop": {

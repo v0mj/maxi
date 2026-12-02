@@ -42,6 +42,11 @@ function clip(name, length, loop) {
 	Animation.all.filter(a => a.name === name).forEach(a => a.remove(false));
 	return new Animation({ name, length, loop: loop ? 'loop' : 'hold', snapping: 60 }).add(false);
 }
+/** Effect keyframes (GeckoLib sound_effects / particle_effects): BoneEntity plays them on the client. */
+function fx(anim, t, channel, effect) {
+	const ea = anim.animators.effects || (anim.animators.effects = new EffectAnimator(anim));
+	ea.addKeyframe({ channel, time: t, data_points: [{ effect }] });
+}
 async function project(name) {
 	const old = ModelProject.all.find(p => p.name === name);
 	if (old) { old.select(); await old.close(true); }
@@ -240,6 +245,15 @@ async function pillar() {
 	box(s4, 'bone', [0, 41.5, 0], [1.6, 3, 1.6]);
 	box(s4, 'bone', [0, 44, 0], [1, 2, 1]);
 	const img = paint('pillar');
+	// form: the spike bursts up bent and whips straight, overshooting a little, then settles (the renderer lifts it out of the ground)
+	const C = 'catmullrom', a = clip('rise', 0.5, false);
+	keys(a, root, 'scale', [[0, [1, 0.55, 1]], [0.16, [1, 1.12, 1], C], [0.3, [1, 0.97, 1], C], [0.42, [1, 1, 1], C]]);
+	[[s1, 12], [s2, 16], [s3, 20], [s4, 24]].forEach(([g, deg], i) => {
+		const d = 0.04 * i;
+		keys(a, g, 'rotation', [[0, [0, 0, deg]], [0.12 + d, [0, 0, deg * 0.6], C], [0.24 + d, [0, 0, -deg * 0.18], C], [0.36 + d, [0, 0, 0], C]]);
+	});
+	fx(a, 0.16, 'sound', 'maxi:bone.crack');
+	fx(a, 0.24, 'particle', 'maxi:spectral');
 	keys(clip('loop', 1, true), root, 'rotation', [[0, [0, 0, 0]], [1, [0, 0, 0]]]);
 	save('pillar', [28, 50, 28], img);
 	return img.W + 'x' + img.H;
@@ -318,6 +332,9 @@ async function prison() {
 	const gnd = grp('ground', root);
 	for (const [x, z, sz] of [[R, 2, 3], [-R, -2, 3], [6, -R + 1, 2.5], [-6, R - 1, 2.5], [-R + 1, 6, 2], [R - 1, -6, 2]])
 		box(gnd, 'stone', [x, sz / 2 - 0.5, z], [sz, sz, sz], [0, 22.5, 0]);
+	fx(a, 0.25, 'sound', 'maxi:bone.crack');
+	fx(a, 0.62, 'sound', 'maxi:bone.rune');
+	fx(a, 0.62, 'particle', 'maxi:spectral');
 	keys(clip('loop', 2, true), top, 'scale', [[0, [1, 1, 1]], [1, [1.03, 1.03, 1.03], 'catmullrom'], [2, [1, 1, 1], 'catmullrom']]);
 	const img = paint('prison');
 	save('prison', [24, 38, 26], img);
@@ -383,6 +400,9 @@ async function sentinel() {
 	const a = clip('rise', 0.7, false);
 	keys(a, body, 'position', [[0, [0, -38, 0]], [0.38, [0, 2, 0], 'catmullrom'], [0.55, [0, -0.5, 0], 'catmullrom'], [0.7, [0, 0, 0], 'catmullrom']]);
 	keys(a, head, 'rotation', [[0, [25, 0, 0]], [0.45, [25, 0, 0]], [0.6, [-8, 0, 0], 'catmullrom'], [0.7, [0, 0, 0], 'catmullrom']]);
+	fx(a, 0.38, 'sound', 'maxi:bone.crack');
+	fx(a, 0.6, 'sound', 'maxi:bone.rune');
+	fx(a, 0.6, 'particle', 'maxi:spectral');
 	keys(clip('loop', 3, true), head, 'rotation', [[0, [0, 0, 0]], [1.5, [-3, 0, 0], 'catmullrom'], [3, [0, 0, 0], 'catmullrom']]);
 	const img = paint('sentinel');
 	save('sentinel', [16, 42, 16], img);
@@ -404,6 +424,7 @@ async function circle() {
 	const a = clip('rise', 0.6, false);
 	keys(a, root, 'scale', [[0, [0.2, 1, 0.2]], [0.4, [1.08, 1, 1.08], 'catmullrom'], [0.6, [1, 1, 1], 'catmullrom']]);
 	keys(a, outer, 'rotation', [[0, [0, -90, 0]], [0.6, [0, 0, 0], 'catmullrom']]);
+	fx(a, 0.4, 'particle', 'maxi:spectral');
 	const l = clip('loop', 12, true);
 	keys(l, outer, 'rotation', [[0, [0, 0, 0]], [12, [0, 360, 0]]]);
 	keys(l, mid, 'rotation', [[0, [0, 0, 0]], [12, [0, -720, 0]]]);

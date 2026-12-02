@@ -33,6 +33,10 @@ T = {
     "gui.maxi.choose.nature": ("Du bist ein Druide: ein lebender Stab, Wurzeln, Bäume und Blüten, die heilen, und ein Riesenarm aus der Erde.", "You are a druid: a living staff, roots, trees and blossoms that heal, and a giant arm from the earth."),
     "gui.maxi.choose.res.nature": ("Saft aus Pflanzen", "Sap from plants"),
     "entity.maxi.cage": ("Knochenkäfig", "Bone Cage"),
+    "subtitles.maxi.bone.erupt": ("Boden bricht auf", "Ground tears open"),
+    "subtitles.maxi.bone.crack": ("Knochen splittert", "Bone cracks"),
+    "subtitles.maxi.bone.rune": ("Runen erwachen", "Runes wake"),
+    "subtitles.maxi.bone.summon": ("Knochen ruft", "Bone calls"),
     "entity.maxi.tether": ("Blutkette", "Blood Chain"),
 
     # items

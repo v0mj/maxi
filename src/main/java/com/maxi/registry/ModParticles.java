@@ -18,6 +18,10 @@ public final class ModParticles {
 	public static final ParticleType<GlowOptions> BLOOD = make("blood");
 	/** Big soft additive ring/flash for impacts. */
 	public static final ParticleType<GlowOptions> FLASH = make("flash");
+	/** Bone path: a painted ivory splinter that tumbles, falls and settles (world-lit, colour = tint, white keeps the paint). */
+	public static final ParticleType<GlowOptions> BONE_SHARD = make("bone_shard");
+	/** Bone path: a small spectral mote that drifts up and fades (additive, colour = tint). */
+	public static final ParticleType<GlowOptions> SPECTRAL = make("spectral");
 
 	private ModParticles() {}
 

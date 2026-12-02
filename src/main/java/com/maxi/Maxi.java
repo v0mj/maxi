@@ -23,6 +23,7 @@ public class Maxi implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ModParticles.init();
+		ModSounds.init();
 		com.maxi.paths.light.LightFx.init();
 		com.maxi.paths.nature.NatureFx.init();
 		com.maxi.paths.blood.BloodFx.init();

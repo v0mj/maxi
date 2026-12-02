@@ -32,7 +32,9 @@ function Grab([string]$file) {
 }
 $rows = if ($HoldKey) { @("key_$HoldKey") } else { $Shots }
 if ($rows.Count -eq 0) { Write-Error "give -Shots or -HoldKey"; exit 1 }
-[MaxiCheck]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+. "$PSScriptRoot\nofocus.ps1"
+Show-NoFocus $proc  # never focus the game; only -HoldKey (real input) needs focus
+$userWin = Get-Foreground
 $files = @()
 try {
 	foreach ($cam in $Cams) {
@@ -49,6 +51,7 @@ try {
 					$f = Join-Path $tmp "$cam-$r-$ms.png"; Grab $f; $files += $f
 				}
 				[MaxiCheck]::keybd_event($vk, $sc, 2, [UIntPtr]::Zero)
+				Set-Foreground $userWin  # real key input needed focus: give it straight back
 				Start-Sleep -Milliseconds 1500
 			} else {
 				foreach ($ms in $At) {

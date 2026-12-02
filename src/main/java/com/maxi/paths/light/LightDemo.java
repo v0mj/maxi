@@ -291,7 +291,7 @@ public final class LightDemo {
 			stage = new Vec3(Math.floor(p.getX()) + 0.5, 200, Math.floor(p.getZ()) + 0.5);
 			stageYaw = Math.round(p.getYRot() / 90f) * 90f;
 			platform(l, true);
-		}
+		} else repairPlatform(l);
 		p.teleportTo(l, stage.x, stage.y, stage.z, stageYaw, 8f);
 		for (HolyEntity h : l.getEntitiesOfClass(HolyEntity.class, p.getBoundingBox().inflate(60))) h.discard();
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.nature.GroveEntity.class, p.getBoundingBox().inflate(60))) g.discard();
@@ -406,6 +406,14 @@ public final class LightDemo {
 			out.add(m);
 		}
 		return out;
+	}
+
+	/** Fills any gap in the stage floor (a block knocked out by a test would let the player fall through). */
+	private static void repairPlatform(ServerLevel l) {
+		BlockPos c = BlockPos.containing(stage.x, stage.y - 1, stage.z);
+		var state = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+		for (BlockPos b : BlockPos.betweenClosed(c.offset(-22, 0, -22), c.offset(22, 0, 22)))
+			if (!l.getBlockState(b).is(Blocks.POLISHED_DEEPSLATE)) l.setBlock(b, state, 2);
 	}
 
 	private static void platform(ServerLevel l, boolean place) {

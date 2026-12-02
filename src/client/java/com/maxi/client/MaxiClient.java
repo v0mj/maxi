@@ -88,6 +88,8 @@ public class MaxiClient implements ClientModInitializer {
 		pf.register(ModParticles.SOUL, MaxiParticle.Provider::new);
 		pf.register(ModParticles.BLOOD, MaxiParticle.Provider::new);
 		pf.register(ModParticles.FLASH, MaxiParticle.Provider::new);
+		pf.register(ModParticles.BONE_SHARD, com.maxi.client.fx.BoneParticle.Shard::new);
+		pf.register(ModParticles.SPECTRAL, com.maxi.client.fx.BoneParticle.Mote::new);
 
 		EntityModelLayerRegistry.registerModelLayer(BossRenderers.HUMANOID, BossRenderers::humanoidLayer);
 		com.maxi.client.render.FxModels.register();

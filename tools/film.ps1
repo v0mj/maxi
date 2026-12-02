@@ -5,14 +5,10 @@ $root = Split-Path $PSScriptRoot -Parent
 $proc = Get-Process javaw, java -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like 'Minecraft*' } | Select-Object -First 1
 if (-not $proc) { Write-Error "Minecraft window not found"; exit 1 }
 $title = $proc.MainWindowTitle
-# bring the game to the front so the capture is not covered by other windows
-Add-Type @"
-using System; using System.Runtime.InteropServices;
-public class W { [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); }
-"@
-[W]::ShowWindow($proc.MainWindowHandle, 9) | Out-Null
-[W]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
-Start-Sleep -Milliseconds 800
+# never focus the game (the user works in other apps): only un-minimize it without activating, so gdigrab can see it
+. "$PSScriptRoot\nofocus.ps1"
+Show-NoFocus $proc
+
 $raw = Join-Path $env:TEMP "maxi_raw.mp4"
 $ff = Start-Process ffmpeg -ArgumentList @("-y", "-loglevel", "error", "-f", "gdigrab", "-framerate", "30", "-i", "`"title=$title`"", "-t", "$Seconds", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18", "`"$raw`"") -PassThru -WindowStyle Hidden
 Start-Sleep -Milliseconds 500

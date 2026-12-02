@@ -115,7 +115,25 @@ public class BoneEntity extends Entity implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>(this, "main", 0, s -> s.setAndContinue(kind() == RIP ? RIPPED : kind() == PRISON || kind() == SENTINEL || kind() == CIRCLE ? RISE : LOOP)));
+		controllers.add(new AnimationController<>(this, "main", 0, s -> { int k = kind(); return s.setAndContinue(k == RIP ? RIPPED : k == PILLAR || k == PRISON || k == SENTINEL || k == CIRCLE ? RISE : LOOP); })
+				.setSoundKeyframeHandler(ev -> keyframeSound(ev.getKeyframeData().getSound()))
+				.setParticleKeyframeHandler(ev -> keyframeParticles(ev.getKeyframeData().getEffect())));
+	}
+
+	/** Client: a sound keyframe of the clip (tools/gen_bone_painted.js), played where the piece stands. */
+	private void keyframeSound(String id) {
+		net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+		if (rl == null) return;
+		net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getOptional(rl).ifPresent(snd ->
+				level().playLocalSound(getX(), getY() + 1, getZ(), snd, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 0.95f + random.nextFloat() * 0.1f, false));
+	}
+
+	/** Client: a particle keyframe: maxi:spectral = a few motes rising off the piece. */
+	private void keyframeParticles(String effect) {
+		if (!"maxi:spectral".equals(effect)) return;
+		float h = kind() == CIRCLE ? 0.3f : 1.4f * size();
+		for (int i = 0; i < 4; i++)
+			level().addParticle(Ossuary.MOTES, getX() + (random.nextDouble() - 0.5) * 0.8 * size(), getY() + h * random.nextDouble(), getZ() + (random.nextDouble() - 0.5) * 0.8 * size(), 0, 0.02, 0);
 	}
 
 	@Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }

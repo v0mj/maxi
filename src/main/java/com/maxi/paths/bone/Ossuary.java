@@ -37,8 +37,11 @@ import java.util.*;
 public final class Ossuary {
 	private Ossuary() {}
 
-	static final ItemParticleOption BONE_BITS = new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.BONE));
-	static final BlockParticleOption BONE_BLOCK = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState());
+	/** Painted bone splinters (client BoneParticle): small ones and the bigger shards of a structure breaking. */
+	static final com.maxi.fx.GlowOptions BONE_BITS = com.maxi.fx.Fx.opt(com.maxi.registry.ModParticles.BONE_SHARD, 0xFFFFFF, 0.8f, 26, 1.1f);
+	static final com.maxi.fx.GlowOptions BONE_BLOCK = com.maxi.fx.Fx.opt(com.maxi.registry.ModParticles.BONE_SHARD, 0xFFFFFF, 1.4f, 34, 1.2f);
+	/** Spectral motes (turquoise, rising): the magic leaving the bone. */
+	static final com.maxi.fx.GlowOptions MOTES = com.maxi.fx.Fx.opt(com.maxi.registry.ModParticles.SPECTRAL, 0x7FD9D3, 1f, 26, -0.015f);
 
 	static float v(String k) { return (float) Config.dmg(k); }
 	static int ti(String k) { return (int) Config.dmg(k); }
@@ -109,19 +112,21 @@ public final class Ossuary {
 	static void erupt(ServerLevel l, Vec3 at, float size) {
 		BlockState under = l.getBlockState(BlockPos.containing(at.x, at.y - 0.5, at.z));
 		if (!under.isAir()) l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, under), at.x, at.y + 0.2, at.z, (int) (12 + size * 14), 0.5 * size, 0.2, 0.5 * size, 0.15);
-		l.sendParticles(BONE_BLOCK, at.x, at.y + 0.6 * size, at.z, (int) (6 + size * 8), 0.3 * size, 0.6 * size, 0.3 * size, 0.1);
-		l.sendParticles(ParticleTypes.WHITE_ASH, at.x, at.y + 0.5, at.z, (int) (6 + size * 8), 0.6 * size, 0.5, 0.6 * size, 0.02);
+		l.sendParticles(BONE_BLOCK, at.x, at.y + 0.6 * size, at.z, (int) (4 + size * 5), 0.3 * size, 0.5 * size, 0.3 * size, 0.18);
+		l.sendParticles(ParticleTypes.WHITE_ASH, at.x, at.y + 0.3, at.z, (int) (3 + size * 4), 0.6 * size, 0.2, 0.6 * size, 0.02);
+		l.sendParticles(MOTES, at.x, at.y + 0.4, at.z, (int) (2 + size * 3), 0.4 * size, 0.3, 0.4 * size, 0.01);
 		sound(l, at, SoundEvents.BONE_BLOCK_BREAK, 1.2f, 0.55f + l.random.nextFloat() * 0.15f);
 		sound(l, at, SoundEvents.POINTED_DRIPSTONE_LAND, 0.9f, 0.6f);
-		if (size > 0.8f) sound(l, at, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 0.4f * size, 1.4f);
+		sound(l, at, com.maxi.registry.ModSounds.BONE_ERUPT, 0.7f + 0.4f * size, 0.9f + l.random.nextFloat() * 0.2f);
 	}
 
 	/** Bone breaking apart. */
 	static void shatter(ServerLevel l, Vec3 at, float size) {
-		l.sendParticles(BONE_BITS, at.x, at.y, at.z, (int) (5 + size * 8), 0.25 * size, 0.25 * size, 0.25 * size, 0.15);
-		l.sendParticles(BONE_BLOCK, at.x, at.y, at.z, (int) (4 + size * 8), 0.3 * size, 0.3 * size, 0.3 * size, 0.1);
-		sound(l, at, SoundEvents.BONE_BLOCK_BREAK, 0.7f + size * 0.3f, 0.9f + l.random.nextFloat() * 0.2f);
-		sound(l, at, SoundEvents.SKELETON_HURT, 0.4f, 0.6f);
+		l.sendParticles(BONE_BITS, at.x, at.y, at.z, (int) (4 + size * 6), 0.25 * size, 0.25 * size, 0.25 * size, 0.16);
+		l.sendParticles(BONE_BLOCK, at.x, at.y, at.z, (int) (2 + size * 4), 0.3 * size, 0.3 * size, 0.3 * size, 0.12);
+		l.sendParticles(MOTES, at.x, at.y, at.z, (int) (2 + size * 3), 0.3 * size, 0.3 * size, 0.3 * size, 0.01);
+		sound(l, at, com.maxi.registry.ModSounds.BONE_CRACK, 0.7f + size * 0.3f, 0.9f + l.random.nextFloat() * 0.2f);
+		sound(l, at, SoundEvents.SKELETON_HURT, 0.3f, 0.6f);
 	}
 
 	// ---------------------------------------------------------------- left click: thrown bone spears
@@ -281,6 +286,7 @@ public final class Ossuary {
 		if (sovereign(p)) for (LivingEntity o : foes(p, t.position(), 4)) if (o != t && victims.size() < 3) victims.add(o);
 		for (LivingEntity v : victims) cage(l, p, v, power);
 		sound(l, p.position(), SoundEvents.WITHER_SKELETON_AMBIENT, 1f, 0.6f);
+		sound(l, p.position(), com.maxi.registry.ModSounds.BONE_SUMMON, 0.8f, 1f);
 		return true;
 	}
 
@@ -395,6 +401,7 @@ public final class Ossuary {
 		}
 		l.sendParticles(BONE_BLOCK, p.getX(), p.getY() + 0.2, p.getZ(), 40, 2, 0.2, 2, 0.15);
 		sound(l, p.position(), SoundEvents.WITHER_SPAWN, 0.5f, 0.7f);
+		sound(l, p.position(), com.maxi.registry.ModSounds.BONE_RUNE, 1.2f, 1f);
 		sound(l, p.position(), SoundEvents.BONE_BLOCK_BREAK, 2f, 0.4f);
 		// pillars keep bursting up under the nearest foe while it lasts
 		int every = Math.max(10, ti("bone_sovereign_formation_ticks"));
@@ -484,6 +491,7 @@ public final class Ossuary {
 		e.wait = 20;
 		erupt(l, at, 1.3f);
 		sound(l, at, SoundEvents.WITHER_SKELETON_AMBIENT, 1.5f, 0.5f);
+		sound(l, at, com.maxi.registry.ModSounds.BONE_SUMMON, 1f, 1f);
 		return true;
 	}
 
