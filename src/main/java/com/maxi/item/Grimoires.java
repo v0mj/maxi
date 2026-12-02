@@ -74,7 +74,6 @@ public final class Grimoires {
 			case LIGHT -> SoundEvents.BEACON_ACTIVATE;
 			case BONE -> SoundEvents.SKELETON_AMBIENT;
 			case DECAY -> SoundEvents.ZOMBIE_VILLAGER_CONVERTED;
-			case ILLUSION -> SoundEvents.ILLUSIONER_MIRROR_MOVE;
 		};
 	}
 

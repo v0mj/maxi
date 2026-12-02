@@ -25,7 +25,7 @@ public final class Config {
 
 	public static class Paths {
 		public String _info = "damage multiplier per path (1.0 = normal)";
-		public double earth = 1, blood = 1, necro = 1, water = 1, nature = 1, time = 1, light = 1, bone = 1, decay = 1, illusion = 1;
+		public double earth = 1, blood = 1, necro = 1, water = 1, nature = 1, time = 1, light = 1, bone = 1, decay = 1;
 	}
 
 	public static class Resources {
@@ -349,36 +349,6 @@ public final class Config {
 		ABILITY_DEFAULTS.putAll(DECAY);
 	}
 
-	/**
-	 * Illusion path values (Infinite Reflections, 0.29.0). Mirage comes from deceiving: foes that strike or chase an illusion,
-	 * real hits landed soon after repositioning, a dodged blow; every foe pays out only now and then (illusion_deceive_cooldown_ticks).
-	 */
-	static final Map<String, Double> ILLUSION = new LinkedHashMap<>();
-	static {
-		Object[] kv = {
-			"illusion_mirage_max", 100.0, "illusion_mirage_regen", 0.8, "charge_illusion_mirage_per_second", 12.0,
-			"illusion_gain_hit", 2.0, "illusion_gain_decoy_struck", 5.0, "illusion_gain_retarget", 1.5, "illusion_gain_reposition_hit", 3.0,
-			"illusion_gain_misdirect", 12.0, "illusion_gain_endless", 2.0, "illusion_deceive_cooldown_ticks", 100.0, "illusion_gain_cast_cap", 12.0,
-			"illusion_clone_health", 2.0, "illusion_retarget_radius", 12.0, "illusion_retarget_radius_presence", 18.0,
-			"illusion_retarget_chance", 0.5, "illusion_retarget_chance_presence", 0.85, "illusion_deceived_ticks", 100.0,
-			"illusion_mimic_delay_ticks", 6.0, "illusion_mimic_delay_ticks_replication", 3.0, "illusion_replication_life_multiplier", 1.5,
-			"illusion_doubles_count", 3.0, "illusion_doubles_count_infinite", 5.0, "illusion_doubles_ticks", 200.0, "illusion_doubles_spread", 2.6,
-			"illusion_step_distance", 6.0, "illusion_step_decoy_ticks", 30.0, "illusion_step_chain", 3.0, "illusion_step_chain_window_ticks", 40.0,
-			"illusion_momentum_multiplier", 1.4, "illusion_momentum_ticks", 80.0, "illusion_reposition_window_ticks", 60.0,
-			"illusion_assault_range", 16.0, "illusion_assault_clones", 4.0, "illusion_assault_clones_infinite", 8.0, "illusion_assault_radius", 5.0,
-			"illusion_assault", 12.0, "illusion_assault_waves_infinite", 2.0,
-			"illusion_prison_range", 18.0, "illusion_prison_radius", 5.0, "illusion_prison_radius_infinite", 7.0, "illusion_prison_ticks", 140.0,
-			"illusion_prison_tick", 1.0, "illusion_prison_burst", 6.0, "illusion_prison_phantoms", 3.0, "illusion_prison_phantoms_infinite", 6.0,
-			"illusion_prison_lunge_ticks", 30.0,
-			"illusion_misdirect_range", 20.0, "illusion_misdirect_window_ticks", 60.0, "illusion_misdirect_radius_infinite", 10.0,
-			"illusion_misdirect_clones_infinite", 2.0, "illusion_misdirect_reposition", 3.0,
-			"illusion_shatter_ticks", 60.0,
-			"illusion_infinite_ticks", 300.0, "illusion_infinite_multiplier", 1.3, "illusion_infinite_life_multiplier", 1.5, "illusion_infinite_orbiters", 2.0,
-		};
-		for (int i = 0; i < kv.length; i += 2) ILLUSION.put((String) kv[i], (Double) kv[i + 1]);
-		ABILITY_DEFAULTS.putAll(ILLUSION);
-	}
-
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 	public static Data D = new Data();
 
@@ -397,7 +367,6 @@ public final class Config {
 		if (d.abilities == null) d.abilities = new LinkedHashMap<>();
 		for (String k : ORDER) d.abilities.putIfAbsent(k, ABILITY_DEFAULTS.get(k));
 		for (var e : BONE.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
-		for (var e : ILLUSION.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
 		// the Decay path was rebalanced after its first release: a file written before gets the new values once
 		boolean rebalance = d.decayBalance < DECAY_BALANCE;
 		for (var e : DECAY.entrySet()) { if (rebalance) d.abilities.put(e.getKey(), e.getValue()); else d.abilities.putIfAbsent(e.getKey(), e.getValue()); }
@@ -469,7 +438,6 @@ public final class Config {
 			case LIGHT -> D.damage.light;
 			case BONE -> D.damage.bone;
 			case DECAY -> D.damage.decay;
-			case ILLUSION -> D.damage.illusion;
 		};
 	}
 }

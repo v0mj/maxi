@@ -66,8 +66,6 @@ T = {
     "item.maxi.grimoire_bone.lore": ("Zusammengehalten von Rippen, die nicht von einem Tier stammen.", "Held together by ribs that did not come from an animal."),
     "item.maxi.grimoire_decay": ("Grimoire des Verfalls", "Decay Grimoire"),
     "item.maxi.grimoire_decay.lore": ("Es verrottet in deinen Händen – und lebt davon.", "It rots in your hands – and lives on it."),
-    "item.maxi.grimoire_illusion": ("Grimoire der Illusion", "Illusion Grimoire"),
-    "item.maxi.grimoire_illusion.lore": ("Im Spiegel auf dem Deckel schaut dich jemand an, der nicht du bist.", "In the mirror on its cover, someone looks back who is not you."),
     "tier.maxi.common": ("Gewöhnlich", "Common"),
     "tier.maxi.uncommon": ("Ungewöhnlich", "Uncommon"),
     "tier.maxi.rare": ("Selten", "Rare"),
@@ -81,6 +79,7 @@ T = {
     "msg.maxi.grimoire.awakened": ("Das Grimoire hat gewählt: %s", "The grimoire has chosen: %s"),
     "title.maxi.grimoire.found": ("%s – Grimoire entdeckt", "%s – grimoire discovered"),
     "title.maxi.path.awakened": ("Ein neuer Pfad ist erwacht", "A new path has awakened"),
+    "msg.maxi.path.removed": ("Dein Pfad wurde aus Maxi entfernt. Hier ist ein unbeschriebenes Grimoire – lies es, um einen neuen Pfad zu finden.", "Your path was removed from Maxi. Here is a blank grimoire – read it to find a new path."),
     "item.maxi.oblivion_mirror": ("Spiegel des Vergessens", "Mirror of Oblivion"),
     "item.maxi.oblivion_mirror.tip": ("Shift+Rechtsklick: Pfade, Level und Skills vergessen", "Shift+right-click: forget paths, levels and skills"),
     "item.maxi.second_heart": ("Zweites Herz", "Second Heart"),
@@ -393,18 +392,6 @@ T.update({
     "msg.maxi.decay.no_target": ("Kein Ziel im Blick", "No target in sight"),
     "msg.maxi.decay.no_rot": ("Kein verrottendes Ziel", "Nothing rotting there"),
     "entity.maxi.decay": ("Verfall", "Decay"),
-    "path.maxi.illusion": ("Illusion", "Illusion"),
-    "path.maxi.illusion.title": ("Unendliche Spiegelungen", "Infinite Reflections"),
-    "gui.maxi.choose.illusion": ("Deine Gegner wissen nie, welche Version von dir die echte ist: Spiegelbilder, Doppelgänger, falsche Angriffe und vertauschte Orte.", "Your enemies never know which version of you is real: reflections, doubles, false attacks and swapped places."),
-    "gui.maxi.choose.res.illusion": ("Trugbild (aus gelungener Täuschung: Gegner, die ein Trugbild angreifen oder jagen, Treffer nach einem Ortswechsel, abgelenkte Schläge)", "Mirage (from deceiving foes: foes that strike or chase an illusion, hits after repositioning, misdirected blows)"),
-    "gui.maxi.unit.illusion": ("Trugbild", "mirage"),
-    "msg.maxi.cost.illusion": ("Nicht genug Trugbild", "Not enough mirage"),
-    "msg.maxi.illusion.no_target": ("Kein Ziel im Blick", "No target in sight"),
-    "msg.maxi.illusion.deceived": ("Getäuscht!", "Deceived!"),
-    "msg.maxi.illusion.misdirect": ("Fehlgeleitet – der Schlag traf dein Spiegelbild", "Misdirected – the blow struck your reflection"),
-    "msg.maxi.illusion.infinite_end": ("Die Spiegelungen verblassen", "The reflections fade"),
-    "entity.maxi.illusion_fx": ("Illusion", "Illusion"),
-    "entity.maxi.clone": ("Spiegelbild", "Reflection"),
 })
 SKILL.update({
     'decay_flesh': ('Fleischverfall', 'Flesh Deterioration', 'HALTEN. Ein Strom aus Fäulnis verbindet deine Hand mit dem Gegner, auf den du schaust: Sein Fleisch verwest vor deinen Augen, er wird immer langsamer, und je länger du hältst, desto schneller geht es. Hältst du lange genug, zerreißt ihn beim Loslassen ein letzter Ausbruch.', 'HOLD. A stream of rot joins your hand to the foe you look at: its flesh decays before your eyes, it slows more and more, and the longer you hold, the faster it goes. Hold long enough and letting go tears it apart in a last burst.'),
@@ -442,19 +429,6 @@ SKILL.update({
     'bone_p_brittle': ('Morsche Knochen', 'Brittle Bones', 'Wen dein geworfener Knochenspeer trifft, dessen Knochen werden spröde: 4 Sekunden lang nimmt er 30 % mehr Schaden durch Knochenzauber.', 'Whoever your thrown bone spear strikes, their bones turn brittle: for 4 seconds they take 30% more damage from bone spells.'),
     'bone_p_splinter': ('Splitterbruch', 'Splintering', 'Zerfällt ein Knochenpfahl, zerspringt er in drei Speere, die die nächsten Gegner suchen.', 'When a bone pillar crumbles, it bursts into three spears that seek the nearest foes.'),
     'bone_p_power': ('Knochenmacht', 'Might of Bone', 'Knochenmagie verursacht 25 % mehr Schaden.', 'Bone magic deals 25% more damage.'),
-})
-SKILL.update({
-    'illusion_doubles': ('Spiegeldoppel', 'Mirror Doubles', 'Drei Doppelgänger treten aus Spiegelsplittern – mit deinem Aussehen, deiner Rüstung und deiner Waffe. Sie verteilen sich um dich, ahmen deine Bewegungen leicht verzögert nach und greifen an, wenn du angreifst. Gegner in der Nähe lassen sich von ihnen täuschen. Ein Treffer, und sie zerspringen.', 'Three doubles step out of mirror shards – with your look, your armour and your weapon. They spread out round you, copy your moves a moment late and strike when you strike. Nearby foes can be fooled into chasing them. One hit and they shatter.'),
-    'illusion_step': ('Phantomschritt', 'Phantom Step', 'Ein schneller Satz in Bewegungsrichtung: Wo du warst, bleibt ein Trugbild zurück, das deine Bewegung kurz fortsetzt, und Gegner in der Nähe greifen es an statt dich. Ein Spiegel faltet sich zusammen, wo du verschwindest, und öffnet sich, wo du auftauchst.', 'A swift dash the way you move: an illusion stays where you were and carries your motion on for a moment, and nearby foes attack it instead of you. A mirror folds shut where you vanish and opens where you appear.'),
-    'illusion_assault': ('Falscher Ansturm', 'False Assault', 'Mehrere Trugbilder stürmen aus verschiedenen Richtungen auf den Gegner, auf den du schaust, und schlagen zu. Alle Treffer sehen echt aus, aber nur einer ist es – und der trifft hart.', 'Several illusions rush the foe you look at from different directions and strike. Every blow looks real, but only one is – and it hits hard.'),
-    'illusion_prison': ('Spiegelkerker', 'Mirror Prison', 'Schwebende Spiegel umringen die Gegner, auf die du zielst. In ihnen wandern falsche Gestalten, aus denen immer wieder Scheinangriffe hervorbrechen. Wer drin ist, kommt nur langsam voran und nicht hinaus. Am Ende zerspringt der Kerker in einem Splitterhagel.', 'Floating mirrors ring the foes you aim at. False figures wander inside them, and feints keep bursting out of them. Whoever is inside moves slowly and cannot get out. At the end the prison shatters in a storm of shards.'),
-    'illusion_misdirect': ('Verkehrte Wirklichkeit', 'Reality Misdirection', 'Markiere einen Gegner und lass ein falsches Ich neben dir stehen. Greift der Markierte in den nächsten 3 Sekunden an, trifft sein Schlag das Spiegelbild, das daran zerspringt – und du stehst schon woanders. Gelungene Täuschung gibt viel Trugbild zurück.', 'Mark a foe and leave a false self beside you. If the marked foe attacks within the next 3 seconds, its blow strikes the reflection, which shatters – and you are already elsewhere. A successful deception gives back a lot of mirage.'),
-    'illusion_infinite': ('Unendliche Spiegelungen', 'Infinite Reflections', 'MEISTERSCHAFT. 15 Sekunden lang wirst du zum vollendeten Illusionisten: Eine Spiegelkrone schwebt über dir, Splitter kreisen um deinen Körper, deine Gestalt zerfällt immer wieder in Nachbilder, und Doppelgänger umkreisen dich. Mehr und langlebigere Doppel, Phantomschritte in Folge, ein gewaltiger falscher Ansturm, ein größerer Kerker und Täuschung gegen alle nahen Gegner.', 'MASTERY. For 15 seconds you become the perfect illusionist: a mirror crown floats above you, shards orbit your body, your shape keeps splitting into afterimages, and doubles circle you. More and longer-lived doubles, chained Phantom Steps, an overwhelming false assault, a larger prison and deception against every nearby foe.'),
-    'illusion_p_replication': ('Vollkommene Nachbildung', 'Perfect Replication', 'Trugbilder halten 50 % länger und ahmen deine Bewegungen genauer nach.', 'Illusions last 50% longer and copy your moves more closely.'),
-    'illusion_p_presence': ('Trügerische Gegenwart', 'Deceptive Presence', 'Gegner lassen sich viel eher und aus größerer Entfernung von deinen Trugbildern ablenken.', 'Foes are far more likely, and from farther away, to be drawn to your illusions.'),
-    'illusion_p_momentum': ('Phantomschwung', 'Phantom Momentum', 'Nach einem gelungenen Phantomschritt richtet dein nächster echter Treffer 40 % mehr Schaden an.', 'After a successful Phantom Step, your next real hit deals 40% more damage.'),
-    'illusion_p_shatter': ('Zersplitterte Wahrnehmung', 'Shattered Perception', 'Wen eine Illusion trifft, der wird 3 Sekunden lang langsamer und schlägt schwächer.', 'Whoever an illusion hits is slower and strikes weaker for 3 seconds.'),
-    'illusion_p_endless': ('Endlose Spiegelungen', 'Endless Reflections', 'Jede gelungene Täuschung gibt dir zusätzlich Trugbild zurück (jeder Gegner nur alle paar Sekunden).', 'Every successful deception gives you extra mirage back (each foe only every few seconds).'),
 })
 
 for k, (de, en, dd, ed) in SKILL.items():

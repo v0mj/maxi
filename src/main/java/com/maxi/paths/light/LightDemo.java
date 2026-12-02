@@ -58,7 +58,6 @@ public final class LightDemo {
 			d.sap = d.maxSap();
 			d.blood = d.maxBlood();
 			d.entropy = d.maxEntropy();
-			d.mirage = d.maxMirage();
 			if (s.channelled()) {
 				// a held skill, the way a player holds it (slot 5): almost four seconds, then let go
 				d.bar[4] = id;
@@ -120,16 +119,6 @@ public final class LightDemo {
 		if (!d.has(PathType.DECAY)) d.paths.add(PathType.DECAY);
 		for (SkillNode n : Skills.of(PathType.DECAY)) d.unlocked.add(n.id());
 		d.entropy = d.maxEntropy();
-		d.dirty = true;
-		emptyHand(p);
-	}
-
-	/** Gives the player the whole Illusion path and full mirage. */
-	static void prepareIllusion(ServerPlayer p) {
-		MagicData d = MagicState.get(p);
-		if (!d.has(PathType.ILLUSION)) d.paths.add(PathType.ILLUSION);
-		for (SkillNode n : Skills.of(PathType.ILLUSION)) d.unlocked.add(n.id());
-		d.mirage = d.maxMirage();
 		d.dirty = true;
 		emptyHand(p);
 	}
@@ -278,9 +267,9 @@ public final class LightDemo {
 		// how a player whose skeleton was ripped out sees the screen
 		if (what.equals("ripped")) { net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new Net.RippedS2C(100)); return; }
 		ServerLevel l = p.serverLevel();
-		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood"), bone = what.startsWith("bone"), decay = what.startsWith("decay"), sound = what.startsWith("illusion");
+		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood"), bone = what.startsWith("bone"), decay = what.startsWith("decay");
 		if (what.equals("reset") || what.equals("cleanup") || what.startsWith("pose_")) { /* keep the weapon in hand */ }
-		else if (nature) prepareNature(p); else if (blood) prepareBlood(p); else if (bone) prepareBone(p); else if (decay) prepareDecay(p); else if (sound) prepareIllusion(p); else prepare(p);
+		else if (nature) prepareNature(p); else if (blood) prepareBlood(p); else if (bone) prepareBone(p); else if (decay) prepareDecay(p); else prepare(p);
 		p.setGameMode(GameType.CREATIVE);
 		p.getAbilities().flying = false;
 		p.onUpdateAbilities();
@@ -337,8 +326,7 @@ public final class LightDemo {
 			return;
 		}
 		boolean close = what.equals("m1") || what.equals("nature_rebirth") || what.equals("light_consecrate") || what.equals("light_bastion") || what.equals("light_avatar")
-				|| what.equals("blood_m1") || what.equals("bone_m1") || what.equals("bone_armor") || what.equals("bone_sovereign") || what.equals("blood_moon") || what.equals("blood_cloak") || what.equals("blood_lord")
-				|| what.equals("illusion_assault") || what.equals("illusion_misdirect") || what.equals("illusion_infinite");
+				|| what.equals("blood_m1") || what.equals("bone_m1") || what.equals("bone_armor") || what.equals("bone_sovereign") || what.equals("blood_moon") || what.equals("blood_cloak") || what.equals("blood_lord");
 		List<Mob> foes = foes(l, stage, stageYaw, close, blood ? EntityType.VINDICATOR : EntityType.HUSK);
 		// Decomposition and Collapse need something already rotting
 		if (what.equals("decay_decompose") || what.equals("decay_collapse")) for (Mob m : foes) com.maxi.paths.decay.Decay.set(m, 70, p);

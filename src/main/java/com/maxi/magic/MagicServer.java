@@ -47,7 +47,6 @@ public final class MagicServer {
 		if (path == PathType.LIGHT) d.light = d.maxLight();
 		if (path == PathType.BONE) d.essence = d.maxEssence();
 		if (path == PathType.DECAY) d.entropy = d.maxEntropy();
-		if (path == PathType.ILLUSION) d.mirage = d.maxMirage();
 		d.dirty = true;
 		ServerLevel level = p.serverLevel();
 		Fx.pathAwaken(level, p, path);
@@ -143,7 +142,6 @@ public final class MagicServer {
 			case LIGHT -> { if (d.light < amount) return false; d.light -= amount; }
 			case BONE -> { if (d.essence < amount) return false; d.essence -= amount; }
 			case DECAY -> { if (d.entropy < amount) return false; d.entropy -= amount; }
-			case ILLUSION -> { if (d.mirage < amount) return false; d.mirage -= amount; }
 			case BLOOD -> { if (d.blood + (p.getHealth() - 1f) * 5f < amount) return false; payBlood(p, d, amount); }
 		}
 		d.dirty = true;
@@ -196,7 +194,6 @@ public final class MagicServer {
 			case LIGHT -> d.light >= com.maxi.Config.cost(s);
 			case BONE -> d.essence >= com.maxi.Config.cost(s);
 			case DECAY -> d.entropy >= com.maxi.paths.decay.Decay.cost(p, s);
-			case ILLUSION -> d.mirage >= com.maxi.Config.cost(s);
 			case BLOOD -> d.blood + (p.getHealth() - 1f) * 5f >= com.maxi.Config.cost(s);
 		};
 	}
@@ -212,7 +209,6 @@ public final class MagicServer {
 			case LIGHT -> d.light -= com.maxi.Config.cost(s);
 			case BONE -> d.essence -= com.maxi.Config.cost(s);
 			case DECAY -> d.entropy -= com.maxi.paths.decay.Decay.cost(p, s);
-			case ILLUSION -> d.mirage -= com.maxi.Config.cost(s);
 			case BLOOD -> payBlood(p, d, com.maxi.Config.cost(s));
 		}
 	}
@@ -264,6 +260,14 @@ public final class MagicServer {
 	/** Every server tick for every player. */
 	public static void tickPlayer(ServerPlayer p) {
 		MagicData d = MagicState.get(p);
+		if (d.lostPath && p.tickCount > 40) {
+			// the path this player walked was taken out of the mod: a blank grimoire to choose again
+			d.lostPath = false;
+			d.dirty = true;
+			ItemStack book = new ItemStack(ModItems.GRIMOIRE);
+			if (!p.getInventory().add(book)) p.drop(book, false);
+			p.sendSystemMessage(Component.translatable("msg.maxi.path.removed").withStyle(ChatFormatting.LIGHT_PURPLE));
+		}
 		tickChannel(p, d);
 		ChargeStance.tick(p, d);
 		if (d.paths.isEmpty()) {
@@ -282,7 +286,6 @@ public final class MagicServer {
 		if (d.light > d.maxLight()) { d.light = d.maxLight(); d.dirty = true; }
 		if (d.essence > d.maxEssence()) { d.essence = d.maxEssence(); d.dirty = true; }
 		if (d.entropy > d.maxEntropy()) { d.entropy = d.maxEntropy(); d.dirty = true; }
-		if (d.mirage > d.maxMirage()) { d.mirage = d.maxMirage(); d.dirty = true; }
 		if (p.tickCount % 20 == 0) {
 			com.maxi.paths.water.WaterSkills.passive(p, d);
 			com.maxi.paths.nature.Druid.passive(p, d); com.maxi.paths.nature.Druid.seedGlimmer(p);
@@ -291,7 +294,6 @@ public final class MagicServer {
 			com.maxi.paths.blood.Vampire.passive(p, d);
 			com.maxi.paths.bone.Ossuary.passive(p, d);
 			com.maxi.paths.decay.Decay.passive(p, d);
-			com.maxi.paths.illusion.Illusion.passive(p, d);
 			purgeWeapons(p);
 		}
 		if (d.dirty && p.tickCount % 2 == 0) MagicState.sync(p);

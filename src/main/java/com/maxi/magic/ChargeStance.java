@@ -84,7 +84,6 @@ public final class ChargeStance {
 				case LIGHT -> d.light = Math.min(d.maxLight(), d.light + (float) Config.dmg("charge_light_per_second") / 20f);
 				case BONE -> d.essence = Math.min(d.maxEssence(), d.essence + (float) Config.dmg("charge_bone_essence_per_second") / 20f);
 				case DECAY -> d.entropy = Math.min(d.maxEntropy(), d.entropy + (float) Config.dmg("charge_decay_entropy_per_second") / 20f);
-				case ILLUSION -> d.mirage = Math.min(d.maxMirage(), d.mirage + (float) Config.dmg("charge_illusion_mirage_per_second") / 20f);
 				case NECRO -> {
 					float f = SOUL_FRACTION.getOrDefault(p.getUUID(), 0f) + (float) Config.dmg("charge_necro_souls_per_second") / 20f;
 					while (f >= 1) { f -= 1; d.souls = Math.min(d.maxSouls(), d.souls + 1); }
@@ -150,14 +149,6 @@ public final class ChargeStance {
 				double a = t * 0.09;
 				Fx.moving(l, Fx.opt(ModParticles.GLOW, PathType.DECAY.color, 0.18f, 20, 0.01f), pos.add(Math.cos(a) * 1.5, 0.15, Math.sin(a) * 1.5), new Vec3(0, 0.03, 0));
 				if (t % 3 == 0) Fx.moving(l, new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.PODZOL.defaultBlockState()), chest.add(r.nextGaussian() * 0.4, 0.6, r.nextGaussian() * 0.4), Vec3.ZERO);
-			}
-			case ILLUSION -> { // slivers of mirror glass circling you, a silver glint, lavender motes folding in
-				double a = t * 0.1;
-				for (int k = 0; k < 2; k++) {
-					double b = a + k * Math.PI;
-					Fx.moving(l, Fx.opt(ModParticles.GLOW, k == 0 ? 0xD8D0F0 : PathType.ILLUSION.color, 0.15f, 14, 0), pos.add(Math.cos(b) * 1.4, 0.9 + Math.sin(t * 0.2 + k) * 0.5, Math.sin(b) * 1.4), Vec3.ZERO);
-				}
-				if (t % 6 == 0) Fx.moving(l, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PURPLE_STAINED_GLASS.defaultBlockState()), chest.add(r.nextGaussian() * 0.5, 0.3, r.nextGaussian() * 0.5), Vec3.ZERO);
 			}
 			case BONE -> { // pale ash rising off the ground, splinters of bone
 				double a = t * 0.07;

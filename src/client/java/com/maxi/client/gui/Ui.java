@@ -139,7 +139,6 @@ public final class Ui {
 			case LIGHT -> "textures/block/glowstone.png";
 			case BONE -> "textures/block/bone_block_side.png";
 			case DECAY -> "textures/block/mud.png";
-			case ILLUSION -> "textures/block/amethyst_block.png";
 		});
 	}
 

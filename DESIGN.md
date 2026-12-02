@@ -4,8 +4,8 @@ Fabric 1.21.1, eigenständig, multiplayer-sicher (Server entscheidet alles). Mod
 
 ## Pfade & Fortschritt
 - **Grimoires** (0.27.0, wie Teufelsfrüchte): jeder Pfad hat sein eigenes Grimoire (`grimoire_<pfad>`, eigenes handgezeichnetes Icon, `tools/grimoire_icons_art.js`). Rechtsklick halten (2 s, Lese-Pose, Glyphen) → genau dieser Pfad erwacht, das Buch wird verbraucht. Keine Pfadwahl mehr.
-  - Seltenheit: Gewöhnlich (Erde, Wasser, Leben), Ungewöhnlich (Blut, Licht, Knochen), Selten (Nekromantie, Verfall, Illusion), Legendär (Zeit).
-  - Fundorte: Truhen passender Strukturen (`LootInjector`), Bosse (Koloss → Erde, Gräfin → Blut, Knochenkönig → Knochen/Nekro, je 35 %, mit Ritual 70 %; Urgrund immer Zeit/Verfall/Nekro). Illusion: Waldanwesen, Antike Städte, unheilvolle Trial-Chamber-Belohnungen.
+  - Seltenheit: Gewöhnlich (Erde, Wasser, Leben), Ungewöhnlich (Blut, Licht, Knochen), Selten (Nekromantie, Verfall), Legendär (Zeit).
+  - Fundorte: Truhen passender Strukturen (`LootInjector`), Bosse (Koloss → Erde, Gräfin → Blut, Knochenkönig → Knochen/Nekro, je 35 %, mit Ritual 70 %; Urgrund immer Zeit/Verfall/Nekro).
   - **Unbeschriebenes Grimoire** (`maxi:grimoire`, craftbar, auch in Dungeons): lesen (1,5 s) → wird zu einem zufälligen Grimoire eines Pfades, den man noch nicht hat (Gewicht nach Seltenheit: 22/9/3/1). Das neue Buch kann man behalten, tauschen oder lesen. Alte Universal-Grimoires werden so zu unbeschriebenen.
   - Fund: beim ersten Mal im Inventar Klang + Glyphen; ab Selten Titel auf dem Bildschirm und Nachricht an den ganzen Server.
 - Zweites Grimoire = zweiter Pfad → **Hybrid**, keine Meisterschaft möglich (Tooltip warnt). Zwei Pfade oder schon gemeistert → das Buch lässt sich nicht lesen.
@@ -125,16 +125,3 @@ Farbe kränkliches Grün (0x8DB83A). Ressource **Entropie** (`entropy`): kommt l
 - Passive: Tiefe Entropie, **Aura des Verfalls** und **Große Aura** (eng am Körper: grüne und schwarze Schwaden, Gegner nahebei verrotten, Pflanzen welken nur sichtbar), Verdorbene Erneuerung, Ansteckung, Beschleunigte Zersetzung, Langer Verfall, Verfallsresistenz, Tödliche Fäulnis, Vollendete Gestalt. Zwei Äste (Ausbreiten links, Ernten rechts), nicht alles nötig.
 Dev: `/maxi demo show decay_<skill>`, `decay_stages` (fünf Gegner unter gleichem Verfall bei 100/80/55/30/8 % Leben), `decay_tier_<0..4>` (eigener Körper), `decay_flesh_pvp` (zwei Clients).
 
-## Illusion – Unendliche Spiegelungen (seit 0.29.0, ersetzt Schall)
-Kernidee: Die Gegner wissen nie, welche Version von dir die echte ist. Farben: Tief-Violett, Silber, Blass-Lavendel, dunkles Indigo, wenig Cyan (Pfadfarbe 0x9B7BF0). Bildsprache: Spiegel aus Glas mit feinen Silberrahmen, Splitter, Nachbilder, geometrische Ringe; Glas zerspringt. Kein Rauch, keine Partikelwolken, keine Teleport-Partikel. Alte Schall-Spielstände: Pfad, Level und Punkte gehen auf Illusion über, die Punkte der Schall-Skills kommen zurück.
-Ressource **Trugbild** (`mirage`, 100): aus Täuschung – Gegner, die einen Klon angreifen oder sich auf ihn umlenken lassen, echte Treffer kurz nach einem Ortswechsel, abgelenkte Schläge, Treffer mit Illusionen. Jeder Gegner zahlt nur alle 5 s, pro Zauber höchstens 12. Dazu langsames Rinnsal und die Sammelhaltung.
-- **Klone** (`paths/illusion/CloneEntity`): echte Entities auf dem Server (keine Fake-Spieler), mit Skin, Rüstung, Waffen und Namen des Besitzers; andere Spieler sehen sie wie den echten, der Besitzer halb durchsichtig mit Lavendel-Schimmer. Ein Treffer, und sie zerspringen. Mobs lassen sich auf sie umlenken. Sie richten nie selbst Schaden an: Der Server entscheidet jeden echten Treffer.
-- Modelle `tools/gen_illusion_models.js` (`illusion_shards/fold/prison/crown/sigil`, Bone-Präfixe glass/frame/dark/hot/glint, Clips form/loop/end), Posen `tools/gen_illusion_poses.js` (`illusion.animation.json`), Icons `tools/illusion_icons_art.js`, Renderer `CloneRenderer` und `IllusionRenderer` (Glas durchscheinend, Glanz leuchtend).
-- **Spiegeldoppel** (`illusion_doubles`): drei Doppelgänger aus Spiegelsplittern, ahmen deine Bewegungen verzögert nach, schlagen mit, lenken Gegner ab.
-- **Phantomschritt** (`illusion_step`): Satz in Bewegungsrichtung, das Trugbild läuft an der alten Stelle weiter, ein Faltspiegel schließt sich dort und öffnet sich am Ziel.
-- **Falscher Ansturm** (`illusion_assault`): Trugbilder stürmen aus allen Richtungen, nur ein Schlag ist echt (der Server wählt ihn).
-- **Spiegelkerker** (`illusion_prison`): Ring aus schwebenden Spiegeln, falsche Gestalten wandern darin und täuschen Angriffe vor; drinnen langsam, kein Entkommen; am Ende Splitterhagel.
-- **Verkehrte Wirklichkeit** (`illusion_misdirect`): markierter Gegner, falsches Ich neben dir; sein Schlag in 3 s trifft das Spiegelbild, du stehst woanders (einmal pro Zauber).
-- **Meisterschaft – Unendliche Spiegelungen** (`illusion_infinite`, 15 s): schwebende Spiegelkrone, kreisende Splitter, leuchtende Augen, Nachbilder, zwei kreisende Doppelgänger; mehr und längere Klone, Phantomschritte in Folge, riesiger Ansturm, größerer Kerker, Täuschung gegen alle nahen Gegner.
-- Passive: Vollkommene Nachbildung, Trügerische Gegenwart, Phantomschwung, Zersplitterte Wahrnehmung, Endlose Spiegelungen. Keine Schriftrollen.
-Dev: `/maxi demo show illusion_<skill>`.

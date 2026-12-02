@@ -28,9 +28,10 @@ public class MagicData {
 	public float light = 0;
 	public float essence = 0;
 	public float entropy = 0;
-	public float mirage = 0;
 	public long foresightUntil;
 	public boolean secondHeart;
+	/** A path this player walked was taken out of the mod (Sound, Illusion): a blank grimoire is owed (MagicServer gives it). */
+	public boolean lostPath;
 	public int minionMode; // 0 follow, 1 attack, 2 stay
 	public int minionCount; // synced for the HUD
 	public int orbitCount;  // synced for the HUD
@@ -73,10 +74,8 @@ public class MagicData {
 	/** Shadow's skills, gone with the path in 0.26.0 (Decay took its place): the points they had cost come back. */
 	private static final Map<String, Integer> OLD_SHADOW = Map.ofEntries(Map.entry("shadow_step", 0), Map.entry("shadow_event_horizon", 1));
 
-	/** Sound's skills, gone with the path in 0.29.0 (Illusion took its place): the points they had cost come back. */
-	private static final Map<String, Integer> OLD_SOUND = Map.ofEntries(Map.entry("sound_boom", 0), Map.entry("sound_fist", 1), Map.entry("sound_break", 1),
-			Map.entry("sound_p_feedback", 1), Map.entry("sound_p_disrupt", 2), Map.entry("sound_p_movement", 2), Map.entry("sound_cage", 2),
-			Map.entry("sound_quake", 3), Map.entry("sound_p_deep", 2), Map.entry("sound_p_power", 3), Map.entry("sound_overlord", 5));
+	/** Ids of paths that were in the mod for one version and taken out again. */
+	private static final List<String> REMOVED_PATHS = List.of("sound", "illusion");
 
 	/** A remade path (Light 0.8.0, Nature 0.9.0): drop its old skills, give their points back, unlock the new first skill. */
 	private void migrateRemoved(PathType path, Map<String, Integer> old) {
@@ -150,8 +149,6 @@ public class MagicData {
 		return m;
 	}
 
-	public float maxMirage() { return (float) com.maxi.Config.dmg("illusion_mirage_max"); }
-
 	public float maxSap() {
 		float m = (float) com.maxi.Config.dmg("nature_sap_max");
 		if (unlocked.contains("nature_p_cap1")) m += (float) com.maxi.Config.dmg("nature_sap_upgrade_1");
@@ -176,7 +173,6 @@ public class MagicData {
 			case LIGHT -> unlocked.contains("light_p_power") ? (float) com.maxi.Config.dmg("light_power_passive_multiplier") : 1f;
 			case BONE -> unlocked.contains("bone_p_power") ? (float) com.maxi.Config.dmg("bone_power_passive_multiplier") : 1f;
 			case DECAY -> unlocked.contains("decay_p_power") ? (float) com.maxi.Config.dmg("decay_power_passive_multiplier") : 1f;
-			case ILLUSION -> 1f;
 		};
 	}
 
@@ -187,7 +183,7 @@ public class MagicData {
 		unlocked.clear(); unlocked.addAll(keep);
 		Arrays.fill(bar, null);
 		cooldowns.clear();
-		stamina = 100; blood = 0; souls = 0; water = 0; sap = 0; chronos = 0; light = 0; essence = 0; entropy = 0; mirage = 0;
+		stamina = 100; blood = 0; souls = 0; water = 0; sap = 0; chronos = 0; light = 0; essence = 0; entropy = 0;
 		dirty = true;
 	}
 
@@ -221,9 +217,9 @@ public class MagicData {
 		t.putFloat("light", light);
 		t.putFloat("essence", essence);
 		t.putFloat("entropy", entropy);
-		t.putFloat("mirage", mirage);
 		t.putLong("foresight", foresightUntil);
 		t.putBoolean("heart2", secondHeart);
+		t.putBoolean("lostPath", lostPath);
 		t.putInt("mmode", minionMode);
 		t.putInt("mcount", minionCount);
 		t.putInt("ocount", orbitCount);
@@ -246,22 +242,28 @@ public class MagicData {
 	public void loadInto(CompoundTag t) {
 		paths.clear(); xp.clear(); level.clear(); points.clear(); unlocked.clear(); cooldowns.clear();
 		Arrays.fill(bar, null);
-		for (Tag e : t.getList("paths", Tag.TAG_STRING)) { PathType p = PathType.byId(e.getAsString()); if (p != null) paths.add(p); }
+		for (Tag e : t.getList("paths", Tag.TAG_STRING)) {
+			PathType p = PathType.byId(e.getAsString());
+			if (p != null) paths.add(p);
+			// paths taken out of the mod again (Sound 0.28, Illusion 0.29): the path is gone, a blank grimoire makes up for it
+			else if (REMOVED_PATHS.contains(e.getAsString())) lostPath = true;
+		}
 		CompoundTag prog = t.getCompound("prog");
 		for (PathType p : PathType.values()) {
 			// Decay took Shadow's place in 0.26.0: its progress carries over
-			CompoundTag c = p == PathType.DECAY && !prog.contains(p.id) ? prog.getCompound("shadow")
-					: p == PathType.ILLUSION && !prog.contains(p.id) ? prog.getCompound("sound") : prog.getCompound(p.id);
+			CompoundTag c = p == PathType.DECAY && !prog.contains(p.id) ? prog.getCompound("shadow") : prog.getCompound(p.id);
 			xp.put(p, c.getInt("xp")); level.put(p, c.getInt("lvl")); points.put(p, c.getInt("pts"));
 		}
-		for (Tag e : t.getList("unlocked", Tag.TAG_STRING)) unlocked.add(e.getAsString());
+		for (Tag e : t.getList("unlocked", Tag.TAG_STRING)) {
+			String id = e.getAsString();
+			if (REMOVED_PATHS.stream().noneMatch(r -> id.startsWith(r + "_"))) unlocked.add(id);
+		}
 		CompoundTag b = t.getCompound("bar");
 		for (int i = 0; i < 5; i++) bar[i] = b.contains("s" + i) ? b.getString("s" + i) : null;
 		migrateRemoved(PathType.LIGHT, OLD_LIGHT);
 		migrateRemoved(PathType.NATURE, OLD_NATURE);
 		migrateRemoved(PathType.BLOOD, OLD_BLOOD);
 		migrateRemoved(PathType.DECAY, OLD_SHADOW);
-		migrateRemoved(PathType.ILLUSION, OLD_SOUND);
 		CompoundTag cd = t.getCompound("cd");
 		for (String k : cd.getAllKeys()) cooldowns.put(k, cd.getLong(k));
 		stamina = t.contains("stamina") ? t.getFloat("stamina") : 100;
@@ -273,9 +275,9 @@ public class MagicData {
 		light = t.getFloat("light");
 		essence = t.getFloat("essence");
 		entropy = t.getFloat("entropy");
-		mirage = t.getFloat("mirage");
 		foresightUntil = t.getLong("foresight");
 		secondHeart = t.getBoolean("heart2");
+		lostPath = lostPath || t.getBoolean("lostPath");
 		minionMode = t.getInt("mmode");
 		minionCount = t.getInt("mcount");
 		orbitCount = t.getInt("ocount");
