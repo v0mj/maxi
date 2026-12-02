@@ -137,6 +137,23 @@ const BUILD = {
 			seg(th, 'claw', tip([s * 13.5, 13, -6], 5.7, [-40, 0, 0]), 1.8, 4.5, [-70, 0, 0]);
 		}
 	},
+	// The Verdict (docs/decay-style.md): an executioner's cleaver that falls through a condemned creature. Edge down, origin
+	// on the ground under the victim; drawn at the victim's size.
+	verdict() {
+		// a guillotine blade: the slanted edge reads as execution at any distance; a heavy weight on top carries the brand and
+		// two crown hooks. Built as columns whose bottoms climb along the slant (no frame: the blade alone falls).
+		const root = grp('verdict', null, [0, 0, 0]), fall = grp('fall', root, [0, 0, 0]);
+		const rise = 7, W = 22;
+		for (let i = 0; i < 11; i++) {
+			const x = -10 + i * 2, yb = rise * (i / 10) + 0.4;
+			box(fall, 'blade', [x, (yb + 16) / 2, 0], [2, 16 - yb, i % 2 ? 1.5 : 1.7]);
+		}
+		box(fall, 'edge', [0, rise / 2 + 0.2, 0], [Math.hypot(W, rise) + 0.4, 0.7, 1.1], [0, 0, Math.atan2(rise, W) / D]);
+		box(fall, 'blade', [0, 18.5, 0], [24, 5, 4]);
+		box(fall, 'brandglow', [0, 18.5, -2.15], [4, 4, 0.4]);
+		box(fall, 'brandglow', [0, 18.5, 2.15], [4, 4, 0.4]);
+		for (const sx of [1, -1]) box(fall, 'blade', [sx * 11, 22.5, 0], [2, 3.5, 2], [0, 0, sx * -20]);
+	},
 	blight() {
 		const r = rng(53), root = grp('blight', null, [0, 0, 0]), spread = grp('spread', root, [0, 0, 0]);
 		for (let k = 0; k < 22; k++) {
@@ -247,6 +264,17 @@ const CLIPS = {
 			key(A.end, h, 'position', 0, [0, 0, 0], 'linear'); key(A.end, h, 'position', 0.3, [0, 0, 0], 'linear'); key(A.end, h, 'position', 0.6, [0, -36, 0]);
 		}
 	},
+	verdict(A) {
+		// materialises high above, hangs (a beat of dread), lifts a touch, then falls through the victim in two ticks (lands at
+		// 0.25 s = tick 5, the moment Decompose deals its damage)
+		key(A.rise, 'fall', 'position', 0, [0, 46, 0], 'linear'); key(A.rise, 'fall', 'position', 0.12, [0, 38, 0]);
+		key(A.rise, 'fall', 'position', 0.18, [0, 40, 0]); key(A.rise, 'fall', 'position', 0.25, [0, 0, 0], 'linear');
+		key(A.rise, 'fall', 'scale', 0, s3(0.5), 'linear'); key(A.rise, 'fall', 'scale', 0.12, s3(1)); key(A.rise, 'fall', 'scale', 0.25, s3(1));
+		key(A.rise, 'fall', 'rotation', 0, [0, 0, 0], 'linear'); key(A.rise, 'fall', 'rotation', 0.25, [0, 0, 0], 'linear');
+		key(A.rise, 'fall', 'rotation', 0.3, [0, 0, 2.5]); key(A.rise, 'fall', 'rotation', 0.36, [0, 0, -1]); key(A.rise, 'fall', 'rotation', 0.42, [0, 0, 0]);
+		key(A.loop, 'fall', 'rotation', 0, [0, 0, 0], 'linear'); key(A.loop, 'fall', 'rotation', 0.5, [0, 0, 0.6]); key(A.loop, 'fall', 'rotation', 1, [0, 0, 0]);
+		key(A.end, 'fall', 'position', 0, [0, 0, 0], 'linear'); key(A.end, 'fall', 'position', 0.6, [0, -8, 0]);
+	},
 	blight(A) {
 		key(A.rise, 'spread', 'scale', 0, s3(0), 'linear'); key(A.rise, 'spread', 'scale', 0.8, s3(1.05)); key(A.rise, 'spread', 'scale', 1, s3(1));
 		key(A.rise, 'ring', 'position', 0, [0, -22, 0], 'linear'); key(A.rise, 'ring', 'position', 0.5, [0, -22, 0], 'linear'); key(A.rise, 'ring', 'position', 0.9, [0, 1, 0]); key(A.rise, 'ring', 'position', 1, [0, 0, 0]);
@@ -255,7 +283,7 @@ const CLIPS = {
 		key(A.end, 'blight', 'scale', 0, s3(1), 'linear'); key(A.end, 'blight', 'scale', 0.6, s3(0.05));
 	},
 };
-const LEN = { ground: [0.6, 2, 0.6], roots: [0.7, 1.6, 0.6], cloud: [0.6, 4, 0.6], wave: [0.4, 0.5, 0.6], hand: [0.7, 0.5, 0.6], blight: [1, 2, 0.6] };
+const LEN = { verdict: [0.45, 1, 0.6], ground: [0.6, 2, 0.6], roots: [0.7, 1.6, 0.6], cloud: [0.6, 4, 0.6], wave: [0.4, 0.5, 0.6], hand: [0.7, 0.5, 0.6], blight: [1, 2, 0.6] };
 
 const name = 'decay_' + DM_MODEL;
 if (DM_MODE === 'build') {

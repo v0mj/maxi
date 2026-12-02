@@ -15,7 +15,7 @@ public final class DecayMaterials {
 	private DecayMaterials() {}
 
 	public static final ResourceLocation CORRUPTION = Maxi.id("decay/corruption"), CORRUPTION_BLOOM = Maxi.id("decay/corruption_bloom"),
-			SMOKE = Maxi.id("decay/smoke");
+			SMOKE = Maxi.id("decay/smoke"), BRAND = Maxi.id("decay/brand");
 
 	public static RenderType corruption(ResourceLocation glow) {
 		RenderType rt = BoneMaterials.veil(CORRUPTION, glow);
@@ -25,6 +25,15 @@ public final class DecayMaterials {
 	public static RenderType corruptionBloom(ResourceLocation glow) {
 		RenderType rt = BoneMaterials.veil(CORRUPTION_BLOOM, glow);
 		return rt != null ? rt : HolyRenderTypes.bloom(glow);
+	}
+
+	/**
+	 * Curse marks drawn on or right over a creature's skin (brand, cracks): opaque glowing pixels that write depth with a polygon
+	 * offset, so the creature's own skin, flushed later in the frame, cannot paint over them (additive layers would be lost).
+	 */
+	public static RenderType brand(ResourceLocation glow) {
+		RenderType rt = BoneMaterials.veil(BRAND, glow);
+		return rt != null ? rt : RenderType.eyes(glow);
 	}
 
 	public static RenderType smoke(ResourceLocation glow) {

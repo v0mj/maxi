@@ -24,11 +24,12 @@ import net.minecraft.world.entity.player.Player;
  * - a player is not painted: chunks of its body are carved out (DecayBody), here on the vanilla model's parts.
  */
 public class DecayLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
-	public static final ResourceLocation[] ROT = new ResourceLocation[5], SELF = new ResourceLocation[5];
+	public static final ResourceLocation[] ROT = new ResourceLocation[5], SELF = new ResourceLocation[5], CRACKS = new ResourceLocation[5];
 	static {
 		for (int i = 1; i <= 4; i++) {
 			ROT[i] = Maxi.id("textures/entity/decay_rot_" + i + ".png");
 			SELF[i] = Maxi.id("textures/entity/decay_self_" + i + ".png");
+			if (i >= 2) CRACKS[i] = Maxi.id("textures/entity/decay_cracks_" + i + ".png"); // tools/decay_cracks_art.js
 		}
 	}
 
@@ -58,6 +59,11 @@ public class DecayLayer<T extends LivingEntity, M extends EntityModel<T>> extend
 		int overlay = LivingEntityRenderer.getOverlayCoords(e, 0);
 		passes(e, (tex, a) -> getParentModel().renderToBuffer(ps, buf.getBuffer(RenderType.entityTranslucent(tex)), light, overlay,
 				FastColor.ARGB32.color((int) (a * 255), 255, 255, 255)));
+		// the curse (docs/decay-style.md): crimson cracks in the skin from stage II, and the mark (brand, restraints, ground brand)
+		int curse = com.maxi.paths.decay.Decay.stage(DecayClient.intensity(e.getId()));
+		if (curse >= 2) getParentModel().renderToBuffer(ps, buf.getBuffer(DecayMaterials.brand(CRACKS[Math.min(4, curse)])),
+				net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, overlay, 0xFFFFFFFF);
+		DecayMarkRenderer.render(e, ps, buf, light, pt, getParentModel() instanceof HumanoidModel<?>);
 		// a rotting body: carved on its parts as posed (its own parts are hidden: LivingRendererDecayMixin), green eyes when transformed
 		if (getParentModel() instanceof HumanoidModel<?> hm && DecayBody.carvable(e)) {
 			int t = DecayBody.tier(e);

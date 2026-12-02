@@ -25,10 +25,13 @@ const M = {
 	bubble: ['#1C2614', '#121A0E', '#0B0F08'], bark: ['#2A1D13', '#1A120C', '#0F0B08'], tip: ['#1A120C', '#120D09', '#0B0806'],
 	thorn: ['#1A120C', '#0F0B08', '#070605'], clod: ['#2A1D13', '#1C140D', '#120D09'], puff: ['#2C3428', '#1E241B', '#141812'],
 	puffdark: ['#2C3428', '#1E241B', '#141812'], core: ['#2C3428', '#1E241B', '#141812'], crest: ['#2A1D13', '#1A120C', '#0F0B08'], flake: ['#3E2B1C', '#2A1D13', '#1A120C'],
-	flesh: ['#4A463A', '#36332A', '#24221C'], claw: ['#2A1D13', '#1A120C', '#0F0B08'], vein: ['#1C2614', '#121A0E', '#0B0F08'],
+	flesh: ['#4A463A', '#36332A', '#24221C'],
+	blade: ['#2A2222', '#1A1515', '#0D0B0B'], edge: ['#1A1515', '#0D0B0B', '#070606'], grip: ['#CFC6B2', '#A39A86', '#6E6758'],
+	wrap: ['#2E1A2C', '#1A1515', '#0D0B0B'], brandglow: ['#1A1515', '#0D0B0B', '#070606'], claw: ['#2A1D13', '#1A120C', '#0F0B08'], vein: ['#1C2614', '#121A0E', '#0B0F08'],
 };
 const MOSS = ['#6B6B3A', '#8A8A4A', '#3F5A2A'];
-const GLOW = ['#E4FF9A', '#B8F06A', '#7FC93A', '#3E7A2A'];
+// the new Verdict assets are crimson (docs/decay-style.md); models not yet redesigned keep their own glow (no recolours)
+const GLOW = (Project.name === 'decay_verdict') ? ['#FFD2B8', '#FF5A3C', '#C21E1E', '#6E0E10'] : ['#E4FF9A', '#B8F06A', '#7FC93A', '#3E7A2A'];
 const MOSSY = new Set(['rot', 'clod']); // moss is rare (Ashen Rot): only on old rot and clods
 
 function faceSize(c, d) {
@@ -75,7 +78,7 @@ function paintFace(ctx, glow, f) {
 		px(i, j, col);
 	}
 	// the glow mask
-	if (mat === 'vein' || mat === 'crack') {
+	if (mat === 'vein' || mat === 'crack' || mat === 'edge') {
 		// a glowing seam down the middle of the long axis, brightest at the centre
 		const along = w >= h;
 		const L = along ? w : h, Wd = along ? h : w, mid = Math.floor(Wd / 2);
@@ -88,6 +91,11 @@ function paintFace(ctx, glow, f) {
 		}
 	} else if (mat === 'tip' && side) {
 		for (let j = 0; j < Math.min(h, 3); j++) for (let i = 0; i < w; i++) if (rng() < 0.7 - j * 0.2) gp(i, j, j === 0 ? GLOW[1] : GLOW[2]);
+	} else if (mat === 'brandglow') {
+		for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) gp(i, j, (i === Math.floor(w / 2) || j === Math.floor(h / 2)) ? GLOW[0] : GLOW[2]);
+	} else if (mat === 'blade' && side && w >= 6 && h >= 3) {
+		// the blade's flat: a few fine scratches catch a faint crimson where the edge's light runs up into them
+		for (let k = 0; k < 2; k++) { const i0 = Math.floor(rng() * (w - 3)), j0 = h - 1 - Math.floor(rng() * 2); for (let q = 0; q < 3; q++) gp(i0 + q, j0 - q, GLOW[3]); }
 	} else if (mat === 'bubble') {
 		for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) gp(i, j, (i + j) % 3 === 0 ? GLOW[1] : GLOW[3]);
 	} else if (mat === 'mire' && d === 'up') {

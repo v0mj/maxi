@@ -27,9 +27,9 @@ import java.util.Set;
  * then "loop"; the last END ticks of its life play "end" (it sinks, crumbles, closes). Purely visual on the client.
  */
 public class DecayEntity extends Entity implements GeoEntity {
-	public static final int GROUND = 0, ROOTS = 1, CLOUD = 2, WAVE = 3, HAND = 4, BLIGHT = 5;
+	public static final int GROUND = 0, ROOTS = 1, CLOUD = 2, WAVE = 3, HAND = 4, BLIGHT = 5, VERDICT = 6;
 	/** Model file (geo/decay_<model>.geo.json) per kind. */
-	public static final String[] MODEL = {"ground", "roots", "cloud", "wave", "hand", "blight"};
+	public static final String[] MODEL = {"ground", "roots", "cloud", "wave", "hand", "blight", "verdict"};
 	/** Ticks at the end of its life the "end" clip takes. */
 	public static final int END = 12;
 
@@ -113,6 +113,16 @@ public class DecayEntity extends Entity implements GeoEntity {
 
 	/** Client: maxi:spores = a few spores drifting up off the piece and a couple of toxic motes. */
 	private void keyframeParticles(String effect) {
+		if ("maxi:verdict".equals(effect)) {
+			// the Verdict lands: embers spray from the edge, ash falls from where it cut
+			double r = 0.8 * size();
+			for (int i = 0; i < 10; i++)
+				level().addParticle(Decay.SICK, getX() + (random.nextDouble() - 0.5) * 2 * r, getY() + 0.1 + random.nextDouble() * 0.5, getZ() + (random.nextDouble() - 0.5) * 0.4,
+						(random.nextDouble() - 0.5) * 0.12, 0.05 + random.nextDouble() * 0.08, (random.nextDouble() - 0.5) * 0.12);
+			for (int i = 0; i < 8; i++)
+				level().addParticle(Decay.FLAKES, getX() + (random.nextDouble() - 0.5) * r, getY() + 0.4 + random.nextDouble() * 1.4 * size(), getZ() + (random.nextDouble() - 0.5) * r, 0, -0.01, 0);
+			return;
+		}
 		if (!"maxi:spores".equals(effect)) return;
 		double r = 1.2 * size();
 		for (int i = 0; i < 6; i++)

@@ -179,6 +179,9 @@ public final class DecaySkills {
 		LivingEntity t = Targeting.lookEntity(p, v("decay_decompose_range"));
 		if (t == null || SpellDamage.ally(p, t) || Decay.intensity(t) < Decay.CONTAMINATION) { MagicServer.tell(p, "msg.maxi.decay.no_rot"); return false; }
 		float spent = Decay.consume(t, 0.6f), had = spent / 0.6f;
+		// the Verdict (docs/decay-style.md): a guillotine blade forms above the condemned and falls through it on the same tick
+		// the damage lands (its rise clip ends at 0.25 s = 5 ticks); purely visual
+		DecayEntity.spawn(l, DecayEntity.VERDICT, p, t.position(), Math.max(0.8f, t.getBbHeight() / 1.8f), 30);
 		float dmg = (v("decay_decompose") + had * v("decay_decompose_per_decay")) * power * (finalDecay(p) ? 1.5f : 1f);
 		// the body caves in a moment after the hand closes
 		Scheduler.after(5, () -> {
@@ -186,6 +189,8 @@ public final class DecaySkills {
 			hurt(p, t, dmg);
 			burst(l, mid(t), 0.6f + had / 60f);
 			Net.shake(l, mid(t), 6, 0.2f + had / 300f, 4);
+			Net.shockwave(l, mid(t), 28, Math.min(1f, 0.45f + had / 120f));
+			l.sendParticles(com.maxi.fx.Fx.opt(com.maxi.registry.ModParticles.FLASH, 0xC21E1E, 2.6f, 5, 0), mid(t).x, mid(t).y, mid(t).z, 1, 0, 0, 0, 0);
 		});
 		Net.beam(l, hand(p), mid(t), PathType.DECAY.color, 1);
 		Decay.gain(p, spent * 0.15f);
