@@ -28,7 +28,7 @@ public final class BoneParticle {
 			gravity = o.gravity() == 0 ? 1.1f : o.gravity();
 			friction = 0.97f;
 			hasPhysics = true;
-			quadSize = o.size() * (0.1f + random.nextFloat() * 0.06f);
+			quadSize = o.size() * (0.05f + random.nextFloat() * 0.03f); // 1.4 -> 0.14..0.22 blocks across
 			int c = o.color();
 			rCol = ((c >> 16) & 255) / 255f; gCol = ((c >> 8) & 255) / 255f; bCol = (c & 255) / 255f;
 			spin = (random.nextFloat() - 0.5f) * 0.9f;
