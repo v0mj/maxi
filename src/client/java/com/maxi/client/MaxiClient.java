@@ -39,6 +39,8 @@ public class MaxiClient implements ClientModInitializer {
 		com.maxi.client.fx.NatureFxClient.init();
 		com.maxi.client.fx.BloodFxClient.init();
 		com.maxi.client.fx.TimeFxClient.init();
+		com.maxi.client.fx.ShockwaveClient.init();
+		com.maxi.client.fx.BoneTrailClient.init();
 		TREE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.maxi"));
 		TOGGLE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.maxi"));
 		CHARGE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.charge", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.maxi"));
@@ -71,6 +73,7 @@ public class MaxiClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Net.ScytheHitS2C.TYPE, (p, c) -> com.maxi.client.anim.WeaponSwing.onHit(p.entity()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.CutsceneS2C.TYPE, (p, c) -> Cutscene.start(new net.minecraft.world.phys.Vec3(p.x(), p.y(), p.z()), p.ticks()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.BeamS2C.TYPE, (p, c) -> ClientMagic.onBeam(p));
+		ClientPlayNetworking.registerGlobalReceiver(Net.ShockwaveS2C.TYPE, (p, c) -> com.maxi.client.fx.ShockwaveClient.onWave(p));
 		ClientPlayNetworking.registerGlobalReceiver(Net.RipS2C.TYPE, (p, c) -> com.maxi.client.fx.RipClient.onJoints(p));
 		ClientPlayNetworking.registerGlobalReceiver(Net.DecayS2C.TYPE, (p, c) -> com.maxi.client.fx.DecayClient.onDecay(p));
 		ClientPlayNetworking.registerGlobalReceiver(Net.DecayLookS2C.TYPE, (p, c) -> com.maxi.client.fx.DecayClient.onLook(p));

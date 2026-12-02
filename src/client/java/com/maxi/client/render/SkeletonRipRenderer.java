@@ -36,7 +36,7 @@ import java.util.Map;
  * Veil light and a faint additive pass), then by the world once it lies still.
  */
 public class SkeletonRipRenderer extends EntityRenderer<SkeletonRipEntity> {
-	static final ResourceLocation GEO = Maxi.id("geo/rip_skeleton.geo.json"), TEX = Maxi.id("textures/entity/rip_skeleton.png"),
+	static final ResourceLocation GEO = Maxi.id("geo/rip_skeleton.geo.json"), TEX = Maxi.id("textures/entity/rip_skeleton.png"), GLOW = Maxi.id("textures/entity/rip_skeleton_glow.png"),
 			ANIM = Maxi.id("animations/bone_skeleton.animation.json");
 
 	/** Part -> {pivot joint, far joint}: the part runs from the first to the second (skull and torso: up from / down from the neck). */
@@ -93,13 +93,13 @@ public class SkeletonRipRenderer extends EntityRenderer<SkeletonRipEntity> {
 		@Override
 		public software.bernie.geckolib.util.Color getRenderColor(Fx a, float pt, int light) {
 			if (!glowPass) return software.bernie.geckolib.util.Color.WHITE;
-			int c = (int) (glow * 0.22f * 255);
-			return software.bernie.geckolib.util.Color.ofARGB(255, c, c, Math.min(255, (int) (c * 1.1f)));
+			int c = (int) ((0.3f + 0.7f * glow) * 255);
+			return software.bernie.geckolib.util.Color.ofARGB(255, c, c, c);
 		}
 
 		@Override
 		public RenderType getRenderType(Fx a, ResourceLocation tex, @Nullable MultiBufferSource buf, float pt) {
-			return glowPass ? RenderType.eyes(tex) : RenderType.entityCutoutNoCull(tex);
+			return glowPass ? BoneMaterials.spectral(GLOW) : RenderType.entityCutoutNoCull(tex); // runes only (tools/bone_glow_masks.js)
 		}
 	};
 

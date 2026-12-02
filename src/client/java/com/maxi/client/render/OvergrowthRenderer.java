@@ -43,7 +43,8 @@ import java.util.Set;
 public final class OvergrowthRenderer {
 	private OvergrowthRenderer() {}
 
-	static final ResourceLocation GEO = Maxi.id("geo/bone_overgrowth.geo.json"), TEX = Maxi.id("textures/entity/bone_overgrowth.png");
+	static final ResourceLocation GEO = Maxi.id("geo/bone_overgrowth.geo.json"), TEX = Maxi.id("textures/entity/bone_overgrowth.png"),
+			GLOW = Maxi.id("textures/entity/bone_overgrowth_glow.png");
 	static final Set<String> RIG_BONES = Set.of("body", "torso", "head", "right_arm", "right_forearm", "left_arm", "left_forearm",
 			"right_leg", "right_shin", "left_leg", "left_shin");
 
@@ -100,13 +101,14 @@ public final class OvergrowthRenderer {
 		@Override
 		public Color getRenderColor(Growth a, float pt, int light) {
 			if (!glowPass) return Color.WHITE;
-			int c = (int) (glow * 0.3f * 255);
-			return Color.ofARGB(255, (int) (c * 0.92f), (int) (c * 0.95f), c);
+			// rune brightness follows the growth (strongest as it tears out); alpha is the spectral shader's life
+			int c = (int) ((0.35f + 0.65f * glow) * 255);
+			return Color.ofARGB(255, c, c, c);
 		}
 
 		@Override
 		public RenderType getRenderType(Growth a, ResourceLocation tex, @Nullable MultiBufferSource buf, float pt) {
-			return glowPass ? RenderType.eyes(tex) : RenderType.entityCutoutNoCull(tex);
+			return glowPass ? BoneMaterials.spectral(GLOW) : RenderType.entityCutoutNoCull(tex); // runes only (tools/bone_glow_masks.js)
 		}
 	};
 

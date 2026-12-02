@@ -1,0 +1,9 @@
+{
+  "stages": [
+    {
+      "type": "veil:blit",
+      "shader": "maxi:post/bone_shockwave",
+      "in": "minecraft:main"
+    }
+  ]
+}

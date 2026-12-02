@@ -171,6 +171,18 @@ public final class Net {
 		public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/**
+	 * A heavy bone impact at a world point: clients bend the screen outward in a ring (client ShockwaveClient, Veil post
+	 * pipeline maxi:bone_shockwave). strength 0..1, radius = how far (blocks) it can still be felt.
+	 */
+	public record ShockwaveS2C(double x, double y, double z, float strength, float radius) implements CustomPacketPayload {
+		public static final Type<ShockwaveS2C> TYPE = ptype("shockwave");
+		public static final StreamCodec<FriendlyByteBuf, ShockwaveS2C> CODEC = StreamCodec.of(
+				(buf, s) -> { buf.writeDouble(s.x); buf.writeDouble(s.y); buf.writeDouble(s.z); buf.writeFloat(s.strength); buf.writeFloat(s.radius); },
+				buf -> new ShockwaveS2C(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat()));
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	/** A beam of particles between two points, drawn by the client (blood streams, soul links, etc). */
 	public record BeamS2C(double x1, double y1, double z1, double x2, double y2, double z2, int color, int kind) implements CustomPacketPayload {
 		public static final Type<BeamS2C> TYPE = ptype("beam");
@@ -205,6 +217,7 @@ public final class Net {
 		PayloadTypeRegistry.playS2C().register(CutsceneS2C.TYPE, rf(CutsceneS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(ScytheHitS2C.TYPE, rf(ScytheHitS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(BeamS2C.TYPE, rf(BeamS2C.CODEC));
+		PayloadTypeRegistry.playS2C().register(ShockwaveS2C.TYPE, rf(ShockwaveS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(RipS2C.TYPE, rf(RipS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(DecayS2C.TYPE, rf(DecayS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(DecayLookS2C.TYPE, rf(DecayLookS2C.CODEC));
@@ -258,6 +271,12 @@ public final class Net {
 			double d = p.position().distanceTo(at);
 			if (d < radius) ServerPlayNetworking.send(p, new ShakeS2C(strength * (float) (1 - d / radius), ticks));
 		}
+	}
+
+	/** A screen-bending ring at a heavy bone impact, for every player within radius blocks (the client fades it by distance). */
+	public static void shockwave(ServerLevel level, Vec3 at, double radius, float strength) {
+		ShockwaveS2C msg = new ShockwaveS2C(at.x, at.y, at.z, strength, (float) radius);
+		for (ServerPlayer p : level.players()) if (p.position().distanceTo(at) < radius) ServerPlayNetworking.send(p, msg);
 	}
 
 	public static void beam(ServerLevel level, Vec3 a, Vec3 b, int color, int kind) {

@@ -108,8 +108,14 @@ public final class Ossuary {
 
 	// ---------------------------------------------------------------- the look of bone breaking ground and breaking apart (vanilla particles)
 
-	/** Bone tearing out of the ground: chunks of the ground itself and of bone, a puff of ash. */
-	static void erupt(ServerLevel l, Vec3 at, float size) {
+	/**
+	 * Bone tearing out of the ground: chunks of the ground itself and of bone, a puff of ash. Heavy ones (size 0.8 and up)
+	 * also bend the screen of everyone near in a ring (client ShockwaveClient).
+	 */
+	static void erupt(ServerLevel l, Vec3 at, float size) { erupt(l, at, size, size >= 0.8f); }
+
+	/** wave = whether this eruption sends the screen shockwave (formation pillars and the prison cage stay quiet). */
+	static void erupt(ServerLevel l, Vec3 at, float size, boolean wave) {
 		BlockState under = l.getBlockState(BlockPos.containing(at.x, at.y - 0.5, at.z));
 		if (!under.isAir()) l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, under), at.x, at.y + 0.2, at.z, (int) (12 + size * 14), 0.5 * size, 0.2, 0.5 * size, 0.15);
 		l.sendParticles(BONE_BLOCK, at.x, at.y + 0.6 * size, at.z, (int) (4 + size * 5), 0.3 * size, 0.5 * size, 0.3 * size, 0.18);
@@ -118,6 +124,7 @@ public final class Ossuary {
 		sound(l, at, SoundEvents.BONE_BLOCK_BREAK, 1.2f, 0.55f + l.random.nextFloat() * 0.15f);
 		sound(l, at, SoundEvents.POINTED_DRIPSTONE_LAND, 0.9f, 0.6f);
 		sound(l, at, com.maxi.registry.ModSounds.BONE_ERUPT, 0.7f + 0.4f * size, 0.9f + l.random.nextFloat() * 0.2f);
+		if (wave) Net.shockwave(l, at, 40, Math.max(0.35f, Math.min(1f, size / 1.5f)));
 	}
 
 	/** Bone breaking apart. */
@@ -253,7 +260,7 @@ public final class Ossuary {
 				v.hurtMarked = true;
 				v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 2));
 			}
-			erupt(l, g, size);
+			erupt(l, g, size, !echo && size >= 0.8f); // formation pillars (echo) leave the wave to the formation itself
 		});
 	}
 
@@ -302,7 +309,7 @@ public final class Ossuary {
 		PRISONS.put(v.getId(), e);
 		hurt(p, v, e, v("bone_prison") * power);
 		v.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ti("bone_prison_ticks"), 1));
-		erupt(l, g, 0.8f);
+		erupt(l, g, 0.8f, false);
 		sound(l, g, SoundEvents.BONE_BLOCK_PLACE, 1.5f, 0.5f);
 	}
 
@@ -400,6 +407,8 @@ public final class Ossuary {
 			pillar(l, p, at.add(Math.cos(a) * 3.4, 0, Math.sin(a) * 3.4), 0.8f, v("bone_sovereign_formation") * power, true, 6 + (k % 2) * 3);
 		}
 		l.sendParticles(BONE_BLOCK, p.getX(), p.getY() + 0.2, p.getZ(), 40, 2, 0.2, 2, 0.15);
+		// the formation's one shockwave, as the ring of pillars bursts up (the pillars themselves stay quiet)
+		Scheduler.after(8, () -> Net.shockwave(l, at, 48, 1f));
 		sound(l, p.position(), SoundEvents.WITHER_SPAWN, 0.5f, 0.7f);
 		sound(l, p.position(), com.maxi.registry.ModSounds.BONE_RUNE, 1.2f, 1f);
 		sound(l, p.position(), SoundEvents.BONE_BLOCK_BREAK, 2f, 0.4f);

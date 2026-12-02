@@ -102,6 +102,11 @@ public final class DevHook {
 			} else if (line.equals("resume")) {
 				// closes the pause menu, so dev commands that need the world running can follow
 				if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+			} else if (line.startsWith("wave") && mc.player != null) {
+				// "wave [strength]": a bone shockwave at the player's feet, for checking the post pass on a still scene
+				float st = 1f;
+				try { if (line.length() > 5) st = Float.parseFloat(line.substring(5).trim()); } catch (NumberFormatException ignored) {}
+				com.maxi.client.fx.ShockwaveClient.onWave(new com.maxi.net.Net.ShockwaveS2C(mc.player.getX(), mc.player.getY(), mc.player.getZ(), st, 24f));
 			} else if (line.equals("reload")) {
 				mc.reloadResourcePacks();
 			} else if (line.equals("hud off") || line.equals("hud on")) {

@@ -9,6 +9,7 @@ run/
 run-server/
 run2/
 run3/
+run-gametest/
 
 # Release jars and videos -> GitHub Releases instead
 releases/

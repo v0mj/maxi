@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "maxi-test",
+	"version": "1.0.0",
+	"name": "Maxi GameTests",
+	"description": "Fabric GameTests of the Maxi mod (gradlew runGameTest). Not part of the released jar.",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": ["com.maxi.paths.bone.BoneGameTests"]
+	},
+	"depends": {
+		"maxi": "*",
+		"fabric-gametest-api-v1": "*"
+	}
+}

@@ -54,7 +54,25 @@ loom {
 // data generation (gradlew runDatagen): item models etc. are written to src/main/generated
 fabricApi {
 	configureDataGeneration { client = true }
+	// Fabric GameTests: gradlew runGameTest = a headless dedicated server that runs every @GameTest of the `gametest` source set
+	// (src/gametest, its own test mod "maxi-test" with a `fabric-gametest` entrypoint) and exits non-zero if one fails.
+	// The test server runs in run-gametest/ (not run/, so the game's worlds and configs are never touched). Minecraft's EULA must be
+	// agreed to once there: set eula=true in run-gametest/eula.txt yourself (the first run writes the file with eula=false).
+	configureTests {
+		createSourceSet = true
+		modId = "maxi-test"
+		enableGameTests = true
+		enableClientGameTests = false
+	}
 }
+loom {
+	runs {
+		gameTest { runDir "run-gametest" }
+	}
+}
+
+// Loom hangs runGameTest onto `check` (and so `build`): it starts a server, so keep it a deliberate step instead.
+tasks.named('check') { t -> t.setDependsOn(t.dependsOn.findAll { it != 'runGameTest' }) }
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
