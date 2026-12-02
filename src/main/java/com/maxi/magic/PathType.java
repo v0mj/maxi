@@ -10,7 +10,9 @@ public enum PathType {
 	LIGHT("light", 0xFFE14A),
 	BONE("bone", 0xE8DCC4),
 	/** Replaced Shadow in 0.26.0 (same slot: the ordinal is a bitmask bit); old saves say "shadow". */
-	DECAY("decay", 0x8DB83A);
+	DECAY("decay", 0x8DB83A),
+	/** Resonance Overlord (0.28.0): sound waves, vibration, frequency. Electric cyan over deep indigo. */
+	SOUND("sound", 0x5CE0F0);
 
 	public final String id;
 	public final int color;

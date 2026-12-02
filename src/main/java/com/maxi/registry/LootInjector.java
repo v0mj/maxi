@@ -76,6 +76,10 @@ public final class LootInjector {
 				new Rule(BuiltInLootTables.WOODLAND_MANSION, 0.06f, List.of(ModItems.grimoire(PathType.DECAY))),
 				new Rule(BuiltInLootTables.ANCIENT_CITY, 0.05f, List.of(ModItems.grimoire(PathType.DECAY))),
 				new Rule(BuiltInLootTables.PILLAGER_OUTPOST, 0.03f, List.of(ModItems.grimoire(PathType.DECAY))),
+				// Sound: the sculk halls of the ancient cities, the goat horns of outposts, the trial chambers' wind
+				new Rule(BuiltInLootTables.ANCIENT_CITY, 0.08f, List.of(ModItems.grimoire(PathType.SOUND))),
+				new Rule(BuiltInLootTables.PILLAGER_OUTPOST, 0.04f, List.of(ModItems.grimoire(PathType.SOUND))),
+				new Rule(BuiltInLootTables.TRIAL_CHAMBERS_REWARD, 0.04f, List.of(ModItems.grimoire(PathType.SOUND))),
 				new Rule(BuiltInLootTables.END_CITY_TREASURE, 0.04f, List.of(ModItems.grimoire(PathType.TIME))),
 				new Rule(BuiltInLootTables.ANCIENT_CITY, 0.02f, List.of(ModItems.grimoire(PathType.TIME))),
 				new Rule(BuiltInLootTables.STRONGHOLD_LIBRARY, 0.02f, List.of(ModItems.grimoire(PathType.TIME)))

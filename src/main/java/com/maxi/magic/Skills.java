@@ -37,6 +37,7 @@ public final class Skills {
 		lightTree();
 		boneTree();
 		decayTree();
+		soundTree();
 		EarthSkills.register();
 		com.maxi.paths.light.Paladin.register();
 		com.maxi.paths.time.TimeSkills.register();
@@ -46,6 +47,7 @@ public final class Skills {
 		NecroSkills.register();
 		com.maxi.paths.bone.Ossuary.register();
 		com.maxi.paths.decay.DecaySkills.register();
+		com.maxi.paths.sound.SoundSkills.register();
 	}
 
 	/** Nature (druid): 5 spells, healing passives, mastery at the bottom, two secret scrolls. */
@@ -157,6 +159,26 @@ public final class Skills {
 		node("decay_p_transform", p, SkillNode.Kind.PASSIVE, 7, 5, 3, 19, false, "decay_collapse", "decay_transform");
 	}
 
+	/**
+	 * Sound (Resonance Overlord): Sonic Boom first. The left branch strikes (Vibration Fist, Disruptive Frequency), the right one
+	 * controls (Frequency Break, Resonance Cage, Deep Resonance); Feedback Loop and Silent Movement run down the middle.
+	 * Worldquake joins them, Harmonic Amplification under it, the Overlord at the bottom. No secrets.
+	 */
+	private static void soundTree() {
+		PathType p = PathType.SOUND;
+		node("sound_boom", p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
+		node("sound_fist", p, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, "sound_boom");
+		node("sound_p_feedback", p, SkillNode.Kind.PASSIVE, 3, 1, 1, 3, false, "sound_boom");
+		node("sound_break", p, SkillNode.Kind.ACTIVE, 5, 1, 1, 3, true, "sound_boom");
+		node("sound_p_disrupt", p, SkillNode.Kind.PASSIVE, 1, 2, 2, 7, false, "sound_fist");
+		node("sound_p_movement", p, SkillNode.Kind.PASSIVE, 3, 2, 2, 8, false, "sound_p_feedback");
+		node("sound_cage", p, SkillNode.Kind.ACTIVE, 5, 2, 2, 7, true, "sound_break");
+		node("sound_quake", p, SkillNode.Kind.ACTIVE, 2, 3, 3, 12, true, "sound_p_disrupt", "sound_p_movement");
+		node("sound_p_deep", p, SkillNode.Kind.PASSIVE, 5, 3, 2, 12, false, "sound_cage");
+		node("sound_p_power", p, SkillNode.Kind.PASSIVE, 4, 4, 3, 17, false, "sound_quake", "sound_p_deep");
+		node("sound_overlord", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "sound_quake");
+	}
+
 	/** Lays out one path: s1 at the top, two branches, mastery at the bottom, secrets in a side column. */
 	private static void tree(PathType p, String[] s, String[] pa, String mastery, boolean masteryCastable, String[] secrets, boolean[] secretCastable) {
 		node(s[0], p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
@@ -215,6 +237,7 @@ public final class Skills {
 			case LIGHT -> "light_avatar";
 			case BONE -> "bone_sovereign";
 			case DECAY -> "decay_final";
+			case SOUND -> "sound_overlord";
 		};
 	}
 

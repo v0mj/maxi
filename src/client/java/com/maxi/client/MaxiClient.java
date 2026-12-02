@@ -39,6 +39,7 @@ public class MaxiClient implements ClientModInitializer {
 		com.maxi.client.fx.NatureFxClient.init();
 		com.maxi.client.fx.BloodFxClient.init();
 		com.maxi.client.fx.TimeFxClient.init();
+		com.maxi.client.fx.SoundFxClient.init();
 		TREE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.maxi"));
 		TOGGLE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.maxi"));
 		CHARGE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.charge", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.maxi"));
@@ -101,6 +102,7 @@ public class MaxiClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.GROVE, com.maxi.client.render.GroveRenderer::new);
 		EntityRendererRegistry.register(ModEntities.NIGHT, com.maxi.client.render.NightRenderer::new);
 		EntityRendererRegistry.register(ModEntities.TIME_FX, com.maxi.client.render.TimeRenderer::new);
+		EntityRendererRegistry.register(ModEntities.SOUND_FX, com.maxi.client.render.SoundRenderer::new);
 		EntityRendererRegistry.register(ModEntities.HOLY, com.maxi.client.render.HolyRenderer::new);
 		EntityRendererRegistry.register(ModEntities.BONE, com.maxi.client.render.BoneRenderer::new);
 		EntityRendererRegistry.register(ModEntities.SKELETON_RIP, com.maxi.client.render.SkeletonRipRenderer::new);

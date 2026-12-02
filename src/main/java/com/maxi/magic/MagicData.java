@@ -28,6 +28,7 @@ public class MagicData {
 	public float light = 0;
 	public float essence = 0;
 	public float entropy = 0;
+	public float resonance = 0;
 	public long foresightUntil;
 	public boolean secondHeart;
 	public int minionMode; // 0 follow, 1 attack, 2 stay
@@ -144,6 +145,8 @@ public class MagicData {
 		return m;
 	}
 
+	public float maxResonance() { return (float) com.maxi.Config.dmg("sound_resonance_max"); }
+
 	public float maxSap() {
 		float m = (float) com.maxi.Config.dmg("nature_sap_max");
 		if (unlocked.contains("nature_p_cap1")) m += (float) com.maxi.Config.dmg("nature_sap_upgrade_1");
@@ -168,6 +171,7 @@ public class MagicData {
 			case LIGHT -> unlocked.contains("light_p_power") ? (float) com.maxi.Config.dmg("light_power_passive_multiplier") : 1f;
 			case BONE -> unlocked.contains("bone_p_power") ? (float) com.maxi.Config.dmg("bone_power_passive_multiplier") : 1f;
 			case DECAY -> unlocked.contains("decay_p_power") ? (float) com.maxi.Config.dmg("decay_power_passive_multiplier") : 1f;
+			case SOUND -> unlocked.contains("sound_p_power") ? (float) com.maxi.Config.dmg("sound_power_passive_multiplier") : 1f;
 		};
 	}
 
@@ -178,7 +182,7 @@ public class MagicData {
 		unlocked.clear(); unlocked.addAll(keep);
 		Arrays.fill(bar, null);
 		cooldowns.clear();
-		stamina = 100; blood = 0; souls = 0; water = 0; sap = 0; chronos = 0; light = 0; essence = 0; entropy = 0;
+		stamina = 100; blood = 0; souls = 0; water = 0; sap = 0; chronos = 0; light = 0; essence = 0; entropy = 0; resonance = 0;
 		dirty = true;
 	}
 
@@ -212,6 +216,7 @@ public class MagicData {
 		t.putFloat("light", light);
 		t.putFloat("essence", essence);
 		t.putFloat("entropy", entropy);
+		t.putFloat("resonance", resonance);
 		t.putLong("foresight", foresightUntil);
 		t.putBoolean("heart2", secondHeart);
 		t.putInt("mmode", minionMode);
@@ -261,6 +266,7 @@ public class MagicData {
 		light = t.getFloat("light");
 		essence = t.getFloat("essence");
 		entropy = t.getFloat("entropy");
+		resonance = t.getFloat("resonance");
 		foresightUntil = t.getLong("foresight");
 		secondHeart = t.getBoolean("heart2");
 		minionMode = t.getInt("mmode");

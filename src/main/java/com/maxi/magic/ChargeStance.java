@@ -84,6 +84,7 @@ public final class ChargeStance {
 				case LIGHT -> d.light = Math.min(d.maxLight(), d.light + (float) Config.dmg("charge_light_per_second") / 20f);
 				case BONE -> d.essence = Math.min(d.maxEssence(), d.essence + (float) Config.dmg("charge_bone_essence_per_second") / 20f);
 				case DECAY -> d.entropy = Math.min(d.maxEntropy(), d.entropy + (float) Config.dmg("charge_decay_entropy_per_second") / 20f);
+				case SOUND -> d.resonance = Math.min(d.maxResonance(), d.resonance + (float) Config.dmg("charge_sound_resonance_per_second") / 20f);
 				case NECRO -> {
 					float f = SOUL_FRACTION.getOrDefault(p.getUUID(), 0f) + (float) Config.dmg("charge_necro_souls_per_second") / 20f;
 					while (f >= 1) { f -= 1; d.souls = Math.min(d.maxSouls(), d.souls + 1); }
@@ -149,6 +150,15 @@ public final class ChargeStance {
 				double a = t * 0.09;
 				Fx.moving(l, Fx.opt(ModParticles.GLOW, PathType.DECAY.color, 0.18f, 20, 0.01f), pos.add(Math.cos(a) * 1.5, 0.15, Math.sin(a) * 1.5), new Vec3(0, 0.03, 0));
 				if (t % 3 == 0) Fx.moving(l, new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.PODZOL.defaultBlockState()), chest.add(r.nextGaussian() * 0.4, 0.6, r.nextGaussian() * 0.4), Vec3.ZERO);
+			}
+			case SOUND -> { // thin cyan rings tightening round you, a soft pulse of note-like motes rising off the ground
+				double a = t * 0.11;
+				double rr = 1.7 - (t % 20) / 20.0 * 1.2;
+				for (int k = 0; k < 3; k++) {
+					double b = a + k * Math.PI * 2 / 3;
+					Fx.moving(l, Fx.opt(ModParticles.GLOW, k == 1 ? 0x9A6CFF : PathType.SOUND.color, 0.16f, 12, 0), pos.add(Math.cos(b) * rr, 0.15 + k * 0.5, Math.sin(b) * rr), Vec3.ZERO);
+				}
+				if (t % 10 == 0) Fx.ring(l, pos.add(0, 0.1, 0), 1.6, PathType.SOUND.color, 18, 0.14f, -0.08);
 			}
 			case BONE -> { // pale ash rising off the ground, splinters of bone
 				double a = t * 0.07;

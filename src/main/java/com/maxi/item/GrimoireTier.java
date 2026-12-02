@@ -29,6 +29,7 @@ public enum GrimoireTier {
 			case EARTH, WATER, NATURE -> COMMON;
 			case BLOOD, LIGHT, BONE -> UNCOMMON;
 			case NECRO, DECAY -> RARE;
+			case SOUND -> UNCOMMON;
 			case TIME -> LEGENDARY;
 		};
 	}

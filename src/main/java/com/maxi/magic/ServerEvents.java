@@ -43,6 +43,7 @@ public final class ServerEvents {
 			}
 			Minions.tick(server);
 			com.maxi.paths.decay.Decay.tick(server);
+			com.maxi.paths.sound.Resonance.tick(server);
 		});
 		// a viewer who begins to see someone gets their rot (and a Decay walker's own look)
 		net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register((e, viewer) -> com.maxi.paths.decay.Decay.startTracking(viewer, e));
@@ -132,6 +133,8 @@ public final class ServerEvents {
 		// minions never hurt their owner or each other, and the owner never hurts them by accident
 		if (src.getEntity() != null && src.getEntity() != e && Minions.allied(src.getEntity(), e)) return false;
 		if (com.maxi.paths.time.TimeControl.absorb(e, amount)) return false;
+		// Frequency Break: a blow that lands inside its timing window is cancelled and its attacker thrown off
+		if (!com.maxi.paths.sound.Resonance.allowDamage(e, src, amount)) return false;
 		// your own spells (fireball blasts, splashes) never hurt you
 		if (src.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile pr && pr.getOwner() == e && pr instanceof com.maxi.paths.fluid.FluidOrbEntity) return false;
 		if (e instanceof ServerPlayer p) {

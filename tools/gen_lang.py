@@ -66,6 +66,8 @@ T = {
     "item.maxi.grimoire_bone.lore": ("Zusammengehalten von Rippen, die nicht von einem Tier stammen.", "Held together by ribs that did not come from an animal."),
     "item.maxi.grimoire_decay": ("Grimoire des Verfalls", "Decay Grimoire"),
     "item.maxi.grimoire_decay.lore": ("Es verrottet in deinen Händen – und lebt davon.", "It rots in your hands – and lives on it."),
+    "item.maxi.grimoire_sound": ("Grimoire des Schalls", "Sound Grimoire"),
+    "item.maxi.grimoire_sound.lore": ("Die Seiten summen leise, auch wenn niemand blättert.", "The pages hum softly, even when no one turns them."),
     "tier.maxi.common": ("Gewöhnlich", "Common"),
     "tier.maxi.uncommon": ("Ungewöhnlich", "Uncommon"),
     "tier.maxi.rare": ("Selten", "Rare"),
@@ -391,6 +393,18 @@ T.update({
     "msg.maxi.decay.no_target": ("Kein Ziel im Blick", "No target in sight"),
     "msg.maxi.decay.no_rot": ("Kein verrottendes Ziel", "Nothing rotting there"),
     "entity.maxi.decay": ("Verfall", "Decay"),
+    "path.maxi.sound": ("Schall", "Sound"),
+    "path.maxi.sound.title": ("Resonanz-Herrscher", "Resonance Overlord"),
+    "gui.maxi.choose.sound": ("Du beherrschst Schallwellen, Vibration und Frequenz: Du schleuderst verdichteten Schall, lässt Gegner in Resonanz zerbrechen, sperrst sie in Käfige aus Wellen und bringst die Erde zum Beben.", "You command sound waves, vibration and frequency: you hurl compressed sound, shatter foes with resonance, lock them in cages of waves and make the earth quake."),
+    "gui.maxi.choose.res.sound": ("Resonanz (aus Treffern mit Schallfähigkeiten, mehreren Zielen, Unterbrechungen und Kombos)", "Resonance (from landing sound abilities, hitting several foes, interrupts and combos)"),
+    "gui.maxi.unit.sound": ("Resonanz", "resonance"),
+    "msg.maxi.cost.sound": ("Nicht genug Resonanz", "Not enough resonance"),
+    "msg.maxi.sound.no_target": ("Kein Ziel in Reichweite", "No target in reach"),
+    "msg.maxi.sound.parry": ("Frequenzbruch – perfekt getroffen!", "Frequency Break – perfect timing!"),
+    "msg.maxi.sound.interrupt": ("Unterbrochen!", "Interrupted!"),
+    "msg.maxi.sound.combo": ("Resonanz-Kombo ×%s", "Resonance combo ×%s"),
+    "msg.maxi.sound.overlord_end": ("Die Resonanz verklingt", "The resonance fades"),
+    "entity.maxi.sound_fx": ("Schall", "Sound"),
 })
 SKILL.update({
     'decay_flesh': ('Fleischverfall', 'Flesh Deterioration', 'HALTEN. Ein Strom aus Fäulnis verbindet deine Hand mit dem Gegner, auf den du schaust: Sein Fleisch verwest vor deinen Augen, er wird immer langsamer, und je länger du hältst, desto schneller geht es. Hältst du lange genug, zerreißt ihn beim Loslassen ein letzter Ausbruch.', 'HOLD. A stream of rot joins your hand to the foe you look at: its flesh decays before your eyes, it slows more and more, and the longer you hold, the faster it goes. Hold long enough and letting go tears it apart in a last burst.'),
@@ -428,6 +442,19 @@ SKILL.update({
     'bone_p_brittle': ('Morsche Knochen', 'Brittle Bones', 'Wen dein geworfener Knochenspeer trifft, dessen Knochen werden spröde: 4 Sekunden lang nimmt er 30 % mehr Schaden durch Knochenzauber.', 'Whoever your thrown bone spear strikes, their bones turn brittle: for 4 seconds they take 30% more damage from bone spells.'),
     'bone_p_splinter': ('Splitterbruch', 'Splintering', 'Zerfällt ein Knochenpfahl, zerspringt er in drei Speere, die die nächsten Gegner suchen.', 'When a bone pillar crumbles, it bursts into three spears that seek the nearest foes.'),
     'bone_p_power': ('Knochenmacht', 'Might of Bone', 'Knochenmagie verursacht 25 % mehr Schaden.', 'Bone magic deals 25% more damage.'),
+})
+SKILL.update({
+    'sound_boom': ('Schallschlag', 'Sonic Boom', 'Vor deiner Hand verdichtet sich Schall zu einer Druckwelle, dann schießt sie als Ringe aus verdichteter Luft nach vorn. Wen sie trifft, den erfasst ein harter Schlag in Flugrichtung; Gegner daneben bekommen weniger Schaden und werden leicht weggestoßen.', 'Sound compresses into a pressure wave in front of your hand, then shoots forward as rings of compressed air. Whoever it hits takes a hard blow along its path; foes nearby take less damage and are pushed back a little.'),
+    'sound_fist': ('Vibrationsfaust', 'Vibration Fist', 'Dein Arm vibriert in rasenden Schallringen, dann schlägst du zu: Der Gegner vor dir wird von einer gebündelten Vibration getroffen, eine Druckwelle läuft über den Boden und trifft alle Gegner in der Nähe.', 'Your arm vibrates inside racing rings of sound, then you strike: the foe in front of you is hit by a focused vibration, a pressure wave runs over the ground and hits every foe nearby.'),
+    'sound_cage': ('Resonanzkäfig', 'Resonance Cage', 'Senkrechte Wände aus Schallwellen steigen um den Ort, auf den du schaust, und schließen ein Gefängnis. Wer darin ist, wird verlangsamt und regelmäßig getroffen; die Wände werfen jeden zurück, der hinaus will, aber nicht ewig. Am Ende bricht der Käfig in einem Resonanzstoß zusammen.', 'Vertical walls of sound waves rise round the spot you look at and close into a prison. Anyone inside is slowed and struck again and again; the walls throw back anyone trying to leave, but not forever. At the end the cage collapses in a burst of resonance.'),
+    'sound_break': ('Frequenzbruch', 'Frequency Break', 'Schall zieht sich eng um dich zusammen und bricht dann als Frequenzstoß nach außen: Gegner werden weggestoßen und kurz aus dem Takt gebracht (Angriffe unterbrochen), Geschosse in der Nähe zerfallen oder fliegen zurück. Trifft dich ein Schlag im kurzen Moment des Stoßes, wird er abgefangen – perfektes Timing gibt Resonanz.', 'Sound draws in tight round you, then breaks outward as a frequency pulse: foes are pushed away and thrown off their rhythm (attacks interrupted), nearby projectiles fall apart or fly back. A blow that lands in the brief moment of the pulse is caught – perfect timing gives resonance.'),
+    'sound_quake': ('Weltbeben', 'Worldquake', 'Du leitest eine gewaltige Vibration in den Boden: Ein Resonanzkreis erscheint unter dir, die Erde zittert, dann rollen Schockwellen ringförmig nach außen. Jede Welle trifft jeden Gegner im Gebiet, die letzte am härtesten und schleudert sie hoch. Der Boden bleibt heil.', 'You drive an enormous vibration into the ground: a circle of resonance appears beneath you, the earth trembles, then shockwaves roll outward in rings. Every wave hits every foe in the area, the last one hardest, hurling them up. The ground stays whole.'),
+    'sound_overlord': ('Resonanz-Herrscher', 'Resonance Overlord', 'MEISTERSCHAFT. 15 Sekunden lang wirst du zum Resonanz-Herrscher: Eine Krone aus Schallwellen formt sich um deinen Kopf, Resonanzringe kreisen um dich, deine Arme tragen vibrierende Strukturen. Schallschlag wird viel schneller und stärker, die Vibrationsfaust schlägt eine zweite Welle, der Käfig wird größer und fester, der Frequenzbruch stört länger und das Weltbeben rollt in mehr Wellen weiter.', 'MASTERY. For 15 seconds you become the Resonance Overlord: a crown of sound waves forms round your head, rings of resonance orbit you, vibrating structures form on your arms. Sonic Boom grows much faster and stronger, Vibration Fist strikes a second wave, the cage grows larger and harder to escape, Frequency Break disrupts for longer and Worldquake rolls on in more waves.'),
+    'sound_p_power': ('Harmonische Verstärkung', 'Harmonic Amplification', 'Schallfähigkeiten verursachen 25 % mehr Schaden.', 'Sound abilities deal 25% more damage.'),
+    'sound_p_feedback': ('Rückkopplung', 'Feedback Loop', 'Jeder Gegner, den eine Schallfähigkeit trifft, gibt dir zusätzlich etwas Resonanz zurück (begrenzt pro Zauber).', 'Every foe a sound ability hits gives you a little extra resonance back (capped per cast).'),
+    'sound_p_movement': ('Lautloser Schritt', 'Silent Movement', 'Solange deine Resonanz über 60 % liegt, bewegst du dich 15 % schneller.', 'While your resonance is above 60%, you move 15% faster.'),
+    'sound_p_disrupt': ('Störfrequenz', 'Disruptive Frequency', 'Schallfähigkeiten unterbrechen gegnerische Angriffe viel häufiger (40 % statt 15 %).', 'Sound abilities interrupt enemy attacks far more often (40% instead of 15%).'),
+    'sound_p_deep': ('Tiefe Resonanz', 'Deep Resonance', 'Jeder Treffer mit einer Schallfähigkeit lässt den Gegner weiter mitschwingen: Für 4 Sekunden nimmt er je Treffer 6 % mehr Schallschaden, höchstens 30 %.', 'Every hit with a sound ability makes the foe resonate further: for 4 seconds they take 6% more sound damage per hit, at most 30%.'),
 })
 
 for k, (de, en, dd, ed) in SKILL.items():

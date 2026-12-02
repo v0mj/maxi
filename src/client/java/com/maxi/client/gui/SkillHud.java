@@ -168,6 +168,7 @@ public final class SkillHud {
 			case LIGHT -> d.light / d.maxLight();
 			case BONE -> d.essence / d.maxEssence();
 			case DECAY -> d.entropy / d.maxEntropy();
+			case SOUND -> d.resonance / d.maxResonance();
 			case NECRO -> d.souls / (float) d.maxSouls();
 		};
 	}
@@ -182,6 +183,7 @@ public final class SkillHud {
 			case LIGHT -> String.valueOf((int) d.light);
 			case BONE -> String.valueOf((int) d.essence);
 			case DECAY -> String.valueOf((int) d.entropy);
+			case SOUND -> String.valueOf((int) d.resonance);
 			case NECRO -> d.souls + "  ☠" + d.minionCount + "/" + d.minionCap();
 		};
 	}
@@ -196,6 +198,7 @@ public final class SkillHud {
 			case LIGHT -> d.light >= com.maxi.Config.cost(s);
 			case BONE -> d.essence >= com.maxi.Config.cost(s);
 			case DECAY -> d.entropy >= com.maxi.Config.cost(s);
+			case SOUND -> d.resonance >= com.maxi.Config.cost(s);
 			case BLOOD -> d.blood + (hp - 1) * 5 >= com.maxi.Config.cost(s);
 		};
 	}
