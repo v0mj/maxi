@@ -9,7 +9,7 @@ New-Item -ItemType Directory -Force $dir | Out-Null
 $scenes = @(
 	@("bone_m1", 5, "140 5 0 1.2", 60), @("bone_spear", 6, "150 6 0 2.2", 60), @("bone_impale", 6, "150 6 0 2.4", 60),
 	@("bone_prison", 6, "140 6 0 2", 60), @("bone_sentinel", 8, "150 7 0 2.4", 60), @("bone_armor", 7, "160 4 0 0.8", 55),
-	@("bone_storm", 7, "140 5 0 1.2", 60), @("bone_wings", 7, "150 10 3 1", 70), @("bone_sovereign", 9, "160 6 0 2.6", 60))
+	@("bone_storm", 9, "140 5 0 1.2", 60), @("bone_wings", 7, "150 10 3 1", 70), @("bone_sovereign", 9, "160 6 0 2.6", 60))
 $dev = Join-Path $root "run\maxi_dev.txt"
 $list = @()
 foreach ($s in $scenes) {

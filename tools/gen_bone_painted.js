@@ -16,7 +16,7 @@ const P = {
 	stone: ['#7C7A74', '#5E5C57', '#43413D'], char: ['#2A2724', '#1A1816'], gold: ['#E8C66A', '#B8914A', '#7A5C2E'],
 	spec: ['#F2FBFF', '#BFEFF2', '#7FD9D3'], turq: ['#4FB3A9', '#2E7F7A'], blue: '#8AB6E8',
 };
-let n = 0, seed = 1, ground = 9; // ground: stain fades out this many pixels above y = 0 (0 = never stained)
+let n = 0, seed = 1, ground = 9, joints = false; // joints: stain the ends of every bone (a body's skeleton) // ground: stain fades out this many pixels above y = 0 (0 = never stained)
 function rng() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -53,7 +53,7 @@ async function project(name) {
 	newProject(Formats.bedrock);
 	Project.name = name; Project.model_identifier = name; Project.geometry_name = name;
 	Project.box_uv = false;
-	n = 0; seed = 7; ground = 9;
+	n = 0; seed = 7; ground = 9; joints = false;
 }
 
 // ---------------------------------------------------------------- UV layout: every face its own rect, shelf packed
@@ -105,7 +105,7 @@ function paintFace(ctx, glow, f) {
 				if (w > 2) { if (i === 0) s -= 0.6; if (i === w - 1) s += 0.7; }
 				if (h > 2) { if (j === 0) s -= 0.5; if (j === h - 1) s += 0.6; }
 				if (grooves.includes(i) && rng() < 0.8 && j > 0 && j < h - 1) s += 1.1;
-			} else if (d === 'up' && w >= 4 && h >= 4) {
+			} else if (d === 'up' && w >= 4 && h >= 4 && !joints) {
 				// the end of a cut bone: ivory rim, porous core
 				const dx = (i + 0.5) / w - 0.5, dy = (j + 0.5) / h - 0.5, r = Math.max(Math.abs(dx), Math.abs(dy)) * 2;
 				if (r < 0.45) { px(i, j, rng() < 0.45 ? P.char[0] : P.stain[1]); continue; }
@@ -114,9 +114,14 @@ function paintFace(ctx, glow, f) {
 			let col = P.ivory[clamp(Math.round(s), 0, 3)];
 			// stained near the ground it tore through
 			const wy = side ? y0 + (1 - v) * hgt : (d === 'down' ? y0 : y0 + hgt);
-			const st = ground > 0 ? clamp(1 - wy / ground, 0, 1) * 0.7 : 0.04;
+			const st = ground > 0 ? clamp(1 - wy / ground, 0, 1) * 0.7 : joints ? 0 : 0.04;
 			if (rng() < st) col = P.stain[rng() < 0.6 ? 0 : 1];
+			if (joints && side && h > 2 && (j === 0 || j === h - 1) && rng() < 0.4) col = rng() < 0.8 ? P.ivory[3] : P.stain[0]; // soft joint shadow, rarely a stain
 			px(i, j, col);
+		}
+		if (runes && (d === 'north' || d === 'south') && w < 4 && h >= 5) { // too narrow for glyphs: a dashed seam of light
+			const ci = Math.floor(w / 2);
+			for (let j = 1; j < h - 1; j++) if (j % 3 !== 0) { px(ci, j, P.stain[1]); gp(ci, j, j % 3 === 1 ? P.spec[2] : P.spec[1]); }
 		}
 		if (runes && (d === 'north' || d === 'south') && w >= 4 && h >= 5) {
 			const ci = Math.floor((w - 3) / 2);
@@ -435,8 +440,101 @@ async function circle() {
 	return img.W + 'x' + img.H;
 }
 
+// ---------------------------------------------------------------- the skeleton torn out by Bone Storm (SkeletonRipEntity, a ragdoll):
+// the bone tree and pivots of blockbench/rip_skeleton.bbmodel stay exactly as they are (client SkeletonRipRenderer drives the
+// groups by joint), every cube is repainted in the bone style and the skull gets sockets, spectral eyes, nose and teeth; a seam
+// of light runs down spine and sternum and a spectral soul core sits in the ribcage. Written to textures/entity/rip_skeleton.png
+// (+ _glow) and geo/rip_skeleton.geo.json.
+async function rip() {
+	const path = ROOT + 'blockbench\\rip_skeleton.bbmodel';
+	const txt = await new Promise(r => Blockbench.read([path], { readtype: 'text' }, f => r(f[0].content)));
+	const old = ModelProject.all.find(p => p.name === 'rip_skeleton'); if (old) { old.select(); old.saved = true; await old.close(true); }
+	// loaded WITHOUT its path: Blockbench watches an opened file and stops on a "changed on disk" dialog when we write it below
+	loadModelFile({ content: txt, path: '' });
+	await new Promise(r => setTimeout(r, 800));
+	n = 0; seed = 11; ground = 0; joints = true;
+	// keep only the original bones (a re-run must not stack the added details)
+	Cube.all.filter(c => /^(char|spirit|gold)_/.test(c.name)).forEach(c => c.remove());
+	for (const c of Cube.all) {
+		const base = c.name.replace(/^bone_(r_)?/, '').replace(/_\d+$/, '');
+		c.name = (base === 'spine' || base === 'sternum' ? 'bone_r_' : 'bone_') + base;
+	}
+	const skull = Group.all.find(g => g.name === 'skull'), torso = Group.all.find(g => g.name === 'torso');
+	for (const sd of [1, -1]) {
+		box(skull, 'char', [sd * 1.3, 28.9, -3.22], [1.8, 1.6, 0.3]);
+		box(skull, 'spirit', [sd * 1.3, 28.8, -3.32], [0.7, 0.7, 0.3]);
+	}
+	box(skull, 'char', [0, 27.2, -3.86], [0.8, 0.8, 0.2]);
+	box(skull, 'char', [0, 25.6, -3.86], [3.6, 0.3, 0.2]);
+	box(torso, 'spirit', [0, 18.6, -0.9], [1.4, 1.4, 1.4]);
+	const img = paint('rip_skeleton');
+	Project.visible_box = [2, 3.1, 1.55];
+	const geo = Codecs.bedrock.compile();
+	Blockbench.writeFile(ASSETS + 'geo\\rip_skeleton.geo.json', { content: typeof geo === 'string' ? geo : JSON.stringify(geo, null, '\t') });
+	Blockbench.writeFile(ASSETS + 'textures\\entity\\rip_skeleton.png', { content: img.cv.toDataURL(), savetype: 'image' });
+	Blockbench.writeFile(ASSETS + 'textures\\entity\\rip_skeleton_glow.png', { content: img.gv.toDataURL(), savetype: 'image' });
+	Blockbench.writeFile(path, { content: Codecs.project.compile() });
+	Project.saved = true;
+	return img.W + 'x' + img.H;
+}
+
+// ---------------------------------------------------------------- a plain skeleton in a Minecraft player's proportions (the bones inside
+// a player): same groups and pivots as the rip ragdoll (skull/torso at the neck, arms at the shoulders, legs at the hips), front -Z,
+// no glow. Built as a new tab "rip_skeleton_simple", saved only to blockbench/rip_skeleton_simple.bbmodel (no mod files).
+async function ripSimple() {
+	await project('rip_skeleton_simple');
+	joints = true; ground = 0; seed = 21;
+	const root = grp('skeleton');
+	const skull = grp('skull', root, [0, 24, 0]), torso = grp('torso', root, [0, 24, 0]);
+	box(skull, 'bone', [0, 28.8, 0], [6, 5.6, 6]);
+	for (const sd of [1, -1]) box(skull, 'char', [sd * 1.4, 28.6, -3.05], [1.6, 1.4, 0.2]);
+	box(skull, 'char', [0, 27.3, -3.05], [0.8, 1, 0.2]);
+	box(skull, 'bone', [0, 25.5, -1.4], [4.6, 1.2, 3]);
+	box(skull, 'char', [0, 25.2, -2.95], [3.8, 0.3, 0.2]);
+	box(skull, 'bone', [0, 24.6, -1.2], [4.2, 1, 3.4], [-6, 0, 0]);
+	box(skull, 'bone', [0, 24.6, 0.9], [1.4, 1.2, 1.4]);
+	for (let y = 23.2; y >= 12.3; y -= 1.6) box(torso, 'bone', [0, y, 1.0], [1.6, 1.1, 1.6]);
+	for (const sd of [1, -1]) {
+		box(torso, 'bone', [sd * 2.2, 23.2, -0.4], [3.6, 0.8, 0.8], [0, 0, sd * 6]);
+		for (const y of [21.6, 20.2, 18.8, 17.4]) {
+			box(torso, 'bone', [sd * 3.1, y, -0.4], [0.8, 0.8, 3.6]);
+			box(torso, 'bone', [sd * 2.0, y - 0.3, -2.2], [2.0, 0.8, 0.8]);
+		}
+		box(torso, 'bone', [sd * 2.6, 12.8, 0.5], [1.4, 2.2, 1.8], [0, 0, sd * 15]);
+	}
+	box(torso, 'bone', [0, 19.6, -2.3], [1.2, 5, 0.8]);
+	box(torso, 'bone', [0, 11.8, 0.4], [5.6, 1.6, 2.2]);
+	for (const [sd, s] of [[-1, 'r'], [1, 'l']]) {
+		const x = sd * 5;
+		const ua = grp('upper_arm_' + s, root, [x, 22, 0]), fa = grp('forearm_' + s, root, [x, 16.5, 0]);
+		box(ua, 'bone', [x, 21.4, 0], [1.6, 1.4, 1.6]);
+		box(ua, 'bone', [x, 19, 0], [1.1, 4.4, 1.1]);
+		box(ua, 'bone', [x, 16.9, 0], [1.4, 1, 1.4]);
+		box(fa, 'bone', [x - sd * 0.35, 14, 0], [0.7, 4.6, 0.7]);
+		box(fa, 'bone', [x + sd * 0.35, 14, 0.2], [0.7, 4.6, 0.7]);
+		box(fa, 'bone', [x, 11, 0], [1.4, 1.6, 0.8]);
+		box(fa, 'bone', [x, 9.9, -0.1], [1.2, 1, 0.6]);
+		const lx = sd * 2;
+		const th = grp('thigh_' + s, root, [lx, 11, 0]), sh = grp('shin_' + s, root, [lx, 6, 0]);
+		box(th, 'bone', [lx, 10.4, 0.1], [1.4, 1.2, 1.4]);
+		box(th, 'bone', [lx, 8.2, 0], [1.2, 3.6, 1.2]);
+		box(th, 'bone', [lx, 6.3, -0.1], [1.4, 1, 1.2]);
+		box(th, 'bone', [lx, 6.4, -0.8], [0.8, 0.8, 0.4]);
+		box(sh, 'bone', [lx, 3.4, 0], [1, 4.6, 1]);
+		box(sh, 'bone', [lx + sd * 0.7, 3.4, 0.3], [0.6, 4.2, 0.6]);
+		box(sh, 'bone', [lx, 0.45, -0.6], [1.4, 0.9, 3]);
+		box(sh, 'bone', [lx, 0.3, -2.4], [1.4, 0.6, 0.8]);
+	}
+	const img = paint('rip_skeleton_simple');
+	Project.visible_box = [2, 3.1, 1.55];
+	const path = ROOT + 'blockbench\\rip_skeleton_simple.bbmodel';
+	Blockbench.writeFile(path, { content: Codecs.project.compile() });
+	Project.saved = true;
+	return img.W + 'x' + img.H;
+}
+
 const only = typeof BP_ONLY !== 'undefined' ? BP_ONLY : null;
-const all = { pillar, javelin, prison, wall, sentinel, circle };
+const all = { pillar, javelin, prison, wall, sentinel, circle, rip, ripSimple };
 const done = [];
 for (const [k, f] of Object.entries(all)) if (!only || only.includes(k)) done.push(k + ':' + (await f()) + ':' + Cube.all.length);
 return done;

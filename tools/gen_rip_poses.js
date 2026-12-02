@@ -24,8 +24,13 @@ const P = o => Object.assign({}, N, o);
 const CASTER = {
 	grab: { len: 0.6, keys: [
 		[0, P({})],
-		// the claw thrusts out at the foe, a step into it
-		[0.18, P({ body: [-12, -8, 0], lift: -1, head: [6, 8, 0], right_arm: [-92, 6, 0], right_forearm: [-8, 0, 0], left_arm: [24, 0, -18], left_forearm: [-30, 0, 0],
+		// anticipation: the claw draws back, the body coils, eyes on the foe
+		[0.1, P({ body: [6, 10, 0], lift: -0.6, head: [10, -6, 0], right_arm: [34, 0, 14], right_forearm: [-48, 0, 0], left_arm: [-14, 0, -16], left_forearm: [-20, 0, 0],
+			right_leg: [-6, 0, 2], left_leg: [8, 0, -2], left_shin: [10, 0, 0] })],
+		// the claw thrusts out at the foe, a step into it (overshoots a touch, then holds)
+		[0.24, P({ body: [-14, -10, 0], lift: -1.1, head: [7, 9, 0], right_arm: [-98, 6, 0], right_forearm: [-4, 0, 0], left_arm: [26, 0, -18], left_forearm: [-30, 0, 0],
+			right_leg: [16, 0, 2], left_leg: [-22, 0, -2], left_shin: [18, 0, 0] })],
+		[0.34, P({ body: [-12, -8, 0], lift: -1, head: [6, 8, 0], right_arm: [-92, 6, 0], right_forearm: [-8, 0, 0], left_arm: [24, 0, -18], left_forearm: [-30, 0, 0],
 			right_leg: [14, 0, 2], left_leg: [-20, 0, -2], left_shin: [16, 0, 0] })],
 		[0.6, P({ body: [-10, -6, 0], lift: -1, head: [4, 6, 0], right_arm: [-90, 4, 2], right_forearm: [-14, 0, 0], left_arm: [22, 0, -18], left_forearm: [-32, 0, 0],
 			right_leg: [12, 0, 2], left_leg: [-18, 0, -2], left_shin: [14, 0, 0] })],

@@ -126,7 +126,9 @@ public class SkeletonRipRenderer extends EntityRenderer<SkeletonRipEntity> {
 
 	@Override
 	public void render(SkeletonRipEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
-		if (e.tickCount < SkeletonRipEntity.GRAB || !RipClient.hasJoints(e.getId())) return;
+		// the dragged body reaches its place a few ticks late on the client (entity interpolation): until it is there and the
+		// skeleton is still inside it, nothing to draw (it would stand beside the body)
+		if (e.tickCount < SkeletonRipEntity.GRAB + 5 && e.tornAt() < 0 || !RipClient.hasJoints(e.getId())) return;
 		for (int i = 0; i < Ragdoll.N; i++) J[i] = RipClient.joint(e.getId(), i, pt);
 		origin = e.getPosition(pt);
 		size = e.size();

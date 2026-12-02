@@ -123,7 +123,9 @@ public final class RipClient {
 			return new double[][]{
 					first,
 					{SkeletonRipEntity.GRAB, d * 0.45, 3.4, 1.7, d * 0.55, 0, 1.3, 0, 0},
-					{SkeletonRipEntity.TEAR - 2, d * 0.52, 2.15, 1.45, d * 0.62, 0, 1.35, 0, 0},
+					// pushing in on the chest as the tugs come, then a held close-up: the camera stops dead for the last wrench
+					{SkeletonRipEntity.TEAR - 9, d * 0.6, 1.95, 1.3, d * 0.7, 0, 1.3, 0, 0},
+					{SkeletonRipEntity.TEAR - 1, d * 0.62, 1.85, 1.28, d * 0.72, 0, 1.32, 0, 0},
 					{SkeletonRipEntity.TEAR + 6, d * 0.5, 3.5, 2.0, d * 0.45, 0, 1.2, 0.6, 0},
 					{SkeletonRipEntity.TEAR + 18, d * 0.35, 3.6, 2.3, d * 0.3, 0, 0.6, 1, 0},
 					// glides down over a second into the final shot
@@ -136,6 +138,22 @@ public final class RipClient {
 
 		/** The cutscene's own field of view (degrees), the same for everyone whatever their setting. */
 		public static final double FOV = 60;
+
+		/**
+		 * Field of view along the clock: wide while the victim is dragged in, narrowing as the skeleton is pulled (tension),
+		 * held tight before the tear, a punch out at the tear, settling back while the bones fly.
+		 */
+		public static double fov(float pt) {
+			var mc = Minecraft.getInstance();
+			if (entity < 0 || mc.level == null || !(mc.level.getEntity(entity) instanceof SkeletonRipEntity e)) return FOV;
+			float t = e.tickCount + pt, torn = e.tornAt() >= 0 ? e.tornAt() : SkeletonRipEntity.TEAR;
+			if (t < SkeletonRipEntity.GRAB) return FOV;
+			if (t < torn - 3) { double u = (t - SkeletonRipEntity.GRAB) / (torn - 3 - SkeletonRipEntity.GRAB); u = u * u * (3 - 2 * u); return Mth.lerp(u, FOV, 45); }
+			if (t < torn) return Mth.lerp((t - (torn - 3)) / 3, 45, 42);
+			if (t < torn + 3) { double u = (t - torn) / 3; return Mth.lerp(1 - (1 - u) * (1 - u), 42, 74); }
+			if (t < torn + 22) { double u = (t - torn - 3) / 19; u = u * u * (3 - 2 * u); return Mth.lerp(u, 74, FOV); }
+			return FOV;
+		}
 
 		static void tick(Minecraft mc) {
 			SkeletonRipEntity e = mine();

@@ -200,8 +200,12 @@ public class SkeletonRipEntity extends Entity {
 	private void extract(ServerLevel l, int t, LivingEntity victim) {
 		float u = (t - GRAB) / (float) (TEAR - GRAB);
 		Vec3 toCaster = fwd().scale(-1), right = toCaster.cross(new Vec3(0, 1, 0));
-		double s = size(), out = 0.95 * s * (1 - Math.pow(1 - u, 2.2)), lift = 0.18 * s * u;
+		double s = size(), ease = u * u * (3 - 2 * u);
+		// slow to start (it stays inside the body at first), each tug drags it further out, the last wrench at TEAR tears it free
+		double out = 0.95 * s * Math.pow(ease, 1.5), lift = 0.18 * s * ease;
 		for (int tug : new int[]{20, 28, 35}) if (t >= tug && t < tug + 3) out += 0.16 * s * (1 - (t - tug) / 3.0);
+		// the held breath before the last wrench: the core strains and trembles in place
+		if (t >= 37) out += 0.035 * s * Math.sin(t * 2.7);
 		double[] weight = new double[Ragdoll.N];
 		weight[Ragdoll.STERNUM] = 1; weight[Ragdoll.NECK] = 0.95; weight[Ragdoll.SH_R] = weight[Ragdoll.SH_L] = 0.9;
 		weight[Ragdoll.SKULL] = u < 0.15 ? 0.4 : 0.85; weight[Ragdoll.PELVIS] = 0.65; weight[Ragdoll.HIP_R] = weight[Ragdoll.HIP_L] = 0.6;
@@ -239,9 +243,12 @@ public class SkeletonRipEntity extends Entity {
 		l.sendParticles(Ossuary.BONE_BITS, chest.x, chest.y, chest.z, 30, 0.3, 0.4, 0.3, 0.18);
 		l.sendParticles(CHARRED, chest.x, chest.y, chest.z, 12, 0.25, 0.3, 0.25, 0.14);
 		l.sendParticles(CRIMSON, chest.x, chest.y, chest.z, 14, 0.35, 0.4, 0.35, 0.02);
-		l.sendParticles(ParticleTypes.CRIT, chest.x, chest.y, chest.z, 16, 0.3, 0.4, 0.3, 0.35);
+		l.sendParticles(Ossuary.MOTES, chest.x, chest.y, chest.z, 14, 0.3, 0.35, 0.3, 0.06);
+		l.sendParticles(com.maxi.fx.Fx.opt(com.maxi.registry.ModParticles.FLASH, 0xBFEFF2, 3.2f, 6, 0), chest.x, chest.y, chest.z, 1, 0, 0, 0, 0);
+		Net.shockwave(l, chest, 32, 0.9f);
 		Ossuary.sound(l, chest, SoundEvents.SKELETON_HURT, 2f, 0.5f);
-		Ossuary.sound(l, chest, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 1f, 0.6f);
+		Ossuary.sound(l, chest, com.maxi.registry.ModSounds.BONE_CRACK, 1.6f, 0.7f);
+		Ossuary.sound(l, chest, com.maxi.registry.ModSounds.BONE_RUNE, 1.2f, 0.8f);
 		Ossuary.sound(l, chest, SoundEvents.BONE_BLOCK_BREAK, 1.6f, 0.5f);
 		Ossuary.sound(l, chest, SoundEvents.WITHER_BREAK_BLOCK, 0.45f, 0.7f);
 		Net.shake(l, chest, 10, 0.6f, 6);
@@ -260,8 +267,10 @@ public class SkeletonRipEntity extends Entity {
 			l.sendParticles(ParticleTypes.WHITE_ASH, at.x, at.y + 0.2, at.z, 16, 0.6, 0.2, 0.6, 0.02);
 			Ossuary.sound(l, at, SoundEvents.BONE_BLOCK_FALL, 1.6f, 0.6f);
 			Ossuary.sound(l, at, SoundEvents.SKELETON_HURT, 1.2f, 0.45f);
-			Ossuary.sound(l, at, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.5f, 1.3f);
+			l.sendParticles(Ossuary.BONE_BLOCK, at.x, at.y + 0.2, at.z, 6, 0.3, 0.1, 0.3, 0.12);
+			Ossuary.sound(l, at, com.maxi.registry.ModSounds.BONE_CRACK, 1.1f, 1.1f);
 			Net.shake(l, at, 8, 0.3f, 4);
+			Net.shockwave(l, at, 24, 0.45f);
 		} else if (t - lastClack > 3) {
 			lastClack = t;
 			Ossuary.sound(l, at, SoundEvents.SKELETON_STEP, (float) Math.min(1.2, rag.impact * 5), 0.7f + random.nextFloat() * 0.3f);
@@ -272,17 +281,29 @@ public class SkeletonRipEntity extends Entity {
 	private void fx(ServerLevel l, int t, ServerPlayer caster, LivingEntity victim) {
 		if (victim != null && t < TEAR) {
 			Vec3 c = victim.position().add(0, victim.getBbHeight() * 0.62, 0).add(fwd().scale(-0.25));
-			if (t >= GRAB && t % 2 == 0) {
-				l.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 1, 0.2, 0.3, 0.2, 0.01);
-				l.sendParticles(Ossuary.BONE_BITS, c.x, c.y, c.z, 2, 0.15, 0.2, 0.15, 0.05);
+			if (t >= GRAB && t % 2 == 0) l.sendParticles(Ossuary.BONE_BITS, c.x, c.y, c.z, 1, 0.15, 0.2, 0.15, 0.05);
+			// the tether: a thin stream of spectral motes from the caster's claw into the chest, drawn back towards the caster
+			if (t >= GRAB && caster != null) {
+				Vec3 hand = caster.position().add(0, 1.35 * size(), 0).add(fwd().scale(0.75)).add(fwd().cross(new Vec3(0, 1, 0)).scale(-0.3));
+				Vec3 back = hand.subtract(c);
+				for (int k = 0; k < 3; k++) {
+					double u = random.nextDouble();
+					Vec3 at = c.add(back.scale(u)).add((random.nextDouble() - 0.5) * 0.06, (random.nextDouble() - 0.5) * 0.06, (random.nextDouble() - 0.5) * 0.06);
+					Vec3 dir = back.normalize();
+					l.sendParticles(Ossuary.MOTES, at.x, at.y, at.z, 0, dir.x, dir.y, dir.z, 0.05);
+				}
 			}
 			if (t >= GRAB && t % 5 == 0) l.sendParticles(CRIMSON, c.x, c.y, c.z, 2, 0.2, 0.3, 0.2, 0);
 			if (t == GRAB) {
 				Ossuary.sound(l, c, SoundEvents.SKELETON_AMBIENT, 1.6f, 0.5f);
 				Ossuary.sound(l, c, SoundEvents.SOUL_ESCAPE.value(), 1.4f, 0.6f);
+				Ossuary.sound(l, c, com.maxi.registry.ModSounds.BONE_SUMMON, 1.1f, 1f);
+				l.sendParticles(Ossuary.MOTES, c.x, c.y, c.z, 8, 0.25, 0.3, 0.25, 0.03);
 			}
 			for (int tug : new int[]{20, 28, 35}) if (t == tug) {
 				Ossuary.sound(l, c, SoundEvents.BONE_BLOCK_BREAK, 1.3f, 0.5f + random.nextFloat() * 0.2f);
+				Ossuary.sound(l, c, com.maxi.registry.ModSounds.BONE_CRACK, 1.2f, 0.8f + random.nextFloat() * 0.2f);
+				Net.shake(l, c, 6, 0.15f, 3);
 				Ossuary.sound(l, c, SoundEvents.WARDEN_HEARTBEAT, 1.4f, 0.7f);
 				l.sendParticles(Ossuary.BONE_BITS, c.x, c.y, c.z, 8, 0.2, 0.25, 0.2, 0.12);
 				l.sendParticles(CHARRED, c.x, c.y, c.z, 3, 0.2, 0.25, 0.2, 0.08);
