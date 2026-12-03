@@ -4,23 +4,18 @@ import com.maxi.Config;
 import com.maxi.magic.*;
 import com.maxi.net.Net;
 import com.maxi.registry.ModEffects;
-import com.maxi.registry.ModItems;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -76,8 +71,6 @@ public final class Vampire {
 
 	static boolean active(Map<UUID, Long> m, ServerPlayer p) { return m.getOrDefault(p.getUUID(), 0L) > p.serverLevel().getGameTime(); }
 
-	public static boolean isLord(ServerPlayer p) { return active(LORD, p); }
-
 	/**
 	 * Every vampire hit goes through here: the night cloak's critical blow, the blood moon's healing and
 	 * bleeding, and the life drunk from every hit (double for the vampire lord). Returns whether it hit.
@@ -130,7 +123,7 @@ public final class Vampire {
 		boolean lord = active(LORD, p);
 		float power = d.power(PathType.BLOOD) * (lord ? v("blood_lord_multiplier") : 1f);
 		float reach = lord ? 4.6f : 3.6f;
-		// the blow lands when the clip's blade crosses the front (player_animations/scythe.json): tick 5 of 14, tick 6 of 18
+		// the blow lands when the clip's blade crosses the front (animations/player_rig.animation.json): tick 5 of 14, tick 6 of 18
 		Scheduler.after(step == 2 ? 6 : 5, () -> {
 			if (!p.isAlive()) return;
 			Vec3 fwd = Targeting.flat(p.getLookAngle());
@@ -472,4 +465,7 @@ public final class Vampire {
 		Long lordUntil = LORD.get(p.getUUID());
 		if (lordUntil != null && lordUntil < l.getGameTime()) endLord(p);
 	}
+
+	/** Server stop: per-player and per-entity state keyed by game time or entity id must not leak into the next world. */
+	public static void clearState() { MOON.clear(); CLOAK.clear(); LORD.clear(); SWING_READY.clear(); COMBO_AT.clear(); COMBO.clear(); DRAINING.clear(); STREAMS.clear(); }
 }

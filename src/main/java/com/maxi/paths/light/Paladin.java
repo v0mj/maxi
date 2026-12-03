@@ -3,20 +3,17 @@ package com.maxi.paths.light;
 import com.maxi.Config;
 import com.maxi.magic.*;
 import com.maxi.net.Net;
-import com.maxi.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -85,7 +82,7 @@ public final class Paladin {
 	private static final Map<UUID, Integer> COMBO = new HashMap<>();
 	private static final Map<UUID, Long> COMBO_AT = new HashMap<>();
 
-	/** Blow lengths and the tick the cut lands, matching the clips blade_0..2 (player_animations/blade.json). */
+	/** Blow lengths and the tick the cut lands, matching the clips blade_0..2 (animations/player_rig.animation.json). */
 	// the cuts themselves take their time (smooth); the next one may start long before the last has settled (cooldowns)
 	static final int[] BLOW_TICKS = {12, 12, 15}, BLOW_LANDS = {4, 4, 5};
 
@@ -453,8 +450,14 @@ public final class Paladin {
 					if (pr.getOwner() == p) continue;
 					Vec3 rel = pr.position().subtract(c);
 					if (rel.dot(look) < 0 || pr.getDeltaMovement().dot(rel) >= 0) continue; // behind you, or already flying away
-					pr.deflect(net.minecraft.world.entity.projectile.ProjectileDeflection.REVERSE, p, p, true);
-					pr.setOwner(p);
+					Entity shooter = pr.getOwner();
+					double speed = pr.getDeltaMovement().length();
+					pr.deflect(net.minecraft.world.entity.projectile.ProjectileDeflection.REVERSE, p, p, true); // now yours
+					// vanilla only turns it round at half speed: send it straight back at whoever loosed it
+					if (shooter != null && shooter.isAlive() && shooter.level() == l && shooter.distanceToSqr(p) < 64 * 64) {
+						Vec3 to = shooter.position().add(0, shooter.getBbHeight() * 0.6, 0).subtract(pr.position());
+						pr.shoot(to.x, to.y + to.horizontalDistance() * 0.05, to.z, (float) Math.max(speed, 1.6), 0);
+					}
 					LightFx.impact(l, pr.position(), 0.4f);
 					sound(l, pr.position(), SoundEvents.SHIELD_BLOCK, 1.2f, 1.2f);
 					sound(l, pr.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.6f);
@@ -479,4 +482,7 @@ public final class Paladin {
 		HolyEntity a = AVATARS.get(p.getUUID());
 		if (a != null && !a.isAlive()) AVATARS.remove(p.getUUID());
 	}
+
+	/** Server stop: per-player and per-entity state keyed by game time or entity id must not leak into the next world. */
+	public static void clearState() { SWING_READY.clear(); COMBO.clear(); COMBO_AT.clear(); AVATARS.clear(); }
 }

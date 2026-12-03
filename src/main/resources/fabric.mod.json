@@ -3,7 +3,7 @@
 	"id": "maxi",
 	"version": "${version}",
 	"name": "Maxi",
-	"description": "Magic paths: Earth, Blood and Necromancy. Skill trees, masteries, secret scrolls and ritual bosses.",
+	"description": "Magic paths: Earth, Blood, Necromancy, Alchemy, Life, Time, Light, Bone, Fate and Mirror. Grimoires, skill trees, masteries, secret scrolls and ritual bosses.",
 	"environment": "*",
 	"entrypoints": {
 		"main": ["com.maxi.Maxi"],

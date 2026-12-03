@@ -22,7 +22,7 @@ Server (`com.maxi.perf.Perf`, mixins `ServerLevelPerfMixin` and `ServerCommonPac
 
 * **tick ms** per server tick (`START_SERVER_TICK` to the end of the last `END_SERVER_TICK` callback): avg / p50 / p95 / p99 / max, ticks over 50 ms.
 * **entity tick ms**: time in `ServerLevel#tickNonPassenger`, all entity types, and the part that is `maxi:*` entities. Per entity type: peak count ticking in one tick, average count, total ms, microseconds per tick, worst single-tick sum.
-* **end callbacks ms**: the default phase of `END_SERVER_TICK`. That is Maxi's `ServerEvents` (Scheduler tasks like the blade blows landing, `MagicServer.tickPlayer`, Minions, Decay, Alchemy) plus other mods' callbacks.
+* **end callbacks ms**: the default phase of `END_SERVER_TICK`. That is Maxi's `ServerEvents` (Scheduler tasks like the blade blows landing, `MagicServer.tickPlayer`, Minions, Alchemy) plus other mods' callbacks.
 * **particles**: particle packets delivered per tick (one per player in range per `sendParticles`) and the particle count they carry (count 0 counts as 1), by particle type. This counts ALL particle packets of the server (vanilla types as well): a mixin per Maxi call site is not possible, but Maxi's own code is nearly the only sender in the test scenes. The split `maxi:*` / other is printed.
 * **network**: custom payloads per tick in namespace `maxi` (this includes `maxi:holy_fx` etc., the oωo particle systems of LightFx/NatureFx/BloodFx/TimeFx), other custom payloads, all packets per tick (every type, per player), top payload ids and packet classes.
 * **worst 10 ticks**: for each: ms, entity ms (of which Maxi), end callback ms, particle packets, particles, Maxi payloads, packets, entities ticked and the Maxi entity types ticking with their counts and ms.

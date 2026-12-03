@@ -3,97 +3,56 @@ package com.maxi.paths.time;
 import com.maxi.fx.Fx;
 import com.maxi.magic.PathType;
 import com.maxi.magic.SpellDamage;
-import com.maxi.registry.ModParticles;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 
 /**
- * The machinery behind time magic: frozen entities (Time Stop, Stasis), slow fields (Time Bubble,
- * Dilation), damage echoes, and each player's recent past for Rewind.
+ * The machinery behind time magic: zones where the world's own clock is stopped or slowed (Time Stop, Stasis, Time Bubble,
+ * Dilation; the real work is in {@link TimeZones}), damage echoes, and each player's recent past for Rewind.
  */
 public final class TimeControl {
-	/** Something held still in time. Stasis stores the damage it would have taken and releases it. */
-	static final class Frozen {
-		final Vec3 pos, vel;
-		final boolean hadNoAi, hadNoGravity;
-		long until;
-		final boolean stasis;
-		float stored;
-		Entity owner;
-		Frozen(Entity e, long until, boolean stasis, Entity owner) {
-			pos = e.position();
-			vel = e.getDeltaMovement();
-			hadNoAi = e instanceof Mob m && m.isNoAi();
-			hadNoGravity = e.isNoGravity();
-			this.until = until;
-			this.stasis = stasis;
-			this.owner = owner;
-		}
-	}
-
-	/** A field of slow time; follow = it moves with its owner (Dilation). */
-	record Field(ServerLevel level, Vec3 origin, double radius, long until, Entity owner, double factor, boolean follow) {
-		Vec3 center() { return follow && owner != null && owner.isAlive() ? owner.position() : origin; }
-	}
-
-	private static final Map<Entity, Frozen> FROZEN = new WeakHashMap<>();
-	private static final List<Field> FIELDS = new ArrayList<>();
 	private static final Map<LivingEntity, float[]> ECHOES = new WeakHashMap<>(); // [damageTaken, untilTick]
 	private static final Map<UUID, ArrayDeque<double[]>> PAST = new HashMap<>();  // x,y,z,health per tick
 
 	private TimeControl() {}
 
-	public static boolean frozen(Entity e) { return FROZEN.containsKey(e); }
+	public static void init() { TimeZones.initEvents(); }
 
+	/** Is this entity held in stopped time? */
+	public static boolean frozen(Entity e) { return TimeZones.stopped(e); }
+
+	/** One entity held in stopped time for ticks (Stasis stores the blows it takes and lands them, multiplied, when it is let go). */
 	public static void freeze(Entity e, int ticks, boolean stasis, Entity owner) {
-		if (e == owner || e.isRemoved()) return;
-		long until = e.level().getGameTime() + ticks;
-		Frozen f = FROZEN.get(e);
-		if (f != null) { f.until = Math.max(f.until, until); return; }
-		FROZEN.put(e, new Frozen(e, until, stasis, owner));
-		if (e instanceof Mob m) m.setNoAi(true);
-		e.setNoGravity(true);
+		if (e == owner || e.isRemoved() || !(e.level() instanceof ServerLevel l)) return;
+		TimeZones.single(l, e, 0f, ticks, owner, stasis, stasis ? TimeZones.stasisMult() : 1f);
 	}
 
-	private static void release(Entity e, Frozen f) {
-		if (e instanceof Mob m && !f.hadNoAi) m.setNoAi(false);
-		if (!f.hadNoGravity) e.setNoGravity(false);
-		if (e instanceof Projectile) e.setDeltaMovement(f.vel);
-		if (f.stasis && f.stored > 0 && e instanceof LivingEntity le && e.level() instanceof ServerLevel l) {
-			SpellDamage.hurt(le, f.owner, f.owner, PathType.TIME, f.stored * (float) com.maxi.Config.dmg("time_stasis_release_multiplier"));
-			Fx.burst(l, le.position().add(0, le.getBbHeight() / 2, 0), PathType.TIME.color, 20, 0.5, 0.4f);
-			TimeFx.send(l, TimeFx.SHATTER, le.position().add(0, le.getBbHeight() / 2, 0), 1);
-			l.playSound(null, le.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.5f, 0.6f);
-			l.playSound(null, le.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.5f, 0.8f);
-		} else if (f.stasis && e.level() instanceof ServerLevel l) {
-			// nothing stored: the crystal still breaks open
-			TimeFx.send(l, TimeFx.SHATTER, e.position().add(0, e.getBbHeight() / 2, 0), 0.6f);
-			l.playSound(null, e.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.2f, 1.1f);
-		}
+	/** Time Stop: a sphere where time stands still. Whatever is inside, or comes in later, does not tick; the caster is free. */
+	public static void stopField(ServerLevel l, Vec3 c, double r, int ticks, Entity owner) {
+		TimeZones.sphere(l, c, r, 0f, ticks, owner, false, 1f);
 	}
 
-	/** Stasis: damage against a held creature is stored instead (returns true if it was absorbed). */
-	public static boolean absorb(LivingEntity e, float amount) {
-		Frozen f = FROZEN.get(e);
-		if (f == null || !f.stasis) return false;
-		f.stored += amount;
-		return true;
-	}
-
+	/** Time Bubble / Dilation: a sphere where time runs at factor of its speed; follow = it moves with its owner (Dilation). */
 	public static void slowField(ServerLevel l, Vec3 c, double r, int ticks, Entity owner, double factor, boolean follow) {
-		FIELDS.add(new Field(l, c, r, l.getGameTime() + ticks, owner, factor, follow));
+		TimeZones.sphere(l, c, r, (float) factor, ticks, owner, follow, 1f);
+	}
+
+	/** Stopped time stores a creature's damage instead of dealing it (returns true if it was absorbed). */
+	public static boolean absorb(LivingEntity e, DamageSource src, float amount) { return TimeZones.absorb(e, src, amount); }
+
+	public static void forgetPast(ServerPlayer p) {
+		PAST.remove(p.getUUID());
+		TimeZones.forget(p);
 	}
 
 	public static void markEcho(LivingEntity t, int ticks) {
@@ -135,36 +94,8 @@ public final class TimeControl {
 			q.addLast(new double[]{p.getX(), p.getY(), p.getZ(), p.getHealth()});
 			while (q.size() > 200) q.removeFirst();
 		}
-		// frozen things hang exactly where time stopped them
-		for (Iterator<Map.Entry<Entity, Frozen>> it = FROZEN.entrySet().iterator(); it.hasNext(); ) {
-			Map.Entry<Entity, Frozen> en = it.next();
-			Entity e = en.getKey();
-			Frozen f = en.getValue();
-			if (e.isRemoved() || e.level().getGameTime() >= f.until) { if (!e.isRemoved()) release(e, f); it.remove(); continue; }
-			e.setDeltaMovement(Vec3.ZERO);
-			if (e instanceof ServerPlayer sp) sp.teleportTo(f.pos.x, f.pos.y, f.pos.z);
-			else e.setPos(f.pos);
-			e.hurtMarked = true;
-			if (e.level() instanceof ServerLevel l && e.tickCount % 8 == 0)
-				Fx.send(l, Fx.opt(ModParticles.SPARK, PathType.TIME.color, 0.3f, 10, 0), e.position().add(0, e.getBbHeight() * 0.5, 0), 2, e.getBbWidth() * 0.6, 0);
-		}
-		// slow fields: everything inside crawls
-		for (Iterator<Field> it = FIELDS.iterator(); it.hasNext(); ) {
-			Field f = it.next();
-			if (f.level().getGameTime() > f.until()) { it.remove(); continue; }
-			Vec3 c = f.center();
-			for (Entity e : f.level().getEntities((Entity) null, new AABB(c, c).inflate(f.radius()), x -> x != f.owner() && x.position().distanceTo(c) <= f.radius())) {
-				if (frozen(e) || e instanceof TimeFxEntity) continue;
-				if (e instanceof Projectile pr && pr.getOwner() == f.owner()) continue;
-				if (!(e instanceof LivingEntity) && !(e instanceof Projectile)) continue;
-				if (e instanceof LivingEntity le && !SpellDamage.canHit(f.owner(), le)) continue;
-				e.setDeltaMovement(e.getDeltaMovement().scale(f.factor()));
-				e.hurtMarked = true;
-				if (e instanceof LivingEntity le) le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 5, 3, false, false));
-				// slowed things shed faint cyan light, so you can see who is caught
-				if (e.tickCount % 6 == 0) Fx.send(f.level(), Fx.opt(ModParticles.GLOW, 0x7AE8FF, 0.35f, 18, -0.01f), e.position().add(0, e.getBbHeight() * 0.6, 0), 1, e.getBbWidth() * 0.5, 0);
-			}
-		}
+		// stopped and slowed time: zones end, stored blows land, held players stay put
+		TimeZones.tickServer(server);
 		// echoes ring out
 		for (Iterator<Map.Entry<LivingEntity, float[]>> it = ECHOES.entrySet().iterator(); it.hasNext(); ) {
 			Map.Entry<LivingEntity, float[]> en = it.next();
@@ -181,16 +112,17 @@ public final class TimeControl {
 				if (ec[0] > 0 && e.level() instanceof ServerLevel l) {
 					SpellDamage.hurt(e, null, null, PathType.TIME, ec[0] * (float) com.maxi.Config.dmg("time_echo_repeat_multiplier"));
 					TimeFx.send(l, TimeFx.BLAST, e.position().add(0, e.getBbHeight() * 0.5, 0), 1.2f);
-					for (int i = 0; i < 3; i++) Fx.ring(l, e.position().add(0, 0.2 + i * 0.6, 0), 0.6 + i * 0.3, 0x7AE8FF, 24, 0.35f, 0.2);
+					for (int i = 0; i < 3; i++) Fx.ring(l, e.position().add(0, 0.2 + i * 0.6, 0), 0.6 + i * 0.3, 0xC2CEFF, 24, 0.35f, 0.2);
 					Fx.send(l, ParticleTypes.SONIC_BOOM, e.position().add(0, e.getBbHeight() * 0.5, 0), 1, 0, 0);
-					l.playSound(null, e.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.5f, 1.5f);
+					l.playSound(null, e.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.5f, 1.2f);
 				}
 			}
 		}
 	}
 
 	public static void clear() {
-		for (Map.Entry<Entity, Frozen> en : FROZEN.entrySet()) if (!en.getKey().isRemoved()) release(en.getKey(), en.getValue());
-		FROZEN.clear(); FIELDS.clear(); ECHOES.clear(); PAST.clear();
+		TimeZones.clear();
+		ECHOES.clear();
+		PAST.clear();
 	}
 }

@@ -2,7 +2,6 @@ package com.maxi.paths.necro;
 
 import com.maxi.boss.BossBase;
 import com.maxi.fx.Fx;
-import com.maxi.fx.FxBlockEntity;
 import com.maxi.magic.*;
 import com.maxi.net.Net;
 import com.maxi.paths.SpellProjectile;
@@ -21,7 +20,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -269,28 +267,6 @@ public final class NecroSkills {
 		return true;
 	}
 
-	static boolean soulstorm(ServerPlayer p, MagicData d, float power) {
-		ServerLevel l = p.serverLevel();
-		l.playSound(null, p.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.7f, 1.8f);
-		Scheduler.repeat(0, 3, 40, i -> {
-			if (!p.isAlive()) return false;
-			Vec3 c = p.position();
-			for (int k = 0; k < 8; k++) {
-				double a = i * 0.35 + k * Mth.TWO_PI / 8;
-				double r = 2 + (k % 3) * 1.6;
-				Vec3 at = c.add(Math.cos(a) * r, 0.4 + (k % 4) * 0.5, Math.sin(a) * r);
-				Fx.moving(l, Fx.opt(ModParticles.SOUL, SOUL, 0.6f, 12, 0), at, new Vec3(-Math.sin(a) * 0.3, 0.02, Math.cos(a) * 0.3));
-			}
-			if (i % 2 == 0) for (LivingEntity t : Targeting.around(p, c, com.maxi.Config.dmg("necro_soulstorm_radius"))) {
-				SpellDamage.hurt(t, p, p, PathType.NECRO, (float) com.maxi.Config.dmg("necro_soulstorm_tick") * power);
-				if (i % 6 == 0) gainSouls(p, d, 1);
-			}
-			if (i % 8 == 0) l.playSound(null, p.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.5f, 0.6f);
-			return true;
-		});
-		return true;
-	}
-
 	/** Lich veil: once every ten minutes, death is refused. */
 	public static boolean tryLichVeil(ServerPlayer p) {
 		MagicData d = MagicState.get(p);
@@ -309,7 +285,4 @@ public final class NecroSkills {
 		MagicServer.tell(p, "msg.maxi.necro.lichveil");
 		return true;
 	}
-
-	@SuppressWarnings("unused")
-	private static AABB unused() { return null; }
 }

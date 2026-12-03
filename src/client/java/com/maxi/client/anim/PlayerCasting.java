@@ -47,8 +47,6 @@ public final class PlayerCasting {
 		Object[] shadow = com.maxi.client.fx.RipClient.rig(p);
 		// skeletal overgrowth: the overgrown body on the overgrowth's clock (OvergrowthClient)
 		if (shadow == null) shadow = com.maxi.client.fx.OvergrowthClient.rig(p);
-		// Flesh Deterioration: a body being drained struggles (DecayClient)
-		if (shadow == null) shadow = com.maxi.client.fx.DecayClient.rig(p);
 		if (shadow != null) {
 			want = "shadow:" + shadow[0];
 			if (!want.equals(prev)) {

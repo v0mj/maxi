@@ -10,7 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** Pose keyframe effects of the bone path ("particle_effects" in player_animations/bone.json): plain vanilla particles. */
+/** Pose keyframe effects of the bone path (particle keyframes in animations/player_rig.animation.json): plain vanilla particles. */
 public final class BoneFxClient {
 	private BoneFxClient() {}
 

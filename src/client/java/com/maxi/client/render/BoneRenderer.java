@@ -19,13 +19,13 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 /**
  * Draws every BoneEntity from its Blockbench model (geo/bone_<model>.geo.json). Painted models (tools/gen_bone_painted.js,
  * docs/bone-style.md) are drawn twice: their painted texture, lit by the world, then their glow mask through the spectral
- * shader (BoneMaterials). Pillars and wall pieces burst up out of the ground and sink back at the end; a javelin flies
- * point first, steady; the ripped skeleton keeps the vanilla skeleton texture.
+ * shader (BoneMaterials). Pillars burst up out of the ground and sink back at the end; a javelin flies
+ * point first, steady.
  */
 public class BoneRenderer extends GeoEntityRenderer<BoneEntity> {
 	private BonePasses.Pass pass = BonePasses.Pass.SIDE;
 	/** Painted models (tools/gen_bone_painted.js): drawn once with their texture, then once with their glow mask. */
-	static final java.util.Set<String> PAINTED = java.util.Set.of("pillar", "javelin", "prison", "wall", "sentinel", "circle");
+	static final java.util.Set<String> PAINTED = java.util.Set.of("pillar", "javelin", "prison", "sentinel", "circle");
 	private boolean glowPass;
 	private String painted;
 
@@ -44,8 +44,6 @@ public class BoneRenderer extends GeoEntityRenderer<BoneEntity> {
 		// your own spear right after it leaves the hand would fill your view in first person
 		var mc = net.minecraft.client.Minecraft.getInstance();
 		if (e.kind() == BoneEntity.JAVELIN && e.tickCount < 2 && e.ownerId() == (mc.player == null ? -1 : mc.player.getId()) && mc.options.getCameraType().isFirstPerson()) return;
-		// the ripped skeleton is a plain vanilla skeleton: one pass with its own texture
-		if (e.kind() == BoneEntity.RIP) { pass = BonePasses.Pass.SIDE; super.render(e, yaw, pt, ps, buf, light); return; }
 		String m = BoneEntity.MODEL[Mth.clamp(e.kind(), 0, BoneEntity.MODEL.length - 1)];
 		if (PAINTED.contains(m)) {
 			painted = m;
@@ -67,7 +65,7 @@ public class BoneRenderer extends GeoEntityRenderer<BoneEntity> {
 	@Override
 	public RenderType getRenderType(BoneEntity e, ResourceLocation tex, @Nullable MultiBufferSource buf, float pt) {
 		if (painted != null) return glowPass ? BoneMaterials.spectral(BoneMaterials.glow(painted)) : BoneMaterials.solid(BoneMaterials.tex(painted));
-		return e.kind() == BoneEntity.RIP ? RenderType.entityCutoutNoCull(SKELETON) : BonePasses.type(pass);
+		return BonePasses.type(pass);
 	}
 
 	/** Glow pass: vertex alpha is the spectral shader's life, so the runes burn out as the piece sinks away. */
@@ -77,8 +75,6 @@ public class BoneRenderer extends GeoEntityRenderer<BoneEntity> {
 		float life = Mth.clamp((e.life() - e.tickCount - pt) / 10f, 0, 1);
 		return software.bernie.geckolib.util.Color.ofARGB((int) (life * 255), 255, 255, 255);
 	}
-
-	static final ResourceLocation SKELETON = ResourceLocation.withDefaultNamespace("textures/entity/skeleton/skeleton.png");
 
 	/** Ease out with a little overshoot (back). */
 	static float back(float u) {
@@ -90,7 +86,7 @@ public class BoneRenderer extends GeoEntityRenderer<BoneEntity> {
 	static float offsetY(BoneEntity e, float pt) {
 		float t = e.tickCount + pt, life = e.life(), s = e.size();
 		return switch (e.kind()) {
-			case BoneEntity.PILLAR, BoneEntity.WALL -> {
+			case BoneEntity.PILLAR -> {
 				float up = back(Mth.clamp(t / 4f, 0, 1)), down = Mth.clamp((life - t) / 8f, 0, 1);
 				yield -(1 - up) * 2.8f * s - (1 - down) * 2.4f * s;
 			}
@@ -101,7 +97,7 @@ public class BoneRenderer extends GeoEntityRenderer<BoneEntity> {
 
 	/**
 	 * GeckoLib turns only living entities by their yaw (for anything else it passes 0), so every bone piece is turned by
-	 * its own synced yaw here: wall pieces along their arc, the sentinel and the ripped skeleton toward you, and javelins
+	 * its own synced yaw here: the sentinel toward you, and javelins
 	 * also by their pitch, so they fly point first where they were thrown.
 	 */
 	@Override
@@ -115,11 +111,11 @@ public class BoneRenderer extends GeoEntityRenderer<BoneEntity> {
 	public void preRender(PoseStack ps, BoneEntity e, BakedGeoModel model, @Nullable MultiBufferSource buf, @Nullable VertexConsumer vc,
 	                      boolean isReRender, float pt, int light, int overlay, int colour) {
 		super.preRender(ps, e, model, buf, vc, isReRender, pt, light, overlay, colour);
-		if (e.kind() != BoneEntity.RIP && painted == null) BonePasses.showOnly(model, pass);
+		if (painted == null) BonePasses.showOnly(model, pass);
 		float s = e.size();
 		ps.translate(0, offsetY(e, pt), 0);
 		switch (e.kind()) {
-			case BoneEntity.PILLAR, BoneEntity.RIP -> ps.scale(s, s, s);
+			case BoneEntity.PILLAR -> ps.scale(s, s, s);
 			case BoneEntity.PRISON -> {
 				// fitted to the caged mob: 1 block wide inside and 2 high at scale 1
 				float hs = s, vs = Math.max(1, s * 0.9f);

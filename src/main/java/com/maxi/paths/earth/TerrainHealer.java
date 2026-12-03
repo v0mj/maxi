@@ -1,6 +1,5 @@
 package com.maxi.paths.earth;
 
-import com.maxi.fx.Fx;
 import com.maxi.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -13,7 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 
@@ -74,37 +72,13 @@ public class TerrainHealer extends SavedData {
 		return true;
 	}
 
-	/** Lifts a fluid source (water/lava) out of the world; it flows back in later. */
-	public BlockState takeFluid(ServerLevel level, BlockPos pos, int healTicks) {
-		if (busy.contains(pos)) return null;
-		BlockState s = level.getBlockState(pos);
-		if (!s.getFluidState().isSource() || s.hasBlockEntity() || !(s.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) return null;
-		entries.add(new Entry(pos.immutable(), s, null, level.getGameTime() + healTicks));
-		busy.add(pos.immutable());
-		level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-		setDirty();
-		return s;
-	}
-
-	/** Swaps a natural ground block for something else (a lava pool) for a while. */
-	public boolean replaceTemp(ServerLevel level, BlockPos pos, BlockState state, int ticks) {
-		BlockState cur = level.getBlockState(pos);
-		if (busy.contains(pos) || !bendable(cur)) return false;
-		entries.add(new Entry(pos.immutable(), cur, state, level.getGameTime() + ticks));
-		temp.add(pos.immutable());
-		busy.add(pos.immutable());
-		level.setBlock(pos, state, 3);
-		setDirty();
-		return true;
-	}
-
 	public boolean isTemp(BlockPos pos) { return temp.contains(pos); }
 
 	public void tick(ServerLevel level) {
 		if (entries.isEmpty()) return;
 		long now = level.getGameTime();
 		List<Entry> due = new ArrayList<>();
-		for (Iterator<Entry> it = entries.iterator(); it.hasNext(); ) { Entry e = it.next(); if (e.at <= now) { due.add(e); it.remove(); } }
+		for (Iterator<Entry> it = entries.iterator(); it.hasNext(); ) { Entry e = it.next(); if (e.at <= now && level.isLoaded(e.pos)) { due.add(e); it.remove(); } } // unloaded: wait until the chunk is back
 		if (due.isEmpty()) return;
 		due.sort(Comparator.comparingInt(e -> e.pos.getY()));
 		for (Entry e : due) heal(level, e, true);
@@ -127,10 +101,16 @@ public class TerrainHealer extends SavedData {
 
 	public void healAll(ServerLevel level) {
 		entries.sort(Comparator.comparingInt(e -> e.pos.getY()));
-		for (Entry e : entries) heal(level, e, false);
+		// blocks in unloaded chunks stay in the saved list and heal once their chunk is loaded again
+		List<Entry> left = new ArrayList<>();
+		for (Entry e : entries) { if (level.isLoaded(e.pos)) heal(level, e, false); else left.add(e); }
 		entries.clear();
-		temp.clear();
+		entries.addAll(left);
+		Set<BlockPos> keep = new HashSet<>();
+		for (Entry e : left) keep.add(e.pos);
+		temp.retainAll(keep);
 		busy.clear();
+		busy.addAll(keep);
 		setDirty();
 	}
 

@@ -25,7 +25,6 @@ import java.util.Map;
  * Earth – glowing cracks, a wave running round a ring of stones, orbiting boulders.
  * Blood – a beating pool, tendrils of blood rising into the chest, leeches circling.
  * Necromancy – a turning sigil star, soul pillars at its points, skulls orbiting the head.
- * Water – ripples rolling outward and a waving band of water round the waist.
  * Nature – flowers growing up around you and a slow cyclone of leaves.
  */
 public final class ChargeAura {
@@ -67,7 +66,8 @@ public final class ChargeAura {
 					case TIME -> TimeVisuals.aura(ps, buf, br, e, age, kk, self);
 					case LIGHT -> {} // the paladin gathers light through the charge stance motes (ChargeStance)
 					case BONE -> bone(ps, buf, br, e, age, kk, self);
-					case DECAY -> {} // the decay charge is the green motes and falling rot of ChargeStance
+					case FATE -> {} // the fate charge is the slow gold dust and falling ash of ChargeStance
+					case MIRROR -> {} // the mirror charge is the running silver dust and glints of ChargeStance
 				}
 				ps.popPose();
 			}
@@ -200,7 +200,6 @@ public final class ChargeAura {
 		ring(vc, m, 0.4f + wave, 0.05f, 0.035f, 0, 0xFF3048, (int) (200 * (1 - ph) * k), 40);
 		// tendrils of blood rising from the pool into the chest
 		Vec3 chest = new Vec3(0, e.getBbHeight() * 0.6, 0);
-		FluidRenderers.palette = 2;
 		for (int t = 0; t < 4; t++) {
 			float a = t * Mth.HALF_PI + age * 0.012f;
 			Vec3 foot = new Vec3(Mth.cos(a) * 1.45, 0.05, Mth.sin(a) * 1.45);
@@ -267,36 +266,6 @@ public final class ChargeAura {
 			ps.mulPose(Axis.YP.rotationDegrees(-a * Mth.RAD_TO_DEG - 90));
 			FxModels.render(FxModels.Kind.SKULL, ps, buf, 0xF000F0, 0.55f * k, 255);
 			ps.popPose();
-		}
-	}
-
-	// ------------------------------------------------------------------ Water
-
-	static void water(PoseStack ps, MultiBufferSource buf, BlockRenderDispatcher br, Entity e, float age, float k, boolean self) {
-		Matrix4f m = ps.last().pose();
-		VertexConsumer vc = glow(buf);
-		// ripples rolling outward, looping
-		for (int i = 0; i < 4; i++) {
-			float f = ((age * 0.015f) + i / 4f) % 1f;
-			ring(vc, m, 0.3f + f * 2.6f, 0.03f + f * 0.03f, 0.03f, 0, 0x6FB8FF, (int) (210 * (1 - f) * k), 44);
-		}
-		disc(vc, m, 1.4f, 0.025f, 0x2E6FD8, (int) (70 * k));
-		// a waving band of water round the waist, turning
-		FluidRenderers.palette = 0;
-		int n = 26;
-		float y0 = e.getBbHeight() * 0.5f;
-		for (int i = 0; i < n; i++) {
-			float a = age * 0.04f + i * Mth.TWO_PI / n;
-			float y = y0 + Mth.sin(a * 3 + age * 0.12f) * 0.18f;
-			float r = 1.25f + Mth.sin(a * 2 - age * 0.08f) * 0.08f;
-			FluidRenderers.voxel(br, ps, buf, 0xE000E0, Mth.cos(a) * r * k, y, Mth.sin(a) * r * k, 0.2f * k, age * 2, i);
-		}
-		// droplets lifting off the ground and falling back
-		for (int i = 0; i < 8; i++) {
-			float f = ((age * 0.03f) + i / 8f) % 1f;
-			float a = i * 2.4f;
-			float y = (float) Math.sin(f * Math.PI) * 1.4f;
-			FluidRenderers.voxel(br, ps, buf, 0xE000E0, Mth.cos(a) * 1.8, y, Mth.sin(a) * 1.8, 0.1f * k, age * 5, i + 40);
 		}
 	}
 

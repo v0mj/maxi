@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -86,7 +85,4 @@ public final class ModItems {
 				.displayItems((params, out) -> ALL.forEach(out::accept))
 				.build());
 	}
-
-	@SuppressWarnings("unused")
-	private static CreativeModeTab unused() { return null; }
 }

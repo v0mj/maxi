@@ -29,7 +29,10 @@ public class MagicData {
 	public float chronos = 0;
 	public float light = 0;
 	public float essence = 0;
-	public float entropy = 0;
+	/** Fate: the Omen that fills slowly and from every misfortune that strikes. */
+	public float omen = 0;
+	/** Mirror: Quecksilber (mercury, Hg). */
+	public float mercury = 0;
 	public long foresightUntil;
 	public boolean secondHeart;
 	/** A path this player walked was taken out of the mod (Sound, Illusion): a blank grimoire is owed (MagicServer gives it). */
@@ -73,17 +76,14 @@ public class MagicData {
 			Map.entry("blood_bind", 2), Map.entry("blood_mist", 2), Map.entry("blood_frenzy", 3), Map.entry("blood_hemorrhage", 3),
 			Map.entry("blood_p_range", 2), Map.entry("blood_exsanguinate", 5), Map.entry("blood_geyser", 0), Map.entry("blood_heartsight", 0));
 
-	/** Shadow's skills, gone with the path in 0.26.0 (Decay took its place): the points they had cost come back. */
-	private static final Map<String, Integer> OLD_SHADOW = Map.ofEntries(Map.entry("shadow_step", 0), Map.entry("shadow_event_horizon", 1));
-
 	/** Water's skills, gone with the path in 0.30.0 (the Alchemist took its place): the points they had cost come back. */
 	private static final Map<String, Integer> OLD_WATER = Map.ofEntries(Map.entry("water_draw", 0), Map.entry("water_bolt", 1), Map.entry("water_whip", 1),
 			Map.entry("water_p_cap1", 1), Map.entry("water_wave", 2), Map.entry("water_bubble", 2), Map.entry("water_p_range", 2), Map.entry("water_heal", 2),
 			Map.entry("water_p_orbs", 2), Map.entry("water_whirlpool", 3), Map.entry("water_p_regen", 2), Map.entry("water_tide", 3), Map.entry("water_p_cap2", 3),
 			Map.entry("water_p_power", 3), Map.entry("water_tsunami", 5), Map.entry("water_ice", 0), Map.entry("water_steam", 0));
 
-	/** Ids of paths that were in the mod for one version and taken out again. */
-	private static final List<String> REMOVED_PATHS = List.of("sound", "illusion");
+	/** Ids of paths that were in the mod and taken out again (their saved progress, skills and points are dropped; the player gets a blank grimoire to choose again). */
+	private static final List<String> REMOVED_PATHS = List.of("sound", "illusion", "shadow", "decay");
 
 	/** A remade path (Light 0.8.0, Nature 0.9.0): drop its old skills, give their points back, unlock the new first skill. */
 	private void migrateRemoved(PathType path, Map<String, Integer> old) {
@@ -151,9 +151,17 @@ public class MagicData {
 		return m;
 	}
 
-	public float maxEntropy() {
-		float m = (float) com.maxi.Config.dmg("decay_entropy_max");
-		if (unlocked.contains("decay_p_cap1")) m += (float) com.maxi.Config.dmg("decay_entropy_upgrade_1");
+	public float maxOmen() {
+		float m = (float) com.maxi.Config.dmg("fate_omen_max");
+		if (unlocked.contains("fate_p_cap1")) m += (float) com.maxi.Config.dmg("fate_omen_upgrade_1");
+		if (unlocked.contains("fate_p_cap2")) m += (float) com.maxi.Config.dmg("fate_omen_upgrade_2");
+		return m;
+	}
+
+	public float maxMercury() {
+		float m = (float) com.maxi.Config.dmg("mirror_mercury_max");
+		if (unlocked.contains("mirror_p_cap1")) m += (float) com.maxi.Config.dmg("mirror_mercury_upgrade_1");
+		if (unlocked.contains("mirror_p_cap2")) m += (float) com.maxi.Config.dmg("mirror_mercury_upgrade_2");
 		return m;
 	}
 
@@ -180,7 +188,8 @@ public class MagicData {
 			case TIME -> unlocked.contains("time_p_power") ? (float) com.maxi.Config.dmg("time_power_passive_multiplier") : 1f;
 			case LIGHT -> unlocked.contains("light_p_power") ? (float) com.maxi.Config.dmg("light_power_passive_multiplier") : 1f;
 			case BONE -> unlocked.contains("bone_p_power") ? (float) com.maxi.Config.dmg("bone_power_passive_multiplier") : 1f;
-			case DECAY -> unlocked.contains("decay_p_power") ? (float) com.maxi.Config.dmg("decay_power_passive_multiplier") : 1f;
+			case FATE -> 1f; // Fate has no power passive: its strength is the misfortune, not the number
+			case MIRROR -> 1f; // Mirror has no power passive: its strength is what you throw back
 		};
 	}
 
@@ -191,7 +200,7 @@ public class MagicData {
 		unlocked.clear(); unlocked.addAll(keep);
 		Arrays.fill(bar, null);
 		cooldowns.clear();
-		stamina = 100; blood = 0; souls = 0; reagents = 0; sap = 0; chronos = 0; light = 0; essence = 0; entropy = 0;
+		stamina = 100; blood = 0; souls = 0; reagents = 0; sap = 0; chronos = 0; light = 0; essence = 0; omen = 0; mercury = 0;
 		dirty = true;
 	}
 
@@ -225,7 +234,8 @@ public class MagicData {
 		t.putFloat("chronos", chronos);
 		t.putFloat("light", light);
 		t.putFloat("essence", essence);
-		t.putFloat("entropy", entropy);
+		t.putFloat("omen", omen);
+		t.putFloat("mercury", mercury);
 		t.putLong("foresight", foresightUntil);
 		t.putBoolean("heart2", secondHeart);
 		t.putBoolean("lostPath", lostPath);
@@ -254,14 +264,12 @@ public class MagicData {
 		for (Tag e : t.getList("paths", Tag.TAG_STRING)) {
 			PathType p = PathType.byId(e.getAsString());
 			if (p != null) paths.add(p);
-			// paths taken out of the mod again (Sound 0.28, Illusion 0.29): the path is gone, a blank grimoire makes up for it
+			// paths taken out of the mod again (Sound 0.28, Illusion 0.29, Shadow, Decay): the path is gone, a blank grimoire makes up for it
 			else if (REMOVED_PATHS.contains(e.getAsString())) lostPath = true;
 		}
 		CompoundTag prog = t.getCompound("prog");
 		for (PathType p : PathType.values()) {
-			// Decay took Shadow's place in 0.26.0: its progress carries over
-			CompoundTag c = p == PathType.DECAY && !prog.contains(p.id) ? prog.getCompound("shadow")
-					: p == PathType.ALCHEMY && !prog.contains(p.id) ? prog.getCompound("water") : prog.getCompound(p.id);
+			CompoundTag c = p == PathType.ALCHEMY && !prog.contains(p.id) ? prog.getCompound("water") : prog.getCompound(p.id);
 			xp.put(p, c.getInt("xp")); level.put(p, c.getInt("lvl")); points.put(p, c.getInt("pts"));
 		}
 		for (Tag e : t.getList("unlocked", Tag.TAG_STRING)) {
@@ -273,7 +281,6 @@ public class MagicData {
 		migrateRemoved(PathType.LIGHT, OLD_LIGHT);
 		migrateRemoved(PathType.NATURE, OLD_NATURE);
 		migrateRemoved(PathType.BLOOD, OLD_BLOOD);
-		migrateRemoved(PathType.DECAY, OLD_SHADOW);
 		migrateRemoved(PathType.ALCHEMY, OLD_WATER);
 		CompoundTag cd = t.getCompound("cd");
 		for (String k : cd.getAllKeys()) cooldowns.put(k, cd.getLong(k));
@@ -286,7 +293,8 @@ public class MagicData {
 		chronos = t.getFloat("chronos");
 		light = t.getFloat("light");
 		essence = t.getFloat("essence");
-		entropy = t.getFloat("entropy");
+		omen = t.getFloat("omen");
+		mercury = t.getFloat("mercury");
 		foresightUntil = t.getLong("foresight");
 		secondHeart = t.getBoolean("heart2");
 		lostPath = lostPath || t.getBoolean("lostPath");

@@ -32,6 +32,7 @@ public final class ServerEvents {
 	private ServerEvents() {}
 
 	public static void init() {
+		com.maxi.paths.time.TimeControl.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			Scheduler.tick(server);
 			com.maxi.paths.time.TimeControl.tick(server);
@@ -41,12 +42,23 @@ public final class ServerEvents {
 				com.maxi.paths.Familiars.tick(p, MagicState.get(p));
 			}
 			Minions.tick(server);
-			com.maxi.paths.decay.Decay.tick(server);
+			com.maxi.paths.fate.Fate.tick(server);
+			com.maxi.paths.fate.Distortion.tick(server);
+			// mirror: the parry window's scan and the copies' upkeep
+			com.maxi.paths.mirror.MirrorParry.tick(server);
+			com.maxi.paths.mirror.MirrorCopies.tick(server);
 			com.maxi.paths.alchemy.Alchemy.tick(server);
 		});
-		// a viewer who begins to see someone gets their rot (and a Decay walker's own look)
-		net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register((e, viewer) -> com.maxi.paths.decay.Decay.startTracking(viewer, e));
-		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> com.maxi.paths.decay.Decay.forget(h.player));
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> {
+			com.maxi.paths.fate.Fate.forget(h.player);
+			com.maxi.paths.nature.Druid.forget(h.player);
+			if (MagicServer.channelling(h.player)) MagicServer.stopChannel(h.player);
+			ChargeStance.forget(h.player);
+			com.maxi.paths.time.TimeControl.forgetPast(h.player);
+			com.maxi.paths.earth.EarthOrbit.forget(h.player);
+			com.maxi.paths.mirror.MirrorParry.forget(h.player);
+			com.maxi.paths.mirror.MirrorCopies.forget(h.player);
+		});
 		ServerTickEvents.END_WORLD_TICK.register(level -> TerrainHealer.get(level).tick(level));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			for (ServerLevel l : server.getAllLevels()) TerrainHealer.get(l).healAll(l);
@@ -55,13 +67,33 @@ public final class ServerEvents {
 			Minions.clear();
 			com.maxi.paths.time.TimeControl.clear();
 			com.maxi.paths.Familiars.clear();
+			// state keyed by game time or entity id: a new world starts with other times and ids
+			com.maxi.paths.nature.Druid.clearState();
+			com.maxi.paths.light.Paladin.clearState();
+			com.maxi.paths.blood.Vampire.clearState();
+			com.maxi.paths.bone.Ossuary.clearState();
+			com.maxi.paths.bone.BoneOvergrowthEntity.clearState();
+			com.maxi.paths.bone.SkeletonRipEntity.clearState();
+			com.maxi.paths.fate.Fate.clearState();
+			com.maxi.paths.fate.Distortion.clearState();
+			com.maxi.paths.mirror.MirrorParry.clearState();
+			com.maxi.paths.mirror.MirrorCopies.clearState();
+			com.maxi.paths.alchemy.Alchemy.clearState();
+			com.maxi.paths.alchemy.AlchemySkills.clearState();
+			com.maxi.paths.earth.EarthSkills.clearState();
+			ChargeStance.clearState();
+			MagicServer.clearState();
 		});
 		ServerPlayConnectionEvents.JOIN.register((h, s, server) -> {
 			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(h.getPlayer(), new com.maxi.net.Net.ConfigS2C(com.maxi.Config.json()));
 			MagicState.sync(h.getPlayer());
+			ChargeStance.forget(h.getPlayer());
+			com.maxi.paths.mirror.MirrorCopies.sync(h.getPlayer());
 		});
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> com.maxi.Config.load());
-		ServerPlayerEvents.AFTER_RESPAWN.register((oldP, newP, alive) -> MagicState.get(newP).dirty = true);
+		ServerPlayerEvents.AFTER_RESPAWN.register((oldP, newP, alive) -> { MagicState.get(newP).dirty = true; com.maxi.paths.time.TimeControl.forgetPast(newP); });
+		// Rewind keeps no dimension: a new world means a new past
+		net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((p, from, to) -> com.maxi.paths.time.TimeControl.forgetPast(p));
 		ServerPlayerEvents.COPY_FROM.register((oldP, newP, alive) -> MagicState.get(newP).dirty = true);
 
 		ServerEntityEvents.ENTITY_LOAD.register((e, level) -> {
@@ -89,6 +121,7 @@ public final class ServerEvents {
 			if (src.getEntity() instanceof ServerPlayer p && src.getDirectEntity() == p && !src.is(SpellDamage.SPELL) && taken > 0)
 				com.maxi.paths.alchemy.Alchemy.onMelee(p, e);
 			if (taken > 0) com.maxi.paths.alchemy.Alchemy.onHurt(e, src);
+			if (taken > 0) com.maxi.paths.fate.Fate.onHurt(e, src, taken);
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, src, amount) -> !(e instanceof ServerPlayer p && (com.maxi.paths.nature.Druid.tryRebirth(p) || NecroSkills.tryLichVeil(p))));
 		ServerLivingEntityEvents.AFTER_DEATH.register(ServerEvents::afterDeath);
@@ -133,13 +166,20 @@ public final class ServerEvents {
 	private static boolean allowDamage(LivingEntity e, DamageSource src, float amount) {
 		// minions never hurt their owner or each other, and the owner never hurts them by accident
 		if (src.getEntity() != null && src.getEntity() != e && Minions.allied(src.getEntity(), e)) return false;
-		if (com.maxi.paths.time.TimeControl.absorb(e, amount)) return false;
+		// a player curled up in a rebirth cocoon cannot be hurt (only /kill and the void get through)
+		if (com.maxi.paths.nature.Druid.cocooned(e) && !src.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
+		// time: a creature held in stopped time stores the blow instead (it lands when time runs again)
+		if (com.maxi.paths.time.TimeControl.absorb(e, src, amount)) return false;
 		// your own vials and their splashes never hurt you
 		if (com.maxi.paths.alchemy.Alchemy.ownSplash(e, src)) return false;
 		if (e instanceof ServerPlayer p) {
+			// mirror: a parry window throws blows and shots back before anything else sees them
+			if (com.maxi.paths.mirror.MirrorParry.allow(p, src, amount)) return false;
 			MagicData d = MagicState.get(p);
 			long now = p.serverLevel().getGameTime();
 			if (d.mistUntil > now) return false;
+			// Fate: a misfortune arrow of your own never hurts you; Luck of the Hunted turns some projectiles aside
+			if (com.maxi.paths.fate.Fate.luck(p, src)) return false;
 			if (src.getEntity() != null && src.getEntity() != p && com.maxi.paths.time.TimeSkills.dodge(p, d)) return false;
 			if (d.leapUntil > now && src.is(DamageTypeTags.IS_FALL)) return false;
 			if (d.stoneSkinUntil > now && !src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !src.is(DamageTypeTags.IS_FALL)
@@ -153,7 +193,7 @@ public final class ServerEvents {
 
 	private static void afterDeath(LivingEntity dead, DamageSource src) {
 		if (!(dead.level() instanceof ServerLevel l)) return;
-		com.maxi.paths.decay.Decay.onDeath(dead);
+		com.maxi.paths.fate.Fate.onDeath(dead);
 		boolean boss = dead instanceof BossBase bb && !bb.isMinion();
 		// path XP for spell kills
 		SpellDamage.Credit c = SpellDamage.credit(dead);
@@ -206,7 +246,4 @@ public final class ServerEvents {
 			Fx.souls(l, dead.position(), 6, 0.4);
 		}
 	}
-
-	@SuppressWarnings("unused")
-	private static Vec3 unused() { return null; }
 }

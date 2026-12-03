@@ -1,4 +1,4 @@
-// The Alchemist's body clips for the player rig, keyed in Blockbench like tools/gen_decay_poses.js (same rig, same angle
+// The Alchemist's body clips for the player rig, keyed in Blockbench like tools/gen_fate_poses.js (same rig, same angle
 // conventions): run through the Blockbench MCP eval_code (Blockbench.read this file) with AP_MODE: 'build' makes the tab
 // "alchemy_poses" (the rig's body from skeleton_rip.bbmodel) and keys the clips; 'export' writes animations/alchemy.animation.json
 // (PlayerRig: clips alchemy_* and charge_alchemy) and blockbench/alchemy_poses.bbmodel. Cast clips are named after their skill

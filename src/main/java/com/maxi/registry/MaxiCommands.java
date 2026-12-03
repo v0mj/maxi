@@ -31,10 +31,10 @@ import java.util.List;
 /**
  * /maxi … test helpers for operators, with tab completion everywhere. Every command that changes a player takes an
  * optional target ([spieler]: a name or a selector like @a, @p, @a[distance=..10]); without one it is you. /maxi cast
- * makes players cast any skill at targets you name, /maxi decay sets the decay on any creatures.
+ * makes players cast any skill at targets you name.
  */
 public final class MaxiCommands {
-	private static final List<String> PATHS = List.of("earth", "blood", "necro", "alchemy", "nature", "time", "light", "bone", "decay");
+	private static final List<String> PATHS = List.of("earth", "blood", "necro", "alchemy", "nature", "time", "light", "bone", "fate", "mirror");
 	private static final List<String> BOSSES = List.of("colossus", "countess", "king", "urgrund");
 	private static final SuggestionProvider<CommandSourceStack> PATH_S = (c, b) -> SharedSuggestionProvider.suggest(PATHS, b);
 	private static final SuggestionProvider<CommandSourceStack> BOSS_S = (c, b) -> SharedSuggestionProvider.suggest(BOSSES, b);
@@ -90,7 +90,6 @@ public final class MaxiCommands {
 							"/maxi heart [spieler] – Zweites Herz einpflanzen",
 							"/maxi reset [spieler] – alles vergessen",
 							"/maxi cast <skill> <ziele> [wirker] [sekunden] – Wirker zaubert auf jedes Ziel (kostenlos; gehaltene Skills so lange)",
-							"/maxi decay <ziele> <0..100> – Verfall auf Kreaturen setzen (0 = weg)",
 							"/maxi boss <colossus|countess|king|urgrund> [ritual]",
 							"/maxi perf start [label] | stop | status – Profiler: Bericht in run/perf/ (docs/perf.md)",
 							"/maxi reload – config/maxi.json neu laden")).withStyle(ChatFormatting.GRAY), false);
@@ -178,17 +177,6 @@ public final class MaxiCommands {
 										.executes(c -> cast(c, true, 3))
 										.then(Commands.argument("seconds", FloatArgumentType.floatArg(0.1f, 30f))
 												.executes(c -> cast(c, true, FloatArgumentType.getFloat(c, "seconds"))))))))
-				// /maxi decay <ziele> <0..100>
-				.then(Commands.literal("decay").then(Commands.argument("targets", EntityArgument.entities())
-						.then(Commands.argument("amount", FloatArgumentType.floatArg(0, 100)).suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("0", "20", "45", "70", "95"), b)).executes(c -> {
-							float v = FloatArgumentType.getFloat(c, "amount");
-							ServerPlayer src = c.getSource().getPlayer();
-							int n = 0;
-							for (Entity e : EntityArgument.getEntities(c, "targets")) if (e instanceof LivingEntity le) { com.maxi.paths.decay.Decay.set(le, v, src); n++; }
-							int done = n;
-							c.getSource().sendSuccess(() -> Component.literal("[Maxi] Verfall " + (int) v + " auf " + done + " Kreatur(en)").withStyle(ChatFormatting.GRAY), true);
-							return n;
-						}))))
 				.then(Commands.literal("boss").then(Commands.argument("kind", StringArgumentType.word()).suggests(BOSS_S)
 						.executes(c -> boss(c, false))
 						.then(Commands.argument("ritual", BoolArgumentType.bool()).executes(c -> boss(c, BoolArgumentType.getBool(c, "ritual"))))))));
@@ -209,7 +197,8 @@ public final class MaxiCommands {
 		m.chronos = m.maxChronos();
 		m.light = m.maxLight();
 		m.essence = m.maxEssence();
-		m.entropy = m.maxEntropy();
+		m.omen = m.maxOmen();
+		m.mercury = m.maxMercury();
 		m.cooldowns.clear();
 	}
 

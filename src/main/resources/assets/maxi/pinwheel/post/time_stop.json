@@ -1,0 +1,9 @@
+{
+  "stages": [
+    {
+      "type": "veil:blit",
+      "shader": "maxi:post/time_stop",
+      "in": "minecraft:main"
+    }
+  ]
+}

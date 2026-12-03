@@ -762,4 +762,7 @@ public final class Alchemy {
 			Fx.send(l, Fx.opt(ModParticles.GLOW, color, 0.16f, 14, -0.003f), at, 1, 0, 0);
 		}
 	}
+
+	/** Server stop: per-player and per-entity state keyed by game time or entity id must not leak into the next world. */
+	public static void clearState() { GAIN.clear(); LAST_MSG.clear(); MARKS.clear(); LAST_BURST.clear(); BRITTLE.clear(); ELIXIRS.clear(); STONES.clear(); STONED.clear(); }
 }

@@ -1,0 +1,119 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"rise": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.45,
+			"bones": {
+				"panel": {
+					"scale": {
+						"0.0": [
+							1.25,
+							0.02,
+							1.25
+						],
+						"0.3": {
+							"pre": [
+								0.95,
+								1.08,
+								0.95
+							],
+							"post": [
+								0.95,
+								1.08,
+								0.95
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.45": {
+							"post": [
+								1,
+								1,
+								1
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		},
+		"melt": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.5,
+			"bones": {
+				"panel": {
+					"scale": {
+						"0.0": [
+							1,
+							1,
+							1
+						],
+						"0.5": {
+							"pre": [
+								1.4,
+								0.02,
+								1.4
+							],
+							"post": [
+								1.4,
+								0.02,
+								1.4
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		},
+		"idle": {
+			"loop": true,
+			"animation_length": 1.6,
+			"bones": {
+				"face": {
+					"scale": {
+						"0.0": {
+							"post": [
+								1,
+								1.01,
+								1
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.4": {
+							"post": [
+								1.015,
+								1,
+								1
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.8": {
+							"post": [
+								1,
+								0.99,
+								1
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"1.2": {
+							"post": [
+								0.985,
+								1,
+								1
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"1.6": {
+							"post": [
+								1,
+								1.01,
+								1
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		}
+	}
+}

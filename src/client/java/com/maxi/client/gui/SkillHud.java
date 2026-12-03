@@ -46,6 +46,7 @@ public final class SkillHud {
 		slots.padding(Insets.of(1));
 		slots.surface(Surface.flat(Ui.INK));
 		for (int i = 0; i < 5; i++) slots.child(new Slot(i));
+		slots.child(new CopyChips()); // mirror: stored copies (Abbild), right of the slots
 		column.child(bars).child(slots);
 		root.child(new Watcher(root, column, bars));
 		return root;
@@ -167,7 +168,8 @@ public final class SkillHud {
 			case TIME -> d.chronos / d.maxChronos();
 			case LIGHT -> d.light / d.maxLight();
 			case BONE -> d.essence / d.maxEssence();
-			case DECAY -> d.entropy / d.maxEntropy();
+			case FATE -> d.omen / d.maxOmen();
+			case MIRROR -> d.mercury / d.maxMercury();
 			case NECRO -> d.souls / (float) d.maxSouls();
 		};
 	}
@@ -181,7 +183,8 @@ public final class SkillHud {
 			case TIME -> String.valueOf((int) d.chronos);
 			case LIGHT -> String.valueOf((int) d.light);
 			case BONE -> String.valueOf((int) d.essence);
-			case DECAY -> String.valueOf((int) d.entropy);
+			case FATE -> String.valueOf((int) d.omen);
+			case MIRROR -> String.valueOf((int) d.mercury);
 			case NECRO -> d.souls + "  ☠" + d.minionCount + "/" + d.minionCap();
 		};
 	}
@@ -195,8 +198,72 @@ public final class SkillHud {
 			case TIME -> d.chronos >= com.maxi.Config.cost(s);
 			case LIGHT -> d.light >= com.maxi.Config.cost(s);
 			case BONE -> d.essence >= com.maxi.Config.cost(s);
-			case DECAY -> d.entropy >= com.maxi.Config.cost(s);
+			case FATE -> d.omen >= com.maxi.Config.cost(s);
+			case MIRROR -> d.mercury >= com.maxi.Config.cost(s);
 			case BLOOD -> d.blood + (hp - 1) * 5 >= com.maxi.Config.cost(s);
 		};
 	}
+
+	// ---------------------------------------------------------------- mirror: stored copies (Abbild), added by the Mirror path
+
+	/**
+	 * The copies a Mirror walker has stored, as small chrome-framed chips right of the skill slots: a mob's head item or the
+	 * spell's icon, tinted silver, with a thin bar for the time it has left (it blinks in the last ten seconds). Zero width
+	 * when nothing is stored. The newest chip (the right one) is the one mirror_copy fires.
+	 */
+	static final class CopyChips extends BaseComponent {
+		static final int CHIP = 20;
+		int shown = -1;
+
+		CopyChips() { sizing(Sizing.fixed(0), Sizing.fixed(20)); }
+
+		@Override
+		public void update(float delta, int mouseX, int mouseY) {
+			super.update(delta, mouseX, mouseY);
+			int n = com.maxi.client.fx.MirrorParryClient.chips().size();
+			if (n != shown) { shown = n; horizontalSizing(Sizing.fixed(n == 0 ? 0 : n * (CHIP + 1) + 2)); }
+		}
+
+		@Override
+		public void draw(OwoUIDrawContext g, int mouseX, int mouseY, float partialTicks, float delta) {
+			var chips = com.maxi.client.fx.MirrorParryClient.chips();
+			if (chips.isEmpty()) return;
+			long now = net.minecraft.Util.getMillis();
+			int cx = x + 2;
+			for (var c : chips) {
+				long left = c.expireMs() - now;
+				boolean blink = left < 10000 && (now / 250) % 2 == 0;
+				Ui.inset(g, cx, y, CHIP, CHIP, blink ? 0xFF6A7380 : 0xFFC9CED6);
+				g.fill(cx + 2, y + 2, cx + CHIP - 2, y + CHIP - 2, 0xFF1A1E24);
+				g.fillGradient(cx + 2, y + 2, cx + CHIP - 2, y + CHIP / 2, 0x40F4F7FB, 0x00F4F7FB);
+				com.mojang.blaze3d.systems.RenderSystem.setShaderColor(0.78f, 0.86f, 1f, 1f);
+				if (c.kind().startsWith("spell:")) SkillIcons.draw(g, c.kind().substring(6), cx + 2, y + 2);
+				else g.renderItem(new net.minecraft.world.item.ItemStack(itemOf(c.kind())), cx + 2, y + 2);
+				com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+				float f = Mth.clamp(left / (float) c.totalMs(), 0f, 1f);
+				g.fill(cx + 2, y + CHIP - 3, cx + 2 + Math.round((CHIP - 4) * f), y + CHIP - 2, 0xFFF4F7FB);
+				cx += CHIP + 1;
+			}
+		}
+
+		static net.minecraft.world.item.Item itemOf(String kind) {
+			return switch (kind) {
+				case "skeleton", "stray" -> net.minecraft.world.item.Items.SKELETON_SKULL;
+				case "bogged" -> net.minecraft.world.item.Items.BROWN_MUSHROOM;
+				case "creeper" -> net.minecraft.world.item.Items.CREEPER_HEAD;
+				case "blaze" -> net.minecraft.world.item.Items.BLAZE_ROD;
+				case "ghast" -> net.minecraft.world.item.Items.GHAST_TEAR;
+				case "evoker" -> net.minecraft.world.item.Items.TOTEM_OF_UNDYING;
+				case "warden" -> net.minecraft.world.item.Items.ECHO_SHARD;
+				case "guardian" -> net.minecraft.world.item.Items.PRISMARINE_SHARD;
+				case "shulker" -> net.minecraft.world.item.Items.SHULKER_SHELL;
+				case "breeze" -> net.minecraft.world.item.Items.BREEZE_ROD;
+				case "witch" -> net.minecraft.world.item.Items.SPLASH_POTION;
+				case "wither" -> net.minecraft.world.item.Items.WITHER_SKELETON_SKULL;
+				case "spider" -> net.minecraft.world.item.Items.SPIDER_EYE;
+				default -> net.minecraft.world.item.Items.IRON_INGOT;
+			};
+		}
+	}
+	// ---------------------------------------------------------------- end of the mirror addition
 }

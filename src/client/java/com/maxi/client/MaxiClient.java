@@ -18,10 +18,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
@@ -40,7 +38,10 @@ public class MaxiClient implements ClientModInitializer {
 		com.maxi.client.fx.BloodFxClient.init();
 		com.maxi.client.fx.TimeFxClient.init();
 		com.maxi.client.fx.ShockwaveClient.init();
+		com.maxi.client.fx.TimeStopClient.init();
+		com.maxi.client.fx.TimeZonesClient.init();
 		com.maxi.client.fx.BoneTrailClient.init();
+		com.maxi.client.fx.MirrorParryClient.init();
 		com.maxi.client.perf.ClientPerf.init();
 		TREE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.maxi"));
 		TOGGLE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.maxi"));
@@ -51,6 +52,7 @@ public class MaxiClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Net.ChargeFxS2C.TYPE, (p, c) -> ClientMagic.onChargeFx(p));
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(com.maxi.client.render.ChargeAura::render);
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(com.maxi.client.render.ScytheTrail::renderWorld);
+		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(com.maxi.client.render.MirrorBloomRenderer::render);
 		// first person: the weapon of your blow, swung by the player rig (the body itself is not drawn)
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(ctx -> {
 			var mc = Minecraft.getInstance();
@@ -76,8 +78,6 @@ public class MaxiClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Net.BeamS2C.TYPE, (p, c) -> ClientMagic.onBeam(p));
 		ClientPlayNetworking.registerGlobalReceiver(Net.ShockwaveS2C.TYPE, (p, c) -> com.maxi.client.fx.ShockwaveClient.onWave(p));
 		ClientPlayNetworking.registerGlobalReceiver(Net.RipS2C.TYPE, (p, c) -> com.maxi.client.fx.RipClient.onJoints(p));
-		ClientPlayNetworking.registerGlobalReceiver(Net.DecayS2C.TYPE, (p, c) -> com.maxi.client.fx.DecayClient.onDecay(p));
-		ClientPlayNetworking.registerGlobalReceiver(Net.DecayLookS2C.TYPE, (p, c) -> com.maxi.client.fx.DecayClient.onLook(p));
 		ClientPlayNetworking.registerGlobalReceiver(Net.RippedS2C.TYPE, (p, c) -> com.maxi.client.gui.RipOverlay.start(p.ticks()));
 		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> {
 			ClientMagic.DATA.resetPaths();
@@ -94,9 +94,11 @@ public class MaxiClient implements ClientModInitializer {
 		pf.register(ModParticles.FLASH, MaxiParticle.Provider::new);
 		pf.register(ModParticles.BONE_SHARD, com.maxi.client.fx.BoneParticle.Shard::new);
 		pf.register(ModParticles.SPECTRAL, com.maxi.client.fx.BoneParticle.Mote::new);
-		pf.register(ModParticles.ROT_CHUNK, com.maxi.client.fx.BoneParticle.Shard::new);
-		pf.register(ModParticles.TOXIC, com.maxi.client.fx.BoneParticle.Mote::new);
-		pf.register(ModParticles.SPORE, com.maxi.client.fx.BoneParticle.Spore::new);
+		// the Time path's own particles are timeless: they keep moving inside a stopped dome (TimeZonesClient)
+		pf.register(ModParticles.TIME_SHARD, sprites -> com.maxi.client.fx.TimeZonesClient.timeless(new com.maxi.client.fx.BoneParticle.Shard(sprites)));
+		pf.register(ModParticles.TIME_CRACKLE, sprites -> com.maxi.client.fx.TimeZonesClient.timeless(new com.maxi.client.fx.BoneParticle.Mote(sprites)));
+		pf.register(ModParticles.MERCURY_DROP, new com.maxi.client.fx.MercuryParticle.DropProvider());
+		pf.register(ModParticles.MERCURY_SPLASH, new com.maxi.client.fx.MercuryParticle.SplashProvider());
 
 		EntityModelLayerRegistry.registerModelLayer(BossRenderers.HUMANOID, BossRenderers::humanoidLayer);
 		com.maxi.client.render.FxModels.register();
@@ -113,9 +115,22 @@ public class MaxiClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.HOLY, com.maxi.client.render.HolyRenderer::new);
 		EntityRendererRegistry.register(ModEntities.BONE, com.maxi.client.render.BoneRenderer::new);
 		EntityRendererRegistry.register(ModEntities.SKELETON_RIP, com.maxi.client.render.SkeletonRipRenderer::new);
-		EntityRendererRegistry.register(ModEntities.DECAY, com.maxi.client.render.DecayRenderer::new);
+		EntityRendererRegistry.register(ModEntities.FATE_SPIRIT, com.maxi.client.render.FateSpiritRenderer::new);
+		EntityRendererRegistry.register(ModEntities.CALAMITY, com.maxi.client.render.CalamityRenderer::new);
+		EntityRendererRegistry.register(ModEntities.MIRROR_DOUBLE, com.maxi.client.render.MirrorDoubleRenderer::new);
+		EntityRendererRegistry.register(ModEntities.MIRROR_SHOW, com.maxi.client.render.MirrorShowRenderer::new);
 		EntityRendererRegistry.register(ModEntities.BONE_OVERGROWTH, com.maxi.client.render.OvergrowthRenderer.Marker::new);
 		EntityRendererRegistry.register(ModEntities.VIAL, com.maxi.client.render.VialRenderer::new);
+		EntityRendererRegistry.register(ModEntities.MIRROR_DISC, com.maxi.client.render.MirrorDiscRenderer::new);
+		// Task 4 (mirror skills): standing chrome (wall, lance, cabinet, flow, reflections) and the flying blade
+		EntityRendererRegistry.register(ModEntities.MIRROR_FORM, com.maxi.client.render.MirrorFormRenderer::new);
+		EntityRendererRegistry.register(ModEntities.MIRROR_SHARD, com.maxi.client.render.MirrorShardRenderer::new);
+		com.maxi.client.fx.MirrorFlowClient.init();
+		// Task 5 (the chrome body and the mastery): the body packets, the holes, the mask textures
+		com.maxi.client.fx.MirrorBodyClient.init();
+		com.maxi.client.fx.MirrorChromeClient.init();
+		com.maxi.client.fx.MirrorBloomClient.init();
+		com.maxi.client.render.MirrorBodyTextures.init();
 		EntityRendererRegistry.register(ModEntities.ALCHEMY_FX, com.maxi.client.render.AlchemyRenderer::new);
 		EntityRendererRegistry.register(ModEntities.STONE_COLOSSUS, BossRenderers.Colossus::new);
 		EntityRendererRegistry.register(ModEntities.BLOOD_COUNTESS, BossRenderers.Countess::new);
@@ -124,12 +139,15 @@ public class MaxiClient implements ClientModInitializer {
 
 		SkillHud.init();
 		com.maxi.client.gui.RipOverlay.init();
+		com.maxi.client.gui.PossessOverlay.init();
+		com.maxi.client.fate.PossessClient.init();
+		com.maxi.client.fate.CalamityCutscene.init();
 		com.maxi.client.render.LightHammerRenderer.install();
 		// the awakening of light draws the player's body as light
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) helper.register(new com.maxi.client.render.LightBodyLayer(pr));
-			// the rot of the Decay path, on every living body
-			com.maxi.client.render.DecayLayer.attach(renderer, helper::register);
+			// the Mirror path's chrome body (passive tiers and the mastery)
+			if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr2) helper.register(new com.maxi.client.render.MirrorBodyLayer(pr2));
 		});
 		com.maxi.client.render.DruidStaffRenderer.install();
 		com.maxi.client.render.BloodScytheRenderer.install();

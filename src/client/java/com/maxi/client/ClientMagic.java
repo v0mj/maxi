@@ -127,7 +127,6 @@ public final class ClientMagic {
 		com.maxi.client.fx.BloodFxClient.tick();
 		com.maxi.client.fx.RipClient.tick();
 		com.maxi.client.fx.OvergrowthClient.tick();
-		com.maxi.client.fx.DecayClient.tick();
 		long perfT0 = com.maxi.client.perf.ClientPerf.begin();
 		com.maxi.client.anim.WeaponSwing.tick();
 		WeaponShow.tick();

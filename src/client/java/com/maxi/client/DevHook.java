@@ -34,6 +34,8 @@ public final class DevHook {
 	static void tick(Minecraft mc) {
 		if (!FabricLoader.getInstance().isDevelopmentEnvironment()) return;
 		if (walkTicks > 0 && --walkTicks == 0) mc.options.keyUp.setDown(false);
+		// a fixed film spot does not outlive the player's life: the next one starts elsewhere, and the camera would look at an empty place
+		if (anchor != null && (mc.player == null || mc.player.isDeadOrDying())) anchor = null;
 		if (++clock % 20 != 0) return;
 		mc.options.pauseOnLostFocus = false;
 		Path f = mc.gameDirectory.toPath().resolve("maxi_dev.txt");

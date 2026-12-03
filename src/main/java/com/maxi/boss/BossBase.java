@@ -77,8 +77,6 @@ public abstract class BossBase extends Monster {
 		bar.setVisible(false);
 	}
 
-	public boolean isRitual() { return ritual; }
-
 	public void empowerRitual() {
 		ritual = true;
 		mod(Attributes.MAX_HEALTH, RITUAL_HP, 0.5);

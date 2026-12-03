@@ -178,24 +178,6 @@ public final class EarthSkills {
 		return true;
 	}
 
-	static boolean barrage(ServerPlayer p, MagicData d, float power) {
-		List<FlyingBlockEntity> blocks = new ArrayList<>(EarthOrbit.of(p));
-		if (blocks.isEmpty()) { MagicServer.tell(p, "msg.maxi.earth.no_blocks"); return false; }
-		boolean mg = magma(d, p);
-		ServerLevel l = p.serverLevel();
-		for (int i = 0; i < blocks.size(); i++) {
-			FlyingBlockEntity b = blocks.get(i);
-			EarthOrbit.forget(b);
-			Scheduler.after(2 + i * 2, () -> {
-				if (b.isRemoved()) return;
-				Vec3 t = Targeting.lookPoint(p, com.maxi.Config.dmg("earth_barrage_range")).add(l.random.nextGaussian() * 0.6, l.random.nextGaussian() * 0.4, l.random.nextGaussian() * 0.6);
-				b.launch(t, 2.3, (float) com.maxi.Config.dmg("earth_barrage_per_block") * power, mg);
-				l.playSound(null, b.blockPosition(), SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, 0.8f, 0.7f + l.random.nextFloat() * 0.3f);
-			});
-		}
-		return true;
-	}
-
 	/** Which texture a spike from this ground uses: grass and similar become their soil, odd blocks stone. */
 	public static BlockState spikeLook(BlockState ground) {
 		if (ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.MYCELIUM) || ground.is(Blocks.PODZOL) || ground.is(Blocks.DIRT_PATH)) return Blocks.DIRT.defaultBlockState();
@@ -406,4 +388,7 @@ public final class EarthSkills {
 		});
 		return true;
 	}
+
+	/** Server stop: per-player and per-entity state keyed by game time or entity id must not leak into the next world. */
+	public static void clearState() { SIDES.clear(); WELLS.clear(); }
 }

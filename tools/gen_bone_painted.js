@@ -346,30 +346,6 @@ async function prison() {
 	return img.W + 'x' + img.H;
 }
 
-// ---------------------------------------------------------------- a piece of the bone wall: a palisade of staves lashed by cross-bones
-async function wall() {
-	await project('bone_wall');
-	const root = grp('wall');
-	box(root, 'stone', [0, 1.5, 0], [17, 3, 7]);
-	box(root, 'stone', [-6, 3.5, 1.5], [4, 2, 3], [0, 15, 0]);
-	const staves = [[-6.2, 3, 21, 4], [-2.9, 3.4, 26, -2], [0.6, 4, 23, 3], [3.9, 3, 27, -3], [6.6, 2.6, 20, 5]];
-	for (const [x, w, h, r] of staves) {
-		const g = grp('stave', root, [x, 2, 0], [0, 0, r]);
-		box(g, 'bone', [x, 2 + h * 0.4, 0], [w, h * 0.8, w], [0, 0, 0], w >= 4);
-		box(g, 'bone', [x, 2 + h * 0.9, 0], [w - 1, h * 0.2, w - 1]);
-		box(g, 'bone', [x, 2 + h + 1, 0], [1, 2, 1]);
-	}
-	for (const y of [9, 16]) {
-		box(root, 'bone', [0, y, -2.2], [16, 1.5, 1.5]);
-		box(root, 'gold', [-1.6, y, -2.3], [1.2, 2, 2]);
-		box(root, 'gold', [4.8, y, -2.3], [1.2, 2, 2]);
-	}
-	keys(clip('loop', 1, true), root, 'rotation', [[0, [0, 0, 0]], [1, [0, 0, 0]]]);
-	const img = paint('wall');
-	save('wall', [20, 32, 10], img);
-	return img.W + 'x' + img.H;
-}
-
 // ---------------------------------------------------------------- the bone sentinel: a vertebra column on a stone plinth, crowned by a painted skull
 // The skull looks where the sentinel is turned (the renderer turns the whole model to the entity yaw); front = -Z.
 async function sentinel() {
@@ -534,7 +510,7 @@ async function ripSimple() {
 }
 
 const only = typeof BP_ONLY !== 'undefined' ? BP_ONLY : null;
-const all = { pillar, javelin, prison, wall, sentinel, circle, rip, ripSimple };
+const all = { pillar, javelin, prison, sentinel, circle, rip, ripSimple };
 const done = [];
 for (const [k, f] of Object.entries(all)) if (!only || only.includes(k)) done.push(k + ':' + (await f()) + ':' + Cube.all.length);
 return done;

@@ -44,7 +44,6 @@ public class GroveEntity extends Entity implements GeoEntity {
 	public float power = 1f;
 	public Vec3 velocity = Vec3.ZERO;
 	public double reach;
-	public int lastHeld, thrownAt = -1;
 	public final Set<Integer> hit = new HashSet<>();
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);

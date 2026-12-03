@@ -84,7 +84,7 @@ public final class BloodFxClient {
 		HolyFxClient.flash(at, 3 + size * 2, 0.8f, 10, R, G, B);
 	}
 
-	/** Pose keyframe effects for the vampire ("particle_effects" in player_animations/blood.json). */
+	/** Pose keyframe effects for the vampire (particle keyframes in animations/player_rig.animation.json). */
 	public static void keyframe(Level w, String effect, Vec3 at) {
 		switch (effect) {
 			case "blood" -> { HolyFxClient.emit("blood_sparks", at); HolyFxClient.flash(at, 3, 1f, 6, R, G, B); }

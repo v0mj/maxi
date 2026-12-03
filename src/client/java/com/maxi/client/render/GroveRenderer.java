@@ -71,6 +71,13 @@ public class GroveRenderer extends GeoEntityRenderer<GroveEntity> {
 		if (r > 0) HolyFxClient.lasting(e.getId(), e.getPosition(pt).add(0, e.kind() == GroveEntity.TREE ? 3 : 1, 0), r, 1.2f * life(e, pt), 0.55f, 1f, 0.45f);
 	}
 
+	/** GeckoLib turns only living entities by their yaw; face every grove effect the way it was cast (the thorn wall lies across your view). */
+	@Override
+	protected void applyRotations(GroveEntity e, PoseStack ps, float age, float yaw, float pt, float nativeScale) {
+		super.applyRotations(e, ps, age, yaw, pt, nativeScale);
+		ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-Mth.rotLerp(pt, e.yRotO, e.getYRot())));
+	}
+
 	@Override
 	public RenderType getRenderType(GroveEntity e, ResourceLocation tex, @Nullable MultiBufferSource buf, float pt) {
 		return MaterialPasses.type(pass, e.kind() == GroveEntity.BLOSSOM || e.kind() == GroveEntity.SPRING ? MaterialPasses.BLOSSOM : MaterialPasses.LEAVES);

@@ -27,9 +27,11 @@ import java.util.Set;
  * is decided on the server.
  */
 public class BoneEntity extends Entity implements GeoEntity {
-	public static final int PILLAR = 0, PRISON = 1, WALL = 2, JAVELIN = 3, SENTINEL = 4, RIP = 5, CIRCLE = 6;
-	/** Model file (geo/bone_<model>.geo.json) per kind. */
-	public static final String[] MODEL = {"pillar", "prison", "wall", "javelin", "sentinel", "skeleton", "circle"};
+	public static final int PILLAR = 0, PRISON = 1, JAVELIN = 3, SENTINEL = 4, CIRCLE = 6;
+	/** Unused since 0.24.0 / 0.25.0 (skeleton rip and overgrowth have their own entities); kept so the ordinals of the others stay put. */
+	@Deprecated public static final int WALL = 2, RIP = 5;
+	/** Model file (geo/bone_<model>.geo.json) per kind; the two unused kinds fall back to the pillar. */
+	public static final String[] MODEL = {"pillar", "prison", "pillar", "javelin", "sentinel", "pillar", "circle"};
 
 	private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(BoneEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> LIFE = SynchedEntityData.defineId(BoneEntity.class, EntityDataSerializers.INT);
@@ -52,13 +54,10 @@ public class BoneEntity extends Entity implements GeoEntity {
 	public int pierce;
 	/** A pillar raised by another effect (the sovereign's formations, the dive): never splinters. */
 	public boolean echo;
-	/** The ripped skeleton: dragged from the victim (from) to before the caster (to). */
-	public Vec3 from = Vec3.ZERO, to = Vec3.ZERO;
 	public final Set<Integer> hit = new HashSet<>();
 
 	private static final RawAnimation LOOP = RawAnimation.begin().thenLoop("loop");
 	private static final RawAnimation RISE = RawAnimation.begin().thenPlay("rise").thenLoop("loop");
-	private static final RawAnimation RIPPED = RawAnimation.begin().thenPlay("rip");
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -115,7 +114,7 @@ public class BoneEntity extends Entity implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>(this, "main", 0, s -> { int k = kind(); return s.setAndContinue(k == RIP ? RIPPED : k == PILLAR || k == PRISON || k == SENTINEL || k == CIRCLE ? RISE : LOOP); })
+		controllers.add(new AnimationController<>(this, "main", 0, s -> { int k = kind(); return s.setAndContinue(k == PILLAR || k == PRISON || k == SENTINEL || k == CIRCLE ? RISE : LOOP); })
 				.setSoundKeyframeHandler(ev -> keyframeSound(ev.getKeyframeData().getSound()))
 				.setParticleKeyframeHandler(ev -> keyframeParticles(ev.getKeyframeData().getEffect())));
 	}

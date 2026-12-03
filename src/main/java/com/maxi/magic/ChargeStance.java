@@ -45,11 +45,19 @@ public final class ChargeStance {
 		if (d.paths.isEmpty() || active(p) || MagicServer.channelling(p) || p.isSpectator()) return;
 		ACTIVE.put(p.getUUID(), 0);
 		AttributeInstance speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
-		if (speed != null) speed.addOrReplacePermanentModifier(new AttributeModifier(SLOW, Config.dmg("charge_move_speed_multiplier") - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		if (speed != null) speed.addOrUpdateTransientModifier(new AttributeModifier(SLOW, Config.dmg("charge_move_speed_multiplier") - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		int mask = 0;
 		for (PathType pt : d.paths) mask |= 1 << pt.ordinal();
 		Net.chargeFx(p, mask);
 		p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.6f, 1.6f);
+	}
+
+	/** Join and logout: no charge survives, and a slow left in an old save (it used to be permanent) is taken off. */
+	public static void forget(ServerPlayer p) {
+		ACTIVE.remove(p.getUUID());
+		SOUL_FRACTION.remove(p.getUUID());
+		AttributeInstance speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
+		if (speed != null) speed.removeModifier(SLOW);
 	}
 
 	public static void stop(ServerPlayer p) {
@@ -83,7 +91,8 @@ public final class ChargeStance {
 				case TIME -> d.chronos = Math.min(d.maxChronos(), d.chronos + (float) Config.dmg("charge_time_chronos_per_second") / 20f);
 				case LIGHT -> d.light = Math.min(d.maxLight(), d.light + (float) Config.dmg("charge_light_per_second") / 20f);
 				case BONE -> d.essence = Math.min(d.maxEssence(), d.essence + (float) Config.dmg("charge_bone_essence_per_second") / 20f);
-				case DECAY -> d.entropy = Math.min(d.maxEntropy(), d.entropy + (float) Config.dmg("charge_decay_entropy_per_second") / 20f);
+				case FATE -> d.omen = Math.min(d.maxOmen(), d.omen + (float) Config.dmg("charge_fate_omen_per_second") / 20f);
+				case MIRROR -> d.mercury = Math.min(d.maxMercury(), d.mercury + (float) Config.dmg("charge_mirror_mercury_per_second") / 20f);
 				case NECRO -> {
 					float f = SOUL_FRACTION.getOrDefault(p.getUUID(), 0f) + (float) Config.dmg("charge_necro_souls_per_second") / 20f;
 					while (f >= 1) { f -= 1; d.souls = Math.min(d.maxSouls(), d.souls + 1); }
@@ -149,10 +158,20 @@ public final class ChargeStance {
 				Fx.moving(l, Fx.opt(ModParticles.GLOW, PathType.LIGHT.color, 0.22f, 22, -0.01f), pos.add(Math.cos(a) * 1.5, 0.1, Math.sin(a) * 1.5), new Vec3(0, 0.04, 0));
 				if (t % 4 == 0) Fx.send(l, ParticleTypes.END_ROD, chest, 1, 0.8, 0.01);
 			}
-			case DECAY -> { // sickly green motes drawn in to the feet, flakes of rot drifting down
-				double a = t * 0.09;
-				Fx.moving(l, Fx.opt(ModParticles.GLOW, PathType.DECAY.color, 0.18f, 20, 0.01f), pos.add(Math.cos(a) * 1.5, 0.15, Math.sin(a) * 1.5), new Vec3(0, 0.03, 0));
-				if (t % 3 == 0) Fx.moving(l, new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.PODZOL.defaultBlockState()), chest.add(r.nextGaussian() * 0.4, 0.6, r.nextGaussian() * 0.4), Vec3.ZERO);
+			case FATE -> { // thin gold dust drawn slowly round the feet, ash drifting down: calm, nothing hurried
+				double a = t * 0.06;
+				Fx.moving(l, Fx.opt(ModParticles.GLOW, PathType.FATE.color, 0.14f, 24, -0.005f), pos.add(Math.cos(a) * 1.4, 0.12, Math.sin(a) * 1.4), new Vec3(0, 0.03, 0));
+				if (t % 4 == 0) Fx.moving(l, ParticleTypes.ASH, chest.add(r.nextGaussian() * 0.5, 0.7, r.nextGaussian() * 0.5), Vec3.ZERO);
+				if (t % 24 == 0) Fx.send(l, ParticleTypes.WAX_OFF, chest, 1, 0.6, 0);
+			}
+			case MIRROR -> { // silver dust running round the feet like a bead of mercury, tiny glints off the shoulders
+				double a = -t * 0.11;
+				for (int k = 0; k < 2; k++) {
+					double b = a + k * Math.PI;
+					Fx.moving(l, Fx.opt(ModParticles.GLOW, PathType.MIRROR.color, 0.12f, 18, -0.01f), pos.add(Math.cos(b) * 1.3, 0.1 + 0.05 * k, Math.sin(b) * 1.3), new Vec3(0, 0.035, 0));
+				}
+				if (t % 6 == 0) Fx.send(l, ParticleTypes.END_ROD, chest.add(r.nextGaussian() * 0.5, 0.3, r.nextGaussian() * 0.5), 1, 0.15, 0.005);
+				if (t % 30 == 0) l.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.25f, 1.7f);
 			}
 			case BONE -> { // pale ash rising off the ground, splinters of bone
 				double a = t * 0.07;
@@ -174,4 +193,7 @@ public final class ChargeStance {
 	}
 
 	public static void clear() { ACTIVE.clear(); SOUL_FRACTION.clear(); }
+
+	/** Server stop: per-player and per-entity state keyed by game time or entity id must not leak into the next world. */
+	public static void clearState() { ACTIVE.clear(); SOUL_FRACTION.clear(); }
 }

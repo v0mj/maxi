@@ -7,11 +7,13 @@ public enum PathType {
 	/** The Alchemist (0.30.0, took Water's slot: the ordinal is a bitmask bit); old saves say "water". */
 	ALCHEMY("alchemy", 0xE060B0),
 	NATURE("nature", 0x6BD43A),
-	TIME("time", 0xE8C860),
+	TIME("time", 0x4F6BFF),
 	LIGHT("light", 0xFFE14A),
 	BONE("bone", 0xE8DCC4),
-	/** Replaced Shadow in 0.26.0 (same slot: the ordinal is a bitmask bit); old saves say "shadow". */
-	DECAY("decay", 0x8DB83A);
+	/** The Inescapable (0.32.0): a spirit at your side, misfortune for those who hunt you. Appended: the ordinal is a bitmask bit. */
+	FATE("fate", 0xD9B45A),
+	/** The Mirror (0.33.0): reflect what is thrown at you, copy it, fight among chrome doubles. Appended: the ordinal is a bitmask bit. */
+	MIRROR("mirror", 0xC9CED6);
 
 	public final String id;
 	public final int color;
@@ -23,7 +25,6 @@ public enum PathType {
 
 	public static PathType byId(String id) {
 		for (PathType p : values()) if (p.id.equals(id)) return p;
-		if ("shadow".equals(id)) return DECAY;
 		if ("water".equals(id)) return ALCHEMY;
 		return null;
 	}

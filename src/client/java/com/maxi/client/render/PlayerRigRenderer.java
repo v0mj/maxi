@@ -21,9 +21,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
-import software.bernie.geckolib.cache.object.GeoQuad;
-import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.GeoModel;
@@ -55,15 +52,15 @@ public final class PlayerRigRenderer {
 	public static final Map<Integer, Map<String, Joint>> JOINTS = new HashMap<>();
 
 	private static AbstractClientPlayer drawing;
-	/** Colour of an extra pass over the rig (the rot of the Decay path), -1 for the plain skin pass. */
-	private static int tint = -1;
-	/** The player being drawn is rotting: its skin is not drawn, its carved body is (DecayBody). */
+	/** The player's skin is not drawn (a Mirror walker whose whole body is liquid chrome). */
 	private static boolean carved;
 	private static boolean itemOnly;
-	/** Shadow Step's level cut through the body (rig px from the feet; NaN = none), which side stays, and the rig's root. */
-	private static float cutPx = Float.NaN;
-	private static boolean keepBelow;
-	private static final Matrix4f ROOT_INV = new Matrix4f();
+	/** The Mirror path's body: only the base layer of the skin is drawn (the second layer lies over the metal and would hide it). */
+	private static boolean smoothBody;
+	/** The Mirror path's arm morph draws only these bones (null: all of them), the top bone swollen by swellXZ / swellY, and keeps no joints. */
+	private static Set<String> onlyBones;
+	private static String swellBone;
+	private static float swellXZ = 1f, swellY = 1f;
 
 	private static final GeoObjectRenderer<PlayerRig> RENDERER = new GeoObjectRenderer<>(new GeoModel<PlayerRig>() {
 		@Override public ResourceLocation getModelResource(PlayerRig r) { return drawing != null && drawing.getSkin().model() == PlayerSkin.Model.SLIM ? SLIM : WIDE; }
@@ -75,62 +72,51 @@ public final class PlayerRigRenderer {
 		                      boolean isReRender, float pt, int light, int overlay, int colour) {
 			super.preRender(ps, a, model, buf, vc, isReRender, pt, light, overlay, colour);
 			ps.translate(-0.5f, -0.51f, -0.5f); // the object renderer centres on a block; the rig stands on the origin
+			// the pointing finger is Fate's alone: every other clip keeps the plain fist
+			boolean point = a.clip() != null && (a.clip().startsWith("fate_") || a.clip().equals("charge_fate"));
+			model.getBone("right_finger").ifPresent(b -> b.setHidden(!point));
 		}
 
 		@Override
 		public void renderRecursively(PoseStack ps, PlayerRig a, GeoBone bone, RenderType rt, MultiBufferSource buf, VertexConsumer vc,
 		                              boolean isReRender, float pt, int light, int overlay, int colour) {
-			if (!isReRender && TRACKED.contains(bone.getName())) {
+			if (!isReRender && onlyBones == null && TRACKED.contains(bone.getName())) {
 				ps.pushPose();
 				RenderUtil.prepMatrixForBone(ps, bone);
 				JOINTS.computeIfAbsent(a.entityId, k -> new HashMap<>()).put(bone.getName(),
 						new Joint(new Matrix4f(ps.last().pose()), new org.joml.Matrix3f(ps.last().normal()), new Vector3f(bone.getPivotX(), bone.getPivotY(), bone.getPivotZ())));
 				ps.popPose();
 			}
+			if (onlyBones != null && bone.getName().equals(swellBone) && (swellXZ != 1f || swellY != 1f)) {
+				// the liquid arm is a little swollen: scaled round the shoulder, the forearm below follows
+				float sx = bone.getScaleX(), sy = bone.getScaleY(), sz = bone.getScaleZ();
+				bone.setScaleX(sx * swellXZ);
+				bone.setScaleY(sy * swellY);
+				bone.setScaleZ(sz * swellXZ);
+				try {
+					super.renderRecursively(ps, a, bone, rt, buf, vc, isReRender, pt, light, overlay, colour);
+				} finally {
+					bone.setScaleX(sx);
+					bone.setScaleY(sy);
+					bone.setScaleZ(sz);
+				}
+				return;
+			}
 			super.renderRecursively(ps, a, bone, rt, buf, vc, isReRender, pt, light, overlay, colour);
 		}
 
 		@Override
-		public software.bernie.geckolib.util.Color getRenderColor(PlayerRig a, float pt, int light) {
-			return tint == -1 ? software.bernie.geckolib.util.Color.WHITE : new software.bernie.geckolib.util.Color(tint);
-		}
-
-		@Override
 		public void renderCubesOfBone(PoseStack ps, GeoBone bone, VertexConsumer vc, int light, int overlay, int colour) {
-			if (!itemOnly && !carved) super.renderCubesOfBone(ps, bone, vc, light, overlay, colour);
-		}
-
-		/** With a cut: faces on the wrong side are dropped, faces across it end exactly at it (position and texture). */
-		@Override
-		public void createVerticesOfQuad(GeoQuad quad, Matrix4f pose, Vector3f normal, VertexConsumer buf, int light, int overlay, int colour) {
-			if (Float.isNaN(cutPx)) { super.createVerticesOfQuad(quad, pose, normal, buf, light, overlay, colour); return; }
-			GeoVertex[] v = quad.vertices();
-			int n = v.length, kept = 0;
-			Vector4f[] w = new Vector4f[n];
-			float[] h = new float[n];
-			boolean[] keep = new boolean[n];
-			for (int i = 0; i < n; i++) {
-				w[i] = pose.transform(new Vector4f(v[i].position(), 1f));
-				h[i] = ROOT_INV.transform(new Vector4f(w[i])).y * 16f;
-				keep[i] = keepBelow ? h[i] <= cutPx : h[i] >= cutPx;
-				if (keep[i]) kept++;
-			}
-			if (kept == 0) return;
-			if (kept == n) { super.createVerticesOfQuad(quad, pose, normal, buf, light, overlay, colour); return; }
-			for (int i = 0; i < n; i++) {
-				float x = w[i].x, y = w[i].y, z = w[i].z, u = v[i].texU(), tv = v[i].texV();
-				if (!keep[i]) {
-					int a = (i + n - 1) % n, b = (i + 1) % n, j = -1;
-					if (keep[a] && keep[b]) j = Math.abs(h[a] - h[i]) >= Math.abs(h[b] - h[i]) ? a : b;
-					else if (keep[a]) j = a;
-					else if (keep[b]) j = b;
-					else for (int k = 0; k < n; k++) if (keep[k]) j = k;
-					float t = h[j] == h[i] ? 1f : Math.max(0f, Math.min(1f, (cutPx - h[i]) / (h[j] - h[i])));
-					x += (w[j].x - x) * t; y += (w[j].y - y) * t; z += (w[j].z - z) * t;
-					u += (v[j].texU() - u) * t; tv += (v[j].texV() - tv) * t;
-				}
-				buf.addVertex(x, y, z, colour, u, tv, overlay, light, normal.x(), normal.y(), normal.z());
-			}
+			if (itemOnly || carved) return;
+			if (onlyBones != null && !onlyBones.contains(bone.getName())) return;
+			if (!smoothBody) { super.renderCubesOfBone(ps, bone, vc, light, overlay, colour); return; }
+			// smooth metal: the first cube of a bone is the body's own layer, the second one the sleeve / jacket / pants / hat over it
+			if (bone.isHidden()) return;
+			var cubes = bone.getCubes();
+			if (cubes.isEmpty()) return;
+			ps.pushPose();
+			renderCube(ps, cubes.get(0), vc, light, overlay, colour);
+			ps.popPose();
 		}
 	};
 
@@ -154,24 +140,65 @@ public final class PlayerRigRenderer {
 		ps.scale(0.9375f, 0.9375f, 0.9375f);
 		drawing = p;
 		itemOnly = onlyItem;
-		float[] cut = null; // a level cut through the body (Shadow Step had one); none now
-		if (cut != null) { cutPx = cut[0]; keepBelow = cut[1] > 0; ROOT_INV.set(ps.last().pose()).invert(); }
 		ResourceLocation skin = p.getSkin().texture();
-		int decayTier = DecayBody.tier(p);
-		carved = decayTier > 0 && cut == null;
+		// a Mirror walker whose whole body is liquid chrome: no skin (MirrorBodyLayer draws the metal)
+		carved = (!onlyItem && !(buf instanceof ChromeBuffers) && com.maxi.client.fx.MirrorBodyClient.skinHidden(p));
 		RENDERER.render(ps, rig, buf, RenderType.entityTranslucent(skin), null, light, pt);
 		carved = false;
-		cutPx = Float.NaN;
+		if (!onlyItem) MirrorBodyLayer.rigPass(p, rig, ps, buf, light, pt);
 		itemOnly = false;
 		drawing = null;
 		ps.popPose();
-		if (cut == null) renderItems(p, rig, buf, light, onlyItem);
+		renderItems(p, rig, buf, light, onlyItem);
 		// skeletal overgrowth: the bone grown out of the body, on the bones just drawn
-		if (cut == null && !onlyItem) OvergrowthRenderer.render(p, rig, pt, buf, light);
-		// a rotting player: the carved body on the rig's bones, green eyes when transformed
-		Joint head = JOINTS.getOrDefault(p.getId(), Map.of()).get("head");
-		if (cut == null && !onlyItem && decayTier > 0) DecayBody.render(p, decayTier, JOINTS.get(p.getId()), buf, light);
-		if (cut == null && !onlyItem && head != null) DecayHead.render(head.pose(), head.normal(), decayTier, com.maxi.client.fx.DecayClient.mode(p.getId()), p.tickCount + pt, buf, light, pt);
+		if (!onlyItem) OvergrowthRenderer.render(p, rig, pt, buf, light);
+	}
+
+	/**
+	 * Draws the rig once more with a chrome render type (the Mirror path's body, MirrorBodyLayer.rigPass): same transform as the skin pass,
+	 * called from inside render0 while the pose stack is at the rig. smooth: only the base layer of the skin, no sleeves / jacket / pants / hat.
+	 */
+	static void chromePass(PoseStack ps, PlayerRig rig, MultiBufferSource buf, RenderType rt, int light, float pt, boolean smooth) {
+		boolean c = carved, o = itemOnly, sm = smoothBody;
+		carved = false;
+		itemOnly = false;
+		smoothBody = smooth;
+		try {
+			RENDERER.render(ps, rig, buf, rt, null, light, pt);
+		} finally {
+			carved = c;
+			itemOnly = o;
+			smoothBody = sm;
+		}
+	}
+
+	/**
+	 * Draws one arm of the rig (upper arm and forearm, both layers of the skin) in the chrome render type rt, swollen by swellXZ across and
+	 * swellY along (round the shoulder): the Mirror skills' arm morph (MirrorBodyLayer.rigPass). Keeps no joints.
+	 */
+	static void armPass(PoseStack ps, PlayerRig rig, MultiBufferSource buf, RenderType rt, boolean left, float swellXZ, float swellY, int light, float pt) {
+		boolean c = carved, o = itemOnly, sm = smoothBody;
+		Set<String> ob = onlyBones;
+		String sb = swellBone;
+		float oxz = PlayerRigRenderer.swellXZ, oy = PlayerRigRenderer.swellY;
+		carved = false;
+		itemOnly = false;
+		smoothBody = false;
+		onlyBones = left ? Set.of("left_arm", "left_forearm") : Set.of("right_arm", "right_forearm");
+		swellBone = left ? "left_arm" : "right_arm";
+		PlayerRigRenderer.swellXZ = swellXZ;
+		PlayerRigRenderer.swellY = swellY;
+		try {
+			RENDERER.render(ps, rig, buf, rt, null, light, pt);
+		} finally {
+			carved = c;
+			itemOnly = o;
+			smoothBody = sm;
+			onlyBones = ob;
+			swellBone = sb;
+			PlayerRigRenderer.swellXZ = oxz;
+			PlayerRigRenderer.swellY = oy;
+		}
 	}
 
 	/** Where an item sits on the rig's right_item bone in a blow (Blockbench rig: blade_root / scythe root), and its scale. */

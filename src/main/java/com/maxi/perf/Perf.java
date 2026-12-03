@@ -298,7 +298,7 @@ public final class Perf {
 		sb.append("ticks > 50 ms:   ").append(S_TICK.countAbove(50)).append(" of ").append(ticks).append("  (> 25 ms: ").append(S_TICK.countAbove(25)).append(")\n");
 		sb.append("entity ticks:    ").append(S_ENT.line("ms")).append("   (all entity types, ServerLevel#tickNonPassenger)\n");
 		sb.append("  of which maxi: ").append(S_MAXI_ENT.line("ms")).append("\n");
-		sb.append("end callbacks:   ").append(S_CB.line("ms")).append("   (default phase of END_SERVER_TICK: Maxi ServerEvents with Scheduler, MagicServer.tickPlayer, Minions, Decay, Alchemy + other mods)\n");
+		sb.append("end callbacks:   ").append(S_CB.line("ms")).append("   (default phase of END_SERVER_TICK: Maxi ServerEvents with Scheduler, MagicServer.tickPlayer, Minions, Alchemy + other mods)\n");
 		sb.append("entities ticked per tick: avg ").append(f(S_ENT_N.avg())).append("  max ").append(f(S_ENT_N.max())).append("   (maxi: avg ").append(f(S_MAXI_ENT_N.avg())).append("  max ").append(f(S_MAXI_ENT_N.max())).append(")\n\n");
 
 		sb.append("== particles sent (ALL particle packets of the server, vanilla types too: Maxi code mostly uses sendParticles, so this is the Maxi load plus little else) ==\n");

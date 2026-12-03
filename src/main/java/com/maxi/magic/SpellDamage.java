@@ -47,7 +47,10 @@ public final class SpellDamage {
 		DamageSource src = new DamageSource(holder, direct == null ? owner : direct, cause);
 		amount *= (float) com.maxi.Config.damage(path);
 		target.invulnerableTime = 0;
+		// mirror: a parrying walker catches the spell and keeps it as a copy
+		if (target instanceof ServerPlayer mp && com.maxi.paths.mirror.MirrorParry.spell(mp, direct, owner)) return false;
 		boolean hit = target.hurt(src, amount);
+		if (hit && target instanceof ServerPlayer mp && owner instanceof ServerPlayer att) com.maxi.paths.mirror.MirrorCopies.noteSpellHit(mp, att);
 		if (hit && owner instanceof ServerPlayer sp && path != null) CREDIT.put(target, new Credit(sp.getUUID(), path, target.level().getGameTime()));
 		if (hit && owner instanceof LivingEntity lo) target.setLastHurtByMob(lo);
 		return hit;
@@ -65,10 +68,6 @@ public final class SpellDamage {
 	public static Credit credit(LivingEntity e) {
 		Credit c = CREDIT.get(e);
 		return c != null && e.level().getGameTime() - c.time() < 200 ? c : null;
-	}
-
-	public static boolean isMinionOf(Entity e, Player p) {
-		return p.getUUID().equals(MagicState.minionOwner(e));
 	}
 
 	public static boolean ally(Entity a, Entity b) {

@@ -1,0 +1,58 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"burst": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.5,
+			"bones": {
+				"crown": {
+					"scale": {
+						"0.0": [
+							0.4,
+							0.05,
+							0.4
+						],
+						"0.14": {
+							"pre": [
+								1,
+								1.15,
+								1
+							],
+							"post": [
+								1,
+								1.15,
+								1
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.32": {
+							"post": [
+								1.2,
+								0.8,
+								1.2
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.5": {
+							"post": [
+								1.45,
+								0.05,
+								1.45
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		},
+		"idle": {
+			"loop": true,
+			"animation_length": 1,
+			"bones": {
+				"crown": {
+					"scale": 1
+				}
+			}
+		}
+	}
+}

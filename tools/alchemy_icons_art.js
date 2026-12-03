@@ -1,5 +1,5 @@
 // Hand-drawn 16x16 icons for the Alchemist (skills, passives, mastery, secret scrolls), as pixel grids drawn with the same small
-// helpers and the same look as tools/decay_icons_art.js (shaded fills lit from the top left, 1px dark outline). Run inside
+// helpers and the same look as the other *_icons_art.js (shaded fills lit from the top left, 1px dark outline). Run inside
 // Blockbench (MCP eval_code, reads this file with Blockbench.read): AI_MODE 'preview' returns an enlarged sheet, 'write' paints
 // each grid into assets/maxi/textures/gui/skill/<id>.png. Palette: glass, cork, brass, black iron and the four element colours.
 
@@ -18,7 +18,7 @@ const PAL = { o: '#120c14',
 	r: '#ff4a3a', R: '#a82020', n: '#ffd84a',                    // the stone's red, gold
 	'+': '#f4ffff', '*': '#c8fbff' };
 
-// ---- helpers (as in decay_icons_art.js) ---------------------------------------------------------------------------------
+// ---- helpers (as in the other *_icons_art.js) ---------------------------------------------------------------------------------
 const mk = () => Array.from({ length: 16 }, () => Array(16).fill('.'));
 const E = (cx, cy, rx, ry) => (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
 const Ering = (cx, cy, rx, ry, k) => (x, y) => { const v = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2; return v <= 1 && v >= k; };

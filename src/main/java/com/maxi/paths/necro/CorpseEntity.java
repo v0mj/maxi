@@ -61,7 +61,4 @@ public class CorpseEntity extends Entity {
 	@Override public boolean isPickable() { return false; }
 	@Override protected void readAdditionalSaveData(CompoundTag tag) {}
 	@Override protected void addAdditionalSaveData(CompoundTag tag) {}
-
-	@SuppressWarnings("unused")
-	private static Entity unused() { return null; }
 }

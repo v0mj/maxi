@@ -21,11 +21,11 @@
           ],
           "rgb_points": [
             {
-              "color": "#E8D09A",
+              "color": "#C2CEFF",
               "percent": 0
             },
             {
-              "color": "#6A5034",
+              "color": "#4F6BFF",
               "percent": 1
             }
           ]
@@ -35,7 +35,7 @@
     "should_collide": true,
     "additive": true,
     "sprite_data": {
-      "sprite": "minecraft:textures/particle/glow.png"
+      "sprite": "maxi:textures/particle/time_shard_0.png"
     }
   },
   "count": 10,

@@ -33,7 +33,8 @@ public final class Skills {
 				"time_stop", true, new String[]{"time_accelerate", "time_dilation"}, new boolean[]{true, true});
 		lightTree();
 		boneTree();
-		decayTree();
+		fateTree();
+		mirrorTree();
 		EarthSkills.register();
 		com.maxi.paths.light.Paladin.register();
 		com.maxi.paths.time.TimeSkills.register();
@@ -42,7 +43,8 @@ public final class Skills {
 		com.maxi.paths.blood.Vampire.register();
 		NecroSkills.register();
 		com.maxi.paths.bone.Ossuary.register();
-		com.maxi.paths.decay.DecaySkills.register();
+		com.maxi.paths.fate.FateSkills.register();
+		com.maxi.paths.mirror.MirrorSkills.register();
 	}
 
 	/**
@@ -149,32 +151,55 @@ public final class Skills {
 	}
 
 	/**
-	 * Decay: Flesh Deterioration first. The left branch spreads the rot (Rotting Ground, Corrupted Roots, the aura, spreading,
-	 * Withering Grasp), the right one cashes it in (Decomposition, Plague Cloud, faster decay, Collapse, the transformation);
-	 * Entropy Wave joins them in the middle. The Final Decay at the bottom. No secrets.
+	 * Fate: Look Upon first. The left branch is the spirit itself (swapping places, the spirit mode, the long gaze, the stillness),
+	 * the right one the misfortunes (stumbling stone, falling load, stray arrows, the reckoning); Das Unausweichliche at the bottom.
+	 * No secrets.
 	 */
-	private static void decayTree() {
-		PathType p = PathType.DECAY;
-		node("decay_flesh", p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
-		node("decay_ground", p, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, "decay_flesh");
-		node("decay_p_cap1", p, SkillNode.Kind.PASSIVE, 3, 1, 1, 3, false, "decay_flesh");
-		node("decay_decompose", p, SkillNode.Kind.ACTIVE, 5, 1, 1, 3, true, "decay_flesh");
-		node("decay_p_aura", p, SkillNode.Kind.PASSIVE, 0, 2, 2, 7, false, "decay_ground");
-		node("decay_roots", p, SkillNode.Kind.ACTIVE, 2, 2, 2, 7, true, "decay_ground");
-		node("decay_p_regen", p, SkillNode.Kind.PASSIVE, 4, 2, 2, 8, false, "decay_p_cap1");
-		node("decay_plague", p, SkillNode.Kind.ACTIVE, 6, 2, 2, 7, true, "decay_decompose");
-		node("decay_p_spread", p, SkillNode.Kind.PASSIVE, 1, 3, 2, 12, false, "decay_p_aura", "decay_roots");
-		node("decay_wave", p, SkillNode.Kind.ACTIVE, 3, 3, 3, 12, true, "decay_roots", "decay_p_regen", "decay_plague");
-		node("decay_p_accel", p, SkillNode.Kind.PASSIVE, 5, 3, 2, 12, false, "decay_plague", "decay_p_regen");
-		node("decay_transform", p, SkillNode.Kind.ACTIVE, 7, 3, 3, 12, true, "decay_plague");
-		node("decay_p_aura2", p, SkillNode.Kind.PASSIVE, 0, 4, 3, 17, false, "decay_p_spread");
-		node("decay_grasp", p, SkillNode.Kind.ACTIVE, 2, 4, 3, 17, true, "decay_wave", "decay_p_spread");
-		node("decay_p_lasting", p, SkillNode.Kind.PASSIVE, 4, 4, 3, 17, false, "decay_p_accel");
-		node("decay_collapse", p, SkillNode.Kind.ACTIVE, 6, 4, 3, 17, true, "decay_p_accel", "decay_transform");
-		node("decay_p_resist", p, SkillNode.Kind.PASSIVE, 1, 5, 3, 19, false, "decay_p_aura2", "decay_grasp");
-		node("decay_final", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "decay_grasp", "decay_collapse");
-		node("decay_p_power", p, SkillNode.Kind.PASSIVE, 5, 5, 3, 19, false, "decay_p_lasting", "decay_collapse");
-		node("decay_p_transform", p, SkillNode.Kind.PASSIVE, 7, 5, 3, 19, false, "decay_collapse", "decay_transform");
+	private static void fateTree() {
+		PathType p = PathType.FATE;
+		node("fate_send", p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
+		node("fate_swap", p, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, "fate_send");
+		node("fate_p_cap1", p, SkillNode.Kind.PASSIVE, 3, 1, 1, 3, false, "fate_send");
+		node("fate_trip", p, SkillNode.Kind.ACTIVE, 5, 1, 1, 3, true, "fate_send");
+		node("fate_possess", p, SkillNode.Kind.ACTIVE, 0, 2, 2, 7, true, "fate_swap");
+		node("fate_p_gaze", p, SkillNode.Kind.PASSIVE, 2, 2, 2, 7, false, "fate_swap");
+		node("fate_p_regen", p, SkillNode.Kind.PASSIVE, 4, 2, 2, 8, false, "fate_p_cap1");
+		node("fate_burden", p, SkillNode.Kind.ACTIVE, 6, 2, 2, 7, true, "fate_trip");
+		node("fate_dread", p, SkillNode.Kind.ACTIVE, 1, 3, 2, 12, true, "fate_possess", "fate_p_gaze");
+		node("fate_reckoning", p, SkillNode.Kind.ACTIVE, 3, 3, 3, 12, true, "fate_p_gaze", "fate_p_regen", "fate_burden");
+		node("fate_p_luck", p, SkillNode.Kind.PASSIVE, 5, 3, 2, 12, false, "fate_burden", "fate_p_regen");
+		node("fate_stray", p, SkillNode.Kind.ACTIVE, 7, 3, 3, 12, true, "fate_burden");
+		node("fate_p_ward", p, SkillNode.Kind.PASSIVE, 2, 4, 3, 17, false, "fate_reckoning");
+		node("fate_p_cap2", p, SkillNode.Kind.PASSIVE, 5, 4, 3, 17, false, "fate_p_luck");
+		node("fate_inevitable", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "fate_p_ward", "fate_p_cap2");
+	}
+
+	/**
+	 * Mirror: Spiegeln first. The left branch is reflection (the wall, the cabinet, the mirror skin, the perfect parry), the right one
+	 * is copying (the Abbild, the doubles, quicksilver blades, the lance, the flow, the third and fourth mirror, the second copy);
+	 * Fluessiges Metall at the bottom, as in every path. No secrets.
+	 */
+	private static void mirrorTree() {
+		PathType p = PathType.MIRROR;
+		node("mirror_parry", p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
+		node("mirror_wall", p, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, "mirror_parry");
+		node("mirror_p_cap1", p, SkillNode.Kind.PASSIVE, 3, 1, 1, 3, false, "mirror_parry");
+		node("mirror_copy", p, SkillNode.Kind.ACTIVE, 5, 1, 1, 3, true, "mirror_parry");
+		node("mirror_p_skin", p, SkillNode.Kind.PASSIVE, 0, 2, 2, 7, false, "mirror_wall");
+		node("mirror_prison", p, SkillNode.Kind.ACTIVE, 2, 2, 2, 7, true, "mirror_wall");
+		node("mirror_p_regen", p, SkillNode.Kind.PASSIVE, 4, 2, 2, 8, false, "mirror_p_cap1");
+		node("mirror_doubles", p, SkillNode.Kind.ACTIVE, 6, 2, 2, 7, true, "mirror_copy");
+		node("mirror_p_window", p, SkillNode.Kind.PASSIVE, 1, 3, 2, 12, false, "mirror_p_skin", "mirror_prison");
+		node("mirror_p_memory", p, SkillNode.Kind.PASSIVE, 3, 3, 2, 12, false, "mirror_p_regen", "mirror_copy");
+		node("mirror_shards", p, SkillNode.Kind.ACTIVE, 5, 3, 3, 12, true, "mirror_doubles", "mirror_p_regen");
+		node("mirror_lance", p, SkillNode.Kind.ACTIVE, 7, 3, 3, 12, true, "mirror_doubles");
+		node("mirror_p_cap2", p, SkillNode.Kind.PASSIVE, 1, 4, 3, 17, false, "mirror_p_window");
+		node("mirror_flow", p, SkillNode.Kind.ACTIVE, 3, 4, 3, 17, true, "mirror_p_memory", "mirror_shards");
+		node("mirror_p_third", p, SkillNode.Kind.PASSIVE, 6, 4, 3, 17, false, "mirror_shards", "mirror_lance");
+		node("mirror_liquid", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "mirror_p_cap2", "mirror_flow");
+		node("mirror_p_fourth", p, SkillNode.Kind.PASSIVE, 6, 5, 3, 19, false, "mirror_p_third");
+		// the showpiece (plan 2026-12-03-mirror-bloom): the GUI only has rows 0..5, so it sits in the last row beside the mastery
+		node("mirror_bloom", p, SkillNode.Kind.ACTIVE, 7, 5, 4, 22, true, "mirror_lance");
 	}
 
 	/** Lays out one path: s1 at the top, two branches, mastery at the bottom, secrets in a side column. */
@@ -234,7 +259,8 @@ public final class Skills {
 			case TIME -> "time_stop";
 			case LIGHT -> "light_avatar";
 			case BONE -> "bone_sovereign";
-			case DECAY -> "decay_final";
+			case FATE -> "fate_inevitable";
+			case MIRROR -> "mirror_liquid";
 		};
 	}
 

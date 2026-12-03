@@ -33,7 +33,7 @@ public final class SkillIcons {
 		put("necro_p_minion1", Items.ROTTEN_FLESH); put("necro_p_minion2", Items.CREEPER_HEAD); put("necro_p_souls", Items.SOUL_SAND);
 		put("necro_p_harvest", Items.DIAMOND_HOE); put("necro_p_minionhp", Items.BONE); put("necro_p_power", Items.NETHERITE_HOE);
 
-		// stand-ins until the light and life paths have their own pixel icons (CLAUDE.md rule 1: never a missing texture)
+		// vanilla stand-ins, only shown while a skill has no pixel icon of its own (CLAUDE.md rule 1: never a missing texture)
 		put("light_leap", Items.MACE); put("light_consecrate", Items.BELL); put("light_throw", Items.TRIDENT);
 		put("light_judgement", Items.LIGHTNING_ROD); put("light_bastion", Items.BEACON); put("light_avatar", Items.TOTEM_OF_UNDYING);
 		put("light_angelfall", Items.ELYTRA); put("light_aegis", Items.SHIELD);
@@ -52,6 +52,22 @@ public final class SkillIcons {
 		put("nature_p_cap1", Items.HONEY_BOTTLE); put("nature_p_cap2", Items.HONEYCOMB); put("nature_p_regen", Items.BONE_MEAL);
 		put("nature_p_heal", Items.GLOW_BERRIES); put("nature_p_seeds", Items.WHEAT_SEEDS); put("nature_p_roots", Items.ROOTED_DIRT);
 		put("nature_p_power", Items.EMERALD);
+
+		// Fate: vanilla stand-ins until textures/gui/skill/fate_*.png exist
+		put("fate_send", Items.ENDER_EYE); put("fate_swap", Items.ENDER_PEARL); put("fate_possess", Items.SOUL_LANTERN);
+		put("fate_trip", Items.COBWEB); put("fate_burden", Items.ANVIL); put("fate_stray", Items.ARROW);
+		put("fate_reckoning", Items.SHIELD); put("fate_dread", Items.BELL); put("fate_inevitable", Items.TOTEM_OF_UNDYING);
+		put("fate_p_cap1", Items.GOLD_NUGGET); put("fate_p_cap2", Items.GOLD_INGOT); put("fate_p_regen", Items.CLOCK);
+		put("fate_p_ward", Items.IRON_CHESTPLATE); put("fate_p_gaze", Items.SPYGLASS); put("fate_p_luck", Items.RABBIT_FOOT);
+
+		// Mirror: vanilla stand-ins until textures/gui/skill/mirror_*.png exist (SkillIcons.draw falls back to these, never a missing texture)
+		put("mirror_parry", Items.SHIELD); put("mirror_copy", Items.FILLED_MAP); put("mirror_doubles", Items.ARMOR_STAND);
+		put("mirror_shards", Items.IRON_SWORD); put("mirror_wall", Items.IRON_BLOCK); put("mirror_lance", Items.END_ROD);
+		put("mirror_prison", Items.TINTED_GLASS); put("mirror_flow", Items.WATER_BUCKET); put("mirror_liquid", Items.NETHERITE_CHESTPLATE);
+		put("mirror_bloom", Items.AMETHYST_CLUSTER);
+		put("mirror_p_cap1", Items.IRON_NUGGET); put("mirror_p_cap2", Items.IRON_INGOT); put("mirror_p_regen", Items.AMETHYST_SHARD);
+		put("mirror_p_window", Items.BELL); put("mirror_p_third", Items.GLASS_PANE); put("mirror_p_fourth", Items.GLASS);
+		put("mirror_p_skin", Items.CHAINMAIL_CHESTPLATE); put("mirror_p_memory", Items.WRITABLE_BOOK);
 	}
 
 	/** Whether textures/gui/skill/<id>.png exists, looked up once per id (cleared on resource reload is not needed: icons only get added). */
@@ -83,7 +99,8 @@ public final class SkillIcons {
 			case TIME -> Items.CLOCK;
 			case LIGHT -> Items.GLOWSTONE_DUST;
 			case BONE -> Items.BONE;
-			case DECAY -> Items.ROTTEN_FLESH;
+			case FATE -> Items.CLOCK; // stand-in until the path has its own icon
+			case MIRROR -> Items.IRON_INGOT; // stand-in until the path has its own icon
 		});
 	}
 }

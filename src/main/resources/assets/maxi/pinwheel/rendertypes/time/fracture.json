@@ -1,0 +1,18 @@
+{
+  "format": "NEW_ENTITY",
+  "mode": "QUADS",
+  "bufferSize": 1536,
+  "sort": false,
+  "affectsCrumbling": false,
+  "outline": false,
+  "layers": [
+    { "type": "veil:shader", "name": "maxi:time/fracture" },
+    { "type": "minecraft:texture", "texture": "%s" },
+    { "type": "minecraft:transparency", "mode": "additive" },
+    { "type": "minecraft:cull", "face": "none" },
+    { "type": "minecraft:depth_test", "mode": "lequal" },
+    { "type": "minecraft:write_mask", "color": true, "depth": false },
+    { "type": "minecraft:lightmap", "enabled": false },
+    { "type": "minecraft:overlay", "enabled": false }
+  ]
+}

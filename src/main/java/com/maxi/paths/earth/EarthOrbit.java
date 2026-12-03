@@ -12,6 +12,9 @@ public final class EarthOrbit {
 
 	private EarthOrbit() {}
 
+	/** Logout: the slot counter goes with the player (its blocks shatter on their own without an owner). */
+	public static void forget(Entity owner) { COUNTER.remove(owner.getUUID()); }
+
 	public static void add(Entity owner, FlyingBlockEntity b) {
 		ORBITS.computeIfAbsent(owner.getUUID(), k -> new ArrayList<>()).add(b);
 	}

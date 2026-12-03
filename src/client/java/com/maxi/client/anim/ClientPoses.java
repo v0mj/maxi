@@ -5,7 +5,6 @@ import com.maxi.magic.Pose;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
 
 /** Keyframed casting poses for the humanoid bosses (players use PlayerCasting + PAL). */
 public final class ClientPoses {

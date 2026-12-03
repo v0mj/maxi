@@ -25,3 +25,10 @@ releases/
 Thumbs.db
 desktop.ini
 src/main/generated/.cache/
+
+# Python
+__pycache__/
+*.pyc
+
+# Reference meshes (too big for GitHub)
+blockbench/ref/*.glb

@@ -32,7 +32,7 @@ public final class NatureFxClient {
 		HolyFxClient.flash(at, 3 + size * 2, 1f, 10, 0.6f, 1f, 0.5f);
 	}
 
-	/** Pose keyframe effects for the druid ("particle_effects" in player_animations/nature.json). */
+	/** Pose keyframe effects for the druid (particle keyframes in animations/player_rig.animation.json). */
 	public static void keyframe(Level w, String effect, Vec3 at) {
 		switch (effect) {
 			case "leaves" -> HolyFxClient.emit("nature_leaves", at);

@@ -121,18 +121,27 @@ const BOOKS = {
 			[2, 0, 'b'], [2, 1, 'B'], [2, 15, 'n'], [2, 14, 'b'],
 			[13, 7, 'b'], [14, 7, 'B'], [15, 7, 'n'], [15, 6, 'O'], [15, 8, 'O']],
 	}),
-	// rotting leather with holes, sickly mould, mushrooms growing from the top, ooze dripping, stained pages
-	grimoire_decay: book({
-		pal: { O: '#12140a', h: '#6c6c4a', l: '#58583a', m: '#46462e', d: '#363622', k: '#26261a', x: '#0a0a06',
-			g: '#8db83a', G: '#5a7a20', s: '#cde674', M: '#9a5a36', N: '#c8784a', P: '#e4d2b0', o: '#a8d850',
-			p: '#cfc4a0', q: '#9c9070', r: '#7a7048' },
-		spine: 'kGkkdkGkkdkk',
-		face: ['hhlhhhlhh', 'lkxmmmmmd', 'lxxdmmmmd', 'lmdmmGGmd', 'lmmmGgsGd', 'lmmGgsgGd', 'lmmGggGmd', 'lmmmGGmmd', 'lGmmmmmkd', 'GsGmmmkxd', 'lGmmmmdxk', 'kkdkkkdkk'],
-		edge: 'dddddGdddddk',
-		page: 'pqrprqprqrp',
-		over: [[3, 0, 'M'], [4, 0, 'N'], [5, 0, 'N'], [6, 0, 'M'], [2, 0, 'O'], [7, 0, 'O'], [4, 1, 'M'], [5, 1, 'P'],
-			[10, 1, 'N'], [10, 0, 'O'], [11, 1, '.'], [12, 1, '.'], [12, 2, 'O'], [13, 2, '.'], [11, 2, 'G'],
-			[5, 14, 'o'], [5, 15, 'G'], [10, 14, 'g'], [13, 9, 'x']],
+	// charcoal coat-cloth, the spirit's pale oval mask with two dark eyes, a thin gold crack running through the whole cover
+	// and out past the top and bottom, gold-banded spine, a few ash flakes drifting off the spine
+	grimoire_fate: book({
+		pal: { O: '#0c0c10', h: '#4a4a52', l: '#34343c', m: '#2a2a31', d: '#202026', k: '#141418',
+			B: '#e8e4da', b: '#b8b2a4', g: '#d9b45a', G: '#8a6a2a', y: '#f4dc8a', p: '#d8d2c4', q: '#a8a294' },
+		spine: 'kgkkdkkgkkdk',
+		face: ['hhhhhhhhh', 'lmmmmgmmd', 'lmmbBbmmd', 'lmbBBgbmd', 'lmBBgBBmd', 'lmBkgkBmd', 'lmBBBgBmd', 'lmbBgBbmd', 'lmmbgbmmd', 'lmmmgmmmd', 'lGmmmgmGd', 'kkkkkgkkk'],
+		edge: 'dddddddddddk',
+		page: 'pqpqpgpqpqp',
+		over: [[8, 1, 'g'], [8, 0, 'y'], [7, 0, 'O'], [9, 0, 'O'], [8, 14, 'g'], [8, 15, 'y'], [0, 8, 'h'], [0, 11, 'l'], [1, 15, 'h']],
+	}),
+	// liquid chrome: a dark steel cover with a bright edge, an oval mirror in the middle (sky, white glint, the dark horizon
+	// band, the ground below) in a cyan rim, a steel spine with a cyan bead, and two drops of metal running off the bottom edge
+	grimoire_mirror: book({
+		pal: { O: '#0b0d12', h: '#f4f7fb', l: '#c9ced6', m: '#8d949f', d: '#565c67', k: '#30353e', w: '#ffffff', c: '#8fe3ff', C: '#3fb4e0',
+			p: '#e6e9ee', q: '#b4bac4' },
+		spine: 'lddmdkdmddcd',
+		face: ['lllllllll', 'ldddddddk', 'dddCCCddk', 'ddChwhCdk', 'dChhhhhCk', 'dClllllCk', 'dCkkkkkCk', 'dCmmmmmCk', 'ddCllmCdk', 'dddCCCddk', 'dmdddddmk', 'kkkkkkkkk'],
+		edge: 'lddddddddddk',
+		page: 'pqpqpcpqpqp',
+		over: [[5, 14, 'l'], [5, 15, 'm'], [9, 14, 'l'], [9, 15, 'O'], [0, 5, 'c'], [11, 0, 'w'], [12, 0, 'O'], [10, 0, 'O'], [11, 1, 'c']],
 	}),
 	// the blank grimoire: violet leather, silver corners, a dull amethyst that has not chosen yet, a locked clasp
 	grimoire: book({
@@ -182,10 +191,10 @@ if (mode === 'write') {
 // preview: big tiles (12x) on a dark slot colour, and a strip at inventory size (2x) on the slot grey
 const ids = Object.keys(BOOKS), S = 12, T = 16 * S + 16;
 const c = document.createElement('canvas');
-c.width = 5 * T; c.height = 2 * T + 60;
+c.width = 5 * T; c.height = 3 * T + 60;
 const ctx = c.getContext('2d');
 ctx.fillStyle = '#3c3c3c'; ctx.fillRect(0, 0, c.width, c.height);
 ids.forEach((id, i) => draw(ctx, BOOKS[id], (i % 5) * T + 8, Math.floor(i / 5) * T + 8, S));
-ctx.fillStyle = '#8b8b8b'; ctx.fillRect(0, 2 * T, c.width, 60);
-ids.forEach((id, i) => draw(ctx, BOOKS[id], 10 + i * 44, 2 * T + 14, 2));
+ctx.fillStyle = '#8b8b8b'; ctx.fillRect(0, 3 * T, c.width, 60);
+ids.forEach((id, i) => draw(ctx, BOOKS[id], 10 + i * 44, 3 * T + 14, 2));
 return c.toDataURL('image/png');

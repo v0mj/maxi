@@ -7,13 +7,13 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Client side of the time effects: TimeFx events from the server become Quasar particles
- * (assets/maxi/quasar/emitters/time_*.json) and short Veil light flashes in pale cyan or gold.
+ * (assets/maxi/quasar/emitters/time_*.json) and short Veil light flashes in periwinkle or ultramarine (docs/time-style.md).
  */
 public final class TimeFxClient {
 	private TimeFxClient() {}
 
-	/** Pale cyan of slowed time and warm gold of clockwork. */
-	static final float CR = 0.55f, CG = 0.9f, CB = 1f, GR = 1f, GG = 0.85f, GB = 0.45f;
+	/** Periwinkle #8FA8FF of slowed time and ultramarine #4F6BFF of the cracks. */
+	static final float CR = 0.56f, CG = 0.66f, CB = 1f, GR = 0.31f, GG = 0.42f, GB = 1f;
 
 	public static void init() {
 		TimeFx.BURST.setHandler((w, pos, d) -> burst(w, d.type(), pos, d.size()));
@@ -44,7 +44,7 @@ public final class TimeFxClient {
 				HolyFxClient.emit("time_shards", at);
 				HolyFxClient.emit("time_shards", at.add(0, 0.6, 0));
 				HolyFxClient.emit("time_sparks", at);
-				HolyFxClient.flash(at, 5, 2.2f, 10, GR, 0.7f, 0.3f);
+				HolyFxClient.flash(at, 5, 2.2f, 10, 0.95f, 0.96f, 1f);
 			}
 			case TimeFx.SAND -> HolyFxClient.emit("time_sand", at);
 			case TimeFx.BLINK -> {

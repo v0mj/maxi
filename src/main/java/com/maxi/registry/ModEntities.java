@@ -41,10 +41,28 @@ public final class ModEntities {
 			EntityType.Builder.<com.maxi.paths.bone.BoneEntity>of(com.maxi.paths.bone.BoneEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(1));
 	public static final EntityType<com.maxi.paths.bone.SkeletonRipEntity> SKELETON_RIP = reg("skeleton_rip",
 			EntityType.Builder.<com.maxi.paths.bone.SkeletonRipEntity>of(com.maxi.paths.bone.SkeletonRipEntity::new, MobCategory.MISC).sized(0.6f, 0.4f).noSave().clientTrackingRange(10).updateInterval(1));
-	public static final EntityType<com.maxi.paths.decay.DecayEntity> DECAY = reg("decay",
-			EntityType.Builder.<com.maxi.paths.decay.DecayEntity>of(com.maxi.paths.decay.DecayEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(1));
+	/** The Fate path's spirit, one per player (plan 2026-12-03-fate-path). */
+	public static final EntityType<com.maxi.paths.fate.FateSpirit> FATE_SPIRIT = reg("fate_spirit",
+			EntityType.Builder.<com.maxi.paths.fate.FateSpirit>of(com.maxi.paths.fate.FateSpirit::new, MobCategory.MISC).sized(0.8f, 2.7f).eyeHeight(1.7f).noSave().fireImmune().clientTrackingRange(10).updateInterval(1));
+	/** One piece of a Fate calamity (a plane, a falling icicle, a wave, the funnel, a shadow on the ground). */
+	public static final EntityType<com.maxi.paths.fate.CalamityEntity> CALAMITY = reg("calamity",
+			EntityType.Builder.<com.maxi.paths.fate.CalamityEntity>of(com.maxi.paths.fate.CalamityEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().fireImmune().clientTrackingRange(16).updateInterval(1));
 	public static final EntityType<com.maxi.paths.bone.BoneOvergrowthEntity> BONE_OVERGROWTH = reg("bone_overgrowth",
 			EntityType.Builder.<com.maxi.paths.bone.BoneOvergrowthEntity>of(com.maxi.paths.bone.BoneOvergrowthEntity::new, MobCategory.MISC).sized(0.3f, 0.3f).noSave().clientTrackingRange(10).updateInterval(2));
+	/** The Mirror path's parry disc (paths/mirror/MirrorParry). */
+	public static final EntityType<com.maxi.paths.mirror.MirrorDiscEntity> MIRROR_DISC = reg("mirror_disc",
+			EntityType.Builder.<com.maxi.paths.mirror.MirrorDiscEntity>of(com.maxi.paths.mirror.MirrorDiscEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().fireImmune().clientTrackingRange(10).updateInterval(1));
+	/** A chrome double of a Mirror walker (paths/mirror/MirrorDoubles). */
+	public static final EntityType<com.maxi.paths.mirror.MirrorDouble> MIRROR_DOUBLE = reg("mirror_double",
+			EntityType.Builder.<com.maxi.paths.mirror.MirrorDouble>of(com.maxi.paths.mirror.MirrorDouble::new, MobCategory.MISC).sized(0.6f, 1.8f).noSave().fireImmune().clientTrackingRange(10).updateInterval(1));
+	/** A test piece of chrome for the dev demos (mirror_chrome). */
+	public static final EntityType<com.maxi.paths.mirror.MirrorShowEntity> MIRROR_SHOW = reg("mirror_show",
+			EntityType.Builder.<com.maxi.paths.mirror.MirrorShowEntity>of(com.maxi.paths.mirror.MirrorShowEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().fireImmune().clientTrackingRange(16).updateInterval(20));
+	/** Task 4 (mirror skills): a piece of standing chrome (wall, lance, cabinet panel, flow puddle, reflection, crown) and the flying blade. */
+	public static final EntityType<com.maxi.paths.mirror.MirrorFormEntity> MIRROR_FORM = reg("mirror_form",
+			EntityType.Builder.<com.maxi.paths.mirror.MirrorFormEntity>of(com.maxi.paths.mirror.MirrorFormEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().fireImmune().clientTrackingRange(16).updateInterval(1));
+	public static final EntityType<com.maxi.paths.mirror.MirrorShard> MIRROR_SHARD = reg("mirror_shard",
+			EntityType.Builder.<com.maxi.paths.mirror.MirrorShard>of(com.maxi.paths.mirror.MirrorShard::new, MobCategory.MISC).sized(0.3f, 0.3f).noSave().fireImmune().clientTrackingRange(10).updateInterval(1));
 	public static final EntityType<MeteorEntity> METEOR = reg("meteor",
 			EntityType.Builder.<MeteorEntity>of(MeteorEntity::new, MobCategory.MISC).sized(3f, 3f).noSave().clientTrackingRange(16).updateInterval(1));
 	public static final EntityType<SpellProjectile> SPELL = reg("spell",

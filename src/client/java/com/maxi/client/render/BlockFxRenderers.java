@@ -5,7 +5,6 @@ import com.maxi.paths.earth.FlyingBlockEntity;
 import com.maxi.paths.earth.MeteorEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -163,7 +162,6 @@ public final class BlockFxRenderers {
 	}
 
 	public static class Meteor extends EntityRenderer<MeteorEntity> {
-		private static final BlockState[] MIX = {Blocks.MAGMA_BLOCK.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState(), Blocks.COBBLED_DEEPSLATE.defaultBlockState(), Blocks.MAGMA_BLOCK.defaultBlockState(), Blocks.STONE.defaultBlockState()};
 		private final BlockRenderDispatcher br;
 		public Meteor(EntityRendererProvider.Context ctx) { super(ctx); br = ctx.getBlockRenderDispatcher(); }
 
@@ -185,7 +183,4 @@ public final class BlockFxRenderers {
 		@Override
 		public ResourceLocation getTextureLocation(MeteorEntity e) { return TextureAtlas.LOCATION_BLOCKS; }
 	}
-
-	@SuppressWarnings("unused")
-	private static Minecraft mc() { return Minecraft.getInstance(); }
 }

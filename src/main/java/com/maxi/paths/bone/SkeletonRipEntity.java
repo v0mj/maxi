@@ -359,4 +359,7 @@ public class SkeletonRipEntity extends Entity {
 	@Override public boolean shouldRenderAtSqrDistance(double d) { return d < 96 * 96; }
 	@Override protected void readAdditionalSaveData(CompoundTag tag) {}
 	@Override protected void addAdditionalSaveData(CompoundTag tag) {}
+
+	/** Server stop: per-player and per-entity state keyed by game time or entity id must not leak into the next world. */
+	public static void clearState() { BY_ID.clear(); }
 }

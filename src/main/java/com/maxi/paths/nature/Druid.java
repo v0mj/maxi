@@ -3,7 +3,6 @@ package com.maxi.paths.nature;
 import com.maxi.Config;
 import com.maxi.magic.*;
 import com.maxi.net.Net;
-import com.maxi.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,13 +10,11 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.phys.BlockHitResult;
@@ -221,6 +218,13 @@ public final class Druid {
 	/** Rebirth seeds per player: game time the seed wilts, the caster, the caster's power. */
 	private record Seed(long until, UUID caster, float power) {}
 	private static final Map<UUID, Seed> SEEDS = new HashMap<>();
+	/** Players lying in a rebirth cocoon: no damage reaches them (a set, not setInvulnerable, so a logout cannot leave it stuck in the save). */
+	private static final Set<UUID> COCOONED = new HashSet<>();
+
+	public static boolean cocooned(LivingEntity e) { return COCOONED.contains(e.getUUID()); }
+
+	/** Logout: the cocoon and the seed go with the player. */
+	public static void forget(ServerPlayer p) { COCOONED.remove(p.getUUID()); SEEDS.remove(p.getUUID()); SHOT_READY.remove(p.getUUID()); }
 
 	/** Rebirth (secret): a seed of life on an ally you look at (or yourself); dying while it lasts wraps you in a cocoon instead. */
 	static boolean rebirth(ServerPlayer p, MagicData d, float power) {
@@ -241,7 +245,7 @@ public final class Druid {
 		if (s == null || s.until() < l.getGameTime()) { SEEDS.remove(p.getUUID()); return false; }
 		SEEDS.remove(p.getUUID());
 		p.setHealth(1f);
-		p.setInvulnerable(true);
+		COCOONED.add(p.getUUID());
 		ServerPlayer caster = l.getServer().getPlayerList().getPlayer(s.caster());
 		GroveEntity c = GroveEntity.spawn(l, GroveEntity.COCOON, caster != null ? caster : p, ground(l, p.position()), 1.35f, COCOON_LIFE);
 		c.setTarget(p);
@@ -302,7 +306,9 @@ public final class Druid {
 			case GroveEntity.ROOTS -> {
 				if (!(e.target() instanceof LivingEntity f) || !f.isAlive()) { if (e.targetId() >= 0) e.setLife(Math.min(e.life(), t + 8)); return; }
 				f.setDeltaMovement(0, Math.min(0, f.getDeltaMovement().y), 0);
-				if (f.distanceToSqr(e.getX(), f.getY(), e.getZ()) > 0.04) f.teleportTo(e.getX(), f.getY(), e.getZ());
+				// players are held by snapping back only when they slip away (a teleport every tick makes their screen jitter)
+				double slip = f instanceof Player ? 0.36 : 0.04;
+				if (f.distanceToSqr(e.getX(), f.getY(), e.getZ()) > slip) f.teleportTo(e.getX(), f.getY(), e.getZ());
 				f.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 6, false, false));
 				f.hurtMarked = true;
 				if (t % 10 == 0) SpellDamage.hurt(f, e, p, PathType.NATURE, v("nature_roots") * e.power);
@@ -420,7 +426,7 @@ public final class Druid {
 
 	/** The cocoon bursts open: the saved player stands up at half health; allies around are healed, foes thrown back. */
 	static void bloomOut(ServerLevel l, GroveEntity e, ServerPlayer saved) {
-		saved.setInvulnerable(false);
+		COCOONED.remove(saved.getUUID());
 		saved.setHealth(Math.max(saved.getHealth(), saved.getMaxHealth() * 0.5f));
 		for (var bad : List.of(MobEffects.POISON, MobEffects.WITHER, MobEffects.HUNGER, MobEffects.MOVEMENT_SLOWDOWN, MobEffects.WEAKNESS, MobEffects.BLINDNESS))
 			saved.removeEffect(bad);
@@ -441,7 +447,7 @@ public final class Druid {
 	}
 
 	static void onEnd(ServerLevel l, GroveEntity e, Entity owner) {
-		if (e.kind() == GroveEntity.COCOON && e.target() instanceof ServerPlayer saved) saved.setInvulnerable(false);
+		if (e.kind() == GroveEntity.COCOON && e.target() instanceof ServerPlayer saved) COCOONED.remove(saved.getUUID());
 	}
 
 	/** Every second: sap refills (faster among plants). */
@@ -458,4 +464,7 @@ public final class Druid {
 		d.sap = Math.min(d.maxSap(), d.sap + rate * (float) Config.D.resources.regenMultiplier);
 		d.dirty = true;
 	}
+
+	/** Server stop: per-player and per-entity state keyed by game time or entity id must not leak into the next world. */
+	public static void clearState() { SHOT_READY.clear(); SEEDS.clear(); COCOONED.clear(); }
 }

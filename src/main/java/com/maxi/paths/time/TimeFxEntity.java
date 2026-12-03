@@ -19,15 +19,15 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
- * Visual-only time effects, one GeckoLib model each (blockbench/time_*.bbmodel from tools/gen_time_models.js).
+ * Visual-only time effects, one GeckoLib model each (blockbench/time_*.bbmodel from tools/gen_time_shatter.js).
  * kind picks model, clip and colours (client TimeRenderer); size is the radius in blocks; target is an entity the
- * effect stays on (stasis crystal, echo halo, ...), yOff its height above that entity's feet.
+ * effect stays on (stasis prisms, echo shards, ...), yOff its height above that entity's feet.
  */
 public class TimeFxEntity extends Entity implements GeoEntity {
 	public static final int SLOW = 0, STOP = 1, STASIS = 2, GEARS = 3, REWIND = 4, ECHO = 5, RIFT = 6, HASTE = 7,
 			FORESIGHT = 8, AGE = 9, DILATION = 10, DOME = 11;
 	/** Model file (geo/time_<model>.geo.json) per kind. */
-	public static final String[] MODEL = {"bubble", "clock", "stasis", "gears", "hourglass", "halo", "rift", "halo", "halo", "hourglass", "bubble", "bubble"};
+	public static final String[] MODEL = {"pane_dome", "shatter_star", "prism", "streak", "reassemble", "orbit_shards", "crack", "orbit_shards", "orbit_shards", "reassemble", "pane_dome", "pane_dome"};
 
 	private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(TimeFxEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> LIFE = SynchedEntityData.defineId(TimeFxEntity.class, EntityDataSerializers.INT);
@@ -35,8 +35,10 @@ public class TimeFxEntity extends Entity implements GeoEntity {
 	private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(TimeFxEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Float> YOFF = SynchedEntityData.defineId(TimeFxEntity.class, EntityDataSerializers.FLOAT);
 
-	private static final RawAnimation LOOP_CLIP = RawAnimation.begin().then("loop", Animation.LoopType.DEFAULT);
-	private static final RawAnimation REWIND_CLIP = RawAnimation.begin().then("rewind", Animation.LoopType.DEFAULT);
+	/** The shards snap out (3 ticks), then the model loops (REWIND: flies the other way round); the last 6 ticks it shatters away. */
+	private static final RawAnimation LOOP_CLIP = RawAnimation.begin().then("rise", Animation.LoopType.PLAY_ONCE).then("loop", Animation.LoopType.LOOP);
+	private static final RawAnimation REWIND_CLIP = RawAnimation.begin().then("rise", Animation.LoopType.PLAY_ONCE).then("rewind", Animation.LoopType.LOOP);
+	private static final RawAnimation END_CLIP = RawAnimation.begin().then("end", Animation.LoopType.PLAY_ONCE);
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -94,9 +96,9 @@ public class TimeFxEntity extends Entity implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		// one clip per model ("loop"); the rewinding hourglass plays its "rewind" clip
+		// rise, then loop (the rewinding reassembly plays its "rewind" clip), then end
 		controllers.add(new AnimationController<>(this, "main", 0, s ->
-				s.setAndContinue(kind() == REWIND ? REWIND_CLIP : LOOP_CLIP)));
+				s.setAndContinue(life() - tickCount <= 6 ? END_CLIP : kind() == REWIND ? REWIND_CLIP : LOOP_CLIP)));
 	}
 
 	@Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }

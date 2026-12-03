@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
 /** Server-side rules for paths, the tree, the skill bar and casting. */
@@ -46,7 +45,8 @@ public final class MagicServer {
 		if (path == PathType.TIME) d.chronos = d.maxChronos();
 		if (path == PathType.LIGHT) d.light = d.maxLight();
 		if (path == PathType.BONE) d.essence = d.maxEssence();
-		if (path == PathType.DECAY) d.entropy = d.maxEntropy();
+		if (path == PathType.FATE) d.omen = d.maxOmen();
+		if (path == PathType.MIRROR) d.mercury = d.maxMercury();
 		if (path == PathType.ALCHEMY) d.reagents = d.maxReagents();
 		d.dirty = true;
 		ServerLevel level = p.serverLevel();
@@ -105,9 +105,12 @@ public final class MagicServer {
 
 	public static boolean channelling(ServerPlayer p) { return CHANNELS.containsKey(p.getUUID()); }
 
+	/** Server stop: no channel outlives its world. */
+	public static void clearState() { CHANNELS.clear(); }
+
 	public static void startChannel(ServerPlayer p, int slot) {
 		ChargeStance.stop(p);
-		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || channelling(p) || com.maxi.paths.bone.Ossuary.ripped(p) || com.maxi.paths.bone.SkeletonRipEntity.busy(p)) return;
+		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || channelling(p) || com.maxi.paths.bone.Ossuary.ripped(p) || com.maxi.paths.bone.SkeletonRipEntity.busy(p) || com.maxi.paths.time.TimeZones.stopped(p)) return;
 		MagicData d = MagicState.get(p);
 		Skill s = Skills.get(d.bar[slot]);
 		if (s == null || !s.channelled() || !d.unlocked.contains(s.id()) || !d.has(s.path())) { cast(p, slot); return; }
@@ -115,6 +118,7 @@ public final class MagicServer {
 		if (until != null && until > p.serverLevel().getGameTime()) return;
 		if (!canAfford(p, d, s)) { tell(p, "msg.maxi.cost." + s.path().id); return; }
 		pay(p, d, s);
+		com.maxi.paths.mirror.MirrorCopies.noteCast(p, s.id());
 		CHANNELS.put(p.getUUID(), new Channel(s));
 		Net.pose(p, s.pose().ordinal(), 14, s.id());
 		d.dirty = true;
@@ -127,7 +131,6 @@ public final class MagicServer {
 		int cd = com.maxi.Config.cooldown(c.skill);
 		if (cd > 0) d.cooldowns.put(c.skill.id(), p.serverLevel().getGameTime() + cd);
 		addXp(p, c.skill.path(), (int) Math.round((2 + c.t / 20) * com.maxi.Config.D.progression.castXpMultiplier));
-		com.maxi.paths.decay.DecaySkills.channelEnded(p, c.skill.id(), c.t);
 		d.dirty = true;
 	}
 
@@ -142,7 +145,8 @@ public final class MagicServer {
 			case TIME -> { if (d.chronos < amount) return false; d.chronos -= amount; }
 			case LIGHT -> { if (d.light < amount) return false; d.light -= amount; }
 			case BONE -> { if (d.essence < amount) return false; d.essence -= amount; }
-			case DECAY -> { if (d.entropy < amount) return false; d.entropy -= amount; }
+			case FATE -> { if (d.omen < amount) return false; d.omen -= amount; }
+			case MIRROR -> { if (d.mercury < amount) return false; d.mercury -= amount; }
 			case BLOOD -> { if (d.blood + (p.getHealth() - 1f) * 5f < amount) return false; payBlood(p, d, amount); }
 		}
 		d.dirty = true;
@@ -162,21 +166,26 @@ public final class MagicServer {
 
 	public static void cast(ServerPlayer p, int slot) {
 		ChargeStance.stop(p);
-		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || com.maxi.paths.bone.Ossuary.ripped(p) || com.maxi.paths.bone.SkeletonRipEntity.busy(p)) return;
+		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || com.maxi.paths.bone.Ossuary.ripped(p) || com.maxi.paths.bone.SkeletonRipEntity.busy(p) || com.maxi.paths.time.TimeZones.stopped(p)) return; // held in stopped time: no casting
 		MagicData d = MagicState.get(p);
 		Skill s = Skills.get(d.bar[slot]);
 		if (s == null || !d.unlocked.contains(s.id()) || !d.has(s.path())) return;
+		// a toggle (Fate's spirit mode): casting it again ends it, and that costs nothing and ignores the cooldown
+		if (com.maxi.paths.fate.FateSpirit.toggleOff(p, s.id())) return;
 		if (s.channelled()) { startChannel(p, slot); return; }
 		long now = p.serverLevel().getGameTime();
+		// Mirror mastery (Task 5): while the body is liquid metal, Spiegelsprung costs nothing and has no cooldown
+		boolean free = com.maxi.paths.mirror.MirrorLiquid.free(p, s.id());
 		Long until = d.cooldowns.get(s.id());
-		if (until != null && until > now) return;
-		if (!canAfford(p, d, s)) {
+		if (!free && until != null && until > now) return;
+		if (!free && !canAfford(p, d, s)) {
 			tell(p, "msg.maxi.cost." + s.path().id);
 			return;
 		}
 		if (!s.fn().cast(p, d, d.power(s.path()))) return;
-		pay(p, d, s);
-		int cd = com.maxi.Config.cooldown(s);
+		com.maxi.paths.mirror.MirrorCopies.noteCast(p, s.id());
+		if (!free) pay(p, d, s);
+		int cd = free ? 0 : com.maxi.Config.cooldown(s);
 		if (cd > 0) d.cooldowns.put(s.id(), now + cd);
 		float c0 = com.maxi.Config.cost(s);
 		addXp(p, s.path(), (int) Math.round((s.path() == PathType.NECRO ? 2 + c0 / 2 : 2 + c0 / 10) * com.maxi.Config.D.progression.castXpMultiplier));
@@ -194,7 +203,8 @@ public final class MagicServer {
 			case TIME -> d.chronos >= com.maxi.Config.cost(s);
 			case LIGHT -> d.light >= com.maxi.Config.cost(s);
 			case BONE -> d.essence >= com.maxi.Config.cost(s);
-			case DECAY -> d.entropy >= com.maxi.paths.decay.Decay.cost(p, s);
+			case FATE -> d.omen >= com.maxi.Config.cost(s);
+			case MIRROR -> d.mercury >= com.maxi.Config.cost(s);
 			case BLOOD -> d.blood + (p.getHealth() - 1f) * 5f >= com.maxi.Config.cost(s);
 		};
 	}
@@ -209,7 +219,8 @@ public final class MagicServer {
 			case TIME -> d.chronos -= com.maxi.Config.cost(s);
 			case LIGHT -> d.light -= com.maxi.Config.cost(s);
 			case BONE -> d.essence -= com.maxi.Config.cost(s);
-			case DECAY -> d.entropy -= com.maxi.paths.decay.Decay.cost(p, s);
+			case FATE -> d.omen -= com.maxi.Config.cost(s);
+			case MIRROR -> d.mercury -= com.maxi.Config.cost(s);
 			case BLOOD -> payBlood(p, d, com.maxi.Config.cost(s));
 		}
 	}
@@ -286,7 +297,8 @@ public final class MagicServer {
 		if (d.chronos > d.maxChronos()) { d.chronos = d.maxChronos(); d.dirty = true; }
 		if (d.light > d.maxLight()) { d.light = d.maxLight(); d.dirty = true; }
 		if (d.essence > d.maxEssence()) { d.essence = d.maxEssence(); d.dirty = true; }
-		if (d.entropy > d.maxEntropy()) { d.entropy = d.maxEntropy(); d.dirty = true; }
+		if (d.omen > d.maxOmen()) { d.omen = d.maxOmen(); d.dirty = true; }
+		if (d.mercury > d.maxMercury()) { d.mercury = d.maxMercury(); d.dirty = true; }
 		if (p.tickCount % 20 == 0) {
 			com.maxi.paths.alchemy.Alchemy.passive(p, d);
 			com.maxi.paths.nature.Druid.passive(p, d); com.maxi.paths.nature.Druid.seedGlimmer(p);
@@ -294,7 +306,8 @@ public final class MagicServer {
 			com.maxi.paths.light.Paladin.passive(p, d);
 			com.maxi.paths.blood.Vampire.passive(p, d);
 			com.maxi.paths.bone.Ossuary.passive(p, d);
-			com.maxi.paths.decay.Decay.passive(p, d);
+			com.maxi.paths.fate.Fate.passive(p, d);
+			com.maxi.paths.mirror.Mirror.passive(p, d);
 			purgeWeapons(p);
 		}
 		if (d.dirty && p.tickCount % 2 == 0) MagicState.sync(p);

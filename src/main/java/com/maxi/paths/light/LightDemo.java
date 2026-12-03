@@ -2,7 +2,6 @@ package com.maxi.paths.light;
 
 import com.maxi.magic.*;
 import com.maxi.net.Net;
-import com.maxi.registry.ModItems;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -57,7 +56,8 @@ public final class LightDemo {
 			d.light = d.maxLight();
 			d.sap = d.maxSap();
 			d.blood = d.maxBlood();
-			d.entropy = d.maxEntropy();
+			d.omen = d.maxOmen();
+			d.mercury = d.maxMercury();
 			if (s.channelled()) {
 				// a held skill, the way a player holds it (slot 5): almost four seconds, then let go
 				d.bar[4] = id;
@@ -113,12 +113,22 @@ public final class LightDemo {
 		emptyHand(p);
 	}
 
-	/** Gives the player the whole Decay path and full entropy. */
-	static void prepareDecay(ServerPlayer p) {
+	/** Gives the player the whole Mirror path and full mercury. */
+	static void prepareMirror(ServerPlayer p) {
 		MagicData d = MagicState.get(p);
-		if (!d.has(PathType.DECAY)) d.paths.add(PathType.DECAY);
-		for (SkillNode n : Skills.of(PathType.DECAY)) d.unlocked.add(n.id());
-		d.entropy = d.maxEntropy();
+		if (!d.has(PathType.MIRROR)) d.paths.add(PathType.MIRROR);
+		for (SkillNode n : Skills.of(PathType.MIRROR)) d.unlocked.add(n.id());
+		d.mercury = d.maxMercury();
+		d.dirty = true;
+		emptyHand(p);
+	}
+
+	/** Gives the player the whole Fate path and full omen. */
+	static void prepareFate(ServerPlayer p) {
+		MagicData d = MagicState.get(p);
+		if (!d.has(PathType.FATE)) d.paths.add(PathType.FATE);
+		for (SkillNode n : Skills.of(PathType.FATE)) d.unlocked.add(n.id());
+		d.omen = d.maxOmen();
 		d.dirty = true;
 		emptyHand(p);
 	}
@@ -194,92 +204,13 @@ public final class LightDemo {
 		});
 	}
 
-	/**
-	 * Rot by remaining life, side by side for 20 s: five creatures in an arc before you under the same decay, held at
-	 * 100, 80, 55, 30 and 8 % of their health (zombies and husks are carved, the skeleton wears the rot textures), standing
-	 * still (no AI), so the stages can be looked at and filmed.
-	 */
-	static void decayStages(ServerPlayer p, ServerLevel l) {
-		prepareDecay(p);
-		Vec3 f = com.maxi.magic.Targeting.flat(p.getLookAngle()).normalize();
-		float[] hp = {1f, 0.8f, 0.55f, 0.3f, 0.08f};
-		EntityType<?>[] kinds = {EntityType.ZOMBIE, EntityType.HUSK, EntityType.ZOMBIE, EntityType.SKELETON, EntityType.HUSK};
-		List<Mob> row = new ArrayList<>();
-		for (int i = 0; i < 5; i++) {
-			Vec3 pos = p.position().add(f.yRot((float) Math.toRadians((i - 2) * 17)).scale(5.5));
-			Mob m = (Mob) kinds[i].create(l);
-			Vec3 to = p.position().subtract(pos);
-			float face = (float) (Math.atan2(-to.x, to.z) * 180 / Math.PI);
-			m.moveTo(pos.x, pos.y, pos.z, face, 0);
-			m.setYHeadRot(face);
-			m.setYBodyRot(face);
-			m.setNoAi(true);
-			m.setSilent(true);
-			m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
-			l.addFreshEntity(m);
-			row.add(m);
-		}
-		Scheduler.repeat(2, 5, 80, k -> {
-			for (int i = 0; i < 5; i++) { Mob m = row.get(i); if (m.isAlive()) { m.setHealth(200 * hp[i]); com.maxi.paths.decay.Decay.set(m, 50, p); } }
-			return true;
-		});
-		Scheduler.after(410, () -> row.forEach(Mob::discard));
-	}
-
-	/**
-	 * Decay balance, measured: Flesh Deterioration held for 4 s (then let go) on the player named Victim if one is online,
-	 * else on a zombie (20 health, no AI, fire resistant) 4.5 blocks ahead; the target's health and decay every second
-	 * for 8 s go to the chat and the log.
-	 */
-	static void decayBalance(ServerPlayer p, ServerLevel l) {
-		prepareDecay(p);
-		LivingEntity v = l.players().stream().filter(o -> o != p && o.getGameProfile().getName().equals("Victim")).findFirst().orElse(null);
-		if (v == null) {
-			Vec3 at = p.position().add(com.maxi.magic.Targeting.flat(p.getLookAngle()).normalize().scale(4.5));
-			Mob m = EntityType.ZOMBIE.create(l);
-			m.moveTo(at.x, at.y, at.z, p.getYRot() + 180, 0);
-			m.setNoAi(true);
-			m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 400, 0));
-			l.addFreshEntity(m);
-			v = m;
-		} else {
-			ServerPlayer vp = (ServerPlayer) v;
-			vp.setGameMode(GameType.SURVIVAL);
-			vp.setHealth(vp.getMaxHealth());
-			vp.removeAllEffects();
-			Vec3 at = p.position().add(com.maxi.magic.Targeting.flat(p.getLookAngle()).normalize().scale(4.5));
-			vp.teleportTo(l, at.x, at.y, at.z, p.getYRot() + 180, 0);
-		}
-		LivingEntity t = v;
-		Scheduler.after(10, () -> p.lookAt(EntityAnchorArgument.Anchor.EYES, t.getEyePosition()));
-		Scheduler.after(12, () -> {
-			MagicData d = MagicState.get(p);
-			d.bar[4] = "decay_flesh";
-			d.cooldowns.remove("decay_flesh");
-			d.entropy = d.maxEntropy();
-			MagicServer.startChannel(p, 4);
-		});
-		Scheduler.after(12 + 80, () -> MagicServer.stopChannel(p));
-		StringBuilder sb = new StringBuilder("decay balance (" + (t instanceof ServerPlayer ? "player" : "zombie") + ", health/decay per s):");
-		Scheduler.repeat(12, 20, 17, k -> {
-			sb.append(String.format(java.util.Locale.ROOT, " %ds=%.1f/%.0f", k, t.isAlive() ? t.getHealth() : 0f, com.maxi.paths.decay.Decay.intensity(t)));
-			if (k == 16 || !t.isAlive()) {
-				com.maxi.Maxi.LOG.info(sb.toString());
-				p.sendSystemMessage(net.minecraft.network.chat.Component.literal(sb.toString()));
-				if (t instanceof Mob) t.discard();
-				return false;
-			}
-			return true;
-		});
-	}
-
 	public static void show(ServerPlayer p, String what) {
 		// how a player whose skeleton was ripped out sees the screen
 		if (what.equals("ripped")) { net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new Net.RippedS2C(100)); return; }
 		ServerLevel l = p.serverLevel();
-		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood"), bone = what.startsWith("bone"), decay = what.startsWith("decay"), alchemy = what.startsWith("alchemy");
+		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood"), bone = what.startsWith("bone"), alchemy = what.startsWith("alchemy"), fate = what.startsWith("fate"), mirror = what.startsWith("mirror");
 		if (what.equals("reset") || what.equals("cleanup") || what.startsWith("pose_")) { /* keep the weapon in hand */ }
-		else if (nature) prepareNature(p); else if (blood) prepareBlood(p); else if (bone) prepareBone(p); else if (decay) prepareDecay(p); else if (alchemy) prepareAlchemy(p); else prepare(p);
+		else if (nature) prepareNature(p); else if (blood) prepareBlood(p); else if (bone) prepareBone(p); else if (fate) prepareFate(p); else if (mirror) prepareMirror(p); else if (alchemy) prepareAlchemy(p); else if (com.maxi.paths.time.TimeDemo.handles(what)) com.maxi.paths.time.TimeDemo.prepare(p); else prepare(p);
 		p.setGameMode(GameType.CREATIVE);
 		p.getAbilities().flying = false;
 		p.onUpdateAbilities();
@@ -297,20 +228,11 @@ public final class LightDemo {
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.nature.GroveEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.blood.NightEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.bone.BoneEntity.class, p.getBoundingBox().inflate(60))) g.discard();
+		for (var g : l.getEntitiesOfClass(com.maxi.paths.fate.CalamityEntity.class, p.getBoundingBox().inflate(80))) g.discard();
+		com.maxi.paths.mirror.MirrorDoublesDemo.clear(p, l); // chrome test pieces and doubles of an earlier show
 		if (what.equals("reset")) return;
 		if (what.equals("bone_armor_dmg")) { overgrowthDamageTest(p, l); return; }
-		if (what.equals("decay_stages")) { decayStages(p, l); return; }
-		if (what.equals("decay_balance")) { decayBalance(p, l); return; }
-		// decay_tier_<0..4>: the Decay path at the level that rots the own body to that tier (for looking at it)
-		if (what.startsWith("decay_tier_")) {
-			prepareDecay(p);
-			int t = Integer.parseInt(what.substring(11)), lvl = new int[]{0, 1, 6, 12, 20}[Math.max(0, Math.min(4, t))];
-			MagicData d = MagicState.get(p);
-			if (t == 0) d.paths.remove(PathType.DECAY); else d.level.put(PathType.DECAY, lvl);
-			d.dirty = true;
-			return;
-		}
-		if (what.equals("bone_storm_pvp") || what.equals("bone_armor_pvp") || what.equals("decay_flesh_pvp")) {
+		if (what.equals("bone_storm_pvp") || what.equals("bone_armor_pvp")) {
 			// skeleton rip on the other player online (two-client test): they stand 5 blocks ahead on the stage, facing you
 			// the victim: a player named Victim if there is one (two-client tests), else the first other one
 			ServerPlayer v = l.players().stream().filter(o -> o != p && o.getGameProfile().getName().equals("Victim")).findFirst()
@@ -335,12 +257,16 @@ public final class LightDemo {
 			cast(p, 20, what.substring(0, what.length() - 4), v);
 			return;
 		}
+		// mirror_chrome / mirror_chrome_hole: a row of chrome test pieces, no foes (paths/mirror/MirrorDoublesDemo)
+		if (what.startsWith("mirror_chrome")) { com.maxi.paths.mirror.MirrorDoublesDemo.chrome(p, l, stage, stageYaw, what.endsWith("_hole")); return; }
+		// time_stop_arrows / time_slow_arrows: real time zones with skeletons, arrows, TNT and husks (paths/time/TimeDemo)
+		if (com.maxi.paths.time.TimeDemo.handles(what)) { com.maxi.paths.time.TimeDemo.run(p, l, what); return; }
 		boolean close = what.equals("m1") || what.equals("nature_rebirth") || what.equals("light_consecrate") || what.equals("light_bastion") || what.equals("light_avatar")
 				|| what.equals("blood_m1") || what.equals("bone_m1") || what.equals("bone_armor") || what.equals("bone_sovereign") || what.equals("blood_moon") || what.equals("blood_cloak") || what.equals("blood_lord")
-				|| what.equals("alchemy_elixir") || what.equals("alchemy_stone") || what.equals("alchemy_homunculus");
+				|| what.equals("alchemy_elixir") || what.equals("alchemy_stone") || what.equals("alchemy_homunculus")
+				|| fate // Fate's misfortunes are small: the foes stand close so they read
+				|| mirror; // Mirror: parry and copy need the foes close enough to strike back
 		List<Mob> foes = foes(l, stage, stageYaw, close, blood ? EntityType.VINDICATOR : EntityType.HUSK);
-		// Decomposition and Collapse need something already rotting
-		if (what.equals("decay_decompose") || what.equals("decay_collapse")) for (Mob m : foes) com.maxi.paths.decay.Decay.set(m, 70, p);
 		// Transmutation turns only ordinary mobs into sheep (the stage foes are given boss-like health): make them ordinary
 		if (what.equals("alchemy_transmute")) for (Mob m : foes) { m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(20); m.setHealth(20); }
 		if (what.equals("nature_rebirth")) {
@@ -349,9 +275,34 @@ public final class LightDemo {
 			Scheduler.after(150, () -> p.setGameMode(GameType.CREATIVE));
 		}
 		LivingEntity mid = foes.get(Math.min(2, foes.size() - 1));
+		if (fate) {
+			// Fate strikes only those who hunt you: the stage foes are set on you (not for a forced calamity: hunting foes
+			// would pile up misfortune and set off calamities of their own over the one shown)
+			if (!what.startsWith("fate_calamity_")) for (Mob m : foes) m.setTarget(p);
+			// Reckoning needs blows to pay back: the foes strike you while you hold it
+			if (what.equals("fate_reckoning")) {
+				Scheduler.after(25, () -> p.setGameMode(GameType.SURVIVAL));
+				Scheduler.repeat(30, 5, 12, i -> {
+					Mob from = foes.get(i % foes.size());
+					if (from.isAlive() && p.isAlive()) { p.invulnerableTime = 0; p.hurt(l.damageSources().mobAttack(from), 3f); p.heal(3f); p.setDeltaMovement(Vec3.ZERO); p.hurtMarked = true; } // no knockback off the stage
+					return true;
+				});
+				Scheduler.after(100, () -> p.setGameMode(GameType.CREATIVE));
+			}
+		}
 		// mobs without AI ignore being pushed: the chains must be able to drag them
 		if (what.equals("blood_chains")) for (Mob m : foes) m.setNoAi(false);
-		if (what.equals("m1")) combo(p, 15);
+		// fate_calamity_<id>: one manifestation of Fate's calamities (ids: Calamity.ids()) forced on the middle foe
+		String calamity = what.startsWith("fate_calamity_") ? what.substring(14) : null;
+		if (calamity != null && java.util.Set.of("flash_flood", "tornado", "wrong_step", "falling_timber").contains(calamity)) { if (mid instanceof Mob mm) mm.setNoAi(false); } // these push or need a walker
+		if (calamity != null) {
+			if (!com.maxi.paths.fate.Calamity.ids().contains(calamity)) { p.sendSystemMessage(net.minecraft.network.chat.Component.literal("fate_calamity: unknown id '" + calamity + "', known: " + com.maxi.paths.fate.Calamity.ids())); return; }
+			Scheduler.after(28, () -> { if (mid.isAlive() && p.isAlive()) com.maxi.paths.fate.Calamity.force(calamity, p, mid); });
+		}
+		// mirror_parry / mirror_copy_<kind>: the parry's scene and the copies (paths/mirror/MirrorDemo)
+		else if (mirror && com.maxi.paths.mirror.MirrorDemo.handles(what)) com.maxi.paths.mirror.MirrorDemo.run(p, l, mid, foes, what);
+		else if (mirror && com.maxi.paths.mirror.MirrorSkillDemo.handles(what)) com.maxi.paths.mirror.MirrorSkillDemo.run(p, l, mid, foes, what); // Task 4: shards, wall, lance, prison, flow
+		else if (what.equals("m1")) combo(p, 15);
 		else if (what.equals("blood_m1")) bloodCombo(p, 25, 2);
 		else if (what.equals("bone_m1")) boneCombo(p, 20, 2);
 		else if (what.equals("nature_m1")) for (int i = 0; i < 4; i++) { int k = i; Scheduler.after(15 + i * 12, () -> { p.lookAt(EntityAnchorArgument.Anchor.EYES, foes.get(k % foes.size()).getEyePosition()); com.maxi.paths.nature.Druid.shoot(p); }); }
@@ -366,6 +317,7 @@ public final class LightDemo {
 				bloodCombo(p, 70, 1);
 			}
 			if (what.equals("blood_cloak")) bloodCombo(p, 75, 1);
+			if (what.equals("mirror_doubles")) com.maxi.paths.mirror.MirrorDoublesDemo.hits(p, foes);
 			if (what.equals("light_aegis")) {
 				// the foes loose arrows at you, so the shield has something to throw back
 				Scheduler.repeat(25, 6, 14, i -> {

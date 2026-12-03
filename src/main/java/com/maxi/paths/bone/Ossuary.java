@@ -5,7 +5,6 @@ import com.maxi.magic.*;
 import com.maxi.net.Net;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,10 +15,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -651,4 +647,7 @@ public final class Ossuary {
 		PRISONS.values().removeIf(e -> !e.isAlive());
 		SOVEREIGNS.values().removeIf(u -> u < now);
 	}
+
+	/** Server stop: per-player and per-entity state keyed by game time or entity id must not leak into the next world. */
+	public static void clearState() { BRITTLE.clear(); THROW_READY.clear(); COMBO_AT.clear(); COMBO.clear(); CHARGE_AT.clear(); PRISONS.clear(); RIPPED.clear(); SOVEREIGNS.clear(); }
 }

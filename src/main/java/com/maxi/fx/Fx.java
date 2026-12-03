@@ -39,8 +39,11 @@ public final class Fx {
 	}
 
 	/** Not forced: clients within 32 blocks get them, and their particle setting (All/Decreased/Minimal) applies. */
+	/** While set, particles are not sent to this player (effects on their own body would sit on their first-person camera). Server thread only. */
+	public static ServerPlayer except;
+
 	private static void out(ServerLevel l, ParticleOptions o, Vec3 p, int count, double dx, double dy, double dz, double speed) {
-		for (ServerPlayer pl : l.players()) l.sendParticles(pl, o, false, p.x, p.y, p.z, count, dx, dy, dz, speed);
+		for (ServerPlayer pl : l.players()) if (pl != except) l.sendParticles(pl, o, false, p.x, p.y, p.z, count, dx, dy, dz, speed);
 	}
 
 	public static void send(ServerLevel l, ParticleOptions o, Vec3 p, int count, double spread, double speed) {
@@ -79,17 +82,6 @@ public final class Fx {
 		}
 	}
 
-	/** Earth's version of a ring: dust and grit thrown outward, no light. */
-	public static void dustRing(ServerLevel l, Vec3 c, double radius, int n, double outSpeed) {
-		BlockState dirt = net.minecraft.world.level.block.Blocks.COARSE_DIRT.defaultBlockState();
-		BlockState stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
-		for (int i = 0; i < n; i++) {
-			double a = i * Mth.TWO_PI / n;
-			Vec3 dir = new Vec3(Math.cos(a), 0, Math.sin(a));
-			moving(l, new BlockParticleOption(ParticleTypes.DUST_PILLAR, i % 3 == 0 ? stone : dirt), c.add(dir.scale(radius)), dir.scale(Math.max(0.1, outSpeed)).add(0, 0.08, 0));
-		}
-	}
-
 	public static void line(ServerLevel l, Vec3 a, Vec3 b, int color, double step, float size) {
 		Vec3 d = b.subtract(a);
 		double len = d.length();
@@ -99,10 +91,6 @@ public final class Fx {
 
 	public static void debris(ServerLevel l, Vec3 p, BlockState s, int n, double spread) {
 		send(l, new BlockParticleOption(ParticleTypes.BLOCK, s), p, n, spread, 0.15);
-	}
-
-	public static void dust(ServerLevel l, Vec3 p, BlockState s, int n) {
-		send(l, new BlockParticleOption(ParticleTypes.DUST_PILLAR, s), p, n, 0.4, 0.2);
 	}
 
 	public static void bloodSplash(ServerLevel l, Vec3 p, int n, double speed) {

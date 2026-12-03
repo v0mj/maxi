@@ -9,7 +9,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 
-import java.util.Comparator;
 import java.util.List;
 
 public final class Targeting {
@@ -64,10 +63,6 @@ public final class Targeting {
 	public static List<LivingEntity> around(Entity owner, Vec3 c, double r, AABB box) {
 		return owner.level().getEntitiesOfClass(LivingEntity.class, box,
 				x -> x.isAlive() && x.position().distanceTo(c) <= r + x.getBbWidth() * 0.5 && SpellDamage.canHit(owner, x));
-	}
-
-	public static LivingEntity nearest(Entity owner, Vec3 c, double r) {
-		return around(owner, c, r).stream().min(Comparator.comparingDouble(x -> x.distanceToSqr(c))).orElse(null);
 	}
 
 	/** The top solid block of the ground column near y (searching a little up and down), or null. */

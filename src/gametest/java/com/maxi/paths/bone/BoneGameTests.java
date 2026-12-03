@@ -48,9 +48,6 @@ public class BoneGameTests implements FabricGameTest {
 	public void prisonLivesAndIsRemoved(GameTestHelper h) { lifecycle(h, BoneEntity.PRISON, 1.2f); }
 
 	@GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60)
-	public void wallLivesAndIsRemoved(GameTestHelper h) { lifecycle(h, BoneEntity.WALL, 1f); }
-
-	@GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60)
 	public void javelinLivesAndIsRemoved(GameTestHelper h) { lifecycle(h, BoneEntity.JAVELIN, 1f); }
 
 	@GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 60)

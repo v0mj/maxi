@@ -163,25 +163,6 @@ async function prison() {
 	save('bone_prison', [24, 38, 26]);
 }
 
-// ---------------------------------------------------------------- a piece of the bone wall: a slab of bone a block wide with a jagged top
-async function wall() {
-	await project('bone_wall');
-	const root = grp('wall');
-	const b = grp('bone_wall', root), e = grp('end_wall', root);
-	blk(b, [-8, 0, -3], [16, 8, 6]);
-	blk(b, [-7, 8, -2.5], [14, 8, 5]);
-	blk(b, [-6, 16, -2.5], [6, 7, 5]);
-	blk(b, [1, 16, -2], [5, 5, 4]);
-	blk(b, [-5, 23, -2], [3, 4, 3]);
-	blk(b, [3, 21, -1.5], [2, 5, 2]);
-	blk(e, [-6.05, 22.5, -2.55], [6.1, 0.55, 5.1]);
-	blk(e, [0.95, 20.5, -2.05], [5.1, 0.55, 4.1]);
-	blk(e, [-5.05, 26.5, -2.05], [3.1, 0.55, 3.1]);
-	blk(e, [2.95, 25.5, -1.55], [2.1, 0.55, 2.1]);
-	still(root);
-	save('bone_wall', [18, 28, 8]);
-}
-
 // ---------------------------------------------------------------- the bone sentinel: a column of vertebrae; the renderer sets a vanilla skeleton skull on top (y = 31)
 async function sentinel() {
 	await project('bone_sentinel');
@@ -245,7 +226,7 @@ async function skeleton() {
 }
 
 const only = typeof BONE_ONLY !== 'undefined' ? BONE_ONLY : null;
-const all = { javelin, pillar, prison, wall, sentinel, skeleton };
+const all = { javelin, pillar, prison, sentinel, skeleton };
 const done = [];
 for (const [k, f] of Object.entries(all)) if (!only || only.includes(k)) { await f(); done.push(k + ':' + Cube.all.length); }
 return done;

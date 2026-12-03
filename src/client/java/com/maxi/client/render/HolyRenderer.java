@@ -132,8 +132,10 @@ public class HolyRenderer extends GeoEntityRenderer<HolyEntity> {
 			case HolyEntity.AVATAR -> {}
 			case HolyEntity.AEGIS -> {
 				// held a step in front of the caster, at chest height
-				float yaw = Mth.lerp(pt, e.yRotO, e.getYRot()) * Mth.DEG_TO_RAD;
+				float deg = Mth.rotLerp(pt, e.yRotO, e.getYRot()), yaw = deg * Mth.DEG_TO_RAD;
 				ps.translate(-Mth.sin(yaw) * 1.1f, 0.3f, Mth.cos(yaw) * 1.1f);
+				// GeckoLib does not turn non-living entities: face the shield the way the caster looks
+				ps.mulPose(Axis.YP.rotationDegrees(-deg));
 			}
 			default -> ps.scale(s, 1, s);
 		}

@@ -281,4 +281,7 @@ public final class AlchemySkills {
 		});
 		return true;
 	}
+
+	/** Server stop: per-player and per-entity state keyed by game time or entity id must not leak into the next world. */
+	public static void clearState() { HOMUNCULI.clear(); }
 }

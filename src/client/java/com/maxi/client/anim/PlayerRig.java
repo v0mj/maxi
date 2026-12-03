@@ -26,14 +26,16 @@ import java.util.Map;
  */
 public final class PlayerRig implements GeoAnimatable {
 	public static final ResourceLocation ANIMATIONS = Maxi.id("animations/player_rig.animation.json");
-	/** The Decay path's clips (decay_*, dcv_* for a body being decayed), from blockbench/decay_poses.bbmodel. */
-	public static final ResourceLocation DECAY_ANIMATIONS = Maxi.id("animations/decay.animation.json");
 	/** The Alchemist's clips (alchemy_*, charge_alchemy), from blockbench/alchemy_poses.bbmodel (tools/gen_alchemy_poses.js). */
 	public static final ResourceLocation ALCHEMY_ANIMATIONS = Maxi.id("animations/alchemy.animation.json");
 	/** Skeleton rip's clips for caster (rip_*) and victim (ripv_*), from blockbench/skeleton_rip.bbmodel. */
 	public static final ResourceLocation RIP_ANIMATIONS = Maxi.id("animations/skeleton_rip.animation.json");
 	/** Skeletal overgrowth's clips (ovg_*), body bones and growth bones in one file (blockbench/bone_overgrowth_anim.bbmodel). */
 	public static final ResourceLocation OVERGROWTH_ANIMATIONS = Maxi.id("animations/bone_overgrowth.animation.json");
+	/** Fate's pointing clips (fate_*, charge_fate), from blockbench/fate_poses.bbmodel (tools/gen_fate_poses.js). */
+	public static final ResourceLocation FATE_ANIMATIONS = Maxi.id("animations/fate.animation.json");
+	/** The Mirror path's clips (mirror_*: mirror_bloom), from blockbench/mirror_poses.bbmodel (tools/gen_mirror_poses.js). A missing file only means no clip: has() is false. */
+	public static final ResourceLocation MIRROR_ANIMATIONS = Maxi.id("animations/mirror.animation.json");
 	private static final Map<Integer, PlayerRig> RIGS = new HashMap<>();
 
 	public final int entityId;
@@ -70,10 +72,11 @@ public final class PlayerRig implements GeoAnimatable {
 	/** The animation file of the clip playing (some paths keep their clips in their own file). */
 	public ResourceLocation animationFile() { return file(clip); }
 	static ResourceLocation file(String clip) {
-		if (clip != null && (clip.startsWith("decay_") || clip.startsWith("dcv_"))) return DECAY_ANIMATIONS;
 		if (clip != null && clip.startsWith("rip")) return RIP_ANIMATIONS;
 		if (clip != null && (clip.startsWith("alchemy_") || clip.equals("charge_alchemy"))) return ALCHEMY_ANIMATIONS;
 		if (clip != null && clip.startsWith("ovg_")) return OVERGROWTH_ANIMATIONS;
+		if (clip != null && (clip.startsWith("fate_") || clip.equals("charge_fate"))) return FATE_ANIMATIONS;
+		if (clip != null && clip.startsWith("mirror_")) return MIRROR_ANIMATIONS;
 		return ANIMATIONS;
 	}
 

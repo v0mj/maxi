@@ -73,7 +73,8 @@ public final class Grimoires {
 			case TIME -> SoundEvents.BELL_RESONATE;
 			case LIGHT -> SoundEvents.BEACON_ACTIVATE;
 			case BONE -> SoundEvents.SKELETON_AMBIENT;
-			case DECAY -> SoundEvents.ZOMBIE_VILLAGER_CONVERTED;
+			case FATE -> SoundEvents.BELL_RESONATE; // played at 0.9 pitch by the caller; deep and quiet enough
+			case MIRROR -> SoundEvents.AMETHYST_BLOCK_RESONATE; // a bright ring, like a struck mirror
 		};
 	}
 

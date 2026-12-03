@@ -4,8 +4,8 @@ Fabric 1.21.1, eigenständig, multiplayer-sicher (Server entscheidet alles). Mod
 
 ## Pfade & Fortschritt
 - **Grimoires** (0.27.0, wie Teufelsfrüchte): jeder Pfad hat sein eigenes Grimoire (`grimoire_<pfad>`, eigenes handgezeichnetes Icon, `tools/grimoire_icons_art.js`). Rechtsklick halten (2 s, Lese-Pose, Glyphen) → genau dieser Pfad erwacht, das Buch wird verbraucht. Keine Pfadwahl mehr.
-  - Seltenheit: Gewöhnlich (Erde, Alchemie, Leben), Ungewöhnlich (Blut, Licht, Knochen), Selten (Nekromantie, Verfall), Legendär (Zeit).
-  - Fundorte: Truhen passender Strukturen (`LootInjector`), Bosse (Koloss → Erde, Gräfin → Blut, Knochenkönig → Knochen/Nekro, je 35 %, mit Ritual 70 %; Urgrund immer Zeit/Verfall/Nekro).
+  - Seltenheit: Gewöhnlich (Erde, Alchemie, Leben), Ungewöhnlich (Blut, Licht, Knochen), Selten (Nekromantie, Schicksal, Spiegel), Legendär (Zeit).
+  - Fundorte: Truhen passender Strukturen (`LootInjector`), Bosse (Koloss → Erde, Gräfin → Blut, Knochenkönig → Knochen/Nekro, je 35 %, mit Ritual 70 %; Urgrund immer Zeit/Schicksal/Spiegel/Nekro).
   - **Unbeschriebenes Grimoire** (`maxi:grimoire`, craftbar, auch in Dungeons): lesen (1,5 s) → wird zu einem zufälligen Grimoire eines Pfades, den man noch nicht hat (Gewicht nach Seltenheit: 22/9/3/1). Das neue Buch kann man behalten, tauschen oder lesen. Alte Universal-Grimoires werden so zu unbeschriebenen.
   - Fund: beim ersten Mal im Inventar Klang + Glyphen; ab Selten Titel auf dem Bildschirm und Nachricht an den ganzen Server.
 - Zweites Grimoire = zweiter Pfad → **Hybrid**, keine Meisterschaft möglich (Tooltip warnt). Zwei Pfade oder schon gemeistert → das Buch lässt sich nicht lesen.
@@ -19,7 +19,7 @@ Fabric 1.21.1, eigenständig, multiplayer-sicher (Server entscheidet alles). Mod
 - `R` schaltet Skill-Modus an/aus. Im Skill-Modus: `1–5` wählt Slot, Rechtsklick wirkt.
 - Hybrid: Skills beider Pfade frei mischbar. HUD zeigt die Ressourcen der eigenen Pfade.
 - PvP: Magie trifft Spieler immer.
-- **Admin-Befehle mit Zielen** (OP): `/maxi path|xp|points|unlock|unlockall|fill|heart|reset … [spieler]` (Selektoren wie `@a` gehen), `/maxi cast <skill> <ziele> [wirker] [sekunden]` (der Wirker dreht sich zu jedem Ziel und zaubert kostenlos; gehaltene Skills so lange), `/maxi decay <ziele> <0..100>`. `/maxi` ohne Argument listet alles.
+- **Admin-Befehle mit Zielen** (OP): `/maxi path|xp|points|unlock|unlockall|fill|heart|reset … [spieler]` (Selektoren wie `@a` gehen), `/maxi cast <skill> <ziele> [wirker] [sekunden]` (der Wirker dreht sich zu jedem Ziel und zaubert kostenlos; gehaltene Skills so lange). `/maxi` ohne Argument listet alles.
 
 ## Erde – Ausdauer + echte Blöcke
 Nur natürliche Blöcke (Erde, Stein, Sand, Kies, Deepslate, Netherrack, …). Löcher heilen nach Sekunden.
@@ -83,6 +83,22 @@ Ressource **Reagenzien** (`reagents`, 100, +50 +50): füllen sich langsam, schne
 - **Schriftrollen:** **Homunkulus** (kleines Glaswesen wirft 30 s Phiolen) und **Säureregen** (Wolke über dem Ziel).
 - Passive: Tiefe Taschen I/II, Destillation, Starke Mischungen, Weite Spritzer, Flüchtige Formel, Meister der Elemente.
 Dev: `/maxi demo show alchemy_<skill>`.
+
+## Zeit – Herr der Zeit (seit 0.18.0, komplett neu)
+Farbe Gold 0xE8C860. Ressource **Chronos** (`chronos`, 100, +50 +50): kommt langsam von selbst zurück, schneller mit Fließende Zeit. Keine Waffe, kein Linksklick: jeder Skill ist ein Zauber. Stil: leuchtendes Uhrwerk (Messing, Gold, Zyan), Zahnräder, Sanduhren, Kuppeln aus stehender Zeit; eigene Posen auf dem Spieler-Rig.
+Technik: `paths/time/` (`TimeSkills`, `TimeControl` für Verlangsamung, Rückspulen und Stillstand, `TimeFxEntity` mit 12 Arten auf 7 Modellen `tools/gen_time_shatter.js`), Posen `tools/gen_time_poses.js`, Client `TimeRenderer`, `TimeFxClient`, Quasar `time_*`.
+1. **Zeitblase** (`time_slow`) – Blase dort, wo du hinsiehst: alles darin bewegt sich wie in Sirup
+2. **Zurückspulen** (`time_rewind`) – zurück an den Ort von vor 4 s, mit dem Leben von damals (7 s mit Weiter zurück)
+3. **Eile** (`time_haste`) – du läufst, springst und gräbst eine Weile schneller
+4. **Zeitsprung** (`time_blink`) – Sprung in Blickrichtung, Nachbilder bleiben
+5. **Echo** (`time_echo`) – markiert das Ziel: Schaden kurz danach trifft es ein zweites Mal
+6. **Vorahnung** (`time_foresight`) – dem nächsten Treffer bist du schon ausgewichen
+7. **Altern** (`time_age`) – Ziel altert im Zeitraffer: geschwächt, langsam, zerfällt zu Asche
+8. **Stase** (`time_stasis`) – Kristall aus stehender Zeit; Schaden darauf wird gesammelt und bricht am Ende auf einmal los
+- Meisterschaft: **Zeitstillstand** (`time_stop`, Radius 18, 5 s: Gegner und Geschosse erstarren) · Schriftrollen: **Beschleunigen** (Pflanzen wachsen, Öfen schmelzen schneller) und **Dilatation** (Feld langsamer Zeit, nur du bist darin schnell)
+- Passive: Tiefe Zeit, Unendliche Zeit (mehr Chronos), Lange Eile, Fließende Zeit, Weiter zurück, Herr der Zeit (alles stärker)
+Dev: `/maxi demo show <Skill-ID>`, z. B. `time_slow`.
+
 ## Leben (früher Natur) – Druide (v0.9, Neubau 2026-11-30; seit 0.11.1 heißt der Pfad „Leben“, interne ID bleibt `nature`)
 Ersetzt den alten Natur-Pfad komplett, kein alter Code wird übernommen. Ressource bleibt „Saft“.
 Stil: uralt und mächtig, guter Heiler. Holz, Moos, Blätter (Vanilla-Texturen auf Blockbench-Modellen) mit grün-goldenem Glühen (Veil-Bloom), Blütenblätter und Sporen als Quasar-Partikel, eigene Posen auf dem Spieler-Rig.
@@ -110,9 +126,9 @@ Technik: Hammer und Effekt-Modelle in Blockbench (GeckoLib), Spieler-Posen auf d
 - **Skilltree:** die 5 Zauber, Meisterschaft, einige Passive (z. B. Kombo heilt, Urteil trifft zweimal) und 2 geheime Schriftrollen: **Engelssturz** (auf Lichtflügeln hoch, als Komet auf das Ziel) und **Heiliger Schild** (Turmschild aus Licht, wirft 6 s lang Geschosse von vorn zurück).
 Dev: `/maxi demo light`, Filmkamera `cine orbit|side|front|off` über `run/maxi_dev.txt`.
 
-## Knochen – Herrscher der Gebeine (v0.20, Vanilla-Stil)
+## Knochen – Herrscher der Gebeine (v0.20, Look seit 0.31 überarbeitet)
 Ressource **Knochenessenz** (100, +50 +50): lädt langsam (1,5/s), vor allem aus dem Kampf: Speertreffer +4, Zaubertreffer +2, Kill +8, zerbrochener Knochen +5.
-Stil: Vanilla. Alle Modelle klotzig aus Knochenblock-Textur (Seite, oben die Ringe), kein Glühen, keine Lichter, nur Vanilla-Partikel und -Sounds. Kein Zubehör am Spieler. Modelle `tools/gen_bone_models.js` (Bone-Präfixe `bone`/`end`), Icons `tools/bone_icons_art.js`.
+Stil seit 0.31.0: Minecraft-Proportionen, aber bemalte Modelle (Elfenbein, Stein, Holzkohle, Gold) mit Runen-Glühmaske durch den Veil-Geister-Shader `maxi:bone/spectral`, eigene Partikel (Splitter, Geisterfunken) und Klänge; Richtlinie `docs/bone-style.md`. Kein Zubehör am Spieler. Modelle `tools/gen_bone_painted.js` (und `gen_rip_skeleton.js`, `gen_overgrowth.js`), Icons `tools/bone_icons_art.js`. (Bis 0.30: Vanilla-Stil, Knochenblock-Textur ohne Glühen.)
 - **Linksklick – Knochenspeer werfen:** kleiner Speer fliegt mit der Spitze voran. Tippen = ein Speer (jeder dritte ein Fächer aus drei). Gedrückt halten lädt auf (1,5 s): bis zu 5 Speere, ×2,5 Schaden, schneller und weiter, voll geladen durchschlagend.
 - **Knochenpfahl:** Boden bröckelt, dann bricht ein Pfahl unter dem Ziel hervor (Kerker-Ziele ×1,5).
 - **Skelettraub** (ID `bone_storm`, seit 0.24.0): Hinrichtung als Cutscene, die Wirker und Opfer gleich sehen (jeder mit eigener Kamera), Umstehende sehen sie in der Welt. Packen (Klauengriff, Opfer wird herangezogen), Herausziehen (Opfer biegt sich nach hinten, das Skelett wird aus der Brust gerissen, Kern voran, Glieder hängen nach, drei harte Rucke), Reißen (Wucht, Knochensplitter, Opfer sackt zusammen und liegt), dann ist das Skelett eine echte Ragdoll (Physik auf dem Server: Schwerkraft, Gelenkgrenzen, Aufprall, Nachfedern, kommt zur Ruhe), Schlusspose des Wirkers. Skelett: eigenes Modell, Elfenbein mit dunklen Rissen, geschwärzte Finger und Zehen, wenig Rot, blasses Leuchten beim Herausreißen. Liegt 10 s, zerfällt dann zu 3 Knochen. Opfer 5 s wehrlos (keine Bewegung, kein Kampf, keine Zauber); Spieler sehen rote Bildschirmecken und „Skelett entfernt“. Mobs: dasselbe ohne Körper-Posen.
@@ -124,13 +140,16 @@ Stil: Vanilla. Alle Modelle klotzig aus Knochenblock-Textur (Seite, oben die Rin
 - **Schriftrollen:** **Knochensprung** (ID `bone_wings`: Pfahl schleudert dich hoch, Schleichen = Sturzflug) und **Knochenwächter** (Säule mit Skelettschädel, wirft Speere).
 Dev: `/maxi demo show bone_<skill>`, `bone_m1`, `ripped` (Opfer-Bildschirm), `bone_storm_pvp` / `bone_armor_pvp` (Skelettraub / Skelettwucherung auf einen zweiten Spieler, Test mit zwei Clients), `bone_armor_dmg` (misst den Schaden vor, während und nach der Wucherung).
 
-## Verfall – der Verfall selbst (seit 0.26.0, ersetzt Schatten)
-Farbe kränkliches Grün (0x8DB83A). Ressource **Entropie** (`entropy`): kommt langsam von selbst, aus jedem Verfall, den du auf Gegner legst, und aus verrottenden Toten. Alte Schatten-Spielstände: Pfad, Level und Punkte gehen auf Verfall über, die Punkte der Schatten-Skills kommen zurück.
-- **Verfall** (Kern, `paths/decay/Decay`): jede Kreatur trägt 0..100 Verfall. Stufen: Befall (10), Verwesung (35), Zersetzung (60), Endverfall (85). Verlangsamt mit der Stärke (höchstens `decay_max_slow`, nie ganz fest), schadet jede Sekunde mehr je Stufe, im Endverfall nimmt das Ziel 20 % mehr Schaden; schwindet, wenn nichts nachkommt; im Endverfall höchstens 6 s, dann fällt es zurück. Spieler (PvP) nehmen ihn halb, nehmen nur halben Verfall-Schaden (`decay_player_damage_multiplier`), werden höchstens um 30 % verlangsamt und schütteln ihn doppelt so schnell ab (`decay_player_fade_multiplier`). Balance 0.26.1 (gemessen, voller Baum): 4 s Fleischverfall tötet einen Zombie; ein ungerüsteter Spieler behält ~4 Leben, wer in der Aura stehen bleibt, stirbt.
-- **Sichtbar am lebenden Körper:** Spieler, Zombies und Husks werden echt ausgehöhlt (Hautstücke fehlen, darunter Muskel, Rippen, Knochen, Schädel, Gehirn als Geometrie), wie weit, richtet sich nach dem Leben, das ihnen fehlt (je ¼ Leben eine Stufe, beim Tod ganz). Wird es eine Stufe schlimmer, lösen sich die Brocken, zittern, fallen und zerbröseln. Andere Mobs tragen Fäulnis-Texturen in vier Stufen, ebenfalls nach Leben.
-- **Der verfallende Körper** (passiv, eigener Look): mit dem Pfadlevel verwest der eigene Körper (Stufe 1 ab Level 1, 2 ab 6, 3 ab 12, 4 ab 20: offene Brust mit Rippen, Kiefer bis auf die Zähne, Knochenhand, offener Schädel mit Gehirn). Nie ein Nachteil. Zurückgesetzt mit dem Pfad.
-- Skills: `decay_flesh` **Fleischverfall** (HALTEN: Strom aus Fäulnis von der Hand zum Ziel, Verfall steigt immer schneller, Ziel zappelt (Spieler), lässt man nach 2,5 s los, ein letzter Ausbruch; bricht ab bei Tod, Reichweite, Sicht), `decay_ground` **Faulender Boden**, `decay_decompose` **Zersetzung** (verbraucht den Verfall des Ziels als Schaden), `decay_roots` **Verdorbene Wurzeln** (halten fest), `decay_plague` **Seuchenwolke** (zieht vorwärts), `decay_wave` **Entropiewelle**, `decay_grasp` **Welker Griff** (zwei riesige Knochenhände zerquetschen), `decay_collapse` **Zusammenbruch** (alle weit Verrotteten platzen, Fäulnis springt über), `decay_transform` **Verwesungsgestalt** (12 s: schneller, billiger, grüne Augen).
-- Meisterschaft `decay_final` **Der Letzte Verfall**: 2 s Zerfall des Körpers, dann 15 s Seuchenring um dich, alles in der Nähe verrottet von selbst, alle Fähigkeiten stärker (doppelter Verfall, mehr Schaden, größere Wurzeln, Ausbreitung beim Tod).
-- Passive: Tiefe Entropie, **Aura des Verfalls** und **Große Aura** (eng am Körper: grüne und schwarze Schwaden, Gegner nahebei verrotten, Pflanzen welken nur sichtbar), Verdorbene Erneuerung, Ansteckung, Beschleunigte Zersetzung, Langer Verfall, Verfallsresistenz, Tödliche Fäulnis, Vollendete Gestalt. Zwei Äste (Ausbreiten links, Ernten rechts), nicht alles nötig.
-Dev: `/maxi demo show decay_<skill>`, `decay_stages` (fünf Gegner unter gleichem Verfall bei 100/80/55/30/8 % Leben), `decay_tier_<0..4>` (eigener Körper), `decay_flesh_pvp` (zwei Clients).
-
+## Spiegel – Quecksilber, Abwehr und Abbild (seit 0.33.0, interne ID `mirror`)
+Plan: `docs/superpowers/plans/2026-12-03-mirror-path.md`. Pfadfarbe (nur UI) Silber (0xC9CED6). Ressource **Quecksilber** (`mercury`, Einheit Hg): Maximum 100 (+25/+25 durch Passive), kommt mit 2/s von selbst (3,5/s mit Fließender Glanz), dazu +12 je gelungener Spiegelung und +4 je erlittenem Treffer in der Meisterschaft. Seltenheit Selten; Fundorte Ancient City, End City, Trial Chambers (ominöser Tresor), Urgrund (15 %).
+- **Look: flüssiges Chrom, nie Glas.** Alles, was der Pfad erzeugt, ist Quecksilber-Metall: es fließt, tropft, spritzt zu Kronen und härtet kurz zu Klingen. Es wächst immer *aus* etwas (Pfütze, Hand) und läuft *in* etwas zurück; nichts erscheint einfach. Veil-Material `maxi:mirror/chrome` (prozedurale Umgebungsspiegelung, Horizontlinie, weiße Glanzstreifen, kalter Cyan-Rand, Wellen, Auflösen, Löcher). Partikel `mercury_drop` und `mercury_splash`; vanille nur als winzige Glanzpunkte.
+- **Spiegeln** (`mirror_parry`): 0,35 s Fenster, eine Chrom-Scheibe am Unterarm. Geschosse im 70°-Kegel kehren um (Besitzer du, 1,5× Schaden); Nahkampf wird aufgehoben und trifft den Angreifer zurück; Strahlen und Flächenschaden werden geblockt und nur gespeichert. Die ersten 0,12 s sind perfekt: kurze Zeitlupe (nur Client), doppelte Wirkung. Jede Abwehr speichert ein **Abbild**.
+- **Abbild** (`mirror_copy`): 1 Platz (2 mit Doppeltes Abbild), verfällt nach 60 s. Mob-Fähigkeiten (Skelett-Salve, Creeper-Blitz, Blaze, Ghast, Evoker, Warden, Wächter, Shulker, Breeze, Hexe, Wither, Spinne, sonst „gespiegelter Hieb“) und der letzte Maxi-Zauber, der dich getroffen hat (PvP, mit 60 % Kraft, ohne Kosten und Pfadvoraussetzung; Meisterschaften werden zum Hieb).
+- **Spiegelbilder** (`mirror_doubles`): 20 s lang 2 (3, 4 mit Passiven) Chrom-Doppelgänger im Ring um dich, seitenverkehrt, mit deinem eigenen Modell und deiner Haltung. Sie haben keine eigene KI und schlagen mit 40 % Schaden mit, wenn du triffst, und wirken Spiegel-Zauber mit 35 % nach. Sie nehmen keinen Schaden.
+- Skills: `mirror_shards` **Quecksilberklingen** (Fächer aus 5, ein Abprall), `mirror_wall` **Spiegelwand** (8 s, wirft Geschosse zurück), `mirror_lance` **Quecksilberlanze** (12 Blöcke, HALTEN zieht), `mirror_prison` **Spiegelkabinett** (vier Platten, Spiegelbilder des Ziels schlagen es), `mirror_flow` **Spiegelsprung** (als Pfütze über den Boden, unverwundbar, Platztausch mit einem Spiegelbild).
+- **Der Chrom-Körper** (passiv, eigener Look): mit dem Pfadlevel wird die eigene Haut zu Chrom (Stufe 1 ab Level 1 Fingerspitzen, 2 ab 6 Hände und Unterarme, 3 ab 12 Arme und Schultern, 4 ab 20 halbes Gesicht). Nie ein Nachteil.
+- Meisterschaft `mirror_liquid` **Flüssiges Metall**: 20 s ist der ganze Körper Chrom. Treffer richten keinen Schaden an, sie schlagen sichtbare Löcher, die sich in 1,2 s schließen; Geschosse fliegen hindurch. Arme laufen zu Klingen (+1,5 Blöcke Reichweite, 1,5× Schaden), Spiegelsprung gratis, tödlicher Schaden und Fallschaden werden ignoriert, feindliche Effekte wirken nicht.
+- Passive: Tiefes Quecksilber I/II, Fließender Glanz, Perfekte Parade (Fenster 0,5 s, perfekt 0,18 s), Dritter und Vierter Spiegel, Spiegelhaut (15 % Nahkampfschaden zurück), Doppeltes Abbild. Zwei Äste (Reflektieren links, Kopieren rechts), Meisterschaft am Ende. Keine Geheimnisse.
+- PvP: zurückgeworfener Schaden gegen Spieler halb (`mirror_pvp_reflect_multiplier`), kopierte Spielerzauber 60 % (`mirror_pvp_copy_multiplier`). Nichts zerstört Blöcke.
+- Stand 0.33.0 (Task 1): Pfad, Ressource, Baum, Config, Texte, Beute und Demo-Vorbereitung stehen; die Skills sind noch Platzhalter mit Klang und Partikeln. Grimoire-Icon und 16 Skill-Icons liegen als PNG vor (`SkillIcons` nimmt bei fehlendem PNG ein vanilla Item).
+Dev: `/maxi demo show mirror_<skill>` (bereitet den Pfad vor, Gegner stehen nah).

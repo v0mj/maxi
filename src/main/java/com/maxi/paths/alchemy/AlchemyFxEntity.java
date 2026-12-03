@@ -82,8 +82,6 @@ public class AlchemyFxEntity extends Entity implements GeoEntity {
 	public int endAt() { return entityData.get(END_AT); }
 	public int element() { return entityData.get(ELEMENT); }
 	public void setElement(int e) { entityData.set(ELEMENT, e); }
-	public void setSize(float s) { entityData.set(SIZE, s); }
-
 	/** Ends the effect a few ticks from now (lets it shrink away) and stops it travelling. */
 	public void fadeOut() {
 		entityData.set(LIFE, Math.min(life(), tickCount + 6));

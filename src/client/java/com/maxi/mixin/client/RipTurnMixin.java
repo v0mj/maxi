@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Skeleton rip: the mouse does not turn you while the scene holds you; what it moved meanwhile is dropped. */
+/** Skeleton rip and Fate calamity cutscenes: the mouse does not turn you while the scene holds you; what it moved meanwhile is dropped. */
 @Mixin(MouseHandler.class)
 public abstract class RipTurnMixin {
 	@Shadow private double accumulatedDX;
@@ -15,7 +15,7 @@ public abstract class RipTurnMixin {
 
 	@Inject(method = "turnPlayer", at = @At("HEAD"), cancellable = true)
 	private void maxi$lock(double time, CallbackInfo ci) {
-		if (!com.maxi.client.fx.RipClient.locked()) return;
+		if (!com.maxi.client.fx.RipClient.locked() && !com.maxi.client.fate.CalamityCutscene.locked()) return;
 		accumulatedDX = 0;
 		accumulatedDY = 0;
 		ci.cancel();

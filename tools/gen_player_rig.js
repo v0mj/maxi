@@ -59,6 +59,15 @@ async function build(name, slim) {
 		cube(fore, [x0, 12, -2], [w, 6, 4], [skin[0], skin[1] + 6]);
 		cube(fore, [x0, 12, -2], [w, 6, 4], [sleeve[0], sleeve[1] + 6], 0.25);
 		if (s > 0) grp('right_item', fore, [6, 12, -2]);
+		// the pointing index finger (Fate's clips): 1 px wide, out of the hand's front edge; skin pixels from the hand's underside.
+		// PlayerRigRenderer hides it in every other clip
+		if (s > 0) {
+			const f = cube(grp('right_finger', fore, [4.5, 12, -1.5]), [4.2, 9, -2], [1, 3, 1], [48, 16]);
+			// every face from inside the hand's underside (it starts at 44 + arm width): box UV would run past it on slim arms
+			const u = 45 + w;
+			f.box_uv = false;
+			for (const k in f.faces) f.faces[k].uv = k === 'up' || k === 'down' ? [u, 17, u + 1, 18] : [u, 16, u + 1, 19];
+		}
 	}
 	// legs: [side, name, skin uv, trouser uv]
 	for (const [s, side, skin, pants] of [[1, 'right', [0, 16], [0, 32]], [-1, 'left', [16, 48], [0, 48]]]) {
@@ -93,6 +102,13 @@ async function build(name, slim) {
 function writeGeo(name) {
 	const geo = Codecs.bedrock.compile();
 	Blockbench.writeFile(ASSETS + 'geo\\' + name + '.geo.json', { content: typeof geo === 'string' ? geo : JSON.stringify(geo, null, '\t') });
+}
+
+// GEO_ONLY: rewrite just the two geo files (a new bone), keeping the clips as they are
+if (typeof GEO_ONLY !== 'undefined' && GEO_ONLY) {
+	await build('player_rig', false); writeGeo('player_rig'); Project.saved = true; await Project.close(true);
+	await build('player_rig_slim', true); writeGeo('player_rig_slim'); Project.saved = true; await Project.close(true);
+	return 'geo only';
 }
 
 // ---- the classic rig, with every clip

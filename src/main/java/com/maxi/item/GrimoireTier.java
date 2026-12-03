@@ -28,7 +28,7 @@ public enum GrimoireTier {
 		return switch (p) {
 			case EARTH, ALCHEMY, NATURE -> COMMON;
 			case BLOOD, LIGHT, BONE -> UNCOMMON;
-			case NECRO, DECAY -> RARE;
+			case NECRO, FATE, MIRROR -> RARE;
 			case TIME -> LEGENDARY;
 		};
 	}

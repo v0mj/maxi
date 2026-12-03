@@ -17,11 +17,11 @@
           ],
           "rgb_points": [
             {
-              "color": "#FFFFFF",
+              "color": "#F2F5FF",
               "percent": 0
             },
             {
-              "color": "#7FE0FF",
+              "color": "#2B3BFF",
               "percent": 1
             }
           ]

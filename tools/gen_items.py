@@ -96,16 +96,10 @@ SCROLL_BASE = [
 SYMBOLS = {
     "magma":     [".X.", "X.X", "XXX"],   # volcano
     "gravity":   ["XXX", ".X.", ".X."],   # weight / anchor
-    "geyser":    [".X.", ".X.", "XXX"],   # spout
-    "heartsight": ["X.X", "XXX", ".X."],  # heart
     "soulstorm": [".XX", ".X.", "XX."],   # bolt
     "lichveil":  ["X.X", ".X.", "XXX"],   # skull
-    "snowflake": [".X.", "XXX", ".X."],   # ice crystal
-    "steam":     ["X.X", ".X.", "X.X"],   # rising wisps
-    "honeycomb": [".X.", "X.X", ".X."],   # hex cell
     "clock":     ["XXX", "XYX", "XXX"],   # clock face + centre hand (Y)
     "hourglass": ["XXX", ".X.", "XXX"],   # hourglass
-    "bloom":     [".X.", "XYX", ".X."],   # four petals + centre (Y)
 }
 
 
@@ -122,31 +116,16 @@ def _scroll(name, pal, sym):
 
 
 _EARTH = {"R": "#f4d896", "r": "#e0b060", "E": "#a8742c"}
-_BLOOD = {"R": "#ff7a8a", "r": "#d02a40", "E": "#7a0e1e"}
 _NECRO = {"R": "#b8ffe0", "r": "#5cffb4", "E": "#1c9a68"}
 
 _scroll("scroll_earth_magma", dict(_EARTH, S="#ffa040", s="#e8641c", T="#9a3408", X="#fff2a0"), "magma")
 _scroll("scroll_earth_gravity", dict(_EARTH, S="#c8a0f4", s="#9058d8", T="#4a2488", X="#ffffff"), "gravity")
-_scroll("scroll_blood_geyser", dict(_BLOOD, S="#ff5a6a", s="#d41c34", T="#7a0818", X="#ffd0d6"), "geyser")
-_scroll("scroll_blood_heartsight", dict(_BLOOD, S="#b82244", s="#800e2a", T="#400414", X="#ff8aa0"), "heartsight")
 _scroll("scroll_necro_soulstorm", dict(_NECRO, S="#b8ffe0", s="#5cffb4", T="#1c9a68", X="#0c4a34"), "soulstorm")
 _scroll("scroll_necro_lichveil", dict(_NECRO, S="#3cb890", s="#1f7a62", T="#0e4236", X="#c8ffe8"), "lichveil")
-
-_WATER = {"R": "#a8dcff", "r": "#3f76e4", "E": "#1d3e8a"}
-_scroll("scroll_water_ice", dict(_WATER, S="#d8faff", s="#8ee8f8", T="#3aa8d0", X="#1a5a8a"), "snowflake")
-_scroll("scroll_water_steam", dict(_WATER, S="#ffffff", s="#e0ecfa", T="#a8bcd8", X="#6a82b0"), "steam")
-
-_NATURE = {"R": "#b8f07a", "r": "#6bd43a", "E": "#2a6a1a"}
-_scroll("scroll_nature_bees", dict(_NATURE, S="#fff08a", s="#f5c020", T="#a87810", X="#3a2a08"), "honeycomb")
-_scroll("scroll_nature_pollen", dict(_NATURE, S="#f2fbc0", s="#cfe880", T="#7a9a30", X="#e8609a", Y="#f5c020"), "bloom")
 
 _TIME = {"R": "#d8faff", "r": "#7ae8ff", "E": "#2a8cb0"}
 _scroll("scroll_time_accelerate", dict(_TIME, S="#fff0a0", s="#f2c040", T="#a8741a", X="#5a3a08", Y="#fff6c8"), "clock")
 _scroll("scroll_time_dilation", dict(_TIME, S="#6a5cc8", s="#3a3480", T="#1e1a4a", X="#f0d898"), "hourglass")
-
-_LIGHT = {"R": "#fffdf0", "r": "#ffe48a", "E": "#c9962a"}
-_scroll("scroll_light_halo", dict(_LIGHT, S="#fff6c8", s="#ffd64a", T="#c9962a", X="#7a5a10"), "snowflake")
-_scroll("scroll_light_veil", dict(_LIGHT, S="#e8faff", s="#b8e8ff", T="#6aa8d0", X="#2a5a80"), "honeycomb")
 
 # ------------------------------------------------------------- earth_heart
 item("earth_heart", {
