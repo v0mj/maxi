@@ -139,11 +139,11 @@ public final class TimeZones {
 		return best;
 	}
 
-	/** The rate of time an entity lives in: 1 = normal, 0 = stopped. Creative and spectating players are outside time magic. */
+	/** The rate of time an entity lives in: 1 = normal, 0 = stopped. Everyone is caught but the caster (and spectators). */
 	public static float rate(Entity e) {
 		List<Zone> zs = e.level().isClientSide ? CLIENT : SERVER;
 		if (zs.isEmpty() || e instanceof TimeFxEntity) return 1f;
-		if (e instanceof Player p && (p.isSpectator() || p.isCreative())) return 1f;
+		if (e instanceof Player p && p.isSpectator()) return 1f;
 		Zone z = find(zs, e);
 		return z == null ? 1f : z.rate;
 	}

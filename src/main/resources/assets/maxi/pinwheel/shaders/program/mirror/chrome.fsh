@@ -42,7 +42,7 @@ const vec3 CYAN = vec3(0.5608, 0.8902, 1.0);
 
 float sq(float x) { return x * x; }
 float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
-float noise3(vec3 p) {
+float vnoise(vec3 p) {
     vec3 i = floor(p);
     vec3 f = fract(p);
     vec3 u = f * f * (3.0 - 2.0 * f);
@@ -123,7 +123,7 @@ void main() {
     float edge = 0.0;
     if (ChromeState.w > 0.001 && ChromeState.y < 0.9999) {
         float h01 = (relPos.y - ChromeState.z) / ChromeState.w;
-        float fn = noise3(wavePos * 3.0 + vec3(0.0, t * 1.2, 0.0));
+        float fn = vnoise(wavePos * 3.0 + vec3(0.0, t * 1.2, 0.0));
         float front = mix(-0.1, 1.1, ChromeState.y) + (fn - 0.5) * 0.1 + 0.02 * sin((wavePos.x + wavePos.z) * 14.0 + t * 4.0);
         float fd = front - h01;
         if (fd < 0.0) discard;
@@ -133,7 +133,7 @@ void main() {
     // dissolve by vertex alpha (life), like the other materials
     float life = vertexColor.a;
     if (life < 0.999) {
-        float dn = noise3(vec3(floor(texCoord0 * 64.0) * 0.37, t * 0.3));
+        float dn = vnoise(vec3(floor(texCoord0 * 64.0) * 0.37, t * 0.3));
         if (dn > life + 0.001) discard;
         edge = max(edge, 1.0 - smoothstep(0.0, 0.1, life - dn));
     }
@@ -157,7 +157,7 @@ void main() {
     mat3 inv = transpose(mat3(ModelViewMat));
     vec3 nw = inv * n;
     if (!bead) {
-        vec3 bend = vec3(noise3(wavePos * 2.6 + vec3(0.0, t * 0.05, 0.0)), noise3(wavePos * 2.6 + vec3(5.2, 1.3, t * 0.05)), noise3(wavePos * 2.6 + vec3(9.7, t * 0.05, 3.1))) - 0.5;
+        vec3 bend = vec3(vnoise(wavePos * 2.6 + vec3(0.0, t * 0.05, 0.0)), vnoise(wavePos * 2.6 + vec3(5.2, 1.3, t * 0.05)), vnoise(wavePos * 2.6 + vec3(9.7, t * 0.05, 3.1))) - 0.5;
         nw = normalize(nw + bend * (0.02 + 0.26 * clamp(ChromeState.x * ChromeState.x, 0.0, 1.0)) + ripple(wavePos, t) * K * 0.011 * ChromeState.x);
     }
     vec3 vw = inv * v;
