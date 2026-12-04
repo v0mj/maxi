@@ -53,11 +53,12 @@ public final class WindSkills {
 		WindForm.init();
 		Skills.skill("wind_form", 80, 2400, Pose.RAISE, WindFormEntity.FORM_TICKS, WindForm::cast);
 		Skills.skill("wind_spirit", 40, 900, Pose.RAISE, 16, WindSpirit::cast);
-		Skills.skill("wind_vacuum", 45, 600, Pose.PUSH, 14, WindVacuum::cast);
+		// held: aimed at a creature, 0.9 s of sucking (WindVacuum.FORM), then the bubble for up to 5 s (wind_vacuum_ticks)
+		Skills.channel("wind_vacuum", 45, 600, Pose.PUSH, WindVacuum.FORM + 100 + 12, WindVacuum::tick);
 		Skills.skill("wind_sonic", 0, 300, Pose.PUSH, WindStorm.SONIC_POSE, WindStorm::sonic);
 		Skills.skill("wind_crown", 50, 1200, Pose.RAISE, 20, WindStorm::crown);
-		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(srv -> { Wind.clear(); WindCombat.clear(); WindBreath.clear(); });
-		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, srv) -> { Wind.forget(h.player); WindCombat.forget(h.player.getUUID()); WindBreath.forget(h.player.getUUID()); });
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(srv -> { Wind.clear(); WindCombat.clear(); WindBreath.clear(); WindAirJump.clear(); });
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, srv) -> { Wind.forget(h.player); WindCombat.forget(h.player.getUUID()); WindBreath.forget(h.player.getUUID()); WindAirJump.forget(h.player.getUUID()); });
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(srv -> { WindCombat.tick(srv); WindBreath.tick(srv); });
 		// Federfall, the soft landing after Windsprung, Wirbelwand against melee blows
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(WindCombat::allowDamage);

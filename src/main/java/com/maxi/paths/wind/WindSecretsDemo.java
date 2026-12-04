@@ -91,7 +91,7 @@ public final class WindSecretsDemo {
 					BlockPos g = Targeting.ground(l, a.x, a.y + 2, a.z);
 					if (g != null) l.setBlockAndUpdate(g.above(), Blocks.FIRE.defaultBlockState());
 				}
-				Scheduler.after(15, () -> { look(p, target.getEyePosition()); cast(p, "wind_vacuum"); });
+				Scheduler.after(15, () -> { look(p, target.getEyePosition()); Net.pose(p, Pose.PUSH.ordinal(), 100, "wind_vacuum"); WindVacuum.demo(p, 100); });
 				Scheduler.repeat(40, 8, 5, i -> { if (archer.isAlive()) arrow(l, archer, p.getBoundingBox().getCenter()); return true; });
 			}
 			case "wind_sonic" -> {

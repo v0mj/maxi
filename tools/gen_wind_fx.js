@@ -43,12 +43,12 @@ const DUST = [[0, '#FBF6EC'], [0.3, '#E0D5C1'], [1, '#A89A84']];
 const HAZE = { jade: ['#C8F7E6', '#7FE3C2'], white: ['#FFFFFF', '#D8FBEF'], dust: ['#D9CDB8', '#B3A58D'], core: ['#FFFFFF', '#A8F0D8'] };
 
 // ---------------------------------------------------------------- bands
-// flow: fine | spiral | spiral2 | broad | dust     shape: solid | soft | fadeTop | fadeBottom | edge | tipTaper
+// flow: fine | spiral | spiral2 | broad | dust | line     shape: solid | soft | fadeTop | fadeBottom | edge | tipTaper
 let BANDS = [], CARDS = [];
 function band(flow, shape, opt = {}) {
-	const key = [flow, shape, opt.alpha ?? 1, opt.tint ?? 'jade', opt.BH ?? 32, opt.heat ?? 1].join('|');
+	const key = [flow, shape, opt.alpha ?? 1, opt.tint ?? 'jade', opt.BH ?? 32, opt.heat ?? 1, opt.vr ?? 0].join('|');
 	let b = BANDS.find(b => b.key === key);
-	if (!b) BANDS.push(b = { key, flow, shape, alpha: opt.alpha ?? 1, tint: opt.tint ?? 'jade', BH: opt.BH ?? 32, heat: opt.heat ?? 1 });
+	if (!b) BANDS.push(b = { key, flow, shape, alpha: opt.alpha ?? 1, tint: opt.tint ?? 'jade', BH: opt.BH ?? 32, heat: opt.heat ?? 1, vr: opt.vr ?? 0 });
 	return b;
 }
 
@@ -156,6 +156,7 @@ async function project(name) {
 // ---------------------------------------------------------------- painting
 function paintFlow(img, b) {
 	const { ctx } = img, y0 = b.y0, BH = b.BH;
+	if (b.flow === 'line') return paintLine(img, b);
 	const isDust = b.flow === 'dust', broad = b.flow === 'broad' || isDust;
 	// wraps of the band height across the width: the lanes run slanted, so on a cone they spiral up from tier to tier
 	const slope = { spiral: 1, spiral2: 2, broad: 1 }[b.flow] || 0;
@@ -192,6 +193,23 @@ function paintFlow(img, b) {
 		}
 		const i = (y * W + x) * 4;
 		if (best > 0.01) { data.data[i] = col[0]; data.data[i + 1] = col[1]; data.data[i + 2] = col[2]; data.data[i + 3] = Math.round(clamp(best, 0, 1) * 255); }
+	}
+	ctx.putImageData(data, 0, y0);
+}
+/**
+ * 'line': the look of one vacuum ribbon (VacuumRibbons.java draws the ribbons, their shape is geometry): across V a soft round
+ * profile, along U from the tail (U = 0, faint jade) to the head (U = W/2, bright white); nothing in the second half (gale.fsh
+ * also reads the period half a turn on; the vacuum's flow speed is 0, so nothing scrolls).
+ */
+function paintLine(img, b) {
+	const { ctx } = img, y0 = b.y0, BH = b.BH;
+	const data = ctx.getImageData(0, y0, W, BH), mid = BH / 2;
+	for (let y = 0; y < BH; y++) for (let x = 0; x < W / 2; x++) {
+		const f = 1 - x / (W / 2 - 1); // 0 head .. 1 tail
+		const dv = Math.abs(y + 0.5 - mid) / mid;
+		const a = Math.pow(1 - dv * dv, 1.5) * Math.pow(1 - f, 0.8) * (f < 0.1 ? 1.1 : 1);
+		const col = rampC(STREAK, f), i = (y * W + x) * 4;
+		if (a > 0.01) { data.data[i] = col[0]; data.data[i + 1] = col[1]; data.data[i + 2] = col[2]; data.data[i + 3] = Math.round(clamp(a, 0, 1) * 255); }
 	}
 	ctx.putImageData(data, 0, y0);
 }
@@ -370,47 +388,27 @@ async function ward() {
 }
 const grp_ = name => Group.all.find(g => g.name === name);
 
-// ---------------------------------------------------------------- Vakuum (VACUUM): a sphere 4.5 blocks across, centred on its origin,
-// where the air is torn out: streaks race inward from all round to a white-hot pressure point, latitude bands of wind spiral round
-// the shell, two great rings tumble. Clips: form (the sphere snaps open), idle (loop: it breathes in), collapse (implodes).
+// ---------------------------------------------------------------- Vakuum (VACUUM): air torn into one point, like the breath lines drawn
+// flying into a mouth in a comic. The lines are not in this model: VacuumRibbons.java draws them every frame as smooth ribbons
+// (maths in tools/vacuum_ribbons.js), so they can bend freely. This model is the small white core, plus the ribbons' look:
+// band 0 of the texture (rows 0..8, see paintLine). Clips: idle (loop: the core throbs), collapse (it flashes and is gone).
 async function vacuum() {
 	await project('wind_vacuum');
 	seed = 41;
-	const R = 34;
+	band('line', 'solid', { tint: 'white', BH: 8 }); // first: rows 0..8 (VacuumRibbons reads them there)
 	const root = grp('root', null, [0, 0, 0]);
-	const shell = grp('shell', root, [0, 0, 0]);
-	for (const [lat, k] of [[-58, 0], [-30, 1], [0, 2], [30, 3], [58, 4]]) {
-		const r = R * Math.cos(rad(lat)), y = R * Math.sin(rad(lat)), h = 5.5;
-		ring(shell, band(k % 2 ? 'spiral' : 'spiral2', 'soft', { tint: k === 2 ? 'white' : 'jade', alpha: 0.85 }), 16, r, y - h / 2, r, y + h / 2, { u: k * 3, dir: k % 2 ? 1 : -1 });
-	}
-	const ringA = grp('ring_a', root, [0, 0, 0], [90, 0, 0]), ringB = grp('ring_b', root, [0, 0, 0], [90, 0, 90]);
-	ring(ringA, band('fine', 'soft', { tint: 'white' }), 16, R + 2, -1.5, R + 2, 1.5, { u: 2 });
-	ring(ringB, band('fine', 'soft', { tint: 'white' }), 16, R + 2, -1.5, R + 2, 1.5, { u: 6, dir: -1 });
-	const pull = grp('pull', root, [0, 0, 0]);
-	const golden = Math.PI * (3 - Math.sqrt(5));
-	for (let i = 0; i < 26; i++) { // streaks racing inward, spread evenly over the sphere
-		const y = 1 - (i + 0.5) / 26 * 2, r = Math.sqrt(1 - y * y), a = i * golden;
-		const d = V3(Math.cos(a) * r, y, Math.sin(a) * r);
-		const side = new THREE.Vector3().crossVectors(d, Math.abs(d.y) > 0.9 ? V3(1, 0, 0) : V3(0, 1, 0)).normalize();
-		streak(pull, band('fine', 'soft', { tint: 'white' }), d.clone().multiplyScalar(R * 0.95), d.clone().multiplyScalar(R * 0.25), 2.4, side);
-	}
 	const core = grp('core', root, [0, 0, 0]);
 	for (let k = 0; k < 3; k++) {
 		const xf = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rad(k * 60), rad(k * 50), rad(90 * (k % 2))));
-		ring(core, band('spiral2', 'soft', { tint: 'core' }), 8, 4.5, -1.5, 4.5, 1.5, { xf, u: k });
+		ring(core, band('fine', 'soft', { tint: 'core' }), 16, 3.2, -1.2, 3.2, 1.2, { xf, u: k });
 	}
 	const img = paint('wind_vacuum');
-	const f = clip('form', 0.5, false);
-	keys(f, root, 'scale', [[0, S(0.05)], [0.3, S(1.1), CR], [0.5, S(1), CR]]);
-	const L = 2, s = clip('idle', L, true);
-	spinKeys(s, shell, L, 0.5); spinKeys(s, ringA, L, 1, 1); spinKeys(s, ringB, L, -1, 1); spinKeys(s, pull, L, -0.25); spinKeys(s, core, L, 2);
-	keys(s, pull, 'scale', [[0, S(1), CR], [1, S(0.9), CR], [2, S(1), CR]]);
-	keys(s, core, 'scale', [[0, S(1), CR], [0.5, S(1.25), CR], [1, S(1), CR], [1.5, S(1.25), CR], [2, S(1), CR]]);
+	const s = clip('idle', 1.2, true);
+	keys(s, core, 'scale', [0, 0.3, 0.6, 0.9, 1.2].map((t, k) => [t, S(k % 2 ? 1.3 : 1), CR]));
 	const c = clip('collapse', 0.45, false);
-	for (const g of [shell, ringA, ringB, pull]) keys(c, g, 'scale', [[0, S(1)], [0.12, S(1.06), CR], [0.4, S(0.03), CR]]);
-	keys(c, core, 'scale', [[0, S(1)], [0.3, S(2.4), CR], [0.45, S(0)]]);
-	save('vacuum', [76, 76, 76], img);
-	return 'vacuum ' + img.W + 'x' + img.H;
+	keys(c, core, 'scale', [[0, S(1)], [0.3, S(2.6), CR], [0.45, S(0)]]);
+	save('vacuum', [80, 80, 80], img);
+	return 'vacuum ' + img.W + 'x' + img.H + ' ' + Cube.all.length + ' cards';
 }
 
 // ---------------------------------------------------------------- Druckwelle (RING): the stomp's shock ring on the ground (radius 16 at

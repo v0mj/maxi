@@ -46,6 +46,7 @@ public final class Wind {
 		Vec3 step = last == null || last.distanceToSqr(now) > 64 ? Vec3.ZERO : now.subtract(last); // a teleport is no speed
 		double speed = step.horizontalDistance();
 		boolean airborne = !p.onGround() && !p.isPassenger() && !p.getAbilities().flying;
+		WindAirJump.tick(p);
 
 		// ---- breath
 		float maxB = d.maxBreath();

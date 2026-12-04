@@ -37,7 +37,7 @@ void main() {
         float band = 0.5 + 0.5 * sin(TAU * texCoord0.x * 24.0 + 2.2 * sin(TAU * texCoord0.y * 5.0));
         vis = smoothstep(0.0, 0.14, life * 1.25 - (0.65 * band + 0.35 * (1.0 - s)));
     }
-    float core = max(heads, hot * 0.8) * sh.a * vertexColor.r * vis * 0.55;
+    float core = max(heads, hot * 0.8 * smoothstep(0.15, 0.7, s)) * sh.a * vertexColor.r * vis * 0.55; // the rim glows only under a streak
     if (core < 0.02) discard;
     float fog = 1.0 - smoothstep(FogStart, FogEnd, length(viewPos));
     fragColor = vec4(mix(PALE, vec3(1.0), 0.6) * core * fog * ColorModulator.rgb, 1.0);

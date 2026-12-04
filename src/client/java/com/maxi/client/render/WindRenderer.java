@@ -110,7 +110,8 @@ public class WindRenderer extends GeoEntityRenderer<WindFxEntity> {
 		life = e.lifeAlpha(pt);
 		if (life > 0.003f) {
 			veil = WindMaterials.airReady();
-			if (!hasModel(e)) fallbackCube(e, pt, ps, buf, light);
+			if (e.kind() == WindFxEntity.Kind.VACUUM) VacuumFx.render(e, pt, ps, buf, life); // drawn in code: breath stream and bubble
+			else if (!hasModel(e)) fallbackCube(e, pt, ps, buf, light);
 			else {
 				pass = AIR;
 				super.render(e, yaw, pt, ps, buf, light);
@@ -173,6 +174,8 @@ public class WindRenderer extends GeoEntityRenderer<WindFxEntity> {
 
 	/** Where the effect is this frame: on its owner if it follows one. */
 	static Vec3 anchor(WindFxEntity e, float pt) {
+		Entity t = e.target();
+		if (t != null) return t.getEyePosition(pt);
 		if (e.follows()) {
 			Entity o = e.owner();
 			if (o != null) return o.getPosition(pt).add(0, e.yOff(), 0);
@@ -184,7 +187,7 @@ public class WindRenderer extends GeoEntityRenderer<WindFxEntity> {
 		float s = e.scale();
 		return switch (e.kind()) {
 			case TORNADO -> 6 * s;
-			case VACUUM -> 5 * s;
+			case VACUUM -> e.tickCount > com.maxi.paths.wind.WindVacuum.FORM ? 2.5f * s : 0; // s = the bubble's radius
 			case WARD -> 3.5f * s;
 			case SICKLE -> 3 * s;
 			case GUST -> 2.5f * s;

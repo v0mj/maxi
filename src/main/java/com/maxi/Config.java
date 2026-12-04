@@ -432,6 +432,10 @@ public final class Config {
 			// Luftstoss (left-click combo): palm blast, kick sickle, two-hand push; storm = cone hurricane push
 			"wind_palm_1", 6.0, "wind_palm_1_knockback", 0.8, "wind_palm_2", 7.0, "wind_palm_2_hits", 2.0, "wind_palm_3", 8.0, "wind_palm_3_knockback", 2.0,
 			"wind_palm_3_range", 4.0, "wind_palm_combo_reset_ticks", 20.0, "wind_palm_storm_range", 8.0,
+			// Luftsprung (jump key in the air): breath per jump; 1 jump + 1 per momentum_per_extra of momentum, at most max;
+			// upward speed and forward push grow from base to full with momentum 0 -> 100
+			"wind_air_jump_breath", 10.0, "wind_air_jump_momentum_per_extra", 40.0, "wind_air_jump_max", 3.0,
+			"wind_air_jump_up", 0.6, "wind_air_jump_up_full", 0.9, "wind_air_jump_push", 0.15, "wind_air_jump_push_full", 0.55,
 			// Windsprung
 			"wind_dash_distance", 8.0, "wind_dash_ticks", 5.0, "wind_dash_nofall_ticks", 60.0, "wind_dash_storm_count", 3.0,
 			// Wirbelwand
@@ -449,7 +453,7 @@ public final class Config {
 			"wind_form_ticks", 400.0, "wind_form_tornado_ticks", 40.0, "wind_form_tornado_damage", 2.0, "wind_form_tornado_scale", 0.35,
 			// secrets (Windgeist: damage per sickle, how far it looks for foes; Vakuum: how far it is aimed)
 			"wind_spirit_ticks", 600.0, "wind_spirit_throw_ticks", 30.0, "wind_spirit_damage", 5.0, "wind_spirit_range", 18.0,
-			"wind_vacuum_ticks", 100.0, "wind_vacuum_radius", 4.0, "wind_vacuum_range", 24.0,
+			"wind_vacuum_ticks", 100.0, "wind_vacuum_margin", 0.35, "wind_vacuum_range", 24.0,
 			"wind_sonic", 16.0, "wind_sonic_range", 14.0, "wind_sonic_cone_degrees", 40.0, "wind_sonic_knockback", 3.0,
 			"wind_crown_ticks", 400.0, "wind_crown_lightning", 6.0,
 			// passives

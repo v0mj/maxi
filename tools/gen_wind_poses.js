@@ -46,6 +46,29 @@ const CLIPS = {
 		[0.14, P({ body: [-28, 0, 0], lift: -2, right_arm: [30, 0, 14], left_arm: [30, 0, -14], right_leg: [20, 0, 0], right_shin: [40, 0, 0], left_leg: [-40, 0, 0], left_shin: [60, 0, 0] })],
 		[0.4, P({ body: [-30, 0, 0], head: [16, 0, 0], right_arm: [58, 0, 20], left_arm: [58, 0, -20], right_leg: [18, 0, 0], right_shin: [56, 0, 0], left_leg: [-12, 0, 0], left_shin: [64, 0, 0] })],
 		[1, P({ body: [-20, 0, 0], head: [10, 0, 0], right_arm: [44, 0, 20], left_arm: [44, 0, -20], right_leg: [10, 0, 0], right_shin: [30, 0, 0], left_leg: [-10, 0, 0], left_shin: [36, 0, 0] })]] },
+	// Luftsprung: one ninja leap off thin air, tree to tree (no running legs, the legs never cross):
+	// coil (knees snap up, body curls, arms forward and bent) -> push (both legs drive down and back, the body pitches far forward,
+	// the arms whip straight back, elbows still lagging) -> stretch (one long line from heel to head, arms fully straight back,
+	// the head comes up last) -> flight (the knees gather under the body, the right one leading, the arms still trailing)
+	// -> landing-ready (the body rises, the arms swing forward and out for balance, the feet reach ahead, eased into the hold)
+	wind_air_jump: { len: 1, keys: [
+		[0, P({})],
+		[0.06, P({ body: [-22, 0, 0], lift: 1, head: [-8, 0, 0], right_arm: [-50, 0, 10], right_forearm: [-56, 0, 0], left_arm: [-50, 0, -10], left_forearm: [-56, 0, 0],
+			right_leg: [-62, 0, 3], right_shin: [104, 0, 0], left_leg: [-56, 0, -3], left_shin: [108, 0, 0] })],
+		[0.14, P({ body: [-46, 0, 0], lift: -0.5, head: [10, 0, 0], right_arm: [16, 0, 14], right_forearm: [-44, 0, 0], left_arm: [16, 0, -14], left_forearm: [-44, 0, 0],
+			right_leg: [28, 0, 3], right_shin: [6, 0, 0], left_leg: [34, 0, -3], left_shin: [4, 0, 0] })],
+		[0.26, P({ body: [-54, 0, 0], head: [34, 0, 0], right_arm: [52, 0, 14], right_forearm: [0, 0, 0], left_arm: [52, 0, -14], left_forearm: [0, 0, 0],
+			right_leg: [40, 0, 3], right_shin: [16, 0, 0], left_leg: [46, 0, -3], left_shin: [10, 0, 0] })],
+		[0.42, P({ body: [-44, 0, 0], head: [32, 0, 0], right_arm: [58, 0, 16], right_forearm: [-4, 0, 0], left_arm: [58, 0, -16], left_forearm: [-4, 0, 0],
+			right_leg: [-36, 0, 4], right_shin: [92, 0, 0], left_leg: [-18, 0, -4], left_shin: [84, 0, 0] })],
+		[0.56, P({ body: [-30, 0, 0], head: [22, 0, 0], right_arm: [46, 0, 22], right_forearm: [-12, 0, 0], left_arm: [46, 0, -22], left_forearm: [-12, 0, 0],
+			right_leg: [-50, 0, 4], right_shin: [84, 0, 0], left_leg: [-36, 0, -4], left_shin: [90, 0, 0] })],
+		[0.68, P({ body: [-16, 0, 0], head: [10, 0, 0], right_arm: [-34, 0, 30], right_forearm: [-20, 0, 0], left_arm: [-34, 0, -30], left_forearm: [-20, 0, 0],
+			right_leg: [-38, 0, 4], right_shin: [54, 0, 0], left_leg: [-22, 0, -4], left_shin: [48, 0, 0] })],
+		[0.78, P({ body: [-12, 0, 0], head: [6, 0, 0], right_arm: [-26, 0, 26], right_forearm: [-24, 0, 0], left_arm: [-26, 0, -26], left_forearm: [-24, 0, 0],
+			right_leg: [-32, 0, 4], right_shin: [46, 0, 0], left_leg: [-18, 0, -4], left_shin: [40, 0, 0] })],
+		[1, P({ body: [-11, 0, 0], head: [6, 0, 0], right_arm: [-24, 0, 26], right_forearm: [-24, 0, 0], left_arm: [-24, 0, -26], left_forearm: [-24, 0, 0],
+			right_leg: [-30, 0, 4], right_shin: [44, 0, 0], left_leg: [-17, 0, -4], left_shin: [38, 0, 0] })]] },
 	// Wirbelwand: the arms cross before the chest, then sweep out wide in a circle that becomes the vortex
 	wind_ward: { len: 1, keys: [
 		[0, P({})],

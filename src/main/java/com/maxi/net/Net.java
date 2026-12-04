@@ -90,6 +90,13 @@ public final class Net {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** The jump key pressed in the air: a wind walker asks for a Luftsprung (the server decides). */
+	public record AirJumpC2S(int unused) implements CustomPacketPayload {
+		public static final Type<AirJumpC2S> TYPE = ptype("air_jump");
+		public static final StreamCodec<FriendlyByteBuf, AirJumpC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, AirJumpC2S::unused, AirJumpC2S::new);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	public record MinionCmdC2S(int unused) implements CustomPacketPayload {
 		public static final Type<MinionCmdC2S> TYPE = ptype("minion_cmd");
 		public static final StreamCodec<FriendlyByteBuf, MinionCmdC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, MinionCmdC2S::unused, MinionCmdC2S::new);
@@ -362,6 +369,7 @@ public final class Net {
 		PayloadTypeRegistry.playC2S().register(ChargeC2S.TYPE, rf(ChargeC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(ThrowReleaseC2S.TYPE, rf(ThrowReleaseC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(PossessInputC2S.TYPE, rf(PossessInputC2S.CODEC));
+		PayloadTypeRegistry.playC2S().register(AirJumpC2S.TYPE, rf(AirJumpC2S.CODEC));
 		PayloadTypeRegistry.playS2C().register(RippedS2C.TYPE, rf(RippedS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(SyncS2C.TYPE, rf(SyncS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(ConfigS2C.TYPE, rf(ConfigS2C.CODEC));
@@ -391,6 +399,7 @@ public final class Net {
 		ServerPlayNetworking.registerGlobalReceiver(ThrowReleaseC2S.TYPE, (p, ctx) -> com.maxi.paths.bone.Ossuary.release(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(PossessInputC2S.TYPE, (p, ctx) -> com.maxi.paths.fate.FateSpirit.onInput(ctx.player(), p));
 		ServerPlayNetworking.registerGlobalReceiver(MinionCmdC2S.TYPE, (p, ctx) -> MagicServer.minionCommand(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(AirJumpC2S.TYPE, (p, ctx) -> com.maxi.paths.wind.WindAirJump.jump(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(WeaponSwingC2S.TYPE, (p, ctx) -> {
 			var pl = ctx.player();
 			com.maxi.magic.PathType[] all = com.maxi.magic.PathType.values();

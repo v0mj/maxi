@@ -18,7 +18,6 @@ import java.util.Map;
 /** Client mirror of the player's magic plus purely visual client state. */
 public final class ClientMagic {
 	public static final MagicData DATA = new MagicData();
-	public static boolean skillMode;
 	public static int selected;
 	public static long lastCast;
 	/** Slot of the skill currently being held, or -1. */
@@ -70,7 +69,6 @@ public final class ClientMagic {
 
 	public static void onSync(Net.SyncS2C msg) {
 		DATA.loadInto(msg.data());
-		if (!hasMagic()) skillMode = false;
 	}
 
 	public static void onPose(Net.PoseS2C msg) {

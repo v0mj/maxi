@@ -50,8 +50,8 @@ public class WindFxEntity extends Entity implements GeoEntity {
 		SICKLE("wind_sickle", null, "spin", null, 0, 1f, 0.45f),
 		/** Wirbelwand: tilted ribbon bands round the player (follow the owner). */
 		WARD("wind_ward", "form", "spin", "fade", 8, 0.8f, 1f),
-		/** Vakuum: a shell that pulls inward. */
-		VACUUM("wind_vacuum", "form", "idle", "collapse", 9, 0.5f, 1f),
+		/** Vakuum: sits on its target (scale = the bubble's radius); drawn in code by VacuumFx, not from its model. */
+		VACUUM("wind_vacuum", null, "idle", "collapse", 9, 0f, 1f),
 		/** Sturmkrone: the storm cloud (follow the owner, yOff ~3). {@link #flash} plays its lightning flash. */
 		CLOUD("wind_cloud", null, "idle", null, 0, 0.3f, 0f),
 		/** Druckwelle: the stomp ring, expands once and holds; it disperses by life. */
@@ -92,6 +92,8 @@ public class WindFxEntity extends Entity implements GeoEntity {
 	private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(WindFxEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> FOLLOW = SynchedEntityData.defineId(WindFxEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Float> YOFF = SynchedEntityData.defineId(WindFxEntity.class, EntityDataSerializers.FLOAT);
+	/** The creature it sits on (the vacuum's bubble), -1 = none. */
+	private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(WindFxEntity.class, EntityDataSerializers.INT);
 
 	private static final RawAnimation FLASH = RawAnimation.begin().thenPlay("flash");
 
@@ -136,6 +138,13 @@ public class WindFxEntity extends Entity implements GeoEntity {
 		return e;
 	}
 
+	/** Sits on this creature's head from now on (the vacuum's bubble). */
+	public WindFxEntity on(Entity target) {
+		entityData.set(TARGET, target.getId());
+		setPos(target.getEyePosition());
+		return this;
+	}
+
 	/** Drifts by v every tick (server and client alike, so it flies smoothly). */
 	public WindFxEntity motion(Vec3 v) { setDeltaMovement(v); return this; }
 
@@ -153,6 +162,7 @@ public class WindFxEntity extends Entity implements GeoEntity {
 	public boolean follows() { return entityData.get(FOLLOW); }
 	public float yOff() { return entityData.get(YOFF); }
 	@Nullable public Entity owner() { int id = ownerId(); return id < 0 ? null : level().getEntity(id); }
+	@Nullable public Entity target() { int id = entityData.get(TARGET); return id < 0 ? null : level().getEntity(id); }
 
 	/** Ends the effect soon: the end clip plays and the air disperses. */
 	public void fadeOut() { entityData.set(LIFE, Math.min(life(), tickCount + Math.max(FADE_TICKS, kind().endTicks))); }
@@ -176,12 +186,17 @@ public class WindFxEntity extends Entity implements GeoEntity {
 		b.define(OWNER, -1);
 		b.define(FOLLOW, false);
 		b.define(YOFF, 0f);
+		b.define(TARGET, -1);
 	}
 
 	@Override
 	public void tick() {
 		super.tick();
-		if (follows()) {
+		if (entityData.get(TARGET) >= 0) {
+			Entity t = target();
+			if (t != null) setPos(t.getEyePosition());
+			else if (!level().isClientSide && tickCount < life() - FADE_TICKS) fadeOut();
+		} else if (follows()) {
 			Entity o = owner();
 			if (o != null) setPos(o.position().add(0, yOff(), 0));
 			else if (!level().isClientSide) { discard(); return; }
@@ -230,11 +245,11 @@ public class WindFxEntity extends Entity implements GeoEntity {
 				}
 			}
 			case VACUUM -> {
-				// air dragged inward to the core
-				if (tickCount % 2 == 0) {
-					Vec3 dir = new Vec3(r.nextDouble() - 0.5, r.nextDouble() - 0.5, r.nextDouble() - 0.5).normalize();
-					double rad = 4 * s;
-					l.addParticle(new GlowOptions(ModParticles.WIND_WISP, PALE_JADE, 1.4f, 16, 0f), getX() + dir.x * rad, getY() + dir.y * rad, getZ() + dir.z * rad, -dir.x * 0.22, -dir.y * 0.22, -dir.z * 0.22);
+				// once the bubble has closed (its scale is its radius): now and then a glint runs over its skin
+				if (tickCount > 18 && tickCount % 4 == 0) {
+					Vec3 dir = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize();
+					Vec3 tan = dir.cross(new Vec3(0, 1, 0)).normalize().scale(0.06);
+					l.addParticle(new GlowOptions(ModParticles.WIND_WISP, AIR_WHITE, 0.7f, 12, 0f), getX() + dir.x * s, getY() + dir.y * s, getZ() + dir.z * s, tan.x, tan.y, tan.z);
 				}
 			}
 			case CLOUD -> {

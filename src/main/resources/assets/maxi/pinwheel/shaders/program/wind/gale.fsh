@@ -39,9 +39,12 @@ void main() {
     float s = max(s1, s2);
     vec3 sc = s1 >= s2 ? f1.rgb : f2.rgb;
 
+    // no flat haze and no flat rim: a card has hard straight edges, so anything drawn evenly over it reads as a pane of glass.
+    // Only the streaks are drawn (soft comets); the hot rim shows only where a streak runs over it, so it glows with the wind.
     float facing = abs(dot(normalize(viewNormal), normalize(-viewPos)));
     float fres = pow(max(1.0 - facing, 0.0), 1.6) * vertexColor.b;
-    float haze = mix(0.12, 0.32, fres);
+    hot *= smoothstep(0.15, 0.7, s);
+    float haze = 0.06 * fres * smoothstep(0.0, 0.5, s);
 
     // tear apart with life: bands across the wind (U), bent along V; faint parts first
     float life = vertexColor.a, vis = 1.0, edge = 0.0;

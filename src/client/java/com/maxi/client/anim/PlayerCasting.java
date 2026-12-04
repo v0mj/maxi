@@ -79,7 +79,8 @@ public final class PlayerCasting {
 					// channels resend the pose every 10 ticks: the same name keeps playing instead of restarting
 					want = "pose:" + name;
 					clip = name;
-					fadeIn = Math.max(2, Math.round(s.ticks() * 0.12f));
+					// the air leap snaps in: its kick must meet the lift-off
+					fadeIn = s.anim().equals("wind_air_jump") ? 0 : Math.max(2, Math.round(s.ticks() * 0.12f));
 					speed = 20f / Math.max(1, s.ticks());
 				} else if (prev != null && prev.equals("pose:" + name)) {
 					// blend the pose back out over its last 22 %

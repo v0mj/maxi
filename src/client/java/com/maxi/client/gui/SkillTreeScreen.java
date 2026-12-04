@@ -449,6 +449,37 @@ public class SkillTreeScreen extends BaseOwoScreen<FlowLayout> {
 		g.fillGradient(x + 3, y + 3, x + w - 3, y + h - 3, top, bot);
 	}
 
+	/** One row of a pixel circle of radius rad centred at c (box-local), dy rows from the centre. */
+	private static void span(GuiGraphics g, int x, int y, float c, float rad, float dy, int argb) {
+		float q = rad * rad - dy * dy;
+		if (q <= 0) return;
+		float h = (float) Math.sqrt(q);
+		int a = Math.round(c - h), b = Math.round(c + h);
+		if (b > a) g.fill(x + a, y, x + b, y + 1, argb);
+	}
+
+	/** A filled pixel circle in the s x s box at x, y. */
+	private static void disc(GuiGraphics g, int x, int y, int s, int argb) {
+		float r = s / 2f;
+		for (int j = 0; j < s; j++) span(g, x, y + j, r, r, j + 0.5f - r, argb);
+	}
+
+	/** The passive cell: a round frame (ink rim, 2px border lit on top and shaded below, gradient floor). */
+	private static void roundFrame(GuiGraphics g, int x, int y, int s, int border, int top, int bot) {
+		float r = s / 2f;
+		int mid = 0xFF000000 | border, light = Ui.argb(Ui.lighten(border, 0.5f), 0xFF), dark = Ui.argb(Ui.darken(border, 0.4f), 0xFF);
+		for (int j = 0; j < s; j++) {
+			float dy = j + 0.5f - r;
+			span(g, x, y + j, r, r, dy, Ui.INK);
+			span(g, x, y + j, r, r - 1, dy, dy < -r * 0.6f ? light : dy > r * 0.6f ? dark : mid);
+			span(g, x, y + j, r, r - 3, dy, 0xFF000000 | mix(top, bot, j / (float) (s - 1)));
+		}
+	}
+
+	private static void roundGlow(GuiGraphics g, int x, int y, int s, int rgb, int alpha) {
+		for (int i = 4; i >= 1; i--) disc(g, x - i, y - i, s + 2 * i, Ui.argb(rgb, Math.max(1, alpha * (5 - i) / 8)));
+	}
+
 	private static void glow(GuiGraphics g, int x, int y, int w, int h, int rgb, int alpha) {
 		for (int i = 4; i >= 1; i--) g.fill(x - i, y - i, x + w + i, y + h + i, Ui.argb(rgb, Math.max(1, alpha * (5 - i) / 8)));
 	}
@@ -602,8 +633,9 @@ public class SkillTreeScreen extends BaseOwoScreen<FlowLayout> {
 
 		NodeCell(SkillNode n) {
 			this.n = n;
-			this.size = switch (n.kind()) { case ACTIVE -> 26; case PASSIVE -> 22; case MASTERY -> 28; case SECRET -> 26; };
-			this.ch = n.kind() == SkillNode.Kind.PASSIVE ? 2 : 1;
+			// passives are round (26 wide, so the icon fits the floor), the rest square
+			this.size = switch (n.kind()) { case ACTIVE -> 26; case PASSIVE -> 26; case MASTERY -> 28; case SECRET -> 26; };
+			this.ch = 1;
 			this.wasOwned = d().unlocked.contains(n.id());
 			sizing(Sizing.fixed(size), Sizing.fixed(size));
 			cursorStyle(CursorStyle.HAND);
@@ -662,7 +694,9 @@ public class SkillTreeScreen extends BaseOwoScreen<FlowLayout> {
 				glowA = 0;
 			}
 			if (hovered) border = Ui.lighten(border, 0.35f);
-			if (glowA > 0) glow(g, x, y, size, size, col, glowA);
+			boolean round = n.kind() == SkillNode.Kind.PASSIVE;
+			if (glowA > 0) { if (round) roundGlow(g, x, y, size, col, glowA); else glow(g, x, y, size, size, col, glowA); }
+			if (round && hovered) disc(g, x - 1, y - 1, size + 2, Ui.argb(0xFFFFFF, 0x60));
 
 			if (n.kind() == SkillNode.Kind.MASTERY) {
 				int ring = owned ? col : avail ? mix(Ui.darken(col, 0.4f), col, pulse) : 0x3E3946;
@@ -671,7 +705,8 @@ public class SkillTreeScreen extends BaseOwoScreen<FlowLayout> {
 				int gem = Ui.argb(Ui.lighten(ring, 0.5f), owned ? 0xFF : 0x80);
 				for (int sx : new int[]{x - 3, x + size + 1}) for (int sy : new int[]{y - 3, y + size + 1}) g.fill(sx, sy, sx + 2, sy + 2, gem);
 			}
-			frame(g, x, y, size, size, ch, border, top, bot);
+			if (round) roundFrame(g, x, y, size, border, top, bot);
+			else frame(g, x, y, size, size, ch, border, top, bot);
 
 			var font = Minecraft.getInstance().font;
 			if (secretHidden) {
@@ -679,18 +714,30 @@ public class SkillTreeScreen extends BaseOwoScreen<FlowLayout> {
 				else g.drawCenteredString(font, "?", x + size / 2, y + size / 2 - 4, Ui.TEXT_DIM);
 			} else {
 				SkillIcons.draw(g, n.id(), x + (size - 16) / 2, y + (size - 16) / 2);
-				if (!owned && !avail) dimIcon(g, x + (size - 16) / 2, y + (size - 16) / 2, 16, 0xB0);
+				if (!owned && !avail) {
+					if (round) {
+						g.pose().pushPose();
+						g.pose().translate(0, 0, 200);
+						disc(g, x + 3, y + 3, size - 6, Ui.argb(0x0E0B10, 0xB0));
+						g.pose().popPose();
+					} else dimIcon(g, x + (size - 16) / 2, y + (size - 16) / 2, 16, 0xB0);
+				}
 			}
 
 			float f = Mth.clamp(1f - (now - flash) / 520f, 0f, 1f);
 			if (f > 0) {
 				g.pose().pushPose();
 				g.pose().translate(0, 0, 250);
-				g.fill(x, y, x + size, y + size, Ui.argb(Ui.lighten(col, 0.7f), (int) (0xC0 * f * f)));
-				glow(g, x, y, size, size, Ui.lighten(col, 0.5f), (int) (0x70 * f));
+				if (round) {
+					disc(g, x, y, size, Ui.argb(Ui.lighten(col, 0.7f), (int) (0xC0 * f * f)));
+					roundGlow(g, x, y, size, Ui.lighten(col, 0.5f), (int) (0x70 * f));
+				} else {
+					g.fill(x, y, x + size, y + size, Ui.argb(Ui.lighten(col, 0.7f), (int) (0xC0 * f * f)));
+					glow(g, x, y, size, size, Ui.lighten(col, 0.5f), (int) (0x70 * f));
+				}
 				g.pose().popPose();
 			}
-			if (hovered) Ui.outline(g, x - 1, y - 1, size + 2, size + 2, Ui.argb(0xFFFFFF, 0x60));
+			if (hovered && !round) Ui.outline(g, x - 1, y - 1, size + 2, size + 2, Ui.argb(0xFFFFFF, 0x60));
 		}
 	}
 

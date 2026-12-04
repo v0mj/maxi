@@ -119,12 +119,12 @@ public final class SkillHud {
 			if (mc.player == null || mc.level == null) return;
 			MagicData d = ClientMagic.DATA;
 			Skill s = Skills.get(d.bar[i]);
-			boolean sel = ClientMagic.skillMode && i == ClientMagic.selected;
+			boolean sel = ClientMagic.hasMagic() && i == ClientMagic.selected;
 			int fc = s != null ? s.path().color : 0x3A3540;
 			Ui.inset(g, x, y, width, height, Ui.argb(sel ? Ui.lighten(fc, 0.3f) : Ui.darken(fc, 0.5f), 0xFF));
 			int c = s != null ? fc : d.paths.isEmpty() ? 0xB08CFF : d.paths.get(0).color;
-			if (ClientMagic.skillMode && i == 0) Ui.rivet(g, x - 3, y - 3, c);
-			if (ClientMagic.skillMode && i == 4) Ui.rivet(g, x + width - 1, y - 3, c);
+			if (ClientMagic.hasMagic() && i == 0) Ui.rivet(g, x - 3, y - 3, c);
+			if (ClientMagic.hasMagic() && i == 4) Ui.rivet(g, x + width - 1, y - 3, c);
 			if (sel) {
 				Ui.outline(g, x - 1, y - 1, width + 2, height + 2, Ui.argb(Ui.lighten(c, 0.6f), 0xFF));
 				g.fillGradient(x, y - 5, x + width, y - 1, Ui.argb(c, 0), Ui.argb(c, 0x80));

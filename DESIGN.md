@@ -16,7 +16,7 @@ Fabric 1.21.1, eigenständig, multiplayer-sicher (Server entscheidet alles). Mod
 
 ## Zaubern
 - Eigene **5er-Skill-Leiste** rechts neben der Hotbar, im Skilltree belegbar.
-- `R` schaltet Skill-Modus an/aus. Im Skill-Modus: `1–5` wählt Slot, Rechtsklick wirkt.
+- `Alt` + Mausrad (oder `Alt` + `1–5`) wählt einen Skill, `R` wirkt ihn jederzeit (Halte-Skills: `R` halten). Rechtsklick bleibt normal (Blöcke setzen, essen); Mausrad ohne `Alt` blättert durch die Hotbar.
 - Hybrid: Skills beider Pfade frei mischbar. HUD zeigt die Ressourcen der eigenen Pfade.
 - PvP: Magie trifft Spieler immer.
 - **Admin-Befehle mit Zielen** (OP): `/maxi path|xp|points|unlock|unlockall|fill|heart|reset … [spieler]` (Selektoren wie `@a` gehen), `/maxi cast <skill> <ziele> [wirker] [sekunden]` (der Wirker dreht sich zu jedem Ziel und zaubert kostenlos; gehaltene Skills so lange). `/maxi` ohne Argument listet alles.
@@ -167,6 +167,7 @@ Dev: `/maxi demo show mirror_<skill>` (bereitet den Pfad vor, Gegner stehen nah)
 Plan: `docs/superpowers/plans/2026-12-03-wind-path.md`. Pfadfarbe (UI) Jade-Weiß 0xA8F0D8. Mittlerer Schaden, dafür die beste Beweglichkeit und Kontrolle (Wegstoßen, Hochheben, Ersticken).
 - **Look: Jade-Wind.** Halbdurchsichtige weiße Luftschlieren mit jadegrünem Kern, weiche Spiral- und Sichelformen, glatte Verläufe (kein Rauschen). Veil-Material `maxi:wind/air`: strömende Schlieren entlang der UV, Fresnel (frontal fast unsichtbar, an den Kanten dicht = wirkt wie ein Luftvolumen), Jade-Glühkern, Auflösen über die Vertex-Alpha. Eigene Partikel (`wind_wisp` Luftfaden, `wind_leaf` Jadeblatt, `wind_puff` Luftballen, `wind_ring`) und Klänge `wind.*`. Eigene Posen auf dem Spieler-Rig (Bändiger-Gesten).
 - **Ressourcen:** **Atem** (`breath`, 100, +50 Tiefer Atem) bezahlt die Skills: lädt schnell von selbst, schneller in Bewegung, in der Luft und über Y 100, unter Wasser gar nicht. **Schwung** (`momentum`, 0–100) steigt durch Tempo (Sprinten, Fallen, Windsprung, Treffer) und sinkt im Stillstand. Bei 100 wird der **nächste Skill zur Sturm-Version** (größer, eigener Effekt), danach Schwung 0. HUD: Atem-Balken + Schwung-Ring.
+- **Luftsprung** (immer da, Sprungtaste in der Luft): kostet 10 Atem. Schwung treibt ihn: 1 Sprung, +1 je 40 Schwung (max. 3), mehr Schwung = höher und weiter nach vorn. Landen gibt die Sprünge zurück. Ring unter den Füßen, Böen-Klang; bei vollem Schwung breiterer Ring + Heulen.
 - **Linksklick (leere Hand) – Luftstoß-Kombo** (`wind_palm`): Handfläche (Luftballen), Tritt-Sichel (flache Sichel), Doppelhand-Stoß (Rückstoß, stößt weg). Sturm: Kegel-Orkanstoß.
 - **Windsprung** (`wind_dash`): Dash in Blickrichtung, in der Luft ein zweiter Sprung. Sturm: drei Sprünge, Gegner auf dem Weg fliegen hoch.
 - **Wirbelwand** (`wind_ward`): Luftwirbel um dich (4 s), schleudert Geschosse seitlich weg und stößt Nahkämpfer zurück. Sturm: Geschosse fliegen zum Schützen zurück.
@@ -175,7 +176,7 @@ Plan: `docs/superpowers/plans/2026-12-03-wind-path.md`. Pfadfarbe (UI) Jade-Wei�
 - **Wirbelsturm** (`wind_tornado`): Tornado wandert in Blickrichtung, saugt Gegner an und hebt sie hoch (8 s). Sturm: doppelt so groß, wirft am Ende alle in die Luft.
 - **Druckwelle** (`wind_burst`): Stampfer, Luftring stößt alles im Umkreis weg. Sturm: zwei Ringe, der zweite schleudert nach oben.
 - **Meisterschaft – Sturmgestalt** (`wind_form`, 20 s): dein Körper wird zu Jade-Wind (Shader auf dem Spieler). Du fliegst frei, Geschosse fliegen durch dich, Kombo-Treffer werden zu kleinen Tornados, Atem ist unendlich.
-- **Schriftrollen:** **Windgeist** (`wind_spirit`, Jade-Luftwesen kämpft 30 s an deiner Seite, wirft Windsicheln) und **Vakuum** (`wind_vacuum`, Kugel ohne Luft am Ziel: alles darin erstickt, Feuer erlischt, Geschosse fallen zu Boden).
+- **Schriftrollen:** **Windgeist** (`wind_spirit`, Jade-Luftwesen kämpft 30 s an deiner Seite, wirft Windsicheln) und **Vakuum** (`wind_vacuum`, gehalten, auf ein Wesen gezielt wie Zaheer in Korra: erst wird ihm die Luft aus dem Mund in deine Hand gesaugt, dann schließt sich eine Blase ohne Luft um seinen Kopf (wie ein Goldfischglas) und reist mit ihm; alles darin erstickt, Feuer erlischt, Geschosse fallen; Loslassen lässt sie platzen. Strom und Blase zeichnet `VacuumFx` im Code als weiche Bänder, Mathe in `tools/vacuum_ribbons.js`).
 - **Verborgene Geheimnisse** (im Baum „???“, erwachen durch eine Tat, Titel + Klang): **Schallbruch** (`wind_sonic`; Tat: Schwung 10 s lang voll halten) – Klatschen bei vollem Schwung = Schallmauer-Knall, Kegel-Druckwelle mit Jade-Ring. **Sturmkrone** (`wind_crown`; Tat: bei Gewitter über Y 200 Atemraub wirken) – Gewitterwolke über dir, 20 s lang folgen Jade-Blitze deinen Kombo-Treffern.
 - **Passive (5, je spürbar):** Tiefer Atem (+50 Atem), Federfall (kein Fallschaden), Rückenwind (Schwung baut doppelt so schnell), Lange Stille (Atemraub 6 s, Erstickung schneller), Herr der Winde (alles +25 %).
 - PvP: Atemraub halber Schaden, Wegstoßen gegen Spieler 70 %. Nichts zerstört Blöcke.

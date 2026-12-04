@@ -24,10 +24,15 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 public class MaxiClient implements ClientModInitializer {
-	public static KeyMapping TREE, TOGGLE, MINIONS, CHARGE;
+	public static KeyMapping TREE, TOGGLE, MINIONS, CHARGE, PICK;
 	private static boolean charging;
 	/** A bone throw is being drawn back (attack key held); let go sends the throw. */
 	private static boolean boneThrow;
+	private static boolean jumpWasDown;
+	/** Ticks the player has been off the ground: the press that lifts off is the normal jump, not a Luftsprung. */
+	private static int airTicks;
+	/** Luftsprünge used since the ground, as the client counts them (to predict the leap; the server's count decides). */
+	private static int airJumps;
 
 	@Override
 	public void onInitializeClient() {
@@ -47,6 +52,8 @@ public class MaxiClient implements ClientModInitializer {
 		TOGGLE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.maxi"));
 		CHARGE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.charge", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.maxi"));
 		MINIONS = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.minions", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.maxi"));
+		// held with the mouse wheel: picks a skill (and turns skill mode on, so right-click casts it); InventoryMixin
+		PICK = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.pick", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "key.categories.maxi"));
 
 		ClientPlayNetworking.registerGlobalReceiver(Net.SyncS2C.TYPE, (p, c) -> ClientMagic.onSync(p));
 		ClientPlayNetworking.registerGlobalReceiver(Net.ChargeFxS2C.TYPE, (p, c) -> ClientMagic.onChargeFx(p));
@@ -82,7 +89,6 @@ public class MaxiClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> {
 			ClientMagic.DATA.resetPaths();
 			ClientMagic.DATA.secondHeart = false;
-			ClientMagic.skillMode = false;
 			com.maxi.Config.reset();
 		});
 
@@ -166,17 +172,26 @@ public class MaxiClient implements ClientModInitializer {
 
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
 			if (mc.player == null) return;
+			// R casts the skill picked, whatever is in the hand (right-click stays the hand's own: placing, eating, blocking);
+			// a held skill runs while R is held (released in END_CLIENT_TICK)
 			while (TOGGLE.consumeClick()) {
-				if (!ClientMagic.hasMagic()) {
-					mc.player.displayClientMessage(Component.translatable("msg.maxi.no_magic"), true);
-					ClientMagic.skillMode = false;
-				} else {
-					ClientMagic.skillMode = !ClientMagic.skillMode;
-					mc.player.displayClientMessage(Component.translatable(ClientMagic.skillMode ? "msg.maxi.skillmode.on" : "msg.maxi.skillmode.off"), true);
-					mc.player.playSound(ClientMagic.skillMode ? net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME : net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_HIT, 0.8f, ClientMagic.skillMode ? 1.4f : 0.8f);
+				if (!ClientMagic.hasMagic()) { mc.player.displayClientMessage(Component.translatable("msg.maxi.no_magic"), true); continue; }
+				if (mc.screen != null) continue;
+				com.maxi.magic.Skill s = com.maxi.magic.Skills.get(ClientMagic.DATA.bar[ClientMagic.selected]);
+				if (s != null && s.channelled()) {
+					if (ClientMagic.channelSlot < 0) {
+						ClientMagic.channelSlot = ClientMagic.selected;
+						ClientPlayNetworking.send(new Net.ChannelC2S(ClientMagic.selected, true));
+					}
+					continue;
 				}
+				long now = mc.player.level().getGameTime();
+				if (now - ClientMagic.lastCast < 4) continue;
+				ClientMagic.lastCast = now;
+				ClientPlayNetworking.send(new Net.CastC2S(ClientMagic.selected));
 			}
-			if (ClientMagic.skillMode && mc.screen == null) {
+			// Alt + 1..5 picks a skill slot (without Alt they pick the hotbar slot as usual); Alt + wheel: InventoryMixin
+			if (ClientMagic.hasMagic() && mc.screen == null && PICK.isDown()) {
 				for (int i = 0; i < 5; i++) while (mc.options.keyHotbarSlots[i].consumeClick()) ClientMagic.selected = i;
 			}
 		});
@@ -198,7 +213,7 @@ public class MaxiClient implements ClientModInitializer {
 				boneThrow = false;
 				ClientPlayNetworking.send(new Net.ThrowReleaseC2S(0));
 			}
-			if (ClientMagic.channelSlot >= 0 && (!mc.options.keyUse.isDown() || !ClientMagic.skillMode || mc.screen != null || ClientMagic.selected != ClientMagic.channelSlot)) {
+			if (ClientMagic.channelSlot >= 0 && (!TOGGLE.isDown() || mc.screen != null || ClientMagic.selected != ClientMagic.channelSlot)) {
 				ClientMagic.channelSlot = -1;
 				ClientPlayNetworking.send(new Net.ChannelC2S(0, false));
 			}
@@ -213,6 +228,22 @@ public class MaxiClient implements ClientModInitializer {
 			}
 			while (CHARGE.consumeClick()) {}
 			while (MINIONS.consumeClick()) ClientPlayNetworking.send(new Net.MinionCmdC2S(0));
+			// Wind: the jump key pressed (not held) in the air asks for a Luftsprung; the server checks breath and jumps left
+			boolean jumpDown = mc.options.keyJump.isDown() && mc.screen == null;
+			airTicks = mc.player.onGround() || mc.player.isInWater() ? 0 : airTicks + 1;
+			if (mc.player.onGround() || mc.player.isInWater() || mc.player.onClimbable()) airJumps = 0;
+			if (jumpDown && !jumpWasDown && airTicks >= 2 && ClientMagic.DATA.has(com.maxi.magic.PathType.WIND) && !mc.player.onGround() && !mc.player.isInWater()
+					&& !mc.player.isFallFlying() && !mc.player.isPassenger() && !mc.player.getAbilities().flying && !mc.player.onClimbable()) {
+				ClientPlayNetworking.send(new Net.AirJumpC2S(0));
+				// predicted on the press, so body and leap start together (the server's answer follows a tick or two later and
+				// changes nothing when the guess was right): the speed, and the leap clip
+				if (ClientMagic.DATA.breath >= com.maxi.paths.wind.WindAirJump.cost() && airJumps < com.maxi.paths.wind.WindAirJump.allowed(ClientMagic.DATA)) {
+					airJumps++;
+					mc.player.setDeltaMovement(com.maxi.paths.wind.WindAirJump.launch(mc.player, ClientMagic.DATA));
+					ClientMagic.POSES.put(mc.player.getId(), new ClientMagic.PoseState(com.maxi.magic.Pose.LEAP, mc.player.tickCount, 18, "wind_air_jump"));
+				}
+			}
+			jumpWasDown = jumpDown;
 		});
 	}
 }
