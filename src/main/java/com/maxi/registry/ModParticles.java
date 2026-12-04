@@ -30,6 +30,23 @@ public final class ModParticles {
 	public static final ParticleType<GlowOptions> MERCURY_DROP = make("mercury_drop");
 	/** Mirror path: a crown of chrome spikes with beads on their tips (size 1 = a crown about 25 cm across; it springs up, then sinks back). */
 	public static final ParticleType<GlowOptions> MERCURY_SPLASH = make("mercury_splash");
+	/** Life path: a leaf that tumbles and falls slowly, swaying (world-lit, colour = tint, white keeps the paint). */
+	public static final ParticleType<GlowOptions> LIFE_LEAF = make("life_leaf");
+	/** Life path: a pale petal that drifts off sideways as it sinks (world-lit, colour = tint). */
+	public static final ParticleType<GlowOptions> LIFE_PETAL = make("life_petal");
+	/** Life path: a pollen mote that rises slowly and glows (additive, full bright, colour = tint, gravity < 0 rises). */
+	public static final ParticleType<GlowOptions> LIFE_POLLEN = make("life_pollen");
+	/** Life path: a bark splinter that flies off briefly and falls fast (world-lit, colour = tint). */
+	public static final ParticleType<GlowOptions> LIFE_SPLINTER = make("life_splinter");
+
+	/** Wind path: a thin curved air thread that curls and fades (translucent, full bright, colour = tint, gravity < 0 rises). */
+	public static final ParticleType<GlowOptions> WIND_WISP = make("wind_wisp");
+	/** Wind path: a jade leaf caught in the wind, tumbling along its velocity (world-lit, colour = tint, white keeps the paint). */
+	public static final ParticleType<GlowOptions> WIND_LEAF = make("wind_leaf");
+	/** Wind path: a soft air ball that expands and fades (translucent, colour = tint). */
+	public static final ParticleType<GlowOptions> WIND_PUFF = make("wind_puff");
+	/** Wind path: a flat ring that expands to size blocks radius; the velocity is its facing normal, it does not move (additive). */
+	public static final ParticleType<GlowOptions> WIND_RING = make("wind_ring");
 
 	private ModParticles() {}
 

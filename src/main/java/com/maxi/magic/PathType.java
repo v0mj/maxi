@@ -13,7 +13,9 @@ public enum PathType {
 	/** The Inescapable (0.32.0): a spirit at your side, misfortune for those who hunt you. Appended: the ordinal is a bitmask bit. */
 	FATE("fate", 0xD9B45A),
 	/** The Mirror (0.33.0): reflect what is thrown at you, copy it, fight among chrome doubles. Appended: the ordinal is a bitmask bit. */
-	MIRROR("mirror", 0xC9CED6);
+	MIRROR("mirror", 0xC9CED6),
+	/** The Wind (0.34.0): an air bender with bare hands, jade wind, breath and momentum. Appended: the ordinal is a bitmask bit. */
+	WIND("wind", 0xA8F0D8);
 
 	public final String id;
 	public final int color;

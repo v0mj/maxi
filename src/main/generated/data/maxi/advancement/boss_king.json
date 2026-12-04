@@ -1,0 +1,27 @@
+{
+  "parent": "maxi:ritual",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.maxi.boss_king.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "maxi:bone_crown"
+    },
+    "title": {
+      "translate": "advancements.maxi.boss_king.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

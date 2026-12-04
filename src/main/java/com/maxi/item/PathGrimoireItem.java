@@ -28,19 +28,14 @@ public class PathGrimoireItem extends Item {
 	public static Supplier<MagicData> clientData = () -> null;
 
 	public final PathType path;
-	public final GrimoireTier tier;
 
 	public PathGrimoireItem(Properties p, PathType path) {
 		super(p);
 		this.path = path;
-		this.tier = GrimoireTier.of(path);
 	}
 
 	@Override
-	public Component getName(ItemStack stack) { return Component.translatable(getDescriptionId(stack)).withColor(tier.color); }
-
-	@Override
-	public boolean isFoil(ItemStack stack) { return tier == GrimoireTier.LEGENDARY; }
+	public Component getName(ItemStack stack) { return Component.translatable(getDescriptionId(stack)).withColor(path.color); }
 
 	@Override
 	public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.BLOCK; }
@@ -74,13 +69,12 @@ public class PathGrimoireItem extends Item {
 
 	@Override
 	public void inventoryTick(ItemStack stack, Level level, Entity e, int slot, boolean selected) {
-		if (!level.isClientSide && e instanceof ServerPlayer sp) Grimoires.discover(sp, stack, tier, path);
+		if (!level.isClientSide && e instanceof ServerPlayer sp) Grimoires.discover(sp, stack, path);
 	}
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> lines, TooltipFlag flag) {
 		lines.add(Component.translatable("tip.maxi.grimoire.path", Component.translatable(path.nameKey()).withColor(path.color)).withStyle(ChatFormatting.GRAY));
-		lines.add(Component.literal("✦ ").append(Component.translatable(tier.key())).withColor(tier.color));
 		lines.add(Component.translatable(getDescriptionId() + ".lore").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
 		lines.add(Component.empty());
 		MagicData d = clientData.get();

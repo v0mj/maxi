@@ -51,11 +51,18 @@ const TAU = Math.PI * 2;
 
 // ---------------------------------------------------------------- painting: one shared silver mask atlas
 function put(ctx, x, y, col) { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); }
+// Tiles are stretched over whole faces, so they are soft gradients, never per-pixel random (random pixels grow into blotches):
+// neighbouring tile pixels differ by one colour step at most.
 const TILES = {
-	// mid: soft vertical banding, so the shader's 15 % detail shows flowing streaks
-	m: (ctx, x0, y0, r) => { for (let i = 0; i < 8; i++) { const b = r(); for (let j = 0; j < 8; j++) put(ctx, x0 + i, y0 + j, b < 0.25 ? '#A8AEB8' : b > 0.8 ? '#D4D9E0' : '#BCC2CB'); } },
-	d: (ctx, x0, y0, r) => { for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) put(ctx, x0 + i, y0 + j, r() < 0.3 ? '#5E646E' : '#70767F'); },
-	h: (ctx, x0, y0, r) => { for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) put(ctx, x0 + i, y0 + j, r() < 0.3 ? '#E2E6EC' : '#F0F3F7'); },
+	// mid: soft vertical banding (one smooth wave across the tile, phase per model), so the shader's 15 % detail shows flowing streaks
+	m: (ctx, x0, y0, r) => {
+		const ph = r() * TAU;
+		for (let i = 0; i < 8; i++) { const b = 0.5 + 0.38 * Math.sin(i / 8 * TAU + ph); for (let j = 0; j < 8; j++) put(ctx, x0 + i, y0 + j, b < 0.25 ? '#A8AEB8' : b > 0.8 ? '#D4D9E0' : '#BCC2CB'); }
+	},
+	// underside: lighter at the top edge, darker below
+	d: (ctx, x0, y0) => { for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) put(ctx, x0 + i, y0 + j, j < 4 ? '#70767F' : '#5E646E'); },
+	// highlight: bright, a soft grey band only along the bottom edge
+	h: (ctx, x0, y0) => { for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) put(ctx, x0 + i, y0 + j, j < 6 ? '#F0F3F7' : '#E2E6EC'); },
 };
 function paint(name) {
 	const W = 32, cv = document.createElement('canvas');

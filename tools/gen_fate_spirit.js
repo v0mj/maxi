@@ -150,23 +150,43 @@ const T = { coat: [0, 0, 8, 8], trimR: [8, 0, 8, 8], trimL: [16, 0, 8, 8], cuff:
 	mask: [0, 8, 8, 12], maskS: [8, 8, 8, 8], glove: [16, 8, 8, 8], dark: [24, 8, 8, 8], boot: [32, 8, 8, 8] };
 const GOLD = '#D9B45A', GOLD_HI = '#F2D58A';
 function put(ctx, x, y, col) { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); }
+// ---- soft shading (as in gen_life_painted.js): smooth value noise and a ramp dithered only at the band edges, so the
+// tiles are calm gradients (lit from the top) and neighbouring pixels differ by one colour step at most; no per-pixel random
+function hash(a, b, c) { let h = Math.imul(a * 374761393 + b * 668265263 + c * 2147483647, 1274126177); h ^= h >>> 13; h = Math.imul(h, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+const fade = t => t * t * (3 - 2 * t);
+function vnoise(x, y, z) {
+	const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = fade(x - xi), yf = fade(y - yi), zf = fade(z - zi);
+	const L = (a, b, t) => a + (b - a) * t, c = (dx, dy, dz) => hash(xi + dx, yi + dy + 7919, zi + dz + 104729);
+	return L(L(L(c(0, 0, 0), c(1, 0, 0), xf), L(c(0, 1, 0), c(1, 1, 0), xf), yf), L(L(c(0, 0, 1), c(1, 0, 1), xf), L(c(0, 1, 1), c(1, 1, 1), xf), yf), zf);
+}
+const fbm = (x, y, z, s) => 0.65 * vnoise(x / s, y / s, z / s) + 0.35 * vnoise(x / (s / 2) + 31, y / (s / 2), z / (s / 2));
+// no Bayer dither here: the tiles are stretched over whole faces, a dither checker would grow into big blotchy pixels
+const ramp = (pal, t) => pal[Math.max(0, Math.min(pal.length - 1, Math.floor(Math.max(0, Math.min(0.999, t)) * pal.length)))];
 function paint() {
 	const W = 64, mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = W; return c; };
-	const cv = mk(), gv = mk(), ctx = cv.getContext('2d'), gl = gv.getContext('2d'), r = rng(5);
-	const noise = (rc, cols, w) => { const [X, Y, Wd, H] = rc; for (let j = 0; j < H; j++) for (let i = 0; i < Wd; i++) { const q = r(); let k = 0; while (k < w.length && q > w[k]) k++; put(ctx, X + i, Y + j, cols[k]); } };
+	const cv = mk(), gv = mk(), ctx = cv.getContext('2d'), gl = gv.getContext('2d');
+	/** A tile shaded from t0 (top) to t1 (bottom) over pal (index 0 first), a little soft noise (seed s) bends the band edges;
+	 *  folds > 0 adds soft lengthwise fold shadows (one gentle wave across the tile). */
+	const soft = (rc, pal, t0, t1, s, folds = 0) => {
+		const [X, Y, Wd, H] = rc;
+		for (let j = 0; j < H; j++) for (let i = 0; i < Wd; i++)
+			put(ctx, X + i, Y + j, ramp(pal, t0 + (t1 - t0) * (j + 0.5) / H + folds * Math.sin((i + 0.5) / Wd * Math.PI * 2) + 0.1 * (fbm(i, j, s, 3) - 0.5)));
+	};
 	const gold = (x, y, hi) => { put(ctx, x, y, hi ? GOLD_HI : GOLD); put(gl, x, y, hi ? GOLD_HI : GOLD); };
-	const COAT = ['#2A2A31', '#34343C', '#202026'], CW = [0.6, 0.85];
-	noise(T.coat, COAT, CW);
-	noise(T.trimR, COAT, CW); for (let j = 0; j < 8; j++) gold(T.trimR[0] + 7, j, j % 3 === 0);
-	noise(T.trimL, COAT, CW); for (let j = 0; j < 8; j++) gold(T.trimL[0], j, j % 3 === 0);
-	noise(T.cuff, COAT, CW); for (let i = 0; i < 8; i++) { gold(T.cuff[0] + i, 0, i % 3 === 0); gold(T.cuff[0] + i, 2); }
-	noise(T.vest, ['#0F0F12', '#131316'], [0.7]); for (const j of [1, 4, 7]) gold(T.vest[0] + 3, j, true), gold(T.vest[0] + 4, j);
-	{ const [X, Y, Wd, H] = T.ash; for (let j = 0; j < H; j++) for (let i = 0; i < Wd; i++) { const t = j / H, q = r(); put(ctx, X + i, Y + j, q < 0.5 ? (t < 0.5 ? '#2A2A30' : '#3C3C44') : (t < 0.5 ? '#33333A' : '#4A4A52')); } }
-	{ // mask: bone white, a faint shade towards the rim, one jagged gold crack from the brow down to the left cheek
+	// coat: lighter at the top, darker at the hem, soft lengthwise folds; every coat-based tile shares it so the seams match
+	const COAT = ['#34343C', '#2A2A31', '#202026']; // light .. dark; mostly the middle tone
+	const coat = rc => soft(rc, COAT, 0.3, 0.72, 1, 0.1);
+	coat(T.coat);
+	coat(T.trimR); for (let j = 0; j < 8; j++) gold(T.trimR[0] + 7, j, j % 3 === 0);
+	coat(T.trimL); for (let j = 0; j < 8; j++) gold(T.trimL[0], j, j % 3 === 0);
+	coat(T.cuff); for (let i = 0; i < 8; i++) { gold(T.cuff[0] + i, 0, i % 3 === 0); gold(T.cuff[0] + i, 2); }
+	soft(T.vest, ['#131316', '#0F0F12'], 0.2, 0.85, 2); for (const j of [1, 4, 7]) gold(T.vest[0] + 3, j, true), gold(T.vest[0] + 4, j);
+	soft(T.ash, ['#2A2A30', '#33333A', '#3C3C44', '#4A4A52'], 0.05, 0.95, 3); // dark at the coat, paler where it falls to ash
+	{ // mask: bone white, a faint shade ring inside the rim (sides and chin), one jagged gold crack from the brow down to the left cheek
 		const [X, Y, Wd, H] = T.mask;
 		for (let j = 0; j < H; j++) for (let i = 0; i < Wd; i++) {
-			const rim = i === 0 || i === Wd - 1 || j === 0 || j === H - 1;
-			put(ctx, X + i, Y + j, rim ? '#CFC9BC' : (r() < 0.15 ? '#DED9CE' : '#E8E4DA'));
+			const rim = i === 0 || i === Wd - 1 || j === 0 || j === H - 1, ring = i === 1 || i === Wd - 2 || j === H - 2;
+			put(ctx, X + i, Y + j, rim ? '#CFC9BC' : ring ? '#DED9CE' : '#E8E4DA');
 		}
 		const crack = [[4, 0], [4, 1], [5, 2], [4, 3], [4, 4], [3, 5], [3, 6], [2, 7], [3, 8], [2, 9]];
 		crack.forEach(([i, j], k) => gold(X + i, Y + j, k % 2 === 0));
@@ -174,8 +194,8 @@ function paint() {
 	}
 	{ const [X, Y, Wd, H] = T.maskS; for (let j = 0; j < H; j++) for (let i = 0; i < Wd; i++) put(ctx, X + i, Y + j, (i === 0 || i === Wd - 1) ? '#CFC9BC' : '#E2DED3'); }
 	{ const [X, Y, Wd, H] = T.glove; for (let j = 0; j < H; j++) for (let i = 0; i < Wd; i++) put(ctx, X + i, Y + j, (i % 3 === 2) ? '#BDB7AA' : '#D8D3C7'); }
-	noise(T.dark, ['#141418', '#1B1B20'], [0.7]);
-	noise(T.boot, ['#09090B', '#0E0E11'], [0.7]); gold(T.boot[0] + 3, T.boot[1] + 2); gold(T.boot[0] + 4, T.boot[1] + 2, true);
+	soft(T.dark, ['#1B1B20', '#141418'], 0.2, 0.85, 4);
+	soft(T.boot, ['#0E0E11', '#09090B'], 0.2, 0.85, 5); gold(T.boot[0] + 3, T.boot[1] + 2); gold(T.boot[0] + 4, T.boot[1] + 2, true);
 
 	Project.texture_width = W; Project.texture_height = W;
 	Texture.all.slice().forEach(t => t.remove(false));

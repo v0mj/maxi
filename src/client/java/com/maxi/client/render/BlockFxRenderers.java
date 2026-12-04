@@ -128,32 +128,16 @@ public final class BlockFxRenderers {
 		 * A spike built from stretched copies of the ground block's model: thick base, thinning to a
 		 * point, each segment a little offset and twisted so it is never a perfect straight line.
 		 */
+		/** The painted earth spike (geo/fx_earth_spike), sized to the spike's height, bursting up and leaning a little. */
 		private void spike(FxBlockEntity e, PoseStack ps, MultiBufferSource buf, int light, float k) {
 			java.util.Random r = new java.util.Random(e.getId() * 341873128712L);
-			float h = e.height(), w = e.scale();
-			int n = 7;
-			float segH = h / n;
+			float h = e.height(), sc = h / FxModels.Kind.SPIKE.height;
 			ps.pushPose();
 			ps.translate(0, -h * (1 - k), 0);
-			ps.mulPose(Axis.YP.rotationDegrees(e.getYRot()));
-			// the whole spike leans a little
+			ps.mulPose(Axis.YP.rotationDegrees(e.getYRot() + r.nextFloat() * 360));
 			ps.mulPose(Axis.XP.rotationDegrees((r.nextFloat() - 0.5f) * 14));
 			ps.mulPose(Axis.ZP.rotationDegrees((r.nextFloat() - 0.5f) * 14));
-			float x = 0, z = 0;
-			for (int i = 0; i < n; i++) {
-				float t = i / (float) n;
-				float width = w * (1 - t * 0.9f) + 0.03f;
-				x += (r.nextFloat() - 0.5f) * 0.09f * w;
-				z += (r.nextFloat() - 0.5f) * 0.09f * w;
-				ps.pushPose();
-				ps.translate(x, i * segH, z);
-				ps.mulPose(Axis.YP.rotationDegrees(r.nextFloat() * 90));
-				ps.mulPose(Axis.XP.rotationDegrees((r.nextFloat() - 0.5f) * 8));
-				ps.scale(width, segH * 1.25f, width);
-				ps.translate(-0.5, 0, -0.5);
-				br.renderSingleBlock(e.state(), ps, buf, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
-				ps.popPose();
-			}
+			FxModels.render(FxModels.Kind.SPIKE, ps, buf, light, sc, (int) (255 * Math.min(1, k * 1.5f)));
 			ps.popPose();
 		}
 

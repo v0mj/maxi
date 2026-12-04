@@ -2,6 +2,7 @@ package com.maxi.client.render;
 
 import com.maxi.Maxi;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -12,13 +13,32 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import software.bernie.geckolib.animatable.GeoAnimatable;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.GeoObjectRenderer;
+import software.bernie.geckolib.util.Color;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** The hand-built Blockbench spell models (blockbench/*.bbmodel), each with a full-bright glow layer. */
+/**
+ * The spell models. Earth spike, slab, meteor, bone spike and soul skull are painted GeckoLib models from
+ * tools/gen_boss_painted.js (geo/fx_<id>.geo.json, textures/entity/fx/<id>.png + _glow.png), drawn like the bosses: painted
+ * texture lit by the world, glow mask through the Veil spectral shader and into bloom. The blood kinds are still the older
+ * Blockbench ModelPart models with a full-bright glow layer.
+ */
 public final class FxModels {
 	public enum Kind {
 		SPIKE("earth_spike", 1.95f), SLAB("earth_slab", 0.6f), BONE("bone_spike", 1.6f), METEOR("meteor", 1.9f),
 		SPEAR("blood_spear", 0), CHAIN("blood_chain", 0), CRESCENT("blood_crescent", 0), SKULL("soul_skull", 0),
 		LEECH("blood_leech", 0);
+
+		/** Painted GeckoLib model (geo/fx_<id>.geo.json) instead of a ModelPart layer. */
+		boolean geo() { return this == SPIKE || this == SLAB || this == BONE || this == METEOR || this == SKULL; }
+
+		/** Tint on the glow mask: earth's white-hot crack cores would otherwise bloom to plain white. */
+		int glowTint() { return this == SPIKE || this == SLAB || this == METEOR ? 0xFFA040 : 0xFFFFFF; }
 
 		public final String id;
 		/** Height of the model in blocks at scale 1. */
@@ -40,25 +60,21 @@ public final class FxModels {
 	private FxModels() {}
 
 	public static void register() {
-		EntityModelLayerRegistry.registerModelLayer(Kind.SPIKE.layer, FxModels::spike);
-		EntityModelLayerRegistry.registerModelLayer(Kind.SLAB.layer, FxModels::slab);
-		EntityModelLayerRegistry.registerModelLayer(Kind.BONE.layer, FxModels::bone);
-		EntityModelLayerRegistry.registerModelLayer(Kind.METEOR.layer, FxModels::meteor);
 		EntityModelLayerRegistry.registerModelLayer(Kind.SPEAR.layer, FxModels::spear);
 		EntityModelLayerRegistry.registerModelLayer(Kind.CHAIN.layer, FxModels::chain);
 		EntityModelLayerRegistry.registerModelLayer(Kind.CRESCENT.layer, FxModels::crescent);
-		EntityModelLayerRegistry.registerModelLayer(Kind.SKULL.layer, FxModels::skull);
 		EntityModelLayerRegistry.registerModelLayer(Kind.LEECH.layer, FxModels::leech);
 	}
 
 	public static void bake(EntityRendererProvider.Context ctx) {
-		for (Kind k : Kind.values()) ROOTS[k.ordinal()] = ctx.bakeLayer(k.layer);
+		for (Kind k : Kind.values()) if (!k.geo()) ROOTS[k.ordinal()] = ctx.bakeLayer(k.layer);
 	}
 
 	public static ModelPart part(Kind k) { return ROOTS[k.ordinal()]; }
 
 	/** Draws a model standing on the current origin (y = 0 is its base), scaled. */
 	public static void render(Kind k, PoseStack ps, MultiBufferSource buf, int light, float scale, int glowAlpha) {
+		if (k.geo()) { Fx.of(k).draw(ps, buf, light, scale, glowAlpha); return; }
 		ModelPart root = ROOTS[k.ordinal()];
 		if (root == null) return;
 		ps.pushPose();
@@ -69,73 +85,67 @@ public final class FxModels {
 		ps.popPose();
 	}
 
+	/** One static model per kind: no animation, so a single shared animatable is enough. */
+	private static final class Fx implements GeoAnimatable {
+		private static final Fx[] ALL = new Fx[Kind.values().length];
+		private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+		private final Renderer renderer;
+
+		private Fx(Kind k) { renderer = new Renderer(k); }
+
+		static Fx of(Kind k) {
+			Fx f = ALL[k.ordinal()];
+			return f != null ? f : (ALL[k.ordinal()] = new Fx(k));
+		}
+
+		@Override public void registerControllers(AnimatableManager.ControllerRegistrar c) {}
+		@Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
+		@Override public double getTick(Object o) { return 0; }
+
+		void draw(PoseStack ps, MultiBufferSource buf, int light, float scale, int glowAlpha) {
+			ps.pushPose();
+			ps.scale(scale, scale, scale);
+			renderer.colour = Color.WHITE;
+			renderer.render(ps, this, buf, BoneMaterials.solid(renderer.kind.tex), null, light, 0);
+			if (glowAlpha > 0) {
+				int t = renderer.kind.glowTint(), r = t >> 16 & 255, g = t >> 8 & 255, b = t & 255;
+				renderer.colour = Color.ofARGB(glowAlpha, r, g, b);
+				renderer.render(ps, this, buf, BoneMaterials.spectral(renderer.kind.glow), null, 0xF000F0, 0);
+				renderer.colour = Color.ofARGB(glowAlpha, r * 7 / 10, g * 7 / 10, b * 7 / 10);
+				renderer.render(ps, this, buf, BoneMaterials.spectralBloom(renderer.kind.glow), null, 0xF000F0, 0);
+			}
+			ps.popPose();
+		}
+	}
+
+	private static final class Renderer extends GeoObjectRenderer<Fx> {
+		final Kind kind;
+		Color colour = Color.WHITE;
+
+		Renderer(Kind k) {
+			super(new GeoModel<Fx>() {
+				@Override public ResourceLocation getModelResource(Fx a) { return Maxi.id("geo/fx_" + k.id + ".geo.json"); }
+				@Override public ResourceLocation getTextureResource(Fx a) { return k.tex; }
+				@Override public ResourceLocation getAnimationResource(Fx a) { return Maxi.id("animations/fx_" + k.id + ".animation.json"); }
+			});
+			kind = k;
+		}
+
+		/** Base at the current origin: no block-centring translate. */
+		@Override
+		public void preRender(PoseStack ps, Fx a, BakedGeoModel model, MultiBufferSource buf, VertexConsumer vc, boolean isReRender, float pt, int light, int overlay, int colour) {
+			objectRenderTranslations = new org.joml.Matrix4f(ps.last().pose());
+		}
+
+		@Override public Color getRenderColor(Fx a, float pt, int light) { return colour; }
+	}
+
 	static PartDefinition r(PartDefinition root, String name, int u, int v, float x, float y, float z, float w, float h, float d, float px, float py, float pz, float rx, float ry, float rz) {
 		return root.addOrReplaceChild(name, CubeListBuilder.create().texOffs(u, v).addBox(x, y, z, w, h, d, CubeDeformation.NONE), PartPose.offsetAndRotation(px, py, pz, rx, ry, rz));
 	}
 
 	static PartDefinition base(MeshDefinition m) {
 		return m.getRoot().addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0, 24, 0));
-	}
-
-	static LayerDefinition spike() {
-		MeshDefinition m = new MeshDefinition();
-		PartDefinition root = base(m);
-		r(root, "rub3", 28, 42, -1, -2, -1, 2, 2, 2, -4, 0, 8, 0, -0.1745f, 0);
-		r(root, "rub2", 18, 42, -1.5f, -2, -1, 3, 2, 2, 4.5f, 0, 6, 0, 0.5236f, 0);
-		r(root, "rub1", 10, 42, -1, -2, -1, 2, 2, 2, -7, 0, -4, 0, -0.4363f, 0);
-		r(root, "shard3", 0, 42, -1, -7, -1.5f, 2, 7, 3, -2, 0, -5.5f, 0.4189f, -0.5236f, 0.0873f);
-		r(root, "shard2", 48, 29, -1.5f, -8, -1.5f, 3, 8, 3, 5.5f, 0, -0.5f, -0.1745f, 0.1745f, -0.4363f);
-		r(root, "shard1", 36, 29, -1.5f, -10, -1.5f, 3, 10, 3, -6.5f, 0, 3.5f, 0, -0.3491f, 0.384f);
-		r(root, "s6", 28, 29, -1, -5, -1, 2, 5, 2, -1, -25, 0, -0.1745f, -0.3491f, -0.384f);
-		r(root, "s5", 16, 29, -1.5f, -6, -1.5f, 3, 6, 3, -0.5f, -20, 0, 0.1396f, 0, 0.3142f);
-		r(root, "s4", 0, 29, -2, -6, -2, 4, 6, 4, -0.5f, -15, 0, -0.2094f, -0.7854f, -0.2443f);
-		r(root, "s3", 30, 16, -3, -6, -3, 6, 6, 6, -1, -10, 0.5f, 0.1745f, -0.1745f, 0.2094f);
-		r(root, "s2", 0, 16, -4, -6, -3.5f, 8, 6, 7, -0.5f, -5, 0, -0.1396f, -0.5236f, -0.1745f);
-		r(root, "s1", 0, 0, -5, -6, -5, 10, 6, 10, 0, 0, 0, 0, -0.2618f, 0.0873f);
-		return LayerDefinition.create(m, 64, 64);
-	}
-
-	static LayerDefinition slab() {
-		MeshDefinition m = new MeshDefinition();
-		PartDefinition root = base(m);
-		r(root, "rub3", 48, 25, -1, -2, -1, 2, 2, 2, -3, 0, 9, 0, -0.6981f, 0);
-		r(root, "rub2", 38, 25, -1, -2, -1.5f, 2, 2, 3, 8, 0, -2.5f, 0, 0.6109f, 0);
-		r(root, "rub1", 28, 25, -1.5f, -2, -1, 3, 2, 2, -9.5f, 0, 5, 0, -0.4363f, 0);
-		r(root, "under", 0, 25, -4, -3, -3, 8, 3, 6, 0, 0, 0, 0, 0.3491f, 0);
-		r(root, "edge3", 36, 17, -2, -5, -1.5f, 4, 5, 3, -5, -3, -4.5f, -0.3142f, -0.1745f, -0.5236f);
-		r(root, "edge2", 18, 17, -2, -3, -2.5f, 4, 3, 5, -2, -6, 3.5f, 0.2443f, 0.4363f, 0.384f);
-		r(root, "edge1", 0, 17, -2.5f, -4, -2, 5, 4, 4, 3.5f, -5, -3, -0.1745f, -0.3491f, -0.3142f);
-		r(root, "slab", 0, 0, -7, -5, -6, 14, 5, 12, 0, -1, 0, -0.1047f, -0.2094f, 0.4189f);
-		return LayerDefinition.create(m, 64, 64);
-	}
-
-	static LayerDefinition meteor() {
-		MeshDefinition m = new MeshDefinition();
-		PartDefinition root = base(m);
-		r(root, "c9", 0, 34, -3, -3.5f, -3.5f, 6, 7, 7, -10, -5.5f, 0.5f, -0.6981f, -0.4363f, 0.1745f);
-		r(root, "c8", 30, 18, -3.5f, -3.5f, -4, 7, 7, 8, 8.5f, -20.5f, 6, -0.384f, 0.5236f, -0.3491f);
-		r(root, "c7", 0, 18, -3.5f, -4, -4, 7, 8, 8, -5.5f, -24, -5, 0.5236f, -0.2618f, 0.6981f);
-		r(root, "c6", 0, 0, -4.5f, -4.5f, -4.5f, 9, 9, 9, -7.5f, -12.5f, 7.5f, -0.2094f, 0.7854f, 0.384f);
-		r(root, "c5", 0, 34, -4, -4, -4, 8, 8, 8, 4, -10, 8, -0.6109f, -0.1745f, -0.5236f);
-		r(root, "c4", 0, 17, -4.5f, -4, -4.5f, 9, 8, 9, -0.5f, -7, -3.5f, 0.4363f, -0.6981f, -0.1745f);
-		r(root, "c3", 0, 0, -4.5f, -4.5f, -4, 9, 9, 8, 1.5f, -23.5f, 0, -0.5236f, 0.2618f, 0.1745f);
-		r(root, "c2", 0, 46, -4.5f, -4, -4, 9, 8, 8, -9.5f, -17, -4, 0.2618f, -0.4363f, 0.4363f);
-		r(root, "c1", 0, 28, -4.5f, -4.5f, -4.5f, 9, 9, 9, 9.5f, -16.5f, -0.5f, -0.3491f, -0.6109f, -0.2094f);
-		r(root, "core", 0, 0, -7, -7, -7, 14, 14, 14, 0, -16, 0, -0.1745f, -0.3491f, 0.1396f);
-		return LayerDefinition.create(m, 64, 64);
-	}
-
-	static LayerDefinition bone() {
-		MeshDefinition m = new MeshDefinition();
-		PartDefinition root = base(m);
-		r(root, "seg5", 42, 11, -1, -4, -1, 2, 4, 2, 9.5f, -21, 0, 0, -0.3491f, 0.8727f);
-		r(root, "seg4", 30, 11, -1.5f, -5, -1.5f, 3, 5, 3, 6, -17.5f, 0, 0, 0, 0.6283f);
-		r(root, "seg3", 16, 11, -1.75f, -6, -1.75f, 3.5f, 6, 3.5f, 3.25f, -13, -0.05f, 0, -0.2618f, 0.4189f);
-		r(root, "seg2", 0, 11, -2, -6, -2, 4, 6, 4, 1, -8.5f, 0, 0, 0, 0.2443f);
-		r(root, "seg1", 40, 0, -2.5f, -6, -2.5f, 5, 6, 5, 0, -3, 0, 0, -0.1745f, 0.1047f);
-		r(root, "knob2", 28, 0, -1.5f, -3, -1.5f, 3, 3, 3, -3, 0, 0.5f, -0.2618f, -0.1745f, 0.4363f);
-		r(root, "knob", 0, 0, -3.5f, -4, -3.5f, 7, 4, 7, 0, 0, 0, -0.0873f, -0.3491f, 0.1396f);
-		return LayerDefinition.create(m, 64, 64);
 	}
 
 	static LayerDefinition spear() {
@@ -218,36 +228,6 @@ public final class FxModels {
 	
 			return LayerDefinition.create(meshdefinition, 64, 64);
 		}
-	static LayerDefinition skull() {
-			MeshDefinition meshdefinition = new MeshDefinition();
-			PartDefinition partdefinition = meshdefinition.getRoot();
-	
-			PartDefinition root = partdefinition.addOrReplaceChild("root", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -4.0F, -4.0F, 8.0F, 5.0F, 7.0F, new CubeDeformation(0.0F))
-			.texOffs(0, 12).addBox(-3.0F, 1.0F, -3.0F, 6.0F, 2.0F, 5.0F, new CubeDeformation(0.0F))
-			.texOffs(56, 19).addBox(-4.0F, 0.5F, -5.0F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
-			.texOffs(60, 19).addBox(3.0F, 0.5F, -5.0F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 24.0F, 0.0F));
-	
-			PartDefinition fD2_r1 = root.addOrReplaceChild("fD2_r1", CubeListBuilder.create().texOffs(38, 19).addBox(-0.5F, -0.5F, -2.0F, 1.0F, 1.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 2.2F, 9.5F, -0.2094F, 0.0F, 0.0F));
-	
-			PartDefinition fD1_r1 = root.addOrReplaceChild("fD1_r1", CubeListBuilder.create().texOffs(0, 19).addBox(-1.0F, -1.0F, -2.5F, 2.0F, 2.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 1.0F, 5.0F, -0.1396F, 0.0F, 0.0F));
-	
-			PartDefinition fC2_r1 = root.addOrReplaceChild("fC2_r1", CubeListBuilder.create().texOffs(26, 19).addBox(-0.5F, -0.5F, -2.5F, 1.0F, 1.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-4.3F, -2.0F, 10.0F, -0.0698F, 0.3142F, 0.0F));
-	
-			PartDefinition fC1_r1 = root.addOrReplaceChild("fC1_r1", CubeListBuilder.create().texOffs(50, 12).addBox(-1.0F, -1.0F, -2.5F, 2.0F, 2.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-3.0F, -1.5F, 5.5F, 0.0F, 0.2094F, 0.0F));
-	
-			PartDefinition fB2_r1 = root.addOrReplaceChild("fB2_r1", CubeListBuilder.create().texOffs(14, 19).addBox(-0.5F, -0.5F, -2.5F, 1.0F, 1.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(4.3F, -2.0F, 10.0F, -0.0698F, -0.3142F, 0.0F));
-	
-			PartDefinition fB1_r1 = root.addOrReplaceChild("fB1_r1", CubeListBuilder.create().texOffs(36, 12).addBox(-1.0F, -1.0F, -2.5F, 2.0F, 2.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(3.0F, -1.5F, 5.5F, 0.0F, -0.2094F, 0.0F));
-	
-			PartDefinition fA3_r1 = root.addOrReplaceChild("fA3_r1", CubeListBuilder.create().texOffs(48, 19).addBox(-0.5F, -0.5F, -1.5F, 1.0F, 1.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -5.5F, 14.0F, 0.2094F, 0.0F, 0.0F));
-	
-			PartDefinition fA2_r1 = root.addOrReplaceChild("fA2_r1", CubeListBuilder.create().texOffs(22, 12).addBox(-1.0F, -1.0F, -2.5F, 2.0F, 2.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -4.2F, 10.0F, 0.1745F, 0.0F, 0.0F));
-	
-			PartDefinition fA1_r1 = root.addOrReplaceChild("fA1_r1", CubeListBuilder.create().texOffs(30, 0).addBox(-1.5F, -1.5F, -2.5F, 3.0F, 3.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -3.0F, 5.5F, 0.1047F, 0.0F, 0.0F));
-	
-			return LayerDefinition.create(meshdefinition, 64, 64);
-		}
-
 	static LayerDefinition leech() {
 			MeshDefinition meshdefinition = new MeshDefinition();
 			PartDefinition partdefinition = meshdefinition.getRoot();

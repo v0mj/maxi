@@ -1,0 +1,26 @@
+{
+  "parent": "maxi:root",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.maxi.ritual.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "maxi:earth_heart"
+    },
+    "title": {
+      "translate": "advancements.maxi.ritual.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

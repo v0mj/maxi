@@ -93,6 +93,7 @@ public final class ChargeStance {
 				case BONE -> d.essence = Math.min(d.maxEssence(), d.essence + (float) Config.dmg("charge_bone_essence_per_second") / 20f);
 				case FATE -> d.omen = Math.min(d.maxOmen(), d.omen + (float) Config.dmg("charge_fate_omen_per_second") / 20f);
 				case MIRROR -> d.mercury = Math.min(d.maxMercury(), d.mercury + (float) Config.dmg("charge_mirror_mercury_per_second") / 20f);
+				case WIND -> d.breath = Math.min(d.maxBreath(), d.breath + (float) Config.dmg("charge_wind_breath_per_second") / 20f);
 				case NECRO -> {
 					float f = SOUL_FRACTION.getOrDefault(p.getUUID(), 0f) + (float) Config.dmg("charge_necro_souls_per_second") / 20f;
 					while (f >= 1) { f -= 1; d.souls = Math.min(d.maxSouls(), d.souls + 1); }
@@ -173,14 +174,30 @@ public final class ChargeStance {
 				if (t % 6 == 0) Fx.send(l, ParticleTypes.END_ROD, chest.add(r.nextGaussian() * 0.5, 0.3, r.nextGaussian() * 0.5), 1, 0.15, 0.005);
 				if (t % 30 == 0) l.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.25f, 1.7f);
 			}
+			case WIND -> { // a white whirl of cloud wound round you, rising; now and then a small gust
+				for (int k = 0; k < 2; k++) {
+					double a = t * 0.27 + k * Math.PI, h = ((t * 0.05 + k * 0.5) % 1.0) * (p.getBbHeight() + 0.4);
+					// tangential push, a little up: the air wheels round you
+					Fx.moving(l, ParticleTypes.CLOUD, pos.add(Math.cos(a) * 1.3, h, Math.sin(a) * 1.3), new Vec3(-Math.sin(a) * 0.08, 0.02, Math.cos(a) * 0.08));
+				}
+				if (t % 10 == 0) Fx.send(l, ParticleTypes.SMALL_GUST, chest.add(r.nextGaussian() * 0.8, 0.2, r.nextGaussian() * 0.8), 1, 0, 0);
+				if (t % 40 == 0) l.playSound(null, p.blockPosition(), SoundEvents.BREEZE_IDLE_AIR, SoundSource.PLAYERS, 0.3f, 1.2f);
+			}
 			case BONE -> { // pale ash rising off the ground, splinters of bone
 				double a = t * 0.07;
 				Fx.moving(l, ParticleTypes.WHITE_ASH, pos.add(Math.cos(a) * 1.6, 0.1, Math.sin(a) * 1.6), new Vec3(0, 0.05, 0));
 				if (t % 5 == 0) Fx.send(l, new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE)), pos.add(0, 0.3, 0), 2, 1.2, 0.05);
 			}
-			case NATURE -> { // petals drifting down, spores and little sparkles of growth
-				Fx.moving(l, ParticleTypes.CHERRY_LEAVES, pos.add(r.nextGaussian() * 1.4, p.getBbHeight() + 1, r.nextGaussian() * 1.4), Vec3.ZERO);
-				if (t % 4 == 0) Fx.send(l, ParticleTypes.SPORE_BLOSSOM_AIR, chest, 3, 1.2, 0);
+			case NATURE -> { // spring green (docs/life-style.md): a slow cyclone of painted leaves, petals drifting down, pollen rising
+				for (int k = 0; k < 2; k++) {
+					double a = t * 0.21 + k * Math.PI, h = r.nextDouble() * (p.getBbHeight() + 0.6);
+					// tangential push, a little up: the leaves wheel round you
+					Fx.moving(l, Fx.opt(ModParticles.LIFE_LEAF, 0xFFFFFF, 1.1f, 34, -0.01f), pos.add(Math.cos(a) * 1.5, h, Math.sin(a) * 1.5),
+							new Vec3(-Math.sin(a) * 0.12, 0.03, Math.cos(a) * 0.12));
+				}
+				if (t % 4 == 0) Fx.moving(l, Fx.opt(ModParticles.LIFE_PETAL, 0xFFFFFF, 1f, 50, 0), pos.add(r.nextGaussian() * 1.4, p.getBbHeight() + 1, r.nextGaussian() * 1.4), Vec3.ZERO);
+				double b = r.nextDouble() * Mth.TWO_PI;
+				Fx.moving(l, Fx.opt(ModParticles.LIFE_POLLEN, 0xFFFFFF, 0.6f, 36, -0.03f), pos.add(Math.cos(b) * 1.6, 0.1, Math.sin(b) * 1.6), new Vec3(0, 0.03, 0));
 				if (t % 6 == 0) Fx.send(l, ParticleTypes.HAPPY_VILLAGER, pos.add(0, 0.2, 0), 2, 1.3, 0);
 			}
 		}

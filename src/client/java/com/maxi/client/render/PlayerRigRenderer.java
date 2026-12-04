@@ -142,10 +142,12 @@ public final class PlayerRigRenderer {
 		itemOnly = onlyItem;
 		ResourceLocation skin = p.getSkin().texture();
 		// a Mirror walker whose whole body is liquid chrome: no skin (MirrorBodyLayer draws the metal)
-		carved = (!onlyItem && !(buf instanceof ChromeBuffers) && com.maxi.client.fx.MirrorBodyClient.skinHidden(p));
+		// (a Wind walker whose whole body is wind, Sturmgestalt: no skin either; WindBodyLayer draws the wind)
+		carved = (!onlyItem && !(buf instanceof ChromeBuffers) && (com.maxi.client.fx.MirrorBodyClient.skinHidden(p) || com.maxi.client.fx.WindBodyClient.skinHidden(p)));
 		RENDERER.render(ps, rig, buf, RenderType.entityTranslucent(skin), null, light, pt);
 		carved = false;
 		if (!onlyItem) MirrorBodyLayer.rigPass(p, rig, ps, buf, light, pt);
+		if (!onlyItem) WindBodyLayer.rigPass(p, rig, ps, buf, light, pt);
 		itemOnly = false;
 		drawing = null;
 		ps.popPose();

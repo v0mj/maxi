@@ -27,6 +27,8 @@ public final class ModItems {
 	static {
 		for (PathType p : PathType.values()) GRIMOIRES.put(p, reg("grimoire_" + p.id, new PathGrimoireItem(props(), p)));
 	}
+	/** The Handbook of the Paths: a guide every player gets once on first join (HandbookItem.giveOnce). */
+	public static final Item HANDBOOK = reg("handbook", new HandbookItem(props().rarity(Rarity.UNCOMMON)));
 	public static final Item OBLIVION_MIRROR = reg("oblivion_mirror", new OblivionMirrorItem(props().rarity(Rarity.EPIC)));
 	public static final Item SECOND_HEART = reg("second_heart", new SecondHeartItem(props().rarity(Rarity.EPIC)));
 	public static final Item LIGHT_HAMMER = reg("light_hammer", new com.maxi.paths.light.LightHammerItem(props().rarity(Rarity.EPIC)));
@@ -61,7 +63,9 @@ public final class ModItems {
 	public static final Item SCROLL_AEGIS = reg("scroll_light_aegis", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.LIGHT, "light_aegis"));
 	public static final Item SCROLL_BONE_WINGS = reg("scroll_bone_wings", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.BONE, "bone_wings"));
 	public static final Item SCROLL_BONE_SENTINEL = reg("scroll_bone_sentinel", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.BONE, "bone_sentinel"));
-	public static final List<Item> SCROLLS = List.of(SCROLL_BONE_WINGS, SCROLL_BONE_SENTINEL, SCROLL_ANGELFALL, SCROLL_AEGIS, SCROLL_MAGMA, SCROLL_GRAVITY, SCROLL_SERVANTS, SCROLL_BLOODRAIN, SCROLL_SOULSTORM, SCROLL_LICHVEIL, SCROLL_HOMUNCULUS, SCROLL_ACIDRAIN, SCROLL_REBIRTH, SCROLL_SPRING, SCROLL_ACCELERATE, SCROLL_DILATION);
+	public static final Item SCROLL_WIND_SPIRIT = reg("scroll_wind_spirit", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.WIND, "wind_spirit"));
+	public static final Item SCROLL_WIND_VACUUM = reg("scroll_wind_vacuum", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.WIND, "wind_vacuum"));
+	public static final List<Item> SCROLLS = List.of(SCROLL_WIND_SPIRIT, SCROLL_WIND_VACUUM, SCROLL_BONE_WINGS, SCROLL_BONE_SENTINEL, SCROLL_ANGELFALL, SCROLL_AEGIS, SCROLL_MAGMA, SCROLL_GRAVITY, SCROLL_SERVANTS, SCROLL_BLOODRAIN, SCROLL_SOULSTORM, SCROLL_LICHVEIL, SCROLL_HOMUNCULUS, SCROLL_ACIDRAIN, SCROLL_REBIRTH, SCROLL_SPRING, SCROLL_ACCELERATE, SCROLL_DILATION);
 
 	private ModItems() {}
 
@@ -73,6 +77,15 @@ public final class ModItems {
 	}
 
 	public static Item grimoire(PathType p) { return GRIMOIRES.get(p); }
+
+	/** Every path's grimoire: all paths are equally likely wherever a grimoire drops. */
+	public static List<Item> grimoires() { return List.copyOf(GRIMOIRES.values()); }
+
+	/** One path's grimoire, every path with the same chance. */
+	public static Item randomGrimoire(net.minecraft.util.RandomSource r) {
+		PathType[] all = PathType.values();
+		return GRIMOIRES.get(all[r.nextInt(all.length)]);
+	}
 
 	public static List<Item> scrolls(PathType p) {
 		return SCROLLS.stream().filter(i -> ((SecretScrollItem) i).path == p).toList();

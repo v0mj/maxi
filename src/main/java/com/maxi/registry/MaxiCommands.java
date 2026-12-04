@@ -34,7 +34,7 @@ import java.util.List;
  * makes players cast any skill at targets you name.
  */
 public final class MaxiCommands {
-	private static final List<String> PATHS = List.of("earth", "blood", "necro", "alchemy", "nature", "time", "light", "bone", "fate", "mirror");
+	private static final List<String> PATHS = List.of("earth", "blood", "necro", "alchemy", "nature", "time", "light", "bone", "fate", "mirror", "wind");
 	private static final List<String> BOSSES = List.of("colossus", "countess", "king", "urgrund");
 	private static final SuggestionProvider<CommandSourceStack> PATH_S = (c, b) -> SharedSuggestionProvider.suggest(PATHS, b);
 	private static final SuggestionProvider<CommandSourceStack> BOSS_S = (c, b) -> SharedSuggestionProvider.suggest(BOSSES, b);
@@ -199,6 +199,7 @@ public final class MaxiCommands {
 		m.essence = m.maxEssence();
 		m.omen = m.maxOmen();
 		m.mercury = m.maxMercury();
+		m.breath = m.maxBreath();
 		m.cooldowns.clear();
 	}
 

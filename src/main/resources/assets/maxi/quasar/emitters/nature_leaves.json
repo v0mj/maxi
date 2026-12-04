@@ -23,11 +23,11 @@
           ],
           "rgb_points": [
             {
-              "color": "#B8E07A",
+              "color": "#FFFFFF",
               "percent": 0
             },
             {
-              "color": "#4E7A2A",
+              "color": "#B8D8A0",
               "percent": 1
             }
           ]
@@ -39,7 +39,7 @@
     "should_collide": true,
     "additive": false,
     "sprite_data": {
-      "sprite": "minecraft:textures/block/azalea_leaves.png"
+      "sprite": "maxi:textures/particle/life_leaf_0.png"
     }
   },
   "emitter_settings": {

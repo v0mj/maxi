@@ -44,6 +44,8 @@ public class SecretScrollItem extends Item {
 			sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 0.6f);
 			sp.sendSystemMessage(Component.translatable("msg.maxi.scroll.learned", Component.translatable("skill.maxi." + skill)).withColor(path.color));
 			MagicState.sync(sp);
+			MaxiAdvancements.award(sp, "scroll");
+			if (com.maxi.registry.ModItems.scrolls(path).stream().allMatch(i -> d.unlocked.contains(((SecretScrollItem) i).skill))) MaxiAdvancements.award(sp, "scroll_all");
 		}
 		return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
 	}

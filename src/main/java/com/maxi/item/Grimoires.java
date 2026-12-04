@@ -1,6 +1,5 @@
 package com.maxi.item;
 
-import com.maxi.fx.Fx;
 import com.maxi.magic.MagicData;
 import com.maxi.magic.PathType;
 import net.minecraft.core.component.DataComponents;
@@ -23,6 +22,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** Shared grimoire behaviour: reading effects, the first-find announcement, the blank grimoire's roll. */
 public final class Grimoires {
 	private Grimoires() {}
@@ -30,17 +32,11 @@ public final class Grimoires {
 	/** Set on a grimoire stack the first time it lands in a player's inventory (so the find is announced once). */
 	private static final String FOUND = "maxi_found";
 
-	/** Which path a blank grimoire turns into: one the reader does not walk yet, weighted by the path's rarity. */
+	/** Which path a blank grimoire turns into: one the reader does not walk yet, every one with the same chance. */
 	public static PathType roll(RandomSource r, MagicData d) {
-		int total = 0;
-		for (PathType p : PathType.values()) if (!d.has(p)) total += GrimoireTier.of(p).weight;
-		int x = r.nextInt(Math.max(1, total));
-		for (PathType p : PathType.values()) {
-			if (d.has(p)) continue;
-			x -= GrimoireTier.of(p).weight;
-			if (x < 0) return p;
-		}
-		return PathType.EARTH;
+		List<PathType> open = new ArrayList<>();
+		for (PathType p : PathType.values()) if (!d.has(p)) open.add(p);
+		return open.isEmpty() ? PathType.EARTH : open.get(r.nextInt(open.size()));
 	}
 
 	private static Vector3f rgb(int c) { return new Vector3f((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f); }
@@ -75,40 +71,32 @@ public final class Grimoires {
 			case BONE -> SoundEvents.SKELETON_AMBIENT;
 			case FATE -> SoundEvents.BELL_RESONATE; // played at 0.9 pitch by the caller; deep and quiet enough
 			case MIRROR -> SoundEvents.AMETHYST_BLOCK_RESONATE; // a bright ring, like a struck mirror
+			case WIND -> SoundEvents.BREEZE_CHARGE; // a breath drawn in, then the gust
 		};
 	}
 
 	/**
-	 * Announce a grimoire the first time a player holds it: every find gets a chime, glyphs and a line above the hotbar;
-	 * rare and legendary ones a title on screen and a message to the whole server.
+	 * Announce a grimoire the first time a player holds it, the same for every path: chime, glyphs, a title on screen
+	 * and a message to the whole server.
 	 */
-	public static void discover(ServerPlayer p, ItemStack stack, GrimoireTier tier, PathType path) {
+	public static void discover(ServerPlayer p, ItemStack stack, PathType path) {
 		if (stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains(FOUND)) return;
 		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean(FOUND, true));
+		com.maxi.magic.MaxiAdvancements.award(p, "root");
 		if (p.isCreative() || p.isSpectator()) return;
 		ServerLevel l = p.serverLevel();
 		Vec3 c = p.position();
 		Component name = stack.getHoverName();
 		l.sendParticles(ParticleTypes.ENCHANT, c.x, c.y + 1.2, c.z, 40, 0.6, 0.8, 0.6, 1.0);
 		l.sendParticles(new DustParticleOptions(rgb(path.color), 1.1f), c.x, c.y + 1, c.z, 24, 0.5, 0.7, 0.5, 0);
+		l.sendParticles(ParticleTypes.END_ROD, c.x, c.y + 1, c.z, 30, 0.3, 0.6, 0.3, 0.12);
 		l.playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 0.9f);
 		l.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.5f, 1f);
-		if (tier.ordinal() < GrimoireTier.RARE.ordinal()) {
-			p.displayClientMessage(Component.translatable("msg.maxi.grimoire.found", name), true);
-			return;
-		}
+		l.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.5f, 0.9f);
+		l.playSound(null, p.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.2f, 0.8f);
 		p.connection.send(new ClientboundSetTitlesAnimationPacket(8, 50, 20));
 		p.connection.send(new ClientboundSetTitleTextPacket(name));
-		p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.maxi.grimoire.found", Component.translatable(tier.key())).withColor(tier.color)));
-		p.server.getPlayerList().broadcastSystemMessage(Component.translatable("msg.maxi.grimoire.discovered", p.getDisplayName(), stack.getDisplayName()).withColor(tier.color), false);
-		l.sendParticles(ParticleTypes.END_ROD, c.x, c.y + 1, c.z, 30, 0.3, 0.6, 0.3, 0.12);
-		l.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.5f, 0.9f);
-		if (tier == GrimoireTier.LEGENDARY) {
-			Fx.pathAwaken(l, p, path);
-			p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1f);
-			l.playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.2f, 1.4f);
-		} else {
-			l.playSound(null, p.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.2f, 0.8f);
-		}
+		p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.maxi.grimoire.found").withColor(path.color)));
+		p.server.getPlayerList().broadcastSystemMessage(Component.translatable("msg.maxi.grimoire.discovered", p.getDisplayName(), stack.getDisplayName()).withColor(path.color), false);
 	}
 }

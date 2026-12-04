@@ -111,6 +111,14 @@ public final class DevHook {
 				com.maxi.client.fx.ShockwaveClient.onWave(new com.maxi.net.Net.ShockwaveS2C(mc.player.getX(), mc.player.getY(), mc.player.getZ(), st, 24f));
 			} else if (line.equals("reload")) {
 				mc.reloadResourcePacks();
+			} else if (line.startsWith("screen ") && mc.player != null) {
+				// "screen handbook|tree|advancements|close": opens a screen for a still
+				switch (line.substring(7).trim()) {
+					case "handbook" -> com.maxi.client.gui.HandbookScreen.open();
+					case "tree" -> mc.setScreen(new com.maxi.client.gui.SkillTreeScreen());
+					case "advancements" -> mc.setScreen(new net.minecraft.client.gui.screens.advancements.AdvancementsScreen(mc.player.connection.getAdvancements()));
+					default -> mc.setScreen(null);
+				}
 			} else if (line.equals("hud off") || line.equals("hud on")) {
 				mc.options.hideGui = line.equals("hud off");
 			} else if (line.startsWith("camera ")) {

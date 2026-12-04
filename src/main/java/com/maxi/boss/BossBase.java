@@ -29,10 +29,28 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.List;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Shared boss plumbing: boss bar, ritual empowerment, attack animation sync, loot. */
-public abstract class BossBase extends Monster {
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Shared boss plumbing: boss bar, ritual empowerment, attack animation sync, loot. Every boss is a painted GeckoLib model
+ * (tools/gen_boss_painted.js: geo/boss_&lt;name&gt;.geo.json, clips idle, walk, death and one per attack id, see {@link #clip}).
+ */
+public abstract class BossBase extends Monster implements GeoEntity {
+	private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), WALK = RawAnimation.begin().thenLoop("walk"),
+			DEATH = RawAnimation.begin().thenPlayAndHold("death");
+	private static final Map<String, RawAnimation> CLIPS = new HashMap<>();
+	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+	/** Client: the ANIM_START of the attack clip that runs, so the same attack twice in a row restarts it. */
+	private int clipStart = Integer.MIN_VALUE;
 	private static final EntityDataAccessor<Integer> ANIM = SynchedEntityData.defineId(BossBase.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> ANIM_START = SynchedEntityData.defineId(BossBase.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> MINION = SynchedEntityData.defineId(BossBase.class, EntityDataSerializers.BOOLEAN);
@@ -101,6 +119,30 @@ public abstract class BossBase extends Monster {
 		entityData.set(ANIM, anim);
 		entityData.set(ANIM_START, tickCount);
 	}
+
+	/** The clip of an attack id (play()), null for none. */
+	protected abstract String clip(int anim);
+
+	/** How long an attack clip runs, in ticks (channels run longer). */
+	protected int clipTicks(int anim) { return 22; }
+
+	@Override
+	public void registerControllers(AnimatableManager.ControllerRegistrar c) {
+		c.add(new AnimationController<>(this, "main", 4, s -> {
+			if (isDeadOrDying()) return s.setAndContinue(DEATH);
+			int a = anim();
+			String name = a == 0 ? null : clip(a);
+			if (name != null && animAge() < clipTicks(a)) {
+				int start = entityData.get(ANIM_START);
+				if (start != clipStart) { clipStart = start; s.getController().forceAnimationReset(); }
+				return s.setAndContinue(CLIPS.computeIfAbsent(name, k -> RawAnimation.begin().thenPlay(k)));
+			}
+			return s.setAndContinue(s.isMoving() ? WALK : IDLE);
+		}));
+	}
+
+	@Override
+	public AnimatableInstanceCache getAnimatableInstanceCache() { return geoCache; }
 
 	protected boolean phase2() { return getHealth() < getMaxHealth() * 0.5f; }
 

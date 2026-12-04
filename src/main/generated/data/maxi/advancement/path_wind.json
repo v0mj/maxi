@@ -1,0 +1,26 @@
+{
+  "parent": "maxi:awakened",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.maxi.path_wind.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "maxi:grimoire_wind"
+    },
+    "title": {
+      "translate": "advancements.maxi.path_wind.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

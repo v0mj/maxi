@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * The blank grimoire (crafted; old saves' universal grimoires become this). Read for 1.5 s, it chooses a path the reader
- * does not walk yet, weighted by rarity, and turns into that path's grimoire - which can be read or traded.
+ * does not walk yet (every one with the same chance) and turns into that path's grimoire - which can be read or traded.
  */
 public class GrimoireItem extends Item {
 	public static final int READ_TICKS = 30;

@@ -32,6 +32,12 @@ import java.util.List;
 /** The final boss: the primordial ground of all three paths. Earth, then Blood, then Death. */
 public class Urgrund extends BossBase {
 	public static final int CAST = 1, SLAM = 2, SUMMON = 3, SHIFT = 4;
+
+	@Override
+	protected String clip(int a) { return switch (a) { case CAST -> "cast"; case SLAM -> "slam"; case SUMMON -> "summon"; case SHIFT -> "shift"; default -> null; }; }
+
+	@Override
+	protected int clipTicks(int a) { return a == SHIFT ? 40 : 22; }
 	private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(Urgrund.class, EntityDataSerializers.INT);
 	private int a = 40, b = 80, c = 120, shiftGuard;
 	private double orbit;
@@ -156,9 +162,8 @@ public class Urgrund extends BossBase {
 	protected List<ItemStack> loot(ServerLevel l, boolean ritual) {
 		List<ItemStack> out = new ArrayList<>();
 		out.add(new ItemStack(ModItems.OBLIVION_MIRROR));
-		// the primordial boss always leaves a rare grimoire: Time 35 %, Fate 25 %, Mirror 20 %, else Necromancy
-		float g = l.random.nextFloat();
-		out.add(new ItemStack(ModItems.grimoire(g < 0.35f ? com.maxi.magic.PathType.TIME : g < 0.6f ? com.maxi.magic.PathType.FATE : g < 0.8f ? com.maxi.magic.PathType.MIRROR : com.maxi.magic.PathType.NECRO)));
+		// the primordial boss always leaves a grimoire, every path with the same chance
+		out.add(new ItemStack(ModItems.randomGrimoire(l.random)));
 		out.add(randomScroll(l));
 		out.add(randomScroll(l));
 		if (l.random.nextFloat() < (ritual ? 0.4f : 0.25f)) out.add(new ItemStack(ModItems.SECOND_HEART));

@@ -1,0 +1,18 @@
+{
+  "format": "NEW_ENTITY",
+  "mode": "QUADS",
+  "bufferSize": 1536,
+  "sort": true,
+  "affectsCrumbling": false,
+  "outline": false,
+  "layers": [
+    { "type": "veil:shader", "name": "maxi:wind/air_body" },
+    { "type": "minecraft:texture", "texture": "%s" },
+    { "type": "minecraft:transparency", "mode": "translucent" },
+    { "type": "minecraft:cull", "face": "back" },
+    { "type": "minecraft:depth_test", "mode": "lequal" },
+    { "type": "minecraft:write_mask", "color": true, "depth": false },
+    { "type": "minecraft:lightmap", "enabled": true },
+    { "type": "minecraft:overlay", "enabled": false }
+  ]
+}

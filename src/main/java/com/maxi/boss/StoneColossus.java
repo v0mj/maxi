@@ -22,6 +22,9 @@ import java.util.List;
 /** Earth boss: a walking mountain built from the blocks around it. */
 public class StoneColossus extends BossBase {
 	public static final int SLAM = 1, THROW = 2, SPIKES = 3;
+
+	@Override
+	protected String clip(int a) { return switch (a) { case SLAM -> "slam"; case THROW -> "throw"; case SPIKES -> "spikes"; default -> null; }; }
 	private int slamCd = 60, throwCd = 40, spikeCd = 90;
 
 	public StoneColossus(EntityType<? extends Monster> type, Level level) {
@@ -73,7 +76,8 @@ public class StoneColossus extends BossBase {
 		List<ItemStack> out = new ArrayList<>();
 		out.add(new ItemStack(ModItems.STONE_CORE));
 		out.add(pick(l, ModItems.scrolls(com.maxi.magic.PathType.EARTH)));
-		if (l.random.nextFloat() < (ritual ? 0.7f : 0.35f)) out.add(new ItemStack(ModItems.grimoire(com.maxi.magic.PathType.EARTH)));
+		// Earth or (the colossus guards the high peaks) Wind, like the Bone King's Bone or Necromancy
+		if (l.random.nextFloat() < (ritual ? 0.7f : 0.35f)) out.add(new ItemStack(ModItems.randomGrimoire(l.random)));
 		if (ritual && l.random.nextFloat() < 0.5f) out.add(randomScroll(l));
 		return out;
 	}

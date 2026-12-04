@@ -1,0 +1,27 @@
+{
+  "parent": "maxi:ritual",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.maxi.boss_countess.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "maxi:blood_rose"
+    },
+    "title": {
+      "translate": "advancements.maxi.boss_countess.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

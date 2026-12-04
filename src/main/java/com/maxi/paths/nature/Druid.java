@@ -46,17 +46,33 @@ public final class Druid {
 	}
 
 	static void sound(ServerLevel l, Vec3 at, SoundEvent s, float vol, float pitch) {
-		l.playSound(null, BlockPos.containing(at), s, SoundSource.PLAYERS, vol, pitch);
+		com.maxi.fx.Sfx.play(l, at, s, vol, pitch);
 	}
 
 	static boolean undead(LivingEntity e) { return e.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD); }
 	static boolean friend(ServerPlayer p, LivingEntity e) { return e == p || SpellDamage.ally(p, e); }
 
-	/** Every druid heal goes through here: the passive makes it stronger, it always shows. */
+	/** When each creature last showed the big heal burst (petals, motes, flash), by game time. */
+	private static final Map<UUID, Long> HEAL_SHOWN = new HashMap<>();
+
+	/** Every druid heal goes through here: the passive makes it stronger. The heal always shows, but the big burst at most
+	 * every 3 s per creature (heals over time, blossom, grove and tree tick every second); in between a few quiet motes. */
 	static void heal(ServerPlayer p, LivingEntity e, float amount) {
 		if (MagicState.get(p).unlocked.contains("nature_p_heal")) amount *= v("nature_heal_multiplier");
 		if (e.getHealth() < e.getMaxHealth()) e.heal(amount);
-		NatureFx.heal(p.serverLevel(), e.position().add(0, e.getBbHeight() * 0.5, 0), 0.6f);
+		ServerLevel l = p.serverLevel();
+		Vec3 at = e.position().add(0, e.getBbHeight() * 0.5, 0);
+		long now = l.getGameTime();
+		Long last = HEAL_SHOWN.get(e.getUUID());
+		if (last == null || now - last >= 60) { HEAL_SHOWN.put(e.getUUID(), now); NatureFx.heal(l, at, 0.6f); }
+		else pollen(l, at, 2);
+	}
+
+	/** A few slow pollen motes drifting up: the quiet sign of life (seed glimmer, heals between bursts). */
+	static void pollen(ServerLevel l, Vec3 at, int n) {
+		for (int i = 0; i < n; i++)
+			com.maxi.fx.Fx.moving(l, com.maxi.fx.Fx.opt(com.maxi.registry.ModParticles.LIFE_POLLEN, 0xFFFFFF, 0.5f, 30, -0.02f),
+					at.add((l.random.nextDouble() - 0.5) * 0.8, (l.random.nextDouble() - 0.5) * 0.8, (l.random.nextDouble() - 0.5) * 0.8), new Vec3(0, 0.02, 0));
 	}
 
 	static Vec3 ground(ServerLevel l, Vec3 at) {
@@ -179,7 +195,7 @@ public final class Druid {
 			pl.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
 		}
 		sound(l, p.position(), SoundEvents.CHERRY_LEAVES_PLACE, 2f, 0.8f);
-		sound(l, p.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, 1.2f);
+		sound(l, p.position(), com.maxi.registry.ModSounds.LIFE_BLOOM, 1.5f, 1f);
 		return true;
 	}
 
@@ -224,7 +240,7 @@ public final class Druid {
 	public static boolean cocooned(LivingEntity e) { return COCOONED.contains(e.getUUID()); }
 
 	/** Logout: the cocoon and the seed go with the player. */
-	public static void forget(ServerPlayer p) { COCOONED.remove(p.getUUID()); SEEDS.remove(p.getUUID()); SHOT_READY.remove(p.getUUID()); }
+	public static void forget(ServerPlayer p) { COCOONED.remove(p.getUUID()); SEEDS.remove(p.getUUID()); SHOT_READY.remove(p.getUUID()); HEAL_SHOWN.remove(p.getUUID()); }
 
 	/** Rebirth (secret): a seed of life on an ally you look at (or yourself); dying while it lasts wraps you in a cocoon instead. */
 	static boolean rebirth(ServerPlayer p, MagicData d, float power) {
@@ -233,7 +249,7 @@ public final class Druid {
 		SEEDS.put(target.getUUID(), new Seed(l.getGameTime() + ti("nature_rebirth_ticks"), p.getUUID(), power));
 		NatureFx.heal(l, target.position().add(0, 1, 0), 1.2f);
 		sound(l, target.position(), SoundEvents.CHERRY_LEAVES_PLACE, 1.5f, 1.2f);
-		sound(l, target.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, 1.4f);
+		sound(l, target.position(), com.maxi.registry.ModSounds.LIFE_HEAL, 1.5f, 1f);
 		if (target != p) target.displayClientMessage(net.minecraft.network.chat.Component.translatable("msg.maxi.rebirth.seeded"), true);
 		return true;
 	}
@@ -261,7 +277,7 @@ public final class Druid {
 	/** Living rebirth seeds glimmer on their bearer. */
 	public static void seedGlimmer(ServerPlayer p) {
 		Seed s = SEEDS.get(p.getUUID());
-		if (s != null) NatureFx.heal(p.serverLevel(), p.position().add(0, 1.2, 0), 0.3f);
+		if (s != null) pollen(p.serverLevel(), p.position().add(0, 1.2, 0), 2); // quiet: it lasts 20 s, a burst every second was spam
 	}
 
 	/** Eternal spring (secret): a circle where everything grows; allies regenerate, the undead wither and slow. */
@@ -272,7 +288,7 @@ public final class Druid {
 		s.power = power;
 		NatureFx.heal(l, c, 2f);
 		sound(l, c, SoundEvents.CHERRY_LEAVES_PLACE, 2f, 0.6f);
-		sound(l, c, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.5f, 1.4f);
+		sound(l, c, com.maxi.registry.ModSounds.LIFE_BLOOM, 1.5f, 0.9f);
 		return true;
 	}
 
@@ -413,7 +429,7 @@ public final class Druid {
 					var st = l.getBlockState(b);
 					if (st.getBlock() instanceof BonemealableBlock bm && !st.is(BlockTags.DIRT) && bm.isValidBonemealTarget(l, b, st)) {
 						bm.performBonemeal(l, l.random, b, st);
-						NatureFx.heal(l, Vec3.atCenterOf(b), 0.3f);
+						pollen(l, Vec3.atCenterOf(b), 3); // a plant grows: quiet motes, not the heal burst (up to 8 a second)
 					}
 				}
 			}
@@ -443,7 +459,7 @@ public final class Druid {
 		Net.shake(l, e.position(), 24, 0.4f, 12);
 		sound(l, e.position(), SoundEvents.CHERRY_LEAVES_PLACE, 3f, 0.6f);
 		sound(l, e.position(), SoundEvents.TOTEM_USE, 0.8f, 1.3f);
-		sound(l, e.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 2f, 0.8f);
+		sound(l, e.position(), com.maxi.registry.ModSounds.LIFE_BLOOM, 2f, 0.8f);
 	}
 
 	static void onEnd(ServerLevel l, GroveEntity e, Entity owner) {
@@ -466,5 +482,5 @@ public final class Druid {
 	}
 
 	/** Server stop: per-player and per-entity state keyed by game time or entity id must not leak into the next world. */
-	public static void clearState() { SHOT_READY.clear(); SEEDS.clear(); COCOONED.clear(); }
+	public static void clearState() { SHOT_READY.clear(); SEEDS.clear(); COCOONED.clear(); HEAL_SHOWN.clear(); }
 }

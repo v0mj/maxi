@@ -54,7 +54,7 @@ public final class Ossuary {
 	}
 
 	static void sound(ServerLevel l, Vec3 at, SoundEvent s, float vol, float pitch) {
-		l.playSound(null, at.x, at.y, at.z, s, SoundSource.PLAYERS, vol, pitch);
+		com.maxi.fx.Sfx.play(l, at, s, vol, pitch);
 	}
 
 	static boolean friend(ServerPlayer p, LivingEntity e) { return e == p || SpellDamage.ally(p, e); }

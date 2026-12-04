@@ -13,6 +13,14 @@ public final class Skills {
 
 	public static final int MASTERY_LEVEL = 25;
 
+	/**
+	 * Hidden secrets: SECRET nodes that show as "???" in the tree until they awaken. Never learned by points or a scroll, only by
+	 * a deed the server watches for (Wind: WindSecrets). /maxi unlock still works for testing.
+	 */
+	public static final Set<String> HIDDEN = Set.of("wind_sonic", "wind_crown");
+
+	public static boolean hidden(String id) { return HIDDEN.contains(id); }
+
 	private Skills() {}
 
 	public static void init() {
@@ -35,6 +43,7 @@ public final class Skills {
 		boneTree();
 		fateTree();
 		mirrorTree();
+		windTree();
 		EarthSkills.register();
 		com.maxi.paths.light.Paladin.register();
 		com.maxi.paths.time.TimeSkills.register();
@@ -45,6 +54,7 @@ public final class Skills {
 		com.maxi.paths.bone.Ossuary.register();
 		com.maxi.paths.fate.FateSkills.register();
 		com.maxi.paths.mirror.MirrorSkills.register();
+		com.maxi.paths.wind.WindSkills.register();
 	}
 
 	/**
@@ -202,6 +212,32 @@ public final class Skills {
 		node("mirror_bloom", p, SkillNode.Kind.ACTIVE, 7, 5, 4, 22, true, "mirror_lance");
 	}
 
+	/**
+	 * Wind: Luftstoss (the bare-hand combo) first. Dash and the wall on the left, the sickle and Atemraub on the right, breath and
+	 * momentum passives in the middle; Sturmgestalt at the bottom. Secrets in column 8: two scrolls (Windgeist, Vakuum) and two hidden
+	 * deeds (Schallbruch, Sturmkrone, see HIDDEN).
+	 */
+	private static void windTree() {
+		PathType p = PathType.WIND;
+		node("wind_palm", p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
+		node("wind_dash", p, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, "wind_palm");
+		node("wind_p_cap", p, SkillNode.Kind.PASSIVE, 3, 1, 1, 3, false, "wind_palm");
+		node("wind_sickle", p, SkillNode.Kind.ACTIVE, 5, 1, 1, 3, true, "wind_palm");
+		node("wind_ward", p, SkillNode.Kind.ACTIVE, 0, 2, 2, 7, true, "wind_dash");
+		node("wind_p_feather", p, SkillNode.Kind.PASSIVE, 2, 2, 2, 7, false, "wind_dash");
+		node("wind_p_tailwind", p, SkillNode.Kind.PASSIVE, 4, 2, 2, 7, false, "wind_p_cap");
+		node("wind_breath", p, SkillNode.Kind.ACTIVE, 6, 2, 2, 7, true, "wind_sickle");
+		node("wind_burst", p, SkillNode.Kind.ACTIVE, 1, 3, 3, 12, true, "wind_ward", "wind_p_feather");
+		node("wind_tornado", p, SkillNode.Kind.ACTIVE, 5, 3, 3, 12, true, "wind_p_tailwind", "wind_breath");
+		node("wind_p_power", p, SkillNode.Kind.PASSIVE, 3, 4, 3, 17, false, "wind_burst", "wind_tornado");
+		node("wind_p_stillness", p, SkillNode.Kind.PASSIVE, 6, 4, 3, 17, false, "wind_breath");
+		node("wind_form", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "wind_p_power");
+		node("wind_spirit", p, SkillNode.Kind.SECRET, 8, 1, 0, 0, true);
+		node("wind_vacuum", p, SkillNode.Kind.SECRET, 8, 2, 0, 0, true);
+		node("wind_sonic", p, SkillNode.Kind.SECRET, 8, 3, 0, 0, true);
+		node("wind_crown", p, SkillNode.Kind.SECRET, 8, 4, 0, 0, true);
+	}
+
 	/** Lays out one path: s1 at the top, two branches, mastery at the bottom, secrets in a side column. */
 	private static void tree(PathType p, String[] s, String[] pa, String mastery, boolean masteryCastable, String[] secrets, boolean[] secretCastable) {
 		node(s[0], p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
@@ -261,6 +297,7 @@ public final class Skills {
 			case BONE -> "bone_sovereign";
 			case FATE -> "fate_inevitable";
 			case MIRROR -> "mirror_liquid";
+			case WIND -> "wind_form";
 		};
 	}
 

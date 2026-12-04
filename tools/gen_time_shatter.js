@@ -364,20 +364,39 @@ function line(fn, x0, y0, x1, y1) { // Bresenham
 	let e = dx + dy;
 	for (let k = 0; k < 400; k++) { fn(x0, y0); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
 }
+// ---- soft shading (as in gen_life_painted.js): stable hash and smooth value noise, no per-pixel random
+function hash(a, b, c) { let h = Math.imul(a * 374761393 + b * 668265263 + c * 2147483647, 1274126177); h ^= h >>> 13; h = Math.imul(h, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+const fade = t => t * t * (3 - 2 * t);
+function vnoise(x, y, z) {
+	const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = fade(x - xi), yf = fade(y - yi), zf = fade(z - zi);
+	const L = (a, b, t) => a + (b - a) * t, c = (dx, dy, dz) => hash(xi + dx, yi + dy + 7919, zi + dz + 104729);
+	return L(L(L(c(0, 0, 0), c(1, 0, 0), xf), L(c(0, 1, 0), c(1, 1, 0), xf), yf), L(L(c(0, 0, 1), c(1, 0, 1), xf), L(c(0, 1, 1), c(1, 1, 1), xf), yf), zf);
+}
+const fbm = (x, y, z, s) => 0.65 * vnoise(x / s, y / s, z / s) + 0.35 * vnoise(x / (s / 2) + 31, y / (s / 2), z / (s / 2));
+
+// Glass: small, calm facets (six sites from r as before, so the web below keeps its place, plus four from the hash), facet
+// tints close together, one in-between step where two facets meet, a thin facet line, a soft rim with only faintly lighter corners.
+const FACET_A = [0.24, 0.28, 0.31, 0.25, 0.29, 0.26, 0.3, 0.27, 0.25, 0.29];
+const FACET_M = [0.18, 0.06, 0.12, 0.2, 0.08, 0.14, 0.1, 0.16, 0.04, 0.12]; // share of #2B3BFF in the #161433 tint
 function paintGlass(ctx, gl, rect, T, variant, r) {
 	const [X, Y, W, H] = rect.map(v => v * T);
 	const sites = []; for (let i = 0; i < 6; i++) sites.push([r() * W, r() * H]);
-	const alpha = [0.2, 0.27, 0.33, 0.22, 0.29, 0.24];
+	for (let i = 0; i < 4; i++) sites.push([(0.1 + 0.8 * hash(variant, i, 11)) * W, (0.1 + 0.8 * hash(variant, i, 23)) * H]);
+	const lineW = 0.9 * Math.pow(T, 0.6);
 	for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-		let b1 = 1e9, b2 = 1e9, bi = 0;
-		sites.forEach((s, k) => { const d = Math.hypot(s[0] - i, s[1] - j); if (d < b1) { b2 = b1; b1 = d; bi = k; } else if (d < b2) b2 = d; });
+		let b1 = 1e9, b2 = 1e9, bi = 0, bj = 0;
+		sites.forEach((s, k) => { const d = Math.hypot(s[0] - i, s[1] - j); if (d < b1) { b2 = b1; bj = bi; b1 = d; bi = k; } else if (d < b2) { b2 = d; bj = k; } });
 		const rim = i < T || j < T || i >= W - T || j >= H - T, corner = (i < 2 * T || i >= W - 2 * T) && (j < 2 * T || j >= H - 2 * T);
-		if (rim) { put(ctx, X + i, Y + j, corner ? '#F2F5FF' : '#8FA8FF', corner ? 0.95 : 0.8); put(gl, X + i, Y + j, '#1E29B3', corner ? 1 : 0.8); }
-		else if (b2 - b1 < 0.9 * T) { put(ctx, X + i, Y + j, '#8FA8FF', 0.5); }
-		else put(ctx, X + i, Y + j, mix('#161433', '#2B3BFF', bi % 3 === 0 ? 0.25 : 0), alpha[bi]);
+		if (rim) { put(ctx, X + i, Y + j, corner ? '#C2CEFF' : '#8FA8FF', corner ? 0.85 : 0.8); put(gl, X + i, Y + j, '#1E29B3', corner ? 1 : 0.8); }
+		else if (b2 - b1 < lineW) put(ctx, X + i, Y + j, '#8FA8FF', 0.4);
+		else if (b2 - b1 < lineW + 1.2 * T) { // the in-between step: halfway to the neighbour facet, a touch toward the line
+			const m = (FACET_M[bi] + FACET_M[bj]) / 2 + 0.06, a = (FACET_A[bi] + FACET_A[bj]) / 2 + 0.03;
+			put(ctx, X + i, Y + j, mix('#161433', '#2B3BFF', m), a);
+		}
+		else put(ctx, X + i, Y + j, mix('#161433', '#2B3BFF', FACET_M[bi]), FACET_A[bi]);
 	}
-	if (variant >= 2) { // a fine crack web: forked lines from the rim
-		const web = (x, y) => { if (x > T && y > T && x < W - T - 1 && y < H - T - 1) { put(ctx, X + x, Y + y, '#C2CEFF', 0.95); put(gl, X + x, Y + y, '#2B3BFF', 1); } };
+	if (variant >= 2) { // a fine crack web: forked lines from the rim (thin, one pixel)
+		const web = (x, y) => { if (x > T && y > T && x < W - T - 1 && y < H - T - 1) { put(ctx, X + x, Y + y, '#C2CEFF', 0.85); put(gl, X + x, Y + y, '#2B3BFF', 1); } };
 		for (let k = 0; k < variant; k++) {
 			const a = r() * Math.PI * 2, sx = W / 2 + Math.cos(a) * W * 0.5, sy = H / 2 + Math.sin(a) * H * 0.5;
 			const ex = W / 2 + (r() - 0.5) * W * 0.3, ey = H / 2 + (r() - 0.5) * H * 0.3;
@@ -395,18 +414,23 @@ function paintEdge(ctx, gl, rect, T) {
 		put(gl, X + i, Y + j, mid ? '#2B3BFF' : '#1E29B3', 1);
 	}
 }
-function paintInk(ctx, rect, T, r) {
+/** Ink: a calm dark, deepest in the middle, one step lighter toward the left and right sides, the lightest tone only in a thin
+ *  outer strip. Across the width only, so stacked ink cubes (the rift lens) run together without bands; a soft wobble
+ *  (smooth noise, no per-pixel random) bends the band edges. */
+function paintInk(ctx, rect, T) {
 	const [X, Y, W, H] = rect.map(v => v * T);
-	for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const q = r(); put(ctx, X + i, Y + j, q < 0.6 ? '#0B0A1A' : q < 0.93 ? '#161433' : '#1E1C4A', 1); }
+	for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+		const rr = Math.abs((i + 0.5) / W - 0.5) * 2 + 0.2 * (fbm(i, j, 3, 4 * T) - 0.5);
+		put(ctx, X + i, Y + j, rr < 0.6 ? '#0B0A1A' : rr < 0.92 ? '#161433' : '#1E1C4A', 1);
+	}
 }
-function paintCrackSide(ctx, gl, rect, T, r) {
+/** Crack bar sides: a smooth ramp across the bar (white core, blue rim) that fades softly toward both ends; no speckle. */
+function paintCrackSide(ctx, gl, rect, T) {
 	const [X, Y, W, H] = rect.map(v => v * T);
 	for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
 		const d = Math.abs((i + 0.5) / W - 0.5) * 2, t = Math.min((j + 0.5) / H, 1 - (j + 0.5) / H) * 2;
-		let k = d < 0.22 ? 4 : d < 0.42 ? 3 : d < 0.62 ? 2 : d < 0.82 ? 1 : 0;
-		if (t < 0.15) k -= 2; else if (t < 0.3) k -= 1;
-		if (r() < 0.06) k += r() < 0.5 ? 1 : -1;
-		k = clamp(k, 0, 4);
+		const v = 4.2 * (1 - Math.pow(d, 1.6)) * Math.min(1, 0.45 + t / 0.5);
+		const k = clamp(Math.round(v), 0, 4);
 		put(ctx, X + i, Y + j, PAL[k], 1); put(gl, X + i, Y + j, PAL[k], 1);
 	}
 }
@@ -424,7 +448,7 @@ function paintModel(name, T) {
 	const mk = () => { const cv = document.createElement('canvas'); cv.width = W; cv.height = W; return cv; };
 	const cv = mk(), gv = mk(), ctx = cv.getContext('2d'), gl = gv.getContext('2d'), r = rng(99 + name.length);
 	TILE.glass.forEach((rc, v) => paintGlass(ctx, gl, rc, T, v, r));
-	paintEdge(ctx, gl, TILE.edge, T); paintInk(ctx, TILE.ink, T, r); paintCrackSide(ctx, gl, TILE.side, T, r); paintCrackCap(ctx, gl, TILE.cap, T);
+	paintEdge(ctx, gl, TILE.edge, T); paintInk(ctx, TILE.ink, T); paintCrackSide(ctx, gl, TILE.side, T); paintCrackCap(ctx, gl, TILE.cap, T);
 	const uv = rc => { const [x, y, w, h] = rc.map(v => v * T); return [x, y, x + w, y + h]; };
 	Texture.all.slice().forEach(t => t.remove(false));
 	const tex = new Texture({ name: name + '.png' }).fromDataURL(cv.toDataURL()).add(false);

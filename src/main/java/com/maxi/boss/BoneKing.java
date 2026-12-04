@@ -28,6 +28,9 @@ import java.util.List;
 /** Necromancy boss: a crowned skeleton lord that raises guards and hurls souls. */
 public class BoneKing extends BossBase {
 	public static final int CAST = 1, SUMMON = 2, CAGE = 3;
+
+	@Override
+	protected String clip(int a) { return switch (a) { case CAST -> "cast"; case SUMMON -> "summon"; case CAGE -> "cage"; default -> null; }; }
 	private int boltCd = 40, summonCd = 80, cageCd = 140;
 	private final List<Mob> guards = new ArrayList<>();
 
@@ -90,7 +93,7 @@ public class BoneKing extends BossBase {
 		List<ItemStack> out = new ArrayList<>();
 		out.add(new ItemStack(ModItems.BONE_CROWN));
 		out.add(pick(l, ModItems.scrolls(PathType.NECRO)));
-		if (l.random.nextFloat() < (ritual ? 0.7f : 0.35f)) out.add(new ItemStack(ModItems.grimoire(l.random.nextBoolean() ? PathType.BONE : PathType.NECRO)));
+		if (l.random.nextFloat() < (ritual ? 0.7f : 0.35f)) out.add(new ItemStack(ModItems.randomGrimoire(l.random)));
 		if (ritual && l.random.nextFloat() < 0.5f) out.add(randomScroll(l));
 		return out;
 	}

@@ -394,12 +394,13 @@ public final class Net {
 		ServerPlayNetworking.registerGlobalReceiver(WeaponSwingC2S.TYPE, (p, ctx) -> {
 			var pl = ctx.player();
 			com.maxi.magic.PathType[] all = com.maxi.magic.PathType.values();
-			if (p.path() < 0 || p.path() >= all.length || !pl.getMainHandItem().isEmpty() || com.maxi.paths.bone.Ossuary.ripped(pl)) return;
+			if (p.path() < 0 || p.path() >= all.length || !pl.getMainHandItem().isEmpty() || com.maxi.paths.bone.Ossuary.ripped(pl) || com.maxi.paths.wind.WindBreath.choked(pl)) return;
 			switch (all[p.path()]) {
 				case LIGHT -> com.maxi.paths.light.Paladin.swing(pl);
 				case NATURE -> com.maxi.paths.nature.Druid.shoot(pl);
 				case BLOOD -> com.maxi.paths.blood.Vampire.swing(pl);
 				case BONE -> com.maxi.paths.bone.Ossuary.startCharge(pl);
+				case WIND -> com.maxi.paths.wind.WindSkills.palm(pl); // Luftstoss: the bare-hand combo
 				default -> {}
 			}
 		});

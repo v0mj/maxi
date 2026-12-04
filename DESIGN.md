@@ -4,10 +4,10 @@ Fabric 1.21.1, eigenständig, multiplayer-sicher (Server entscheidet alles). Mod
 
 ## Pfade & Fortschritt
 - **Grimoires** (0.27.0, wie Teufelsfrüchte): jeder Pfad hat sein eigenes Grimoire (`grimoire_<pfad>`, eigenes handgezeichnetes Icon, `tools/grimoire_icons_art.js`). Rechtsklick halten (2 s, Lese-Pose, Glyphen) → genau dieser Pfad erwacht, das Buch wird verbraucht. Keine Pfadwahl mehr.
-  - Seltenheit: Gewöhnlich (Erde, Alchemie, Leben), Ungewöhnlich (Blut, Licht, Knochen), Selten (Nekromantie, Schicksal, Spiegel), Legendär (Zeit).
-  - Fundorte: Truhen passender Strukturen (`LootInjector`), Bosse (Koloss → Erde, Gräfin → Blut, Knochenkönig → Knochen/Nekro, je 35 %, mit Ritual 70 %; Urgrund immer Zeit/Schicksal/Spiegel/Nekro).
-  - **Unbeschriebenes Grimoire** (`maxi:grimoire`, craftbar, auch in Dungeons): lesen (1,5 s) → wird zu einem zufälligen Grimoire eines Pfades, den man noch nicht hat (Gewicht nach Seltenheit: 22/9/3/1). Das neue Buch kann man behalten, tauschen oder lesen. Alte Universal-Grimoires werden so zu unbeschriebenen.
-  - Fund: beim ersten Mal im Inventar Klang + Glyphen; ab Selten Titel auf dem Bildschirm und Nachricht an den ganzen Server.
+  - **Keine Seltenheit:** jeder Pfad ist gleich wahrscheinlich, überall.
+  - Fundorte: Truhen in Vanilla-Strukturen (`LootInjector`; jede Truhe würfelt gleichmäßig unter allen Pfaden), Bosse (Koloss, Blutfürstin, Knochenkönig je 35 %, mit Ritual 70 %; Urgrund immer), jeweils ein zufälliger Pfad.
+  - **Unbeschriebenes Grimoire** (`maxi:grimoire`, craftbar, auch in Dungeons): lesen (1,5 s) → wird zum Grimoire eines zufälligen Pfades, den man noch nicht hat (alle gleich wahrscheinlich). Das neue Buch kann man behalten, tauschen oder lesen. Alte Universal-Grimoires werden so zu unbeschriebenen.
+  - Fund: beim ersten Mal im Inventar Klang, Glyphen, Titel auf dem Bildschirm und Nachricht an den ganzen Server (für jeden Pfad gleich).
 - Zweites Grimoire = zweiter Pfad → **Hybrid**, keine Meisterschaft möglich (Tooltip warnt). Zwei Pfade oder schon gemeistert → das Buch lässt sich nicht lesen.
 - **Spiegel des Vergessens** (sehr selten): setzt Pfade, Skillpunkte, Leiste zurück. Zweites Herz + gelernte Schriftrollen bleiben.
 - Pfad-XP durch Zaubern und Kills mit Zaubern; jedes Level = 1 Skillpunkt für diesen Pfad.
@@ -32,6 +32,7 @@ Nur natürliche Blöcke (Erde, Stein, Sand, Kies, Deepslate, Netherrack, …). L
 7. **Beben** – Stampfer, Schockwellen-Ring aus aufsteigenden Blöcken
 8. **Felssprung** – Säule katapultiert dich hoch, Landung mit Einschlag
 - Meisterschaft: **Meteor** · Schriftrollen: **Magmakern**, **Schwerkraftbrunnen**
+- **Look (seit 0.35):** Erdstachel, Steinplatte und Meteor sind gemalte GeckoLib-Modelle (`tools/gen_boss_painted.js`, `geo/fx_*`) mit Gesteinsschichten und bernsteinfarben glühenden Rissen (Veil-Glühen + Bloom). Eigene Posen im breiten Reiterstand (`animations/earth.animation.json`, `tools/gen_path_poses.js`).
 
 ## Blut – Vampir-Lord mit Blutsichel (v0.12, Neubau 2026-11-30)
 Ersetzt den alten Blut-Pfad komplett, kein alter Skill-Code wird übernommen. Ressource bleibt „Blut“ (Vorrat im HUD, fehlt Blut, zahlt man mit HP; Zweites Herz bleibt). Untote/Golems bluten nicht.
@@ -58,6 +59,7 @@ Diener-Limit 2 → 4 → 6 (Skilltree). `V` wechselt Befehl: Folgen / Angreifen 
 7. **Opfergabe** – opfert einen Diener, heilt dich
 8. **Totenruf** – Diener zu dir, gestärkt
 - Meisterschaft: **Boss erwecken** · Schriftrollen: **Seelensturm**, **Lich-Schleier**
+- **Look (seit 0.35):** Knochenstachel und Seelenschädel sind gemalte GeckoLib-Modelle mit seelengrünem Glühen. Eigene Posen, gebeugt und lauernd (`animations/necro.animation.json`).
 
 ## Bosse (keine eigenen Strukturen)
 Ritual (schwer, Boss stärker, besserer Loot) oder seltener Welt-Spawn.
@@ -65,9 +67,16 @@ Ritual (schwer, Boss stärker, besserer Loot) oder seltener Welt-Spawn.
 - **Blutfürstin** (Blut) – Ritual: Blutkelch auf weinendem Obsidian, Ring aus 8 Redstoneblöcken, nachts, kostet HP
 - **Knochenkönig** (Nekro) – Ritual: Totenglocke auf Seelenerde, Ring aus 8 Knochenblöcken, im Nether
 - **Der Urgrund** (Endboss) – Ritual: Urstein (aus 3 Boss-Trophäen) auf Netheritblock, Ring aus 8 weinendem Obsidian, im End. Nur Ritual.
+- **Look (seit 0.35):** alle vier sind gemalte GeckoLib-Modelle (`tools/gen_boss_painted.js`, `geo/boss_*`) mit Glühmaske (Veil-Glühen + Bloom, Punktlicht in Bossfarbe): Koloss mit Bernsteinherz und Moos, Fürstin im Stufenkleid mit Fledermausumhang (schwebt), König mit Krone, Umhang und Seelenzepter, Urgrund aus Obsidian mit kreisenden Splittern (Farbe je Phase). Eigene Clips für Idle, Gehen, Tod und jeden Angriff.
+
+## Handbuch & Erfolge (seit 0.35)
+- **Handbuch** (`maxi:handbook`, craftbar aus Buch + Amethystsplitter): oωo-Screen mit Seiten zu Grimoires, Zaubern, jedem Pfad, Bossen und Ritualen.
+- **Erfolge:** eigener Reiter mit 26 Erfolgen (erstes Grimoire, jeder Pfad, Meisterschaft, Hybrid, jeder Boss, Schriftrollen, Geheimnisse).
+- **Skilltree** in oωo, eigene Klänge (`sounds.json` aus `tools/gen_sounds.py`, über `Sfx`).
 
 ## Look
 Cineastisch leuchtend: additive Glow-Partikel, helle Kerne, Spuren; Ganzkörper-Zauberposen (3rd Person).
+- **Schicksals-Unheile (seit 0.35):** alle 14 Modelle (`tools/gen_calamity_models.js`) pro Fläche bemalt wie die Bosse. Glühmasken haben Meteor (glühende Nähte, geschmolzene Front), Flugzeuglichter und Herzadern (Veil-Glühen + Bloom). Der Meteor schlägt im Boden unter dem Ziel ein und kühlt dort ab. Was gelandet ist, liegt still.
 
 ## Alchemie – Der Alchemist (seit 0.30.0, ersetzt Wasser)
 Farben: Glas, Kork, Messing, schwarzes Eisen und die vier Elemente – Säure (Grün 0x8CE03A), Flamme (Orange 0xFF7A2A), Frost (Eisblau 0x8FE8FF), Flüchtig (Violett 0xB060FF); Pfadfarbe Trank-Pink 0xE060B0. Alte Wasser-Spielstände: Pfad, Level und Punkte gehen auf Alchemie über, die Punkte der Wasser-Skills kommen zurück; die Wasser-Schriftrollen gibt es nicht mehr.
@@ -101,7 +110,7 @@ Dev: `/maxi demo show <Skill-ID>`, z. B. `time_slow`.
 
 ## Leben (früher Natur) – Druide (v0.9, Neubau 2026-11-30; seit 0.11.1 heißt der Pfad „Leben“, interne ID bleibt `nature`)
 Ersetzt den alten Natur-Pfad komplett, kein alter Code wird übernommen. Ressource bleibt „Saft“.
-Stil: uralt und mächtig, guter Heiler. Holz, Moos, Blätter (Vanilla-Texturen auf Blockbench-Modellen) mit grün-goldenem Glühen (Veil-Bloom), Blütenblätter und Sporen als Quasar-Partikel, eigene Posen auf dem Spieler-Rig.
+Stil (Rework 2026-12-03, `docs/life-style.md`, Bericht `docs/life-overhaul.md`): uralt und mächtig, guter Heiler. Altes Holz mit Frühlingsgrün: bemalte Modelle (`tools/gen_life_painted.js`, eigene Texturen `textures/entity/life/`, glatt, ohne Dither), Saft-Adern leuchten frühlingsgrün bis weißgrün über den Veil-Shader `maxi:life/sap`. **Kein Gold** (Gold gehört Erde, Schicksal, Licht). Eigene Partikel (Blatt, Blüte, Pollen, Splitter), Klänge `life.*`, Clips grow/idle/wither, eigene Posen auf dem Spieler-Rig.
 - **Druidenstab (Linksklick):** beschworenes Item; schießt leuchtende Samen, die am Ziel als kleine Dornenranke aufplatzen.
 - **Wurzelgriff:** Wurzeln brechen unter Gegnern hervor und halten sie fest.
 - **Lebensbaum:** ein Baum wächst in Sekunden, heilt Verbündete in der Nähe und lässt Heilfrüchte fallen.
@@ -141,7 +150,7 @@ Stil seit 0.31.0: Minecraft-Proportionen, aber bemalte Modelle (Elfenbein, Stein
 Dev: `/maxi demo show bone_<skill>`, `bone_m1`, `ripped` (Opfer-Bildschirm), `bone_storm_pvp` / `bone_armor_pvp` (Skelettraub / Skelettwucherung auf einen zweiten Spieler, Test mit zwei Clients), `bone_armor_dmg` (misst den Schaden vor, während und nach der Wucherung).
 
 ## Spiegel – Quecksilber, Abwehr und Abbild (seit 0.33.0, interne ID `mirror`)
-Plan: `docs/superpowers/plans/2026-12-03-mirror-path.md`. Pfadfarbe (nur UI) Silber (0xC9CED6). Ressource **Quecksilber** (`mercury`, Einheit Hg): Maximum 100 (+25/+25 durch Passive), kommt mit 2/s von selbst (3,5/s mit Fließender Glanz), dazu +12 je gelungener Spiegelung und +4 je erlittenem Treffer in der Meisterschaft. Seltenheit Selten; Fundorte Ancient City, End City, Trial Chambers (ominöser Tresor), Urgrund (15 %).
+Plan: `docs/superpowers/plans/2026-12-03-mirror-path.md`. Pfadfarbe (nur UI) Silber (0xC9CED6). Ressource **Quecksilber** (`mercury`, Einheit Hg): Maximum 100 (+25/+25 durch Passive), kommt mit 2/s von selbst (3,5/s mit Fließender Glanz), dazu +12 je gelungener Spiegelung und +4 je erlittenem Treffer in der Meisterschaft.
 - **Look: flüssiges Chrom, nie Glas.** Alles, was der Pfad erzeugt, ist Quecksilber-Metall: es fließt, tropft, spritzt zu Kronen und härtet kurz zu Klingen. Es wächst immer *aus* etwas (Pfütze, Hand) und läuft *in* etwas zurück; nichts erscheint einfach. Veil-Material `maxi:mirror/chrome` (prozedurale Umgebungsspiegelung, Horizontlinie, weiße Glanzstreifen, kalter Cyan-Rand, Wellen, Auflösen, Löcher). Partikel `mercury_drop` und `mercury_splash`; vanille nur als winzige Glanzpunkte.
 - **Spiegeln** (`mirror_parry`): 0,35 s Fenster, eine Chrom-Scheibe am Unterarm. Geschosse im 70°-Kegel kehren um (Besitzer du, 1,5× Schaden); Nahkampf wird aufgehoben und trifft den Angreifer zurück; Strahlen und Flächenschaden werden geblockt und nur gespeichert. Die ersten 0,12 s sind perfekt: kurze Zeitlupe (nur Client), doppelte Wirkung. Jede Abwehr speichert ein **Abbild**.
 - **Abbild** (`mirror_copy`): 1 Platz (2 mit Doppeltes Abbild), verfällt nach 60 s. Mob-Fähigkeiten (Skelett-Salve, Creeper-Blitz, Blaze, Ghast, Evoker, Warden, Wächter, Shulker, Breeze, Hexe, Wither, Spinne, sonst „gespiegelter Hieb“) und der letzte Maxi-Zauber, der dich getroffen hat (PvP, mit 60 % Kraft, ohne Kosten und Pfadvoraussetzung; Meisterschaften werden zum Hieb).
@@ -153,3 +162,21 @@ Plan: `docs/superpowers/plans/2026-12-03-mirror-path.md`. Pfadfarbe (nur UI) Sil
 - PvP: zurückgeworfener Schaden gegen Spieler halb (`mirror_pvp_reflect_multiplier`), kopierte Spielerzauber 60 % (`mirror_pvp_copy_multiplier`). Nichts zerstört Blöcke.
 - Stand 0.33.0 (Task 1): Pfad, Ressource, Baum, Config, Texte, Beute und Demo-Vorbereitung stehen; die Skills sind noch Platzhalter mit Klang und Partikeln. Grimoire-Icon und 16 Skill-Icons liegen als PNG vor (`SkillIcons` nimmt bei fehlendem PNG ein vanilla Item).
 Dev: `/maxi demo show mirror_<skill>` (bereitet den Pfad vor, Gegner stehen nah).
+
+## Wind – Luftbändiger mit bloßen Händen (seit 0.34.0, interne ID `wind`)
+Plan: `docs/superpowers/plans/2026-12-03-wind-path.md`. Pfadfarbe (UI) Jade-Weiß 0xA8F0D8. Mittlerer Schaden, dafür die beste Beweglichkeit und Kontrolle (Wegstoßen, Hochheben, Ersticken).
+- **Look: Jade-Wind.** Halbdurchsichtige weiße Luftschlieren mit jadegrünem Kern, weiche Spiral- und Sichelformen, glatte Verläufe (kein Rauschen). Veil-Material `maxi:wind/air`: strömende Schlieren entlang der UV, Fresnel (frontal fast unsichtbar, an den Kanten dicht = wirkt wie ein Luftvolumen), Jade-Glühkern, Auflösen über die Vertex-Alpha. Eigene Partikel (`wind_wisp` Luftfaden, `wind_leaf` Jadeblatt, `wind_puff` Luftballen, `wind_ring`) und Klänge `wind.*`. Eigene Posen auf dem Spieler-Rig (Bändiger-Gesten).
+- **Ressourcen:** **Atem** (`breath`, 100, +50 Tiefer Atem) bezahlt die Skills: lädt schnell von selbst, schneller in Bewegung, in der Luft und über Y 100, unter Wasser gar nicht. **Schwung** (`momentum`, 0–100) steigt durch Tempo (Sprinten, Fallen, Windsprung, Treffer) und sinkt im Stillstand. Bei 100 wird der **nächste Skill zur Sturm-Version** (größer, eigener Effekt), danach Schwung 0. HUD: Atem-Balken + Schwung-Ring.
+- **Linksklick (leere Hand) – Luftstoß-Kombo** (`wind_palm`): Handfläche (Luftballen), Tritt-Sichel (flache Sichel), Doppelhand-Stoß (Rückstoß, stößt weg). Sturm: Kegel-Orkanstoß.
+- **Windsprung** (`wind_dash`): Dash in Blickrichtung, in der Luft ein zweiter Sprung. Sturm: drei Sprünge, Gegner auf dem Weg fliegen hoch.
+- **Wirbelwand** (`wind_ward`): Luftwirbel um dich (4 s), schleudert Geschosse seitlich weg und stößt Nahkämpfer zurück. Sturm: Geschosse fliegen zum Schützen zurück.
+- **Atemraub** (`wind_breath`, halten bis 4 s): zieht die Luft aus der Lunge des Ziels. Es hebt leicht ab, zappelt, sieht Luftblasen schwinden, kann nicht sprinten oder zaubern, Erstickungsschaden steigt. Untote/Golems werden nur festgehalten, Bosse halbe Dauer, Spieler halber Schaden. Sturm: auf alle Gegner im Kegel.
+- **Windsichel** (`wind_sickle`): große Jade-Sichel, durchschlägt Gegner. Sturm: drei Sicheln im Fächer.
+- **Wirbelsturm** (`wind_tornado`): Tornado wandert in Blickrichtung, saugt Gegner an und hebt sie hoch (8 s). Sturm: doppelt so groß, wirft am Ende alle in die Luft.
+- **Druckwelle** (`wind_burst`): Stampfer, Luftring stößt alles im Umkreis weg. Sturm: zwei Ringe, der zweite schleudert nach oben.
+- **Meisterschaft – Sturmgestalt** (`wind_form`, 20 s): dein Körper wird zu Jade-Wind (Shader auf dem Spieler). Du fliegst frei, Geschosse fliegen durch dich, Kombo-Treffer werden zu kleinen Tornados, Atem ist unendlich.
+- **Schriftrollen:** **Windgeist** (`wind_spirit`, Jade-Luftwesen kämpft 30 s an deiner Seite, wirft Windsicheln) und **Vakuum** (`wind_vacuum`, Kugel ohne Luft am Ziel: alles darin erstickt, Feuer erlischt, Geschosse fallen zu Boden).
+- **Verborgene Geheimnisse** (im Baum „???“, erwachen durch eine Tat, Titel + Klang): **Schallbruch** (`wind_sonic`; Tat: Schwung 10 s lang voll halten) – Klatschen bei vollem Schwung = Schallmauer-Knall, Kegel-Druckwelle mit Jade-Ring. **Sturmkrone** (`wind_crown`; Tat: bei Gewitter über Y 200 Atemraub wirken) – Gewitterwolke über dir, 20 s lang folgen Jade-Blitze deinen Kombo-Treffern.
+- **Passive (5, je spürbar):** Tiefer Atem (+50 Atem), Federfall (kein Fallschaden), Rückenwind (Schwung baut doppelt so schnell), Lange Stille (Atemraub 6 s, Erstickung schneller), Herr der Winde (alles +25 %).
+- PvP: Atemraub halber Schaden, Wegstoßen gegen Spieler 70 %. Nichts zerstört Blöcke.
+Dev: `/maxi demo show wind_<skill>`.

@@ -47,6 +47,7 @@ public final class MagicServer {
 		if (path == PathType.BONE) d.essence = d.maxEssence();
 		if (path == PathType.FATE) d.omen = d.maxOmen();
 		if (path == PathType.MIRROR) d.mercury = d.maxMercury();
+		if (path == PathType.WIND) d.breath = d.maxBreath();
 		if (path == PathType.ALCHEMY) d.reagents = d.maxReagents();
 		d.dirty = true;
 		ServerLevel level = p.serverLevel();
@@ -58,6 +59,10 @@ public final class MagicServer {
 		p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.translatable("title.maxi.path.awakened").withStyle(ChatFormatting.GRAY)));
 		p.sendSystemMessage(Component.translatable("msg.maxi.path.chosen", Component.translatable(path.nameKey()).withColor(path.color)));
 		if (d.hybrid()) p.sendSystemMessage(Component.translatable("msg.maxi.path.hybrid").withStyle(ChatFormatting.DARK_RED));
+		MaxiAdvancements.award(p, "root");
+		MaxiAdvancements.award(p, "awakened");
+		MaxiAdvancements.award(p, "path_" + path.id);
+		if (d.hybrid()) MaxiAdvancements.award(p, "hybrid");
 		MagicState.sync(p);
 		return true;
 	}
@@ -81,6 +86,7 @@ public final class MagicServer {
 			Fx.pathAwaken(p.serverLevel(), p, n.path());
 			p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 0.8f);
 			p.sendSystemMessage(Component.translatable("msg.maxi.mastered", Component.translatable(n.nameKey())).withColor(n.path().color));
+			MaxiAdvancements.award(p, "mastery");
 		} else {
 			p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 1.2f);
 		}
@@ -110,7 +116,7 @@ public final class MagicServer {
 
 	public static void startChannel(ServerPlayer p, int slot) {
 		ChargeStance.stop(p);
-		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || channelling(p) || com.maxi.paths.bone.Ossuary.ripped(p) || com.maxi.paths.bone.SkeletonRipEntity.busy(p) || com.maxi.paths.time.TimeZones.stopped(p)) return;
+		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || channelling(p) || com.maxi.paths.bone.Ossuary.ripped(p) || com.maxi.paths.bone.SkeletonRipEntity.busy(p) || com.maxi.paths.time.TimeZones.stopped(p) || com.maxi.paths.wind.WindBreath.choked(p)) return;
 		MagicData d = MagicState.get(p);
 		Skill s = Skills.get(d.bar[slot]);
 		if (s == null || !s.channelled() || !d.unlocked.contains(s.id()) || !d.has(s.path())) { cast(p, slot); return; }
@@ -147,6 +153,7 @@ public final class MagicServer {
 			case BONE -> { if (d.essence < amount) return false; d.essence -= amount; }
 			case FATE -> { if (d.omen < amount) return false; d.omen -= amount; }
 			case MIRROR -> { if (d.mercury < amount) return false; d.mercury -= amount; }
+			case WIND -> { if (d.breath < amount) return false; d.breath -= amount; }
 			case BLOOD -> { if (d.blood + (p.getHealth() - 1f) * 5f < amount) return false; payBlood(p, d, amount); }
 		}
 		d.dirty = true;
@@ -166,7 +173,7 @@ public final class MagicServer {
 
 	public static void cast(ServerPlayer p, int slot) {
 		ChargeStance.stop(p);
-		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || com.maxi.paths.bone.Ossuary.ripped(p) || com.maxi.paths.bone.SkeletonRipEntity.busy(p) || com.maxi.paths.time.TimeZones.stopped(p)) return; // held in stopped time: no casting
+		if (slot < 0 || slot >= 5 || p.isSpectator() || !p.isAlive() || com.maxi.paths.bone.Ossuary.ripped(p) || com.maxi.paths.bone.SkeletonRipEntity.busy(p) || com.maxi.paths.time.TimeZones.stopped(p) || com.maxi.paths.wind.WindBreath.choked(p)) return; // held in stopped time / air pulled out by Atemraub: no casting
 		MagicData d = MagicState.get(p);
 		Skill s = Skills.get(d.bar[slot]);
 		if (s == null || !d.unlocked.contains(s.id()) || !d.has(s.path())) return;
@@ -205,6 +212,7 @@ public final class MagicServer {
 			case BONE -> d.essence >= com.maxi.Config.cost(s);
 			case FATE -> d.omen >= com.maxi.Config.cost(s);
 			case MIRROR -> d.mercury >= com.maxi.Config.cost(s);
+			case WIND -> d.breath >= com.maxi.Config.cost(s);
 			case BLOOD -> d.blood + (p.getHealth() - 1f) * 5f >= com.maxi.Config.cost(s);
 		};
 	}
@@ -221,6 +229,7 @@ public final class MagicServer {
 			case BONE -> d.essence -= com.maxi.Config.cost(s);
 			case FATE -> d.omen -= com.maxi.Config.cost(s);
 			case MIRROR -> d.mercury -= com.maxi.Config.cost(s);
+			case WIND -> d.breath -= com.maxi.Config.cost(s);
 			case BLOOD -> payBlood(p, d, com.maxi.Config.cost(s));
 		}
 	}
@@ -256,6 +265,8 @@ public final class MagicServer {
 		if (up) {
 			p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7f, 1.3f);
 			p.displayClientMessage(Component.translatable("msg.maxi.levelup", Component.translatable(path.nameKey()), lvl).withColor(path.color), true);
+			if (lvl >= 10) MaxiAdvancements.award(p, "level_10");
+			if (lvl >= Skills.MASTERY_LEVEL) MaxiAdvancements.award(p, "level_25");
 		}
 	}
 
@@ -299,6 +310,9 @@ public final class MagicServer {
 		if (d.essence > d.maxEssence()) { d.essence = d.maxEssence(); d.dirty = true; }
 		if (d.omen > d.maxOmen()) { d.omen = d.maxOmen(); d.dirty = true; }
 		if (d.mercury > d.maxMercury()) { d.mercury = d.maxMercury(); d.dirty = true; }
+		if (d.breath > d.maxBreath()) { d.breath = d.maxBreath(); d.dirty = true; }
+		if (d.momentum > d.maxMomentum()) { d.momentum = d.maxMomentum(); d.dirty = true; }
+		if (d.has(PathType.WIND)) com.maxi.paths.wind.Wind.tick(p, d); // breath regen and momentum every tick
 		if (p.tickCount % 20 == 0) {
 			com.maxi.paths.alchemy.Alchemy.passive(p, d);
 			com.maxi.paths.nature.Druid.passive(p, d); com.maxi.paths.nature.Druid.seedGlimmer(p);

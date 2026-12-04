@@ -3,7 +3,9 @@
 	"id": "maxi",
 	"version": "${version}",
 	"name": "Maxi",
-	"description": "Magic paths: Earth, Blood, Necromancy, Alchemy, Life, Time, Light, Bone, Fate and Mirror. Grimoires, skill trees, masteries, secret scrolls and ritual bosses.",
+	"description": "Eleven magic paths: Earth, Blood, Necromancy, Alchemy, Life, Time, Light, Bone, Fate, Mirror and Wind. Grimoires, skill trees, masteries, secret scrolls and ritual bosses.",
+	"authors": ["v0mj"],
+	"icon": "assets/maxi/textures/item/grimoire.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": ["com.maxi.Maxi"],
@@ -15,6 +17,11 @@
 		{ "config": "maxi.client.mixins.json", "environment": "client" }
 	],
 	"accessWidener": "maxi.accesswidener",
+	"custom": {
+		"modmenu": {
+			"update_checker": false
+		}
+	},
 	"depends": {
 		"fabricloader": ">=0.16.0",
 		"minecraft": "~1.21.1",

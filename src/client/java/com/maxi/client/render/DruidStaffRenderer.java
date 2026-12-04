@@ -17,14 +17,18 @@ import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
 import software.bernie.geckolib.util.Color;
 
-/** The druid's staff in hand: bark, leaves and a glowing crystal (with bloom), one pass each. */
+/**
+ * The druid's staff in hand, painted like the grove (docs/life-style.md): its texture lit by the world, then the sap
+ * glow mask and the same mask into Veil's bloom (LifeMaterials). No bloom in a GUI slot.
+ */
 public class DruidStaffRenderer extends GeoItemRenderer<DruidStaffItem> {
-	private MaterialPasses.Pass pass = MaterialPasses.Pass.WOOD;
+	private static final int SOLID = 0, SAP = 1, SAP_BLOOM = 2;
+	private int pass = SOLID;
 
 	public DruidStaffRenderer() {
 		super(new GeoModel<DruidStaffItem>() {
 			@Override public ResourceLocation getModelResource(DruidStaffItem a) { return Maxi.id("geo/druid_staff.geo.json"); }
-			@Override public ResourceLocation getTextureResource(DruidStaffItem a) { return MaterialPasses.BARK; }
+			@Override public ResourceLocation getTextureResource(DruidStaffItem a) { return LifeMaterials.tex("staff"); }
 			@Override public ResourceLocation getAnimationResource(DruidStaffItem a) { return Maxi.id("animations/druid_staff.animation.json"); }
 		});
 	}
@@ -41,24 +45,29 @@ public class DruidStaffRenderer extends GeoItemRenderer<DruidStaffItem> {
 
 	@Override
 	public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack ps, MultiBufferSource buf, int light, int overlay) {
-		for (MaterialPasses.Pass p : MaterialPasses.Pass.values()) {
-			if (p == MaterialPasses.Pass.GLOW_BLOOM && ctx == ItemDisplayContext.GUI) continue;
+		for (int p = SOLID; p <= SAP_BLOOM; p++) {
+			if (p == SAP_BLOOM && ctx == ItemDisplayContext.GUI) continue;
 			pass = p;
 			super.renderByItem(stack, ctx, ps, buf, light, overlay);
 		}
-		pass = MaterialPasses.Pass.WOOD;
+		pass = SOLID;
 	}
 
 	@Override
 	public RenderType getRenderType(DruidStaffItem a, ResourceLocation tex, @Nullable MultiBufferSource buf, float pt) {
-		return MaterialPasses.type(pass, MaterialPasses.LEAVES);
+		return switch (pass) {
+			case SOLID -> LifeMaterials.solid(LifeMaterials.tex("staff"));
+			case SAP -> LifeMaterials.sap(LifeMaterials.glow("staff"));
+			default -> LifeMaterials.sapBloom(LifeMaterials.glow("staff"));
+		};
 	}
 
 	@Override
 	public Color getRenderColor(DruidStaffItem a, float pt, int light) {
+		// sap: vertex alpha is the shader's life, always full on the staff; bloom a little softer than the sap
 		return switch (pass) {
-			case GLOW -> Color.ofARGB(220, 170, 255, 120);
-			case GLOW_BLOOM -> Color.ofARGB(255, 90, 170, 60);
+			case SAP -> Color.ofARGB(255, 255, 255, 255);
+			case SAP_BLOOM -> Color.ofARGB(255, 180, 180, 180);
 			default -> Color.WHITE;
 		};
 	}
@@ -67,7 +76,6 @@ public class DruidStaffRenderer extends GeoItemRenderer<DruidStaffItem> {
 	public void preRender(PoseStack ps, DruidStaffItem a, BakedGeoModel model, @Nullable MultiBufferSource buf, @Nullable VertexConsumer vc,
 	                      boolean isReRender, float pt, int light, int overlay, int colour) {
 		super.preRender(ps, a, model, buf, vc, isReRender, pt, light, overlay, colour);
-		MaterialPasses.showOnly(model, pass);
 		// grows out of the hand when it appears, draws back into it before it vanishes
 		var who = net.minecraft.client.Minecraft.getInstance().player;
 		var drawnBy = BloodScytheRenderer.holder != null ? BloodScytheRenderer.holder : who;

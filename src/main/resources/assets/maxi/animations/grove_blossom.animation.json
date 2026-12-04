@@ -1,29 +1,23 @@
 {
 	"format_version": "1.8.0",
 	"animations": {
-		"loop": {
-			"loop": true,
-			"animation_length": 2,
+		"grow": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.5,
 			"bones": {
-				"blossom": {
-					"position": {
-						"0.0": {
-							"post": [
+				"spin_a": {
+					"rotation": {
+						"0.0": [
+							0,
+							120,
+							0
+						],
+						"0.45": {
+							"pre": [
 								0,
 								0,
 								0
 							],
-							"lerp_mode": "catmullrom"
-						},
-						"1.0": {
-							"post": [
-								0,
-								3,
-								0
-							],
-							"lerp_mode": "catmullrom"
-						},
-						"2.0": {
 							"post": [
 								0,
 								0,
@@ -31,8 +25,110 @@
 							],
 							"lerp_mode": "catmullrom"
 						}
+					},
+					"scale": {
+						"0.0": [
+							0,
+							0.4,
+							0
+						],
+						"0.3167": {
+							"pre": [
+								1.12,
+								1,
+								1.12
+							],
+							"post": [
+								1.12,
+								1,
+								1.12
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.45": {
+							"post": [
+								1,
+								1,
+								1
+							],
+							"lerp_mode": "catmullrom"
+						}
 					}
 				},
+				"spin_b": {
+					"rotation": {
+						"0.0": [
+							0,
+							-120,
+							0
+						],
+						"0.45": {
+							"pre": [
+								0,
+								0,
+								0
+							],
+							"post": [
+								0,
+								0,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						}
+					},
+					"scale": {
+						"0.0": [
+							0,
+							0.4,
+							0
+						],
+						"0.05": [
+							0,
+							0.4,
+							0
+						],
+						"0.3667": {
+							"pre": [
+								1.12,
+								1,
+								1.12
+							],
+							"post": [
+								1.12,
+								1,
+								1.12
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.4833": {
+							"post": [
+								1,
+								1,
+								1
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "maxi:life.bloom"
+				}
+			},
+			"particle_effects": {
+				"0.2": {
+					"effect": "maxi:life_petal"
+				},
+				"0.35": {
+					"effect": "maxi:life_pollen"
+				}
+			}
+		},
+		"idle": {
+			"loop": true,
+			"animation_length": 4,
+			"bones": {
 				"spin_a": {
 					"rotation": {
 						"0.0": [
@@ -40,7 +136,7 @@
 							0,
 							0
 						],
-						"2.0": [
+						"4.0": [
 							0,
 							-360,
 							0
@@ -54,12 +150,180 @@
 							0,
 							0
 						],
-						"2.0": [
+						"4.0": [
 							0,
 							360,
 							0
 						]
 					}
+				},
+				"blossom": {
+					"position": {
+						"0.0": [
+							0,
+							0,
+							0
+						],
+						"1.0": {
+							"pre": [
+								0,
+								0.8,
+								0
+							],
+							"post": [
+								0,
+								0.8,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"2.0": {
+							"post": [
+								0,
+								0,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"3.0": {
+							"post": [
+								0,
+								-0.5,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"4.0": {
+							"post": [
+								0,
+								0,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			},
+			"particle_effects": {
+				"1.0": {
+					"effect": "maxi:life_petal"
+				},
+				"3.0": {
+					"effect": "maxi:life_pollen"
+				}
+			}
+		},
+		"wither": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.6,
+			"bones": {
+				"spin_a": {
+					"position": {
+						"0.0": [
+							0,
+							0,
+							0
+						],
+						"0.6": {
+							"pre": [
+								0,
+								-5,
+								0
+							],
+							"post": [
+								0,
+								-5,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						}
+					},
+					"scale": {
+						"0.0": [
+							1,
+							1,
+							1
+						],
+						"0.3": {
+							"pre": [
+								1.4,
+								1,
+								1.4
+							],
+							"post": [
+								1.4,
+								1,
+								1.4
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.6": {
+							"post": [
+								1.7,
+								0,
+								1.7
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"spin_b": {
+					"position": {
+						"0.0": [
+							0,
+							0,
+							0
+						],
+						"0.6": {
+							"pre": [
+								0,
+								-5,
+								0
+							],
+							"post": [
+								0,
+								-5,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						}
+					},
+					"scale": {
+						"0.0": [
+							1,
+							1,
+							1
+						],
+						"0.3": {
+							"pre": [
+								1.4,
+								1,
+								1.4
+							],
+							"post": [
+								1.4,
+								1,
+								1.4
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.6": {
+							"post": [
+								1.7,
+								0,
+								1.7
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			},
+			"particle_effects": {
+				"0.05": {
+					"effect": "maxi:life_petal"
+				},
+				"0.25": {
+					"effect": "maxi:life_leaf"
 				}
 			}
 		}

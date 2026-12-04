@@ -156,6 +156,19 @@ const BOOKS = {
 	}),
 };
 
+// wind: pale jade-white leather, a jade spiral of wind on the cover running out into a gust along the bottom, air streaks
+// breaking out of the page side, a white feather hanging from the spine
+BOOKS.grimoire_wind = book({
+	pal: { O: '#0c2420', W: '#ffffff', h: '#e6fff6', l: '#bfefdf', m: '#8fd9c2', d: '#5fb8a0', k: '#3a8a75',
+		J: '#3fcfa0', j: '#1f7a63', s: '#2aa882', f: '#f2fffa', F: '#bfd8d0', p: '#ece0c2', q: '#c2b38f' },
+	spine: 'sddsddsddsdd',
+	face: ['Whhhhhhhh', 'hllllllld', 'hlljJJlld', 'hljllljld', 'hlJljlJld', 'hlJlJjJld', 'hljlllJld', 'hlljJJjld', 'hllllllld', 'hjJJllmmd', 'hmmmjJJmd', 'dkkkkkkkk'],
+	edge: 'dddddddddddk',
+	page: PAGES,
+	over: [[12, 4, 'W'], [13, 4, 'W'], [14, 4, 'f'], [15, 4, 'O'], [12, 6, 'f'], [13, 6, 'l'], [14, 6, 'O'],
+		[1, 7, 'f'], [0, 7, 'O'], [1, 8, 'F'], [0, 8, 'O'], [1, 9, 'O']],
+});
+
 const problems = [];
 for (const [id, b] of Object.entries(BOOKS)) {
 	const o = b.check;

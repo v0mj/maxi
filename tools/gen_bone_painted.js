@@ -19,6 +19,12 @@ const P = {
 let n = 0, seed = 1, ground = 9, joints = false; // joints: stain the ends of every bone (a body's skeleton) // ground: stain fades out this many pixels above y = 0 (0 = never stained)
 function rng() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/** Stable hash noise in 0..1 (painting uses this, never rng(), so geometry and paint never share a random stream). */
+function hash(a, b, c) { let h = Math.imul(a * 374761393 + b * 668265263 + c * 2147483647, 1274126177); h ^= h >>> 13; h = Math.imul(h, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+// in-between steps, mixed only from palette neighbours, so gradients get soft without new hues
+const mix = (a, b, t = 0.5) => '#' + [1, 3, 5].map(k => Math.round(parseInt(a.substr(k, 2), 16) * (1 - t) + parseInt(b.substr(k, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const fill = pal => pal.flatMap((col, k) => k ? [mix(pal[k - 1], col), col] : [col]);
+const IV = fill(P.ivory), STN = fill(P.stone), CH = fill(P.char), STAIN_EDGE = mix(P.ivory[3], P.stain[0]);
 
 function grp(name, parent, origin = [0, 0, 0], rotation = [0, 0, 0]) {
 	const g = new Group({ name, origin, rotation });
@@ -88,35 +94,70 @@ const GLYPHS = [[[0, 1, 0], [1, 1, 0], [0, 1, 0]], [[0, 1, 0], [0, 1, 1], [0, 1,
 	[[0, 1, 1], [0, 1, 0], [1, 1, 0]], [[0, 1, 0], [1, 0, 1], [0, 1, 0]], [[1, 1, 1], [0, 1, 0], [0, 1, 0]]];
 const LIT = { north: -0.25, west: -0.45, south: 0.35, east: 0.55, up: -0.9, down: 1.6 };
 
-function paintFace(ctx, glow, f) {
+// ---- smooth shading: world-space value noise, so neighbouring cubes share one continuous gradient (no per-pixel speckle)
+function vhash(x, y, z) { return hash(x | 0, (y | 0) + 7919, (z | 0) + 104729); }
+const fade = t => t * t * (3 - 2 * t);
+function vnoise(x, y, z) {
+	const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = fade(x - xi), yf = fade(y - yi), zf = fade(z - zi);
+	const L = (a, b, t) => a + (b - a) * t;
+	const c = (dx, dy, dz) => vhash(xi + dx, yi + dy, zi + dz);
+	return L(L(L(c(0, 0, 0), c(1, 0, 0), xf), L(c(0, 1, 0), c(1, 1, 0), xf), yf), L(L(c(0, 0, 1), c(1, 0, 1), xf), L(c(0, 1, 1), c(1, 1, 1), xf), yf), zf);
+}
+const fbm = (x, y, z, s) => 0.65 * vnoise(x / s, y / s, z / s) + 0.35 * vnoise(x / (s / 2) + 31, y / (s / 2), z / (s / 2));
+const BAYER = [[0, 0.5], [0.75, 0.25]];
+/** World position (unrotated) of face pixel i, j. */
+function wpos(c, d, i, j) {
+	const f = c.from, t = c.to;
+	switch (d) {
+		case 'north': return [t[0] - i - 0.5, t[1] - j - 0.5, f[2]];
+		case 'south': return [f[0] + i + 0.5, t[1] - j - 0.5, t[2]];
+		case 'east': return [t[0], t[1] - j - 0.5, t[2] - i - 0.5];
+		case 'west': return [f[0], t[1] - j - 0.5, f[2] + i + 0.5];
+		case 'up': return [f[0] + i + 0.5, t[1], f[2] + j + 0.5];
+		default: return [f[0] + i + 0.5, f[1], t[2] - j - 0.5];
+	}
+}
+/** Continuous shade 0 (light) .. 1 (dark) to a ramp colour, softly dithered at the band edges. */
+// colours blended between the palette stops, no dither (a dither pattern reads as speckle noise)
+const rgbOf = c => { const v = parseInt(c.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; };
+const ramp = (pal, t) => {
+	const f = clamp(t, 0, 0.999) * (pal.length - 1), k = Math.floor(f), u = f - k;
+	const a = rgbOf(pal[k]), b = rgbOf(pal[Math.min(pal.length - 1, k + 1)]);
+	return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * u).toString(16).padStart(2, '0')).join('');
+};
+
+function paintFace(ctx, glow, f, ci) {
 	const { c, d, x, y, w, h } = f;
 	const mat = c.name.split('_')[0], runes = c.name.includes('_r_');
 	const px = (i, j, col) => { ctx.fillStyle = col; ctx.fillRect(x + i, y + j, 1, 1); };
 	const gp = (i, j, col) => { glow.fillStyle = col; glow.fillRect(x + i, y + j, 1, 1); };
 	const side = d !== 'up' && d !== 'down';
-	const y0 = c.from[1], hgt = c.to[1] - c.from[1];
+	const dn = DIRS.indexOf(d);
 	if (mat === 'bone') {
-		const grooves = side && w >= 4 ? [1 + Math.floor(rng() * (w - 2)), w >= 7 ? 1 + Math.floor(rng() * (w - 2)) : -1] : [];
+		// grooves: fixed per face (hash), so they never depend on how many random numbers were drawn before
+		const grooves = side && w >= 4 ? [1 + Math.floor(hash(ci, dn, 1) * (w - 2)), w >= 7 ? 1 + Math.floor(hash(ci, dn, 2) * (w - 2)) : -1] : [];
 		for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-			const v = h > 1 ? j / (h - 1) : 0.5;
+			const v = h > 1 ? j / (h - 1) : 0.5, p = wpos(c, d, i, j);
+			const nz = fbm(p[0], p[1], p[2], 4) - 0.5;
 			let s;
 			if (side) {
-				s = 0.7 + 1.1 * v + LIT[d] + (rng() - 0.5) * 0.7;
+				s = 0.7 + 1.1 * v + LIT[d] + 1.6 * nz;
 				if (w > 2) { if (i === 0) s -= 0.6; if (i === w - 1) s += 0.7; }
 				if (h > 2) { if (j === 0) s -= 0.5; if (j === h - 1) s += 0.6; }
-				if (grooves.includes(i) && rng() < 0.8 && j > 0 && j < h - 1) s += 1.1;
+				if (grooves.includes(i) && j > 0 && j < h - 1 && vnoise(i * 3.1, j / 2.5, ci + dn * 97) < 0.8) s += 1.1;
+				if (joints && h > 2 && (j === 0 || j === h - 1)) s += 0.8; // soft joint shadow at both ends
 			} else if (d === 'up' && w >= 4 && h >= 4 && !joints) {
-				// the end of a cut bone: ivory rim, porous core
+				// the end of a cut bone: ivory rim, porous core (coherent pores, not speckle)
 				const dx = (i + 0.5) / w - 0.5, dy = (j + 0.5) / h - 0.5, r = Math.max(Math.abs(dx), Math.abs(dy)) * 2;
-				if (r < 0.45) { px(i, j, rng() < 0.45 ? P.char[0] : P.stain[1]); continue; }
-				s = r > 0.8 ? 0.2 + (dx + dy > 0 ? 1.2 : 0) : 1.6 + (rng() - 0.5);
-			} else s = LIT[d] + 1.2 + (rng() - 0.5) * 0.8;
-			let col = P.ivory[clamp(Math.round(s), 0, 3)];
-			// stained near the ground it tore through
-			const wy = side ? y0 + (1 - v) * hgt : (d === 'down' ? y0 : y0 + hgt);
-			const st = ground > 0 ? clamp(1 - wy / ground, 0, 1) * 0.7 : joints ? 0 : 0.04;
-			if (rng() < st) col = P.stain[rng() < 0.6 ? 0 : 1];
-			if (joints && side && h > 2 && (j === 0 || j === h - 1) && rng() < 0.4) col = rng() < 0.8 ? P.ivory[3] : P.stain[0]; // soft joint shadow, rarely a stain
+				if (r < 0.45) { px(i, j, vnoise(i / 1.4, j / 1.4, ci * 3 + 1) < 0.45 ? P.char[0] : P.stain[1]); continue; }
+				s = r > 0.8 ? 0.2 + (dx + dy > 0 ? 1.2 : 0) : 1.6 + 1.4 * nz;
+			} else s = LIT[d] + 1.2 + 1.4 * nz;
+			let col = ramp(IV, (s + 0.5) / 4, i, j);
+			// stained near the ground it tore through: soft connected patches, thicker the lower they sit
+			const st = ground > 0 ? clamp(1 - p[1] / ground, 0, 1) * 0.62 : joints ? 0 : 0.26;
+			const m = fbm(p[0] + 40, p[1] + 11, p[2] - 23, 3.5);
+			if (m < st) col = m < st - 0.2 ? P.stain[1] : m < st - 0.05 ? P.stain[0] : STAIN_EDGE;
+			if (joints && side && h > 2 && (j === 0 || j === h - 1) && fbm(p[0] + 90, p[1], p[2], 2.5) > 0.72) col = STAIN_EDGE; // rarely a stain at a joint
 			px(i, j, col);
 		}
 		if (runes && (d === 'north' || d === 'south') && w < 4 && h >= 5) { // too narrow for glyphs: a dashed seam of light
@@ -125,7 +166,7 @@ function paintFace(ctx, glow, f) {
 		}
 		if (runes && (d === 'north' || d === 'south') && w >= 4 && h >= 5) {
 			const ci = Math.floor((w - 3) / 2);
-			for (let j = 1, k = Math.floor(rng() * GLYPHS.length); j + 3 <= h - 1; j += 4, k++) {
+			for (let j = 1, k = Math.floor(hash(ci, dn, 7) * GLYPHS.length); j + 3 <= h - 1; j += 4, k++) { // own fixed seed per face
 				const g = GLYPHS[k % GLYPHS.length];
 				for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (g[a][b]) {
 					px(ci + b, j + a, P.stain[1]);
@@ -135,17 +176,17 @@ function paintFace(ctx, glow, f) {
 		}
 	} else if (mat === 'stone') {
 		for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-			const v = h > 1 ? j / (h - 1) : 0.5;
-			let s = (side ? 0.35 + 0.9 * v : 0.6) + LIT[d] * 0.6 + (rng() - 0.5) * 0.9;
+			const v = h > 1 ? j / (h - 1) : 0.5, p = wpos(c, d, i, j);
+			let s = (side ? 0.35 + 0.9 * v : 0.6) + LIT[d] * 0.6 + 1.8 * (fbm(p[0], p[1], p[2], 3) - 0.5);
 			if ((i === 0 || i === w - 1) && (j === 0 || j === h - 1)) s += 1.2; // chipped corners
 			if (side && j === 0) s -= 0.4;
-			let col = P.stone[clamp(Math.round(s), 0, 2)];
-			if (d === 'up' && rng() < 0.05) col = P.ivory[3]; // bone dust
+			let col = ramp(STN, (s + 0.5) / 3, i, j);
+			if (d === 'up' && fbm(p[0] + 20, p[1], p[2] - 20, 2) > 0.73) col = P.ivory[3]; // bone dust, in small drifts
 			px(i, j, col);
 		}
-		if (w * h > 18) { // one crack, a short random walk
-			let i = Math.floor(rng() * w), j = 0;
-			while (j < h) { px(i, j, P.char[0]); j++; i = clamp(i + Math.floor(rng() * 3) - 1, 0, w - 1); if (rng() < 0.15) break; }
+		if (w * h > 18) { // one crack, a short walk, fixed per face
+			let i = Math.floor(hash(ci, dn, 3) * w), j = 0, k = 4;
+			while (j < h) { px(i, j, P.char[0]); j++; i = clamp(i + Math.floor(hash(ci, dn, k++) * 3) - 1, 0, w - 1); if (hash(ci, dn, k++) < 0.15) break; }
 		}
 	} else if (mat === 'gold') {
 		for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
@@ -183,7 +224,7 @@ function paintFace(ctx, glow, f) {
 			if (col) gp(i, j, col);
 		}
 	} else {
-		for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) px(i, j, rng() < 0.3 ? P.char[1] : P.char[0]);
+		for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = wpos(c, d, i, j); px(i, j, ramp(CH, 0.3 + 1.8 * (fbm(p[0], p[1], p[2], 2.5) - 0.5), i, j)); }
 	}
 }
 
@@ -191,7 +232,8 @@ function paint(name) {
 	const { W, H, faces } = layout();
 	const mk = () => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; return cv; };
 	const cv = mk(), gv = mk(), ctx = cv.getContext('2d'), glow = gv.getContext('2d');
-	for (const f of faces) paintFace(ctx, glow, f);
+	const idx = new Map(Cube.all.map((c, i) => [c, i]));
+	for (const f of faces) paintFace(ctx, glow, f, idx.get(f.c));
 	Texture.all.slice().forEach(t => t.remove(false));
 	const tex = new Texture({ name: name + '.png' }).fromDataURL(cv.toDataURL()).add(false);
 	new Texture({ name: name + '_glow.png' }).fromDataURL(gv.toDataURL()).add(false);
@@ -292,7 +334,8 @@ async function javelin() {
 function seg(g, mat, p, q, w) {
 	const v = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], L = Math.hypot(...v);
 	const pitch = Math.asin(v[1] / L) * 180 / Math.PI, yaw = Math.atan2(v[0], v[2]) * 180 / Math.PI;
-	return box(g, mat, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], [w, w, L + w * 0.6], [-pitch, yaw, 0]);
+	// barely longer than the gap: at a bend the corners of a longer box poke out of the curve as jagged light steps
+	return box(g, mat, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], [w, w, L + w * 0.2], [-pitch, yaw, 0]);
 }
 async function prison() {
 	await project('bone_prison');
@@ -311,9 +354,9 @@ async function prison() {
 		const rib = grp('rib' + i, root, [0, y, R]);
 		for (const sd of [1, -1]) {
 			let prev = null;
-			for (let k = 0; k <= 8; k++) {
-				const th = k * 22.5 * Math.PI / 180, rr = R * (1 - 0.08 * Math.sin(th));
-				const pt = [sd * rr * Math.sin(th), y - 9 * Math.pow(k / 8, 1.4), rr * Math.cos(th)];
+			for (let k = 0; k <= 16; k++) { // 16 short pieces per side: a smooth curve, no corners sticking out
+				const th = k * 11.25 * Math.PI / 180, rr = R * (1 - 0.08 * Math.sin(th));
+				const pt = [sd * rr * Math.sin(th), y - 9 * Math.pow(k / 16, 1.4), rr * Math.cos(th)];
 				if (prev) seg(rib, 'bone', prev, pt, i === 0 ? 1.4 : 1.8);
 				prev = pt;
 			}
@@ -325,9 +368,9 @@ async function prison() {
 	const top = grp('top', root, [0, H, 0]);
 	box(top, 'bone', [0, 15, -R], [2.4, 24, 2.4], [0, 0, 0], true);
 	let prev = [0, H - 2, R];
-	for (let k = 1; k <= 8; k++) {
-		const th = k * 22.5 * Math.PI / 180;
-		const pt = [0, (H - 2) + 4 * Math.sin(th) - (k / 8) * 4, R * Math.cos(th)];
+	for (let k = 1; k <= 16; k++) {
+		const th = k * 11.25 * Math.PI / 180;
+		const pt = [0, (H - 2) + 4 * Math.sin(th) - (k / 16) * 4, R * Math.cos(th)];
 		seg(top, 'bone', prev, pt, 2);
 		prev = pt;
 	}

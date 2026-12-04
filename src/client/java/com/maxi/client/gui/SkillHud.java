@@ -92,7 +92,9 @@ public final class SkillHud {
 					LabelComponent l = Components.label(net.minecraft.network.chat.Component.empty());
 					l.color(Color.ofRgb(Ui.lighten(p.color, 0.3f)));
 					labels.add(l);
-					row.child(new Bar(p)).child(l);
+					row.child(new Bar(p));
+					if (p == PathType.WIND) row.child(new MomentumRing()); // Schwung beside the breath bar
+					row.child(l);
 					bars.child(row);
 				}
 			}
@@ -170,6 +172,7 @@ public final class SkillHud {
 			case BONE -> d.essence / d.maxEssence();
 			case FATE -> d.omen / d.maxOmen();
 			case MIRROR -> d.mercury / d.maxMercury();
+			case WIND -> d.breath / d.maxBreath();
 			case NECRO -> d.souls / (float) d.maxSouls();
 		};
 	}
@@ -185,6 +188,7 @@ public final class SkillHud {
 			case BONE -> String.valueOf((int) d.essence);
 			case FATE -> String.valueOf((int) d.omen);
 			case MIRROR -> String.valueOf((int) d.mercury);
+			case WIND -> String.valueOf((int) d.breath);
 			case NECRO -> d.souls + "  ☠" + d.minionCount + "/" + d.minionCap();
 		};
 	}
@@ -200,8 +204,39 @@ public final class SkillHud {
 			case BONE -> d.essence >= com.maxi.Config.cost(s);
 			case FATE -> d.omen >= com.maxi.Config.cost(s);
 			case MIRROR -> d.mercury >= com.maxi.Config.cost(s);
+			case WIND -> d.breath >= com.maxi.Config.cost(s);
 			case BLOOD -> d.blood + (hp - 1) * 5 >= com.maxi.Config.cost(s);
 		};
+	}
+
+	// ---------------------------------------------------------------- wind: momentum (Schwung), added by the Wind path
+
+	/**
+	 * Schwung as a thin ring of 16 dots right of the breath bar: it fills clockwise from the top in jade, its share of 100. At 100
+	 * (storm-ready) the whole ring flashes air white, so the next skill is its storm version.
+	 */
+	static final class MomentumRing extends BaseComponent {
+		static final int SEGMENTS = 16;
+		static final double R = 3.4;
+
+		MomentumRing() { sizing(Sizing.fixed(9), Sizing.fixed(9)); }
+
+		@Override
+		public void draw(OwoUIDrawContext g, int mouseX, int mouseY, float partialTicks, float delta) {
+			MagicData d = ClientMagic.DATA;
+			float f = Mth.clamp(d.momentum / Math.max(1f, d.maxMomentum()), 0f, 1f);
+			boolean storm = d.stormReady;
+			boolean flash = storm && (net.minecraft.Util.getMillis() / 150) % 2 == 0;
+			int lit = Math.round(f * SEGMENTS);
+			double cx = x + 4.5, cy = y + 4.5;
+			for (int i = 0; i < SEGMENTS; i++) {
+				double a = -Math.PI / 2 + i * Mth.TWO_PI / SEGMENTS;
+				int px = (int) Math.floor(cx + Math.cos(a) * R), py = (int) Math.floor(cy + Math.sin(a) * R);
+				int c = storm ? (flash ? 0xFFF2FFFA : 0xFF3FCFA0) : i < lit ? 0xFF3FCFA0 : 0xFF1F3A33;
+				g.fill(px, py, px + 1, py + 1, c);
+			}
+			if (storm) g.fill(x + 4, y + 4, x + 5, y + 5, flash ? 0xFFF2FFFA : 0xFFA8F0D8);
+		}
 	}
 
 	// ---------------------------------------------------------------- mirror: stored copies (Abbild), added by the Mirror path

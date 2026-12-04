@@ -60,16 +60,6 @@ public final class FateSkills {
 
 	static void sound(ServerLevel l, Vec3 at, SoundEvent s, float vol, float pitch) { l.playSound(null, at.x, at.y, at.z, s, SoundSource.PLAYERS, vol, pitch); }
 
-	/** A quiet sound and a little gold dust and ash round the caster (placeholder for the spirit's spells until they are real). */
-	static boolean stub(ServerPlayer p, SoundEvent s, float pitch) {
-		ServerLevel l = p.serverLevel();
-		Vec3 c = p.position().add(0, p.getBbHeight() * 0.55, 0);
-		sound(l, c, s, 0.8f, pitch);
-		l.sendParticles(Fx.opt(ModParticles.GLOW, PathType.FATE.color, 0.18f, 18, -0.005f), c.x, c.y, c.z, 6, 0.4, 0.5, 0.4, 0.01);
-		l.sendParticles(ParticleTypes.ASH, c.x, c.y, c.z, 8, 0.5, 0.5, 0.5, 0.01);
-		return true;
-	}
-
 	/** The creature to hit: under the crosshair, else the one the spirit looks at, never an ally. Null when there is none. */
 	private static LivingEntity target(ServerPlayer p, double range) {
 		LivingEntity t = Targeting.lookEntity(FateSpirit.aimer(p), range); // aims from the spirit while it is possessed

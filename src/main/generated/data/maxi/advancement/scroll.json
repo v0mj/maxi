@@ -1,0 +1,26 @@
+{
+  "parent": "maxi:root",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.maxi.scroll.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "maxi:scroll_earth_magma"
+    },
+    "title": {
+      "translate": "advancements.maxi.scroll.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

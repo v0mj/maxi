@@ -33,10 +33,20 @@ public class MagicData {
 	public float omen = 0;
 	/** Mirror: Quecksilber (mercury, Hg). */
 	public float mercury = 0;
+	/** Wind: Atem (breath), the cost of every wind skill. */
+	public float breath = 0;
+	/** Wind: Schwung (momentum, 0..100), not a cost: speed builds it, standing still drains it. */
+	public float momentum = 0;
+	/** Wind: momentum reached 100, the next wind skill is cast as its storm version (synced for the HUD). */
+	public boolean stormReady;
+	/** Wind: ticks in a row momentum has been held at 100 (the deed that awakens Schallbruch). */
+	public int momentumFullTicks;
 	public long foresightUntil;
 	public boolean secondHeart;
 	/** A path this player walked was taken out of the mod (Sound, Illusion): a blank grimoire is owed (MagicServer gives it). */
 	public boolean lostPath;
+	/** The Handbook of the Paths was handed out (once per player, kept on death). */
+	public boolean handbookGiven;
 	public int minionMode; // 0 follow, 1 attack, 2 stay
 	public int minionCount; // synced for the HUD
 	public int orbitCount;  // synced for the HUD
@@ -165,6 +175,14 @@ public class MagicData {
 		return m;
 	}
 
+	public float maxBreath() {
+		float m = (float) com.maxi.Config.dmg("wind_breath_max");
+		if (unlocked.contains("wind_p_cap")) m += (float) com.maxi.Config.dmg("wind_breath_upgrade");
+		return m;
+	}
+
+	public float maxMomentum() { return (float) com.maxi.Config.dmg("wind_momentum_max"); }
+
 	public float maxSap() {
 		float m = (float) com.maxi.Config.dmg("nature_sap_max");
 		if (unlocked.contains("nature_p_cap1")) m += (float) com.maxi.Config.dmg("nature_sap_upgrade_1");
@@ -190,6 +208,7 @@ public class MagicData {
 			case BONE -> unlocked.contains("bone_p_power") ? (float) com.maxi.Config.dmg("bone_power_passive_multiplier") : 1f;
 			case FATE -> 1f; // Fate has no power passive: its strength is the misfortune, not the number
 			case MIRROR -> 1f; // Mirror has no power passive: its strength is what you throw back
+			case WIND -> unlocked.contains("wind_p_power") ? (float) com.maxi.Config.dmg("wind_power_passive_multiplier") : 1f;
 		};
 	}
 
@@ -201,6 +220,7 @@ public class MagicData {
 		Arrays.fill(bar, null);
 		cooldowns.clear();
 		stamina = 100; blood = 0; souls = 0; reagents = 0; sap = 0; chronos = 0; light = 0; essence = 0; omen = 0; mercury = 0;
+		breath = 0; momentum = 0; stormReady = false; momentumFullTicks = 0;
 		dirty = true;
 	}
 
@@ -236,9 +256,14 @@ public class MagicData {
 		t.putFloat("essence", essence);
 		t.putFloat("omen", omen);
 		t.putFloat("mercury", mercury);
+		t.putFloat("breath", breath);
+		t.putFloat("momentum", momentum);
+		t.putBoolean("storm", stormReady);
+		t.putInt("momFull", momentumFullTicks);
 		t.putLong("foresight", foresightUntil);
 		t.putBoolean("heart2", secondHeart);
 		t.putBoolean("lostPath", lostPath);
+		t.putBoolean("handbook", handbookGiven);
 		t.putInt("mmode", minionMode);
 		t.putInt("mcount", minionCount);
 		t.putInt("ocount", orbitCount);
@@ -295,9 +320,14 @@ public class MagicData {
 		essence = t.getFloat("essence");
 		omen = t.getFloat("omen");
 		mercury = t.getFloat("mercury");
+		breath = t.getFloat("breath");
+		momentum = t.getFloat("momentum");
+		stormReady = t.getBoolean("storm");
+		momentumFullTicks = t.getInt("momFull");
 		foresightUntil = t.getLong("foresight");
 		secondHeart = t.getBoolean("heart2");
 		lostPath = lostPath || t.getBoolean("lostPath");
+		handbookGiven = t.getBoolean("handbook");
 		minionMode = t.getInt("mmode");
 		minionCount = t.getInt("mcount");
 		orbitCount = t.getInt("ocount");

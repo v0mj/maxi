@@ -140,6 +140,7 @@ public final class Ui {
 			case BONE -> "textures/block/bone_block_side.png";
 			case FATE -> "textures/block/gilded_blackstone.png";
 			case MIRROR -> "textures/block/iron_block.png";
+			case WIND -> "textures/block/calcite.png";
 		});
 	}
 

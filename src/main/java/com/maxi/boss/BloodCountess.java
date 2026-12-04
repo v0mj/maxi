@@ -28,6 +28,12 @@ import java.util.List;
 /** Blood boss: hovers, binds, bleeds you dry and drinks it back. */
 public class BloodCountess extends BossBase {
 	public static final int CAST = 1, BIND = 2, DRINK = 3, BLINK = 4;
+
+	@Override
+	protected String clip(int a) { return switch (a) { case CAST -> "cast"; case BIND -> "bind"; case DRINK -> "drink"; case BLINK -> "blink"; default -> null; }; }
+
+	@Override
+	protected int clipTicks(int a) { return a == BLINK ? 40 : 22; }
 	private int lanceCd = 40, bindCd = 120, drinkCd = 100, geyserCd = 70, blinkCd = 160;
 	private double orbit;
 
@@ -112,7 +118,7 @@ public class BloodCountess extends BossBase {
 		List<ItemStack> out = new ArrayList<>();
 		out.add(new ItemStack(ModItems.BLOOD_ROSE));
 		out.add(pick(l, ModItems.scrolls(PathType.BLOOD)));
-		if (l.random.nextFloat() < (ritual ? 0.7f : 0.35f)) out.add(new ItemStack(ModItems.grimoire(PathType.BLOOD)));
+		if (l.random.nextFloat() < (ritual ? 0.7f : 0.35f)) out.add(new ItemStack(ModItems.randomGrimoire(l.random)));
 		if (l.random.nextFloat() < (ritual ? 0.25f : 0.1f)) out.add(new ItemStack(ModItems.SECOND_HEART));
 		if (ritual && l.random.nextFloat() < 0.5f) out.add(randomScroll(l));
 		return out;

@@ -80,7 +80,7 @@ public final class MirrorParry {
 		WINDOWS.put(p.getUUID(), new Window(now, now + win, now + perf, disc));
 		Vec3 c = MirrorDiscEntity.center(p.getEyePosition(), p.getLookAngle());
 		MirrorFx.form(l, c, 1f);
-		Mirror.chromeBurst(l, c, 8, 0.25); // TODO mercury_drop
+		MirrorFx.splash(l, c, Vec3.ZERO, 8);
 		Fx.ring(l, c, 0.55, Mirror.SILVER, 14, 0.1f, 0.05);
 		return true;
 	}
@@ -141,7 +141,7 @@ public final class MirrorParry {
 				if (!w.success) { // nothing came: the disc melts back, quiet
 					Vec3 c = MirrorDiscEntity.center(p.getEyePosition(), p.getLookAngle());
 					MirrorFx.harden(p.serverLevel(), c, 1f);
-					Mirror.chromeBurst(p.serverLevel(), c, 5, 0.3); // TODO mercury_drop
+					MirrorFx.splash(p.serverLevel(), c, Vec3.ZERO, 5);
 				}
 				it.remove();
 				continue;
@@ -319,7 +319,7 @@ public final class MirrorParry {
 			Entity who = cause != null ? cause : direct;
 			Vec3 at = p.position().add(0, p.getBbHeight() * 0.6, 0);
 			success(p, w, perfect(p, w, now), 2, MirrorDiscEntity.center(p.getEyePosition(), p.getLookAngle()), who == null ? "blow" : MirrorCopies.kindOf(who), net.minecraft.world.item.ItemStack.EMPTY);
-			Mirror.chromeBurst(l, at, 8, 0.3); // TODO mercury_drop
+			MirrorFx.splash(l, at, Vec3.ZERO, 8);
 			return true;
 		}
 		return false;

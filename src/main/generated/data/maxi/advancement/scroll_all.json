@@ -1,0 +1,27 @@
+{
+  "parent": "maxi:scroll",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.maxi.scroll_all.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "maxi:scroll_bone_wings"
+    },
+    "title": {
+      "translate": "advancements.maxi.scroll_all.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

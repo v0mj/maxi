@@ -68,6 +68,14 @@ public final class SkillIcons {
 		put("mirror_p_cap1", Items.IRON_NUGGET); put("mirror_p_cap2", Items.IRON_INGOT); put("mirror_p_regen", Items.AMETHYST_SHARD);
 		put("mirror_p_window", Items.BELL); put("mirror_p_third", Items.GLASS_PANE); put("mirror_p_fourth", Items.GLASS);
 		put("mirror_p_skin", Items.CHAINMAIL_CHESTPLATE); put("mirror_p_memory", Items.WRITABLE_BOOK);
+
+		// Wind: vanilla stand-ins until textures/gui/skill/wind_*.png exist (SkillIcons.draw falls back to these, never a missing texture)
+		put("wind_palm", Items.WIND_CHARGE); put("wind_dash", Items.FEATHER); put("wind_ward", Items.BREEZE_ROD);
+		put("wind_breath", Items.GLASS_BOTTLE); put("wind_sickle", Items.PHANTOM_MEMBRANE); put("wind_tornado", Items.HEAVY_CORE);
+		put("wind_burst", Items.MACE); put("wind_form", Items.ELYTRA); put("wind_spirit", Items.ALLAY_SPAWN_EGG);
+		put("wind_vacuum", Items.ENDER_EYE); put("wind_sonic", Items.GOAT_HORN); put("wind_crown", Items.LIGHTNING_ROD);
+		put("wind_p_cap", Items.TURTLE_HELMET); put("wind_p_feather", Items.LEATHER_BOOTS); put("wind_p_tailwind", Items.SUGAR);
+		put("wind_p_stillness", Items.POTION); put("wind_p_power", Items.TRIDENT);
 	}
 
 	/** Whether textures/gui/skill/<id>.png exists, looked up once per id (cleared on resource reload is not needed: icons only get added). */
@@ -101,6 +109,7 @@ public final class SkillIcons {
 			case BONE -> Items.BONE;
 			case FATE -> Items.CLOCK; // stand-in until the path has its own icon
 			case MIRROR -> Items.IRON_INGOT; // stand-in until the path has its own icon
+			case WIND -> Items.FEATHER; // stand-in until the path has its own icon
 		});
 	}
 }

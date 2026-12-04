@@ -124,7 +124,7 @@ public class BoneEntity extends Entity implements GeoEntity {
 		net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(id);
 		if (rl == null) return;
 		net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getOptional(rl).ifPresent(snd ->
-				level().playLocalSound(getX(), getY() + 1, getZ(), snd, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 0.95f + random.nextFloat() * 0.1f, false));
+				com.maxi.fx.Sfx.playKey(level(), getX(), getY() + 1, getZ(), snd, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 0.95f + random.nextFloat() * 0.1f));
 	}
 
 	/** Client: a particle keyframe: maxi:spectral = a few motes rising off the piece. */

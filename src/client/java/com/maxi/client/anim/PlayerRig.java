@@ -36,6 +36,10 @@ public final class PlayerRig implements GeoAnimatable {
 	public static final ResourceLocation FATE_ANIMATIONS = Maxi.id("animations/fate.animation.json");
 	/** The Mirror path's clips (mirror_*: mirror_bloom), from blockbench/mirror_poses.bbmodel (tools/gen_mirror_poses.js). A missing file only means no clip: has() is false. */
 	public static final ResourceLocation MIRROR_ANIMATIONS = Maxi.id("animations/mirror.animation.json");
+	/** The Wind path's bending gestures (wind_*: combo, skills, the choking victim), from blockbench/wind_poses.bbmodel (tools/gen_wind_poses.js). */
+	public static final ResourceLocation WIND_ANIMATIONS = Maxi.id("animations/wind.animation.json");
+	/** Earth's and Necromancy's own clips (tools/gen_path_poses.js). */
+	public static final ResourceLocation EARTH_ANIMATIONS = Maxi.id("animations/earth.animation.json"), NECRO_ANIMATIONS = Maxi.id("animations/necro.animation.json");
 	private static final Map<Integer, PlayerRig> RIGS = new HashMap<>();
 
 	public final int entityId;
@@ -77,6 +81,9 @@ public final class PlayerRig implements GeoAnimatable {
 		if (clip != null && clip.startsWith("ovg_")) return OVERGROWTH_ANIMATIONS;
 		if (clip != null && (clip.startsWith("fate_") || clip.equals("charge_fate"))) return FATE_ANIMATIONS;
 		if (clip != null && clip.startsWith("mirror_")) return MIRROR_ANIMATIONS;
+		if (clip != null && clip.startsWith("wind_")) return WIND_ANIMATIONS;
+		if (clip != null && clip.startsWith("earth_")) return EARTH_ANIMATIONS;
+		if (clip != null && clip.startsWith("necro_")) return NECRO_ANIMATIONS;
 		return ANIMATIONS;
 	}
 

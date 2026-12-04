@@ -25,11 +25,11 @@ public final class Config {
 
 	public static class Paths {
 		public String _info = "damage multiplier per path (1.0 = normal)";
-		public double earth = 1, blood = 1, necro = 1, alchemy = 1, nature = 1, time = 1, light = 1, bone = 1, fate = 1, mirror = 1;
+		public double earth = 1, blood = 1, necro = 1, alchemy = 1, nature = 1, time = 1, light = 1, bone = 1, fate = 1, mirror = 1, wind = 1;
 	}
 
 	public static class Resources {
-		public String _info = "multiplier on the passive refill of every path resource (stamina, blood, reagents, sap, chronos, light, essence, omen, mercury)";
+		public String _info = "multiplier on the passive refill of every path resource (stamina, blood, reagents, sap, chronos, light, essence, omen, mercury, breath)";
 		public double regenMultiplier = 1.0;
 	}
 
@@ -54,7 +54,15 @@ public final class Config {
 		public Map<String, SkillValues> skills = new LinkedHashMap<>();
 		public String _treeInfo = "skill tree: points to unlock and minimum path level";
 		public Map<String, NodeValues> tree = new LinkedHashMap<>();
+		/** Changes of the built-in values already applied to this file (see fill); not for editing. */
+		public int _revision;
 	}
+
+	/** Revision 1 (Life rework): Life damage and heals -20 %. Old defaults a file may still hold. */
+	private static final Map<String, Double> LIFE_OLD = Map.ofEntries(
+		Map.entry("nature_seed", 5.0), Map.entry("nature_roots", 1.5), Map.entry("nature_wall", 2.0), Map.entry("nature_giant", 16.0),
+		Map.entry("nature_grove_slam", 8.0), Map.entry("nature_seed_heal", 2.0), Map.entry("nature_tree_heal", 2.0), Map.entry("nature_fruit_heal", 6.0),
+		Map.entry("nature_blossom_heal", 8.0), Map.entry("nature_grove_heal", 1.0), Map.entry("nature_rebirth_heal", 8.0));
 
 	/** Built-in damage values of every ability. */
 	@SuppressWarnings("unchecked")
@@ -152,34 +160,34 @@ public final class Config {
 		Map.entry("nature_sap_regen", 2.0),
 		Map.entry("nature_sap_regen_per_plant", 0.15),
 		Map.entry("nature_heal_multiplier", 1.5),
-		Map.entry("nature_seed", 5.0),
+		Map.entry("nature_seed", 4.0),
 		Map.entry("nature_m1_cooldown_ticks", 8.0),
-		Map.entry("nature_seed_heal", 2.0),
+		Map.entry("nature_seed_heal", 1.6),
 		Map.entry("nature_seed_speed", 1.6),
-		Map.entry("nature_roots", 1.5),
+		Map.entry("nature_roots", 1.2),
 		Map.entry("nature_roots_radius", 3.5),
 		Map.entry("nature_roots_range", 24.0),
 		Map.entry("nature_roots_ticks", 60.0),
 		Map.entry("nature_roots_ticks_upgraded", 100.0),
-		Map.entry("nature_tree_heal", 2.0),
+		Map.entry("nature_tree_heal", 1.6),
 		Map.entry("nature_tree_radius", 6.0),
 		Map.entry("nature_tree_ticks", 300.0),
 		Map.entry("nature_tree_range", 12.0),
-		Map.entry("nature_fruit_heal", 6.0),
-		Map.entry("nature_wall", 2.0),
+		Map.entry("nature_fruit_heal", 4.8),
+		Map.entry("nature_wall", 1.6),
 		Map.entry("nature_wall_ticks", 200.0),
-		Map.entry("nature_blossom_heal", 8.0),
+		Map.entry("nature_blossom_heal", 6.4),
 		Map.entry("nature_blossom_radius", 8.0),
-		Map.entry("nature_giant", 16.0),
+		Map.entry("nature_giant", 12.8),
 		Map.entry("nature_giant_radius", 4.0),
 		Map.entry("nature_giant_range", 24.0),
 		Map.entry("nature_grove_ticks", 400.0),
 		Map.entry("nature_grove_radius", 10.0),
-		Map.entry("nature_grove_heal", 1.0),
-		Map.entry("nature_grove_slam", 8.0),
+		Map.entry("nature_grove_heal", 0.8),
+		Map.entry("nature_grove_slam", 6.4),
 		Map.entry("nature_rebirth_ticks", 400.0),
 		Map.entry("nature_rebirth_range", 16.0),
-		Map.entry("nature_rebirth_heal", 8.0),
+		Map.entry("nature_rebirth_heal", 6.4),
 		Map.entry("nature_spring_ticks", 400.0),
 		Map.entry("nature_spring_radius", 7.0),
 		Map.entry("charge_move_speed_multiplier", 0.35),
@@ -349,7 +357,7 @@ public final class Config {
 			"fate_cal_gear_damage", 2.5, "fate_cal_gear_count", 4.0,
 			"fate_cal_heart_damage", 14.0, "fate_cal_heart_ticks", 80.0,
 			"fate_cal_plane_damage", 14.0, "fate_cal_plane_radius", 3.2,
-			"fate_cal_meteor_damage", 15.0, "fate_cal_meteor_radius", 3.6,
+			"fate_cal_meteor_damage", 22.0, "fate_cal_meteor_radius", 3.6,
 			"fate_cal_container_damage", 16.0, "fate_cal_container_radius", 2.8, "fate_cal_container_warn_ticks", 34.0,
 			"fate_cal_flood_damage", 6.0, "fate_cal_flood_push", 1.3,
 			"fate_cal_tornado_damage", 2.2, "fate_cal_tornado_ticks", 80.0,
@@ -402,6 +410,57 @@ public final class Config {
 		ABILITY_DEFAULTS.putAll(MIRROR);
 	}
 
+	/**
+	 * Wind path values (0.34.0, plan 2026-12-03-wind-path). Breath (Atem) pays the skills; momentum (Schwung, 0..100) is built by
+	 * speed and drained by standing still, and at 100 the next wind skill is cast as its storm version. Damage in half-hearts.
+	 * PvP: Atemraub halved, knockback against players 70 %. Nothing breaks blocks.
+	 */
+	static final Map<String, Double> WIND = new LinkedHashMap<>();
+	static {
+		Object[] kv = {
+			// breath: max, Tiefer Atem, regen per second and its factors (they stack), none while the eyes are under water
+			"wind_breath_max", 100.0, "wind_breath_upgrade", 50.0, "wind_breath_regen", 6.0,
+			"wind_breath_regen_moving", 1.5, "wind_breath_regen_airborne", 1.5, "wind_breath_regen_high", 1.25, "wind_breath_high_y", 100.0,
+			"wind_breath_moving_speed", 0.1, "charge_wind_breath_per_second", 15.0,
+			// momentum: gains per tick / per event, decay per tick after still_ticks standing still, Rueckenwind multiplier
+			"wind_momentum_max", 100.0, "wind_momentum_sprint_per_tick", 1.2, "wind_momentum_sprint_speed", 0.28,
+			"wind_momentum_fall_per_tick", 2.0, "wind_momentum_fall_speed", 0.6,
+			"wind_momentum_per_dash", 25.0, "wind_momentum_per_combo_hit", 6.0, "wind_momentum_per_skill_hit", 4.0,
+			"wind_momentum_decay_per_tick", 1.5, "wind_momentum_still_speed", 0.05, "wind_momentum_still_ticks", 20.0, "wind_momentum_tailwind_multiplier", 2.0,
+			// hidden secrets: the deeds that awaken them
+			"wind_sonic_deed_ticks", 200.0, "wind_crown_deed_y", 200.0,
+			// Luftstoss (left-click combo): palm blast, kick sickle, two-hand push; storm = cone hurricane push
+			"wind_palm_1", 6.0, "wind_palm_1_knockback", 0.8, "wind_palm_2", 7.0, "wind_palm_2_hits", 2.0, "wind_palm_3", 8.0, "wind_palm_3_knockback", 2.0,
+			"wind_palm_3_range", 4.0, "wind_palm_combo_reset_ticks", 20.0, "wind_palm_storm_range", 8.0,
+			// Windsprung
+			"wind_dash_distance", 8.0, "wind_dash_ticks", 5.0, "wind_dash_nofall_ticks", 60.0, "wind_dash_storm_count", 3.0,
+			// Wirbelwand
+			"wind_ward_ticks", 80.0, "wind_ward_push", 1.5, "wind_ward_radius", 2.5,
+			// Atemraub (channel): damage per second rises from start to end; bosses half duration
+			"wind_breath_range", 16.0, "wind_breath_ticks", 80.0, "wind_breath_ticks_upgraded", 120.0, "wind_breath_damage_start", 1.0, "wind_breath_damage_end", 4.0,
+			"wind_breath_lift", 0.5, "wind_breath_boss_multiplier", 0.5, "wind_breath_ramp_upgraded", 1.5, "wind_breath_storm_cone_degrees", 30.0,
+			// Windsichel
+			"wind_sickle", 10.0, "wind_sickle_range", 30.0, "wind_sickle_size", 2.5, "wind_sickle_storm_count", 3.0,
+			// Wirbelsturm: damage per second inside
+			"wind_tornado_ticks", 160.0, "wind_tornado_speed", 0.15, "wind_tornado_height", 6.0, "wind_tornado_pull_radius", 5.0, "wind_tornado_damage", 3.0, "wind_tornado_storm_scale", 2.0,
+			// Druckwelle
+			"wind_burst", 6.0, "wind_burst_radius", 8.0, "wind_burst_knockback", 2.5,
+			// mastery Sturmgestalt; the small tornado of a combo hit: damage per second, model scale
+			"wind_form_ticks", 400.0, "wind_form_tornado_ticks", 40.0, "wind_form_tornado_damage", 2.0, "wind_form_tornado_scale", 0.35,
+			// secrets (Windgeist: damage per sickle, how far it looks for foes; Vakuum: how far it is aimed)
+			"wind_spirit_ticks", 600.0, "wind_spirit_throw_ticks", 30.0, "wind_spirit_damage", 5.0, "wind_spirit_range", 18.0,
+			"wind_vacuum_ticks", 100.0, "wind_vacuum_radius", 4.0, "wind_vacuum_range", 24.0,
+			"wind_sonic", 16.0, "wind_sonic_range", 14.0, "wind_sonic_cone_degrees", 40.0, "wind_sonic_knockback", 3.0,
+			"wind_crown_ticks", 400.0, "wind_crown_lightning", 6.0,
+			// passives
+			"wind_power_passive_multiplier", 1.25,
+			// PvP
+			"wind_pvp_breath_multiplier", 0.5, "wind_pvp_knockback_multiplier", 0.7,
+		};
+		for (int i = 0; i < kv.length; i += 2) WIND.put((String) kv[i], (Double) kv[i + 1]);
+		ABILITY_DEFAULTS.putAll(WIND);
+	}
+
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 	public static Data D = new Data();
 
@@ -423,6 +482,18 @@ public final class Config {
 		for (var e : ALCHEMY.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
 		for (var e : FATE.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
 		for (var e : MIRROR.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
+		for (var e : WIND.entrySet()) d.abilities.putIfAbsent(e.getKey(), e.getValue());
+		// every value is written back to the file, so a changed default would never arrive: a value still at its old
+		// default takes the new one, once; values the admin tuned stay
+		if (d._revision < 1) {
+			for (var e : LIFE_OLD.entrySet()) if (e.getValue().equals(d.abilities.get(e.getKey()))) d.abilities.put(e.getKey(), ABILITY_DEFAULTS.get(e.getKey()));
+			d._revision = 1;
+		}
+		if (d._revision < 2) {
+			// revision 2: the meteor kills what it lands on (15 left a zombie standing)
+			if (Double.valueOf(15.0).equals(d.abilities.get("fate_cal_meteor_damage"))) d.abilities.put("fate_cal_meteor_damage", 22.0);
+			d._revision = 2;
+		}
 		// the removed Decay path: its values leave the file
 		d.abilities.keySet().removeIf(k -> k.startsWith("decay_") || k.startsWith("charge_decay_"));
 		d.skills.keySet().removeIf(k -> k.startsWith("decay_"));
@@ -494,6 +565,7 @@ public final class Config {
 			case BONE -> D.damage.bone;
 			case FATE -> D.damage.fate;
 			case MIRROR -> D.damage.mirror;
+			case WIND -> D.damage.wind;
 		};
 	}
 }

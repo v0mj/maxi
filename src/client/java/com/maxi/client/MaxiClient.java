@@ -99,8 +99,17 @@ public class MaxiClient implements ClientModInitializer {
 		pf.register(ModParticles.TIME_CRACKLE, sprites -> com.maxi.client.fx.TimeZonesClient.timeless(new com.maxi.client.fx.BoneParticle.Mote(sprites)));
 		pf.register(ModParticles.MERCURY_DROP, new com.maxi.client.fx.MercuryParticle.DropProvider());
 		pf.register(ModParticles.MERCURY_SPLASH, new com.maxi.client.fx.MercuryParticle.SplashProvider());
+		// Life: leaves and petals drift down; pollen rises like a spectral mote, splinters fly like bone shards
+		pf.register(ModParticles.LIFE_LEAF, com.maxi.client.fx.LifeParticle.Leaf::new);
+		pf.register(ModParticles.LIFE_PETAL, com.maxi.client.fx.LifeParticle.Petal::new);
+		pf.register(ModParticles.LIFE_POLLEN, com.maxi.client.fx.BoneParticle.Mote::new);
+		pf.register(ModParticles.LIFE_SPLINTER, com.maxi.client.fx.BoneParticle.Shard::new);
+		// Wind: curling air threads, leaves in the wind, swelling puffs, flat rings (WindParticle)
+		pf.register(ModParticles.WIND_WISP, com.maxi.client.fx.WindParticle.Wisp::new);
+		pf.register(ModParticles.WIND_LEAF, com.maxi.client.fx.WindParticle.Leaf::new);
+		pf.register(ModParticles.WIND_PUFF, com.maxi.client.fx.WindParticle.Puff::new);
+		pf.register(ModParticles.WIND_RING, com.maxi.client.fx.WindParticle.Ring::new);
 
-		EntityModelLayerRegistry.registerModelLayer(BossRenderers.HUMANOID, BossRenderers::humanoidLayer);
 		com.maxi.client.render.FxModels.register();
 		EntityRendererRegistry.register(ModEntities.FLYING_BLOCK, BlockFxRenderers.Flying::new);
 		EntityRendererRegistry.register(ModEntities.FX_BLOCK, BlockFxRenderers.Fx::new);
@@ -112,6 +121,8 @@ public class MaxiClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.GROVE, com.maxi.client.render.GroveRenderer::new);
 		EntityRendererRegistry.register(ModEntities.NIGHT, com.maxi.client.render.NightRenderer::new);
 		EntityRendererRegistry.register(ModEntities.TIME_FX, com.maxi.client.render.TimeRenderer::new);
+		EntityRendererRegistry.register(ModEntities.WIND_FX, com.maxi.client.render.WindRenderer::new);
+		com.maxi.client.fx.WindBodyClient.init(); // Wind Task 4: Windgeist renderer, Sturmgestalt's wind body layer
 		EntityRendererRegistry.register(ModEntities.HOLY, com.maxi.client.render.HolyRenderer::new);
 		EntityRendererRegistry.register(ModEntities.BONE, com.maxi.client.render.BoneRenderer::new);
 		EntityRendererRegistry.register(ModEntities.SKELETON_RIP, com.maxi.client.render.SkeletonRipRenderer::new);
@@ -132,12 +143,13 @@ public class MaxiClient implements ClientModInitializer {
 		com.maxi.client.fx.MirrorBloomClient.init();
 		com.maxi.client.render.MirrorBodyTextures.init();
 		EntityRendererRegistry.register(ModEntities.ALCHEMY_FX, com.maxi.client.render.AlchemyRenderer::new);
-		EntityRendererRegistry.register(ModEntities.STONE_COLOSSUS, BossRenderers.Colossus::new);
-		EntityRendererRegistry.register(ModEntities.BLOOD_COUNTESS, BossRenderers.Countess::new);
-		EntityRendererRegistry.register(ModEntities.BONE_KING, BossRenderers.King::new);
-		EntityRendererRegistry.register(ModEntities.URGRUND, BossRenderers.Urgrund::new);
+		EntityRendererRegistry.register(ModEntities.STONE_COLOSSUS, c -> new BossRenderers.Geo<>(c, "colossus", 1.6f, 0xFFB84A, 2.9f));
+		EntityRendererRegistry.register(ModEntities.BLOOD_COUNTESS, c -> new BossRenderers.Geo<>(c, "countess", 0.6f, 0xFF3348, 1.4f));
+		EntityRendererRegistry.register(ModEntities.BONE_KING, c -> new BossRenderers.Geo<>(c, "king", 0.6f, 0x5CFFB4, 1.3f));
+		EntityRendererRegistry.register(ModEntities.URGRUND, c -> new BossRenderers.Geo<>(c, "urgrund", 1.4f, 0xFFFFFF, 3.6f));
 
 		SkillHud.init();
+		com.maxi.item.HandbookItem.clientOpen = com.maxi.client.gui.HandbookScreen::open;
 		com.maxi.client.gui.RipOverlay.init();
 		com.maxi.client.gui.PossessOverlay.init();
 		com.maxi.client.fate.PossessClient.init();

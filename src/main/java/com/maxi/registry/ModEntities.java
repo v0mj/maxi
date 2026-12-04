@@ -35,6 +35,14 @@ public final class ModEntities {
 			EntityType.Builder.<com.maxi.paths.blood.NightEntity>of(com.maxi.paths.blood.NightEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(1));
 	public static final EntityType<com.maxi.paths.time.TimeFxEntity> TIME_FX = reg("time_fx",
 			EntityType.Builder.<com.maxi.paths.time.TimeFxEntity>of(com.maxi.paths.time.TimeFxEntity::new, MobCategory.MISC).sized(1f, 1f).noSave().clientTrackingRange(10).updateInterval(2));
+	/** Visual-only wind effects (tornado, sickle, ward, vacuum, cloud, ring, gust), plan 2026-12-03-wind-path. */
+	public static final EntityType<com.maxi.paths.wind.WindFxEntity> WIND_FX = reg("wind_fx",
+			EntityType.Builder.<com.maxi.paths.wind.WindFxEntity>of(com.maxi.paths.wind.WindFxEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().fireImmune().clientTrackingRange(10).updateInterval(1));
+	/** Wind Task 4: the Windgeist (scroll secret) and Sturmgestalt's invisible marker that carries the wind body to every client. */
+	public static final EntityType<com.maxi.paths.wind.WindSpirit> WIND_SPIRIT = reg("wind_spirit",
+			EntityType.Builder.<com.maxi.paths.wind.WindSpirit>of(com.maxi.paths.wind.WindSpirit::new, MobCategory.MISC).sized(0.8f, 2.2f).noSave().fireImmune().clientTrackingRange(10).updateInterval(1));
+	public static final EntityType<com.maxi.paths.wind.WindFormEntity> WIND_FORM = reg("wind_form",
+			EntityType.Builder.<com.maxi.paths.wind.WindFormEntity>of(com.maxi.paths.wind.WindFormEntity::new, MobCategory.MISC).sized(0.1f, 0.1f).noSave().fireImmune().clientTrackingRange(10).updateInterval(2));
 	public static final EntityType<com.maxi.paths.light.HolyEntity> HOLY = reg("holy",
 			EntityType.Builder.<com.maxi.paths.light.HolyEntity>of(com.maxi.paths.light.HolyEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(1));
 	public static final EntityType<com.maxi.paths.bone.BoneEntity> BONE = reg("bone",

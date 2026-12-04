@@ -89,6 +89,7 @@ public final class ServerEvents {
 			MagicState.sync(h.getPlayer());
 			ChargeStance.forget(h.getPlayer());
 			com.maxi.paths.mirror.MirrorCopies.sync(h.getPlayer());
+			com.maxi.item.HandbookItem.giveOnce(h.getPlayer());
 		});
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> com.maxi.Config.load());
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldP, newP, alive) -> { MagicState.get(newP).dirty = true; com.maxi.paths.time.TimeControl.forgetPast(newP); });

@@ -554,8 +554,9 @@ public final class CalamityCutscene {
 		Function<Float, Vec3> fb = t -> from.lerp(tgt, Math.pow(Mth.clamp(t / I, 0f, 1f), 1.5));
 		Plan p = new Plan(s.ticks);
 		p.shot(0, 0, (S, t, u, pt) -> fr(R.at(-1.0, L(3.9, 3.3, u), 1.55), S.feet(pt).add(0, 1.4, 0), L(62, 58, u)));
-		p.shot(10, 6, (S, t, u, pt) -> fr(R.at(-1.6, 1.4, 1.7), S.ent(0, pt, fb.apply(t)), L(30, 24, u)));
-		p.shot(24, 5, (S, t, u, pt) -> fr(R.at(-3.4, 0.9, 1.15), S.ent(0, pt, fb.apply(t)), L(38, 60, u * u)));
+		// a long lens on the plane: tight while it is far, opening as it dives closer, so it stays big in the frame
+		p.shot(10, 6, (S, t, u, pt) -> { Vec3 m = S.ent(0, pt, fb.apply(t)), c = R.at(-1.6, 1.4, 1.7); return fr(c, m, Mth.clamp(m.distanceTo(c) * 0.9, 12, 40)); });
+		p.shot(24, 5, (S, t, u, pt) -> { Vec3 m = S.ent(0, pt, fb.apply(t)), c = R.at(-3.4, 0.9, 1.15); return fr(c, m, Mth.clamp(m.distanceTo(c) * 1.4, 24, 60)); });
 		p.shot(I - 6, 3, (S, t, u, pt) -> fr(R.at(0, 2.7, 1.4), S.chest(pt), 52));
 		p.shot(I, 0, (S, t, u, pt) -> {
 			double e = sm(u);
@@ -568,25 +569,26 @@ public final class CalamityCutscene {
 		return p;
 	}
 
-	/** Meteor: the victim, then low beside them looking up as the rock grows, a wide ground shot as it falls in, the blast, a rising pull-back over the crater. */
+	/**
+	 * Meteor: over the victim's shoulder at the glowing dot in the sky, a long lens that keeps the rock big as it comes (widening
+	 * as it nears), a low side shot as it falls in across the frame, the blast, a rising pull-back over the crater.
+	 */
 	private static Plan meteor(Scene s) {
 		int I = s.time(0, 32);
 		Vec3 v0 = s.p(0), from = s.p(1), tgt = s.p(2);
 		Rig R = new Rig(s, v0, dirH(from.subtract(v0), NORTH));
 		Function<Float, Vec3> fb = t -> from.lerp(tgt, Math.pow(Mth.clamp(t / I, 0f, 1f), 1.7));
 		Plan p = new Plan(s.ticks);
-		p.shot(0, 0, (S, t, u, pt) -> fr(R.at(-0.6, L(3.4, 3.0, u), 1.2), S.feet(pt).add(0, L(2.0, 2.6, u), 0), L(64, 62, u)));
-		p.shot(8, 5, (S, t, u, pt) -> {
-			Vec3 m = S.ent(0, pt, fb.apply(t));
-			return fr(R.at(-0.5, 1.0, 0.35 + 0.25 * u), S.chest(pt).lerp(m, 0.6), L(56, 74, u * u));
+		// behind and beside the victim, looking up past them at the rock: the victim low in the frame, the dot glowing above
+		p.shot(0, 0, (S, t, u, pt) -> fr(R.at(-3.2, 2.2, 1.3), S.chest(pt).lerp(S.ent(0, pt, fb.apply(t)), L(0.35, 0.45, u)), L(48, 44, u)));
+		// a long lens on the rock itself: tight while it is far, opening up as it nears, so it stays big in the frame
+		p.shot(9, 5, (S, t, u, pt) -> {
+			Vec3 m = S.ent(0, pt, fb.apply(t)), c = R.at(-4.5, 1.6, 1.5);
+			double d = m.distanceTo(c);
+			return fr(c, m, Mth.clamp(d * 0.55, 14, 60));
 		});
-		p.shot(I - 6, 3, (S, t, u, pt) -> fr(R.at(-2.0, 6.5, 0.9), v0.add(0, L(5.0, 1.8, sm(u)), 0), 70));
-		p.shot(I, 0, (S, t, u, pt) -> {
-			double e = sm(u);
-			Vec3 q = S.seen(0) != null ? S.seen(0) : tgt;
-			Vec3 g = new Vec3(q.x, S.p(3).y, q.z);
-			return fr(R.at(L(-2, -4, e), L(6.5, 11, e), L(0.9, 6.0, e)), g.add(0, L(1.5, 1.0, u), 0), L(70, 60, e));
-		});
+		// low and wide from the side: it falls in across the frame onto the victim
+		p.shot(I - 7, 3, (S, t, u, pt) -> fr(R.at(-0.8, 7.5, 0.7), S.chest(pt).lerp(S.ent(0, pt, fb.apply(t)), 0.35), 66));
 		p.rumble(14, I, 0.3f);
 		p.shake(I, 1.2f, 26).kick(I, 16, 2, 16).flash(I, 0xFFE9B0, 0.95f, 12).sound(I, SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 0.5f);
 		return p;

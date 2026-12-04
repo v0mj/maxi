@@ -6,7 +6,7 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 
 /**
- * Nature models mix materials by bone name: bones starting with "wood" are drawn with bark, "leaf"
+ * Blood's models (night, scythe; Life is painted now, LifeMaterials) mix materials by bone name: bones starting with "wood" are drawn with bark, "leaf"
  * with leaves, "glow" additive with bloom. A renderer draws the model once per material and hides
  * the other materials' bones each time (bones without a prefix are structure and always kept).
  */

@@ -438,7 +438,7 @@ public final class Calamity {
 		if (under.isAir()) under = Blocks.DIRT.defaultBlockState();
 		snd(l, f, SoundEvents.GRAVEL_BREAK, 0.6f, 1.5f);
 		put(l, blk(under), f.add(0, 0.1, 0), 6, 0.15, 0.05, 0.15, 0.05);
-		make(c, RISE, NAIL, f.add(0, -0.5, 0), f.add(0, 0.12, 0), 6, 3, 1.4f).rot(c.r.nextFloat() * 360, 0)
+		make(c, RISE, NAIL, f.add(0, -0.5, 0), f.add(0, 0.12, 0), 6, 3, 2.2f).rot(c.r.nextFloat() * 360, 0)
 				.path(p -> e.position().add(0, Mth.lerp(1 - (1 - p) * (1 - p), -0.5, 0.12), 0)).linger(14)
 				.onEnd(n -> {
 					if (!e.isAlive()) return;
@@ -509,7 +509,7 @@ public final class Calamity {
 		for (int i = 0; i < n; i++) {
 			Vec3 at = top.add((r.nextDouble() - 0.5) * 2.8, (r.nextDouble() - 0.5) * 0.8, (r.nextDouble() - 0.5) * 2.8);
 			Vec3 jit = new Vec3((r.nextDouble() - 0.5) * 0.5, (r.nextDouble() - 0.5) * 0.6, (r.nextDouble() - 0.5) * 0.5);
-			make(c, FALL, SHARD, at, Fate.mid(e), 14 + i * 3, 6, 1.8f).grow(6).rot(r.nextFloat() * 360, 0).track(e, 2, jit)
+			make(c, FALL, SHARD, at, Fate.mid(e), 14 + i * 3, 6, 2.6f).grow(6).rot(r.nextFloat() * 360, 0).track(e, 2, jit)
 					.onEnd(s -> {
 						Vec3 q = s.position();
 						if (e.isAlive() && e.getBoundingBox().inflate(0.25).contains(q)) blow(c, e, q, "fate_cal_glass_damage", 0, 0);
@@ -537,7 +537,7 @@ public final class Calamity {
 			double a = i * Mth.TWO_PI / n + r.nextDouble() * 0.5, rad = 0.8 + r.nextDouble() * 0.8;
 			Vec3 at = top.add(Math.cos(a) * rad, -r.nextDouble() * 0.4, Math.sin(a) * rad);
 			put(l, ParticleTypes.SNOWFLAKE, at, 5, 0.15, 0.25, 0.15, 0.01);
-			make(c, FALL, ICICLE, at, Fate.mid(e), 20 + i * every, 6, 2.0f).grow(14).rot(r.nextFloat() * 360, 0).track(e, 2, Vec3.ZERO)
+			make(c, FALL, ICICLE, at, Fate.mid(e), 20 + i * every, 6, 2.8f).grow(14).rot(r.nextFloat() * 360, 0).track(e, 2, Vec3.ZERO)
 					.onEnd(s -> {
 						Vec3 q = s.position();
 						if (e.isAlive() && e.getBoundingBox().inflate(0.3).contains(q)) {
@@ -564,7 +564,7 @@ public final class Calamity {
 		for (int i = 0; i < n; i++) {
 			double a0 = i * Mth.TWO_PI / n, yo = 0.15 + (i % 4) * e.getBbHeight() * 0.22;
 			float tilt = 20 + r.nextFloat() * 30;
-			make(c, STATIC, LEAF, e.position(), e.position(), 0, dur, 2.2f).grow(8).faceMotion(true)
+			make(c, STATIC, LEAF, e.position(), e.position(), 0, dur, 3.0f).grow(8).faceMotion(true)
 					.path(p -> {
 						double rad = Mth.lerp(Math.pow(p, 1.5), 2.4, 0.5);
 						double ang = a0 + Mth.TWO_PI * (1.2 * p + 5.0 * p * p);
@@ -756,7 +756,7 @@ public final class Calamity {
 				int fly = (int) Mth.clamp(dist / 1.3, 7, 22);
 				snd(l, src, SoundEvents.ANVIL_HIT, 0.5f, 1.6f);
 				put(l, ParticleTypes.ELECTRIC_SPARK, src, 6, 0.2, 0.2, 0.2, 0.2);
-				make(c, LINE, GEAR, src, Fate.mid(e), 0, fly, 1.6f).track(e, 3, new Vec3((r.nextDouble() - 0.5) * 0.4, (r.nextDouble() - 0.5) * 0.4, (r.nextDouble() - 0.5) * 0.4))
+				make(c, LINE, GEAR, src, Fate.mid(e), 0, fly, 2.2f).track(e, 3, new Vec3((r.nextDouble() - 0.5) * 0.4, (r.nextDouble() - 0.5) * 0.4, (r.nextDouble() - 0.5) * 0.4))
 						.onEnd(g -> {
 							Vec3 q = g.position();
 							if (e.isAlive() && e.getBoundingBox().inflate(0.3).contains(q)) blow(c, e, q, "fate_cal_gear_damage", 0, 0);
@@ -825,7 +825,7 @@ public final class Calamity {
 		int dur = 46;
 		double fy = floorY(l, e);
 		snd(l, target.add(Math.cos(a) * 8, 6, Math.sin(a) * 8), SoundEvents.PHANTOM_SWOOP, 2.5f, 1.7f);
-		CalamityEntity plane = make(c, LINE, PLANE, start, target, 0, dur, 1.6f).ease(1.5).track(e, 8, Vec3.ZERO)
+		CalamityEntity plane = make(c, LINE, PLANE, start, target, 0, dur, 2.4f).ease(1.5).track(e, 8, Vec3.ZERO)
 				.onTick(pl -> {
 					// the engine: a buzz that climbs as it comes
 					if (pl.tickCount % 5 == 0) snd(l, pl.position(), SoundEvents.BEE_LOOP, 2.5f, 0.5f + 0.9f * pl.progress(0));
@@ -856,51 +856,56 @@ public final class Calamity {
 		return true;
 	}
 
-	/** A dot high up grows into a burning rock; it hits with a ring of dust and flame. */
+	/** A dot high up grows into a burning rock; it slams into the ground where the victim stands, with a ring of dust and flame, and lies there half sunk, cooling. */
 	static boolean meteor(Ctx c) {
 		LivingEntity e = c.victim;
 		ServerLevel l = c.level;
 		RandomSource r = c.r;
-		Vec3 target = Fate.mid(e);
-		double a = r.nextDouble() * Mth.TWO_PI;
-		Vec3 start = target.add(Math.cos(a) * 18, 42, Math.sin(a) * 18);
+		final float sc = 3.2f;
 		double fy = floorY(l, e);
+		// it ends half sunk into the floor under the victim's feet (and follows the feet until the last moment)
+		Vec3 sink = new Vec3(0, BELOW[METEOR] * sc * 0.45, 0);
+		Vec3 target = new Vec3(e.getX(), fy, e.getZ()).add(sink);
+		double a = r.nextDouble() * Mth.TWO_PI;
+		Vec3 start = target.add(Math.cos(a) * 18, 44, Math.sin(a) * 18);
 		BlockState ground = l.getBlockState(BlockPos.containing(e.getX(), fy - 0.3, e.getZ()));
 		if (ground.isAir()) ground = Blocks.STONE.defaultBlockState();
 		final BlockState chips = ground;
 		snd(l, target.add(Math.cos(a) * 6, 14, Math.sin(a) * 6), SoundEvents.GHAST_SHOOT, 2f, 0.5f);
-		CalamityEntity rock = make(c, LINE, METEOR, start, target, 0, 32, 2.6f).ease(1.7).faceMotion(false).spin(15).track(e, 6, Vec3.ZERO).linger(36)
+		CalamityEntity rock = make(c, LINE, METEOR, start, target, 0, 32, sc).ease(1.7).trackFeet(e, 4, sink).linger(70)
 				.onTick(m -> {
 					if (m.tickCount % 4 == 0) snd(l, m.position(), SoundEvents.FIRE_AMBIENT, 2f, 0.6f);
 				})
 				.onEnd(m -> {
 					Vec3 q = m.position();
 					Vec3 g = new Vec3(q.x, fy, q.z);
-					for (LivingEntity v : reach(c, q, v("fate_cal_meteor_radius"))) blow(c, v, q, "fate_cal_meteor_damage", 1.2, 0.5);
+					for (LivingEntity v : reach(c, g.add(0, 0.6, 0), v("fate_cal_meteor_radius"))) blow(c, v, g, "fate_cal_meteor_damage", 1.3, 0.6);
 					snd(l, q, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.8f);
 					snd(l, q, SoundEvents.ANVIL_LAND, 1f, 0.5f);
 					snd(l, q, SoundEvents.FIRECHARGE_USE, 1f, 0.7f);
-					put(l, ParticleTypes.EXPLOSION_EMITTER, q, 1, 0, 0, 0, 0);
-					put(l, ParticleTypes.FLAME, q, 30, 0.8, 0.6, 0.8, 0.15);
-					put(l, ParticleTypes.LAVA, q, 10, 0.5, 0.4, 0.5, 0.0);
-					put(l, ParticleTypes.LARGE_SMOKE, q, 14, 0.8, 0.6, 0.8, 0.05);
+					put(l, ParticleTypes.EXPLOSION_EMITTER, g.add(0, 0.5, 0), 1, 0, 0, 0, 0);
+					put(l, ParticleTypes.FLAME, g.add(0, 0.6, 0), 40, 1.0, 0.6, 1.0, 0.18);
+					put(l, ParticleTypes.LAVA, g.add(0, 0.6, 0), 14, 0.6, 0.4, 0.6, 0.0);
+					put(l, ParticleTypes.LARGE_SMOKE, g.add(0, 0.8, 0), 18, 1.0, 0.6, 1.0, 0.06);
 					// the crater's dust ring runs outward along the ground
-					for (int i = 0; i < 28; i++) {
-						double ang = i * Mth.TWO_PI / 28;
+					for (int i = 0; i < 32; i++) {
+						double ang = i * Mth.TWO_PI / 32;
 						Vec3 dir = new Vec3(Math.cos(ang), 0, Math.sin(ang));
-						Fx.moving(l, blk(chips), g.add(dir.scale(0.8)).add(0, 0.15, 0), dir.scale(0.45).add(0, 0.05, 0));
+						Fx.moving(l, blk(chips), g.add(dir.scale(1.2)).add(0, 0.15, 0), dir.scale(0.5).add(0, 0.05, 0));
 					}
-					put(l, blk(chips), g.add(0, 0.3, 0), 24, 0.8, 0.3, 0.8, 0.25);
+					put(l, blk(chips), g.add(0, 0.3, 0), 30, 1.0, 0.3, 1.0, 0.3);
+					// glowing chips of it fly out and lie round the crater
+					debris(c, g.add(0, 0.6, 0), fy, METEOR, 5, 0.7f, 2.6);
 					sign(l, q);
-					// it burns where it lies
-					m.setPos(q.x, fy + BELOW[METEOR] * 2.6f * 0.8, q.z);
-					Scheduler.repeat(2, 4, 8, i -> {
-						put(l, ParticleTypes.FLAME, g.add(0, 0.5, 0), 4, 0.5, 0.2, 0.5, 0.02);
-						put(l, ParticleTypes.SMOKE, g.add(0, 0.8, 0), 2, 0.3, 0.2, 0.3, 0.02);
+					// it smoulders where it lies: a column of smoke and a few licks of flame while it cools
+					Scheduler.repeat(2, 4, 16, i -> {
+						put(l, ParticleTypes.CAMPFIRE_COSY_SMOKE, g.add(0, 1.0, 0), 1, 0.4, 0.1, 0.4, 0.01);
+						if (i < 8) put(l, ParticleTypes.FLAME, g.add(0, 0.6, 0), 3, 0.7, 0.2, 0.7, 0.02);
+						put(l, ParticleTypes.SMOKE, g.add(0, 0.9, 0), 2, 0.5, 0.2, 0.5, 0.02);
 						return true;
 					});
 				}).go();
-		// cutscene: ents {rock}; pts: where it comes from, the chest it is aimed at, the floor under it; times {flight}
+		// cutscene: ents {rock}; pts: where it comes from, where it strikes, the floor under it; times {flight}
 		cinema(c, "meteor", METEOR, 32 + 36, new int[]{rock.getId()}, new int[]{32}, start, target, new Vec3(e.getX(), fy, e.getZ()));
 		return true;
 	}

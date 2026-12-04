@@ -19,11 +19,11 @@
           ],
           "rgb_points": [
             {
-              "color": "#E8FFB0",
+              "color": "#E8FFC8",
               "percent": 0
             },
             {
-              "color": "#5ED040",
+              "color": "#7DEB4A",
               "percent": 1
             }
           ]
@@ -35,7 +35,7 @@
     "should_collide": false,
     "additive": true,
     "sprite_data": {
-      "sprite": "minecraft:textures/particle/glow.png"
+      "sprite": "maxi:textures/particle/life_pollen_0.png"
     }
   },
   "emitter_settings": {

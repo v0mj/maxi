@@ -58,6 +58,12 @@ public final class LightDemo {
 			d.blood = d.maxBlood();
 			d.omen = d.maxOmen();
 			d.mercury = d.maxMercury();
+			d.breath = d.maxBreath();
+			d.souls = d.maxSouls();
+			d.stamina = d.maxStamina();
+			d.chronos = d.maxChronos();
+			d.reagents = d.maxReagents();
+			d.essence = d.maxEssence();
 			if (s.channelled()) {
 				// a held skill, the way a player holds it (slot 5): almost four seconds, then let go
 				d.bar[4] = id;
@@ -119,6 +125,16 @@ public final class LightDemo {
 		if (!d.has(PathType.MIRROR)) d.paths.add(PathType.MIRROR);
 		for (SkillNode n : Skills.of(PathType.MIRROR)) d.unlocked.add(n.id());
 		d.mercury = d.maxMercury();
+		d.dirty = true;
+		emptyHand(p);
+	}
+
+	/** Gives the player the whole Wind path (the hidden secrets too) and full breath; bare hands for the combo. */
+	static void prepareWind(ServerPlayer p) {
+		MagicData d = MagicState.get(p);
+		if (!d.has(PathType.WIND)) d.paths.add(PathType.WIND);
+		for (SkillNode n : Skills.of(PathType.WIND)) d.unlocked.add(n.id());
+		d.breath = d.maxBreath();
 		d.dirty = true;
 		emptyHand(p);
 	}
@@ -208,9 +224,9 @@ public final class LightDemo {
 		// how a player whose skeleton was ripped out sees the screen
 		if (what.equals("ripped")) { net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new Net.RippedS2C(100)); return; }
 		ServerLevel l = p.serverLevel();
-		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood"), bone = what.startsWith("bone"), alchemy = what.startsWith("alchemy"), fate = what.startsWith("fate"), mirror = what.startsWith("mirror");
+		boolean nature = what.startsWith("nature"), blood = what.startsWith("blood"), bone = what.startsWith("bone"), alchemy = what.startsWith("alchemy"), fate = what.startsWith("fate"), mirror = what.startsWith("mirror"), wind = what.startsWith("wind");
 		if (what.equals("reset") || what.equals("cleanup") || what.startsWith("pose_")) { /* keep the weapon in hand */ }
-		else if (nature) prepareNature(p); else if (blood) prepareBlood(p); else if (bone) prepareBone(p); else if (fate) prepareFate(p); else if (mirror) prepareMirror(p); else if (alchemy) prepareAlchemy(p); else if (com.maxi.paths.time.TimeDemo.handles(what)) com.maxi.paths.time.TimeDemo.prepare(p); else prepare(p);
+		else if (nature) prepareNature(p); else if (blood) prepareBlood(p); else if (bone) prepareBone(p); else if (fate) prepareFate(p); else if (mirror) prepareMirror(p); else if (wind) prepareWind(p); else if (alchemy) prepareAlchemy(p); else if (com.maxi.paths.time.TimeDemo.handles(what)) com.maxi.paths.time.TimeDemo.prepare(p); else prepare(p);
 		p.setGameMode(GameType.CREATIVE);
 		p.getAbilities().flying = false;
 		p.onUpdateAbilities();
@@ -230,6 +246,7 @@ public final class LightDemo {
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.bone.BoneEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.fate.CalamityEntity.class, p.getBoundingBox().inflate(80))) g.discard();
 		com.maxi.paths.mirror.MirrorDoublesDemo.clear(p, l); // chrome test pieces and doubles of an earlier show
+		com.maxi.paths.wind.WindDemo.clear(p, l); // wind effects of an earlier show (wind_air lives 5 min)
 		if (what.equals("reset")) return;
 		if (what.equals("bone_armor_dmg")) { overgrowthDamageTest(p, l); return; }
 		if (what.equals("bone_storm_pvp") || what.equals("bone_armor_pvp")) {
@@ -259,13 +276,20 @@ public final class LightDemo {
 		}
 		// mirror_chrome / mirror_chrome_hole: a row of chrome test pieces, no foes (paths/mirror/MirrorDoublesDemo)
 		if (what.startsWith("mirror_chrome")) { com.maxi.paths.mirror.MirrorDoublesDemo.chrome(p, l, stage, stageYaw, what.endsWith("_hole")); return; }
+		// wind_air: one wind effect of every kind on an arc, to judge the air material (paths/wind/WindDemo)
+		if (what.equals("wind_air")) { com.maxi.paths.wind.WindDemo.air(p, l, stage, stageYaw); return; }
+		// wind_<skill> / wind_<skill>_storm: the Task 3 skills with their own foes (paths/wind/WindSkillDemo)
+		if (com.maxi.paths.wind.WindSkillDemo.handles(what)) { com.maxi.paths.wind.WindSkillDemo.run(p, l, stage, stageYaw, what); return; }
+		// wind_form / wind_spirit / wind_vacuum / wind_sonic / wind_crown / wind_secret: the Task 4 skills (paths/wind/WindSecretsDemo)
+		if (com.maxi.paths.wind.WindSecretsDemo.handles(what)) { com.maxi.paths.wind.WindSecretsDemo.run(p, l, stage, stageYaw, what); return; }
 		// time_stop_arrows / time_slow_arrows: real time zones with skeletons, arrows, TNT and husks (paths/time/TimeDemo)
 		if (com.maxi.paths.time.TimeDemo.handles(what)) { com.maxi.paths.time.TimeDemo.run(p, l, what); return; }
 		boolean close = what.equals("m1") || what.equals("nature_rebirth") || what.equals("light_consecrate") || what.equals("light_bastion") || what.equals("light_avatar")
 				|| what.equals("blood_m1") || what.equals("bone_m1") || what.equals("bone_armor") || what.equals("bone_sovereign") || what.equals("blood_moon") || what.equals("blood_cloak") || what.equals("blood_lord")
 				|| what.equals("alchemy_elixir") || what.equals("alchemy_stone") || what.equals("alchemy_homunculus")
 				|| fate // Fate's misfortunes are small: the foes stand close so they read
-				|| mirror; // Mirror: parry and copy need the foes close enough to strike back
+				|| mirror // Mirror: parry and copy need the foes close enough to strike back
+				|| what.equals("wind_m1"); // Wind: the bare-hand combo reaches only a few blocks
 		List<Mob> foes = foes(l, stage, stageYaw, close, blood ? EntityType.VINDICATOR : EntityType.HUSK);
 		// Transmutation turns only ordinary mobs into sheep (the stage foes are given boss-like health): make them ordinary
 		if (what.equals("alchemy_transmute")) for (Mob m : foes) { m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(20); m.setHealth(20); }
@@ -294,7 +318,7 @@ public final class LightDemo {
 		if (what.equals("blood_chains")) for (Mob m : foes) m.setNoAi(false);
 		// fate_calamity_<id>: one manifestation of Fate's calamities (ids: Calamity.ids()) forced on the middle foe
 		String calamity = what.startsWith("fate_calamity_") ? what.substring(14) : null;
-		if (calamity != null && java.util.Set.of("flash_flood", "tornado", "wrong_step", "falling_timber").contains(calamity)) { if (mid instanceof Mob mm) mm.setNoAi(false); } // these push or need a walker
+		if (calamity != null && java.util.Set.of("flash_flood", "tornado", "wrong_step", "falling_timber", "meteor", "plane_crash", "container", "structural_failure", "cave_in").contains(calamity)) { if (mid instanceof Mob mm) mm.setNoAi(false); } // these push or need a walker
 		if (calamity != null) {
 			if (!com.maxi.paths.fate.Calamity.ids().contains(calamity)) { p.sendSystemMessage(net.minecraft.network.chat.Component.literal("fate_calamity: unknown id '" + calamity + "', known: " + com.maxi.paths.fate.Calamity.ids())); return; }
 			Scheduler.after(28, () -> { if (mid.isAlive() && p.isAlive()) com.maxi.paths.fate.Calamity.force(calamity, p, mid); });
@@ -305,6 +329,7 @@ public final class LightDemo {
 		else if (what.equals("m1")) combo(p, 15);
 		else if (what.equals("blood_m1")) bloodCombo(p, 25, 2);
 		else if (what.equals("bone_m1")) boneCombo(p, 20, 2);
+		else if (what.equals("wind_m1")) for (int i = 0; i < 3; i++) Scheduler.after(15 + i * 10, () -> com.maxi.paths.wind.WindSkills.palm(p));
 		else if (what.equals("nature_m1")) for (int i = 0; i < 4; i++) { int k = i; Scheduler.after(15 + i * 12, () -> { p.lookAt(EntityAnchorArgument.Anchor.EYES, foes.get(k % foes.size()).getEyePosition()); com.maxi.paths.nature.Druid.shoot(p); }); }
 		else if (Skills.get(what) != null) {
 			cast(p, blood ? 25 : 15, what, mid);

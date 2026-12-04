@@ -5,7 +5,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Client side of the druid's effect events: Quasar leaves/petals/motes plus a green flash of light. */
+/** Client side of the druid's effect events: Quasar leaves/petals/pollen/dust (painted life_* sprites) plus a spring-green flash of light. */
 public final class NatureFxClient {
 	private NatureFxClient() {}
 
@@ -20,7 +20,7 @@ public final class NatureFxClient {
 		int n = (int) (1 + size * 2);
 		for (int i = 0; i < n; i++) {
 			double a = r.nextDouble() * Math.PI * 2, rr = size * (0.3 + r.nextDouble() * 0.6);
-			HolyFxClient.emit("holy_dust", at.add(Math.cos(a) * rr, 0.1, Math.sin(a) * rr));
+			HolyFxClient.emit("nature_dust", at.add(Math.cos(a) * rr, 0.1, Math.sin(a) * rr));
 		}
 		if (size > 1) HolyFxClient.emit("nature_leaves", at.add(0, 1, 0));
 		HolyFxClient.flash(at.add(0, 0.5, 0), 3 + size * 2, 1.2f, 8, 0.55f, 1f, 0.4f);

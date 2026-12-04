@@ -21,6 +21,7 @@ import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -44,7 +45,7 @@ public class CalamityEntity extends Entity implements GeoEntity {
 	public static final int NONE = -1, PLANE = 0, METEOR = 1, CONTAINER = 2, NAIL = 3, ICICLE = 4, SHARD = 5, BEAM = 6, BOULDER = 7, TRUNK = 8, GEAR = 9, LEAF = 10, WAVE = 11, TORNADO = 12, HEART = 13;
 	public static final String[] MODELS = {"plane", "meteor", "container", "nail", "icicle", "shard", "beam", "boulder", "trunk", "gear", "leaf", "wave", "tornado", "heart"};
 	/** Blocks from a model's centre down to its lowest point at scale 1 (to stand it on the ground). The trunk stands on its origin. */
-	public static final float[] BELOW = {0.22f, 0.21f, 0.38f, 0.16f, 0.31f, 0.13f, 0.22f, 0.34f, 0f, 0.34f, 0.01f, 0.75f, 1.3f, 0.23f};
+	public static final float[] BELOW = {0.22f, 0.40f, 0.38f, 0.16f, 0.31f, 0.13f, 0.22f, 0.34f, 0f, 0.34f, 0.01f, 0.75f, 1.3f, 0.23f};
 
 	private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(CalamityEntity.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Byte> MODEL = SynchedEntityData.defineId(CalamityEntity.class, EntityDataSerializers.BYTE);
@@ -65,6 +66,7 @@ public class CalamityEntity extends Entity implements GeoEntity {
 	private boolean face, ended;
 	private int linger;
 	private LivingEntity follow;
+	private boolean feet;
 	private int lock;
 	private Vec3 offset = Vec3.ZERO;
 	private Function<Float, Vec3> path;
@@ -128,6 +130,8 @@ public class CalamityEntity extends Entity implements GeoEntity {
 	public CalamityEntity linger(int ticks) { linger = ticks; return this; }
 	/** Its end follows the creature (chest height plus offset) until lock ticks before it arrives, then holds still: a last chance to dodge. */
 	public CalamityEntity track(LivingEntity v, int lockTicks, Vec3 off) { follow = v; lock = lockTicks; offset = off; return this; }
+	/** Like track, but aimed at the floor under the creature plus off (something that strikes the ground where it stands). */
+	public CalamityEntity trackFeet(LivingEntity v, int lockTicks, Vec3 off) { feet = true; return track(v, lockTicks, off); }
 	/** Moves along p -> position (p 0..1 over t0..t1) instead of the kind's curve. */
 	public CalamityEntity path(Function<Float, Vec3> f) { path = f; return this; }
 	/** Called every server tick until it arrives. */
@@ -167,6 +171,15 @@ public class CalamityEntity extends Entity implements GeoEntity {
 	/** The heart: it has arrived at its time, so it bursts. */
 	public boolean bursting() { return model() == HEART && level().getGameTime() >= t1(); }
 
+	/** It has arrived and lies still (a rock that landed): no more turning, its own clip stops where it is. The heart, the wave and the funnel keep going. */
+	public boolean landed(float pt) {
+		int m = model();
+		return m != HEART && m != WAVE && m != TORNADO && kind() != STATIC && raw(pt) >= 1f;
+	}
+
+	/** Ticks since it arrived (0 before). */
+	public float sinceLanding(float pt) { return (float) Math.max(0.0, level().getGameTime() - 1 + pt - t1()); }
+
 	private Vec3 pathAt(double p) {
 		return switch (kind()) {
 			case LINE, FALL -> from.lerp(to, Math.pow(p, ease));
@@ -193,7 +206,8 @@ public class CalamityEntity extends Entity implements GeoEntity {
 		ServerLevel l = (ServerLevel) level();
 		long now = l.getGameTime(), t0 = t0(), t1 = t1();
 		if (!ended) {
-			if (follow != null && follow.isAlive() && follow.level() == l && now < t1 - lock) to = Fate.mid(follow).add(offset);
+			if (follow != null && follow.isAlive() && follow.level() == l && now < t1 - lock)
+				to = (feet ? new Vec3(follow.getX(), Calamity.floorY(l, follow), follow.getZ()) : Fate.mid(follow)).add(offset);
 			if (kind() != SHADOW) {
 				double p = Mth.clamp((now - t0) / (double) Math.max(1, t1 - t0), 0, 1);
 				Vec3 np = path != null ? path.apply((float) p) : pathAt(p);
@@ -284,6 +298,8 @@ public class CalamityEntity extends Entity implements GeoEntity {
 				// the beat slows toward the end
 				s.getController().setAnimationSpeed(1.7 - 1.1 * e.progress((float) s.getPartialTick()));
 			}
+			// a piece that has landed lies still (its rest pose; the snap hides in the impact)
+			if (e.landed((float) s.getPartialTick())) return PlayState.STOP;
 			return s.setAndContinue(IDLE);
 		}));
 	}

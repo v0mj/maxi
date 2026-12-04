@@ -27,7 +27,7 @@
               "percent": 0
             },
             {
-              "color": "#FFC8E6",
+              "color": "#F0FFE0",
               "percent": 1
             }
           ]
@@ -39,7 +39,7 @@
     "should_collide": false,
     "additive": false,
     "sprite_data": {
-      "sprite": "minecraft:textures/particle/cherry_0.png"
+      "sprite": "maxi:textures/particle/life_petal_0.png"
     }
   },
   "emitter_settings": {

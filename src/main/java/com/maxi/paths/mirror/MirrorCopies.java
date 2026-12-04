@@ -738,21 +738,21 @@ public final class MirrorCopies {
 	private static float res(MagicData d, PathType t) {
 		return switch (t) {
 			case EARTH -> d.stamina; case BLOOD -> d.blood; case NECRO -> d.souls; case ALCHEMY -> d.reagents; case NATURE -> d.sap;
-			case TIME -> d.chronos; case LIGHT -> d.light; case BONE -> d.essence; case FATE -> d.omen; case MIRROR -> d.mercury;
+			case TIME -> d.chronos; case LIGHT -> d.light; case BONE -> d.essence; case FATE -> d.omen; case MIRROR -> d.mercury; case WIND -> d.breath;
 		};
 	}
 
 	private static float maxRes(MagicData d, PathType t) {
 		return switch (t) {
 			case EARTH -> d.maxStamina(); case BLOOD -> d.maxBlood(); case NECRO -> d.maxSouls(); case ALCHEMY -> d.maxReagents(); case NATURE -> d.maxSap();
-			case TIME -> d.maxChronos(); case LIGHT -> d.maxLight(); case BONE -> d.maxEssence(); case FATE -> d.maxOmen(); case MIRROR -> d.maxMercury();
+			case TIME -> d.maxChronos(); case LIGHT -> d.maxLight(); case BONE -> d.maxEssence(); case FATE -> d.maxOmen(); case MIRROR -> d.maxMercury(); case WIND -> d.maxBreath();
 		};
 	}
 
 	private static void setRes(MagicData d, PathType t, float v) {
 		switch (t) {
 			case EARTH -> d.stamina = v; case BLOOD -> d.blood = v; case NECRO -> d.souls = Math.round(v); case ALCHEMY -> d.reagents = v; case NATURE -> d.sap = v;
-			case TIME -> d.chronos = v; case LIGHT -> d.light = v; case BONE -> d.essence = v; case FATE -> d.omen = v; case MIRROR -> d.mercury = v;
+			case TIME -> d.chronos = v; case LIGHT -> d.light = v; case BONE -> d.essence = v; case FATE -> d.omen = v; case MIRROR -> d.mercury = v; case WIND -> d.breath = v;
 		}
 	}
 }

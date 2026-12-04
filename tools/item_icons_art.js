@@ -16,6 +16,7 @@ const PATH = {
 	nature: { e: '#e0ffc8', f: '#6bd43a', g: '#2f7d32', l: '#c8f0a0', m: '#4caf50', n: '#1d4d1f', o: '#f0ffe0', p: '#2f6d32' },
 	bone: { e: '#ffffff', f: '#e8dcc4', g: '#9c947a', l: '#f4efe0', m: '#cfc7ab', n: '#4a4234', o: '#ffffff', p: '#8a836c' },
 	alchemy: { e: '#ffd6ee', f: '#e060b0', g: '#8a2a6a', l: '#f0d090', m: '#e0b05a', n: '#6a4618', o: '#ffffff', p: '#a87a2e' },
+	wind: { e: '#e6fff6', f: '#3fcfa0', g: '#1f7a63', l: '#bfefdf', m: '#6fe0bc', n: '#124a3c', o: '#ffffff', p: '#2aa882' },
 };
 
 // an elixir: a round flask with a cork, a glowing liquid and a sparkle; the great one is taller with a gold collar
@@ -30,6 +31,7 @@ const ITEMS = {
 	scroll_nature_rebirth: [SCROLL, PATH.nature], scroll_nature_spring: [SCROLL2, PATH.nature],
 	scroll_bone_wings: [SCROLL, PATH.bone], scroll_bone_sentinel: [SCROLL2, PATH.bone],
 	scroll_alchemy_homunculus: [SCROLL, PATH.alchemy], scroll_alchemy_acidrain: [SCROLL2, PATH.alchemy],
+	scroll_wind_spirit: [SCROLL, PATH.wind], scroll_wind_vacuum: [SCROLL2, PATH.wind],
 	wisdom_elixir: [ELIXIR.map((r, y) => y === 2 ? '.+....ahha......' : r), {}, ELIX],
 	great_wisdom_elixir: [GREAT.map((r, y) => y === 3 ? '.+....awwa....+.' : r), {}, ELIX],
 };

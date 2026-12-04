@@ -1,0 +1,27 @@
+{
+  "parent": "maxi:ritual",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.maxi.boss_urgrund.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "maxi:primordial_stone"
+    },
+    "title": {
+      "translate": "advancements.maxi.boss_urgrund.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

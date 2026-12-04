@@ -25,14 +25,15 @@ import java.util.Map;
  * Earth – glowing cracks, a wave running round a ring of stones, orbiting boulders.
  * Blood – a beating pool, tendrils of blood rising into the chest, leeches circling.
  * Necromancy – a turning sigil star, soul pillars at its points, skulls orbiting the head.
- * Nature – flowers growing up around you and a slow cyclone of leaves.
+ * Nature – a spring-green disc, flowers growing up around you; the cyclone of painted leaves, petals and pollen is
+ *          sent by ChargeStance (life_* particles).
  */
 public final class ChargeAura {
 	private ChargeAura() {}
 
-	private static final BlockState[] FLOWERS = {Blocks.POPPY.defaultBlockState(), Blocks.DANDELION.defaultBlockState(), Blocks.CORNFLOWER.defaultBlockState(),
-			Blocks.OXEYE_DAISY.defaultBlockState(), Blocks.ALLIUM.defaultBlockState(), Blocks.PINK_TULIP.defaultBlockState(), Blocks.SHORT_GRASS.defaultBlockState(), Blocks.FERN.defaultBlockState()};
-	private static final BlockState[] LEAVES = {Blocks.AZALEA_LEAVES.defaultBlockState(), Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState(), Blocks.CHERRY_LEAVES.defaultBlockState(), Blocks.OAK_LEAVES.defaultBlockState()};
+	/** Spring flowers, no yellow or gold (docs/life-style.md). */
+	private static final BlockState[] FLOWERS = {Blocks.LILY_OF_THE_VALLEY.defaultBlockState(), Blocks.CORNFLOWER.defaultBlockState(), Blocks.SHORT_GRASS.defaultBlockState(),
+			Blocks.OXEYE_DAISY.defaultBlockState(), Blocks.ALLIUM.defaultBlockState(), Blocks.FERN.defaultBlockState(), Blocks.PINK_TULIP.defaultBlockState(), Blocks.SHORT_GRASS.defaultBlockState()};
 
 	public static void render(WorldRenderContext ctx) {
 		Minecraft mc = Minecraft.getInstance();
@@ -68,6 +69,7 @@ public final class ChargeAura {
 					case BONE -> bone(ps, buf, br, e, age, kk, self);
 					case FATE -> {} // the fate charge is the slow gold dust and falling ash of ChargeStance
 					case MIRROR -> {} // the mirror charge is the running silver dust and glints of ChargeStance
+					case WIND -> {} // the wind charge is the white whirl of cloud and the gusts of ChargeStance
 				}
 				ps.popPose();
 			}
@@ -273,7 +275,12 @@ public final class ChargeAura {
 
 	static void nature(PoseStack ps, MultiBufferSource buf, BlockRenderDispatcher br, Entity e, float age, float k, boolean self) {
 		Matrix4f m = ps.last().pose();
-		disc(glow(buf), m, 1.8f, 0.025f, 0x4F9A2A, (int) (90 * k));
+		VertexConsumer vc = glow(buf);
+		float pulse = 0.75f + 0.25f * Mth.sin(age * 0.1f);
+		// spring-green disc with a pale core, a thin ring breathing at its edge
+		disc(vc, m, 1.8f * k, 0.025f, 0x7DEB4A, (int) (90 * k * pulse));
+		disc(vc, m, 0.7f * k, 0.027f, 0xC8FF9A, (int) (110 * k * pulse));
+		ring(vc, m, 1.8f * k, 0.03f, 0.03f, 0, 0x7DEB4A, (int) (120 * k * pulse), 40);
 		// flowers grow up around you and sway
 		for (int i = 0; i < 16; i++) {
 			float a = i * 2.39996f;
@@ -288,15 +295,6 @@ public final class ChargeAura {
 			ps.translate(-0.5, 0, -0.5);
 			br.renderSingleBlock(FLOWERS[i % FLOWERS.length], ps, buf, 0xC000C0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
 			ps.popPose();
-		}
-		// a slow cyclone of leaves rising round you and looping
-		for (int i = 0; i < 18; i++) {
-			float f = ((age * 0.012f) + i / 18f) % 1f;
-			float a = i * 1.3f + age * 0.05f + f * 6;
-			float r = 1.5f - f * 0.6f;
-			float y = f * (e.getBbHeight() + 0.8f);
-			if (self && r < 1.0f && y > 1.2f) continue;
-			FluidRenderers.voxelState(br, ps, buf, LEAVES[i % LEAVES.length], 0xC000C0, Mth.cos(a) * r, y, Mth.sin(a) * r, 0.18f * k * (1 - f * 0.4f), age * 3, i);
 		}
 	}
 }
