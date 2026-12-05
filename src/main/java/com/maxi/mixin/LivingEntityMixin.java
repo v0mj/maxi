@@ -23,6 +23,8 @@ public class LivingEntityMixin {
 				// the Alchemist: a frost elixir hardens its drinker; a brittle creature takes more from blows and arrows
 				// (alchemy spells already count the brittleness themselves)
 				* com.maxi.paths.alchemy.Alchemy.damageTaken(self)
+				// Zuendung: Explosionsfest takes the edge off every explosion that is not your own
+				* com.maxi.paths.fate.FatePassives.damageFactor(self, src)
 				* (src.is(com.maxi.magic.SpellDamage.SPELL) ? 1f : com.maxi.paths.alchemy.Alchemy.damageFactor(self));
 		if (k != 1f) cir.setReturnValue(cir.getReturnValueF() * k);
 	}

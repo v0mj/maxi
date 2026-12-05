@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Fate calamity cutscenes: the white / red / water flashes over the whole screen. The game calls Gui.render even with the HUD hidden. */
+/** Scripted camera scenes (CalamityCutscene): the flashes over the whole screen. The game calls Gui.render even with the HUD hidden. */
 @Mixin(Gui.class)
 public abstract class CalamityHudMixin {
 	@Inject(method = "render", at = @At("TAIL"))

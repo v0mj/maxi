@@ -56,20 +56,6 @@ public final class Net {
 
 	/** The player swung a path weapon (attack key): light hammer = combo blow, druid staff = seed shot. */
 	/** An empty-handed attack with a path weapon: path = PathType ordinal (light hammer, druid staff, blood scythe). */
-	/** Spirit mode (Fate): what the player asks of the spirit this tick. strafe is positive to the left, like vanilla's leftImpulse. */
-	public record PossessInputC2S(float forward, float strafe, boolean jump, boolean sneak, float yaw, float pitch) implements CustomPacketPayload {
-		public static final Type<PossessInputC2S> TYPE = ptype("possess_input");
-		public static final StreamCodec<FriendlyByteBuf, PossessInputC2S> CODEC = StreamCodec.of((buf, c) -> {
-			buf.writeFloat(c.forward);
-			buf.writeFloat(c.strafe);
-			buf.writeBoolean(c.jump);
-			buf.writeBoolean(c.sneak);
-			buf.writeFloat(c.yaw);
-			buf.writeFloat(c.pitch);
-		}, buf -> new PossessInputC2S(buf.readFloat(), buf.readFloat(), buf.readBoolean(), buf.readBoolean(), buf.readFloat(), buf.readFloat()));
-		public Type<? extends CustomPacketPayload> type() { return TYPE; }
-	}
-
 	public record WeaponSwingC2S(int path) implements CustomPacketPayload {
 		public static final Type<WeaponSwingC2S> TYPE = ptype("weapon_swing");
 		public static final StreamCodec<FriendlyByteBuf, WeaponSwingC2S> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, WeaponSwingC2S::path, WeaponSwingC2S::new);
@@ -140,11 +126,10 @@ public final class Net {
 	}
 
 	/**
-	 * Fate calamity cutscene (paths/fate/Calamity.cinema, client/fate/CalamityCutscene), for the walker who caused it only. id is the
-	 * manifestation; model the CalamityEntity model of its main piece (to find it when it is made after the start); victim the
-	 * entity id of the pursuer; ents the entity ids of the main pieces (-1: not made yet); pts[0..2] the victim's feet at the start,
-	 * then the manifestation's key points as xyz triples (see Calamity.cinema); times the manifestation's own ticks (wind-up, drop,
-	 * count ...); ticks the length of the scripted scene (the camera then glides back on its own).
+	 * A scripted camera scene for client/fate/CalamityCutscene. Since the bomb path it is only data: the Mirror mastery builds one on the
+	 * client (plan "mirror_liquid") and the server never sends it, so it is not registered. id is the plan; model unused (-1); victim the
+	 * entity the camera films; ents entity ids of main pieces (-1 none); pts[0..2] the victim's feet at the start, then key points as
+	 * xyz triples; times the plan's own ticks; ticks the length of the scene (the camera then glides back on its own).
 	 */
 	public record CalamityCutsceneS2C(String id, int model, int victim, int[] ents, double[] pts, int[] times, int ticks) implements CustomPacketPayload {
 		public static final Type<CalamityCutsceneS2C> TYPE = ptype("calamity_cutscene");
@@ -170,13 +155,6 @@ public final class Net {
 			for (int i = 0; i < times.length; i++) times[i] = buf.readVarInt();
 			return new CalamityCutsceneS2C(id, model, victim, ents, pts, times, buf.readVarInt());
 		});
-		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
-	}
-
-	/** Fate calamity of tier I or II: the walker's camera gets a short punch (small shake, FOV kick) after delay ticks. */
-	public record CalamityPunchS2C(float strength, int delay) implements CustomPacketPayload {
-		public static final Type<CalamityPunchS2C> TYPE = ptype("calamity_punch");
-		public static final StreamCodec<FriendlyByteBuf, CalamityPunchS2C> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, CalamityPunchS2C::strength, ByteBufCodecs.VAR_INT, CalamityPunchS2C::delay, CalamityPunchS2C::new);
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
@@ -343,6 +321,36 @@ public final class Net {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/**
+	 * Zuendung (Fate path): a bomb went off (paths/fate/BombBlast). kind = BombBlast.Kind ordinal (SMALL, NORMAL, BIG, SILENT); radius in
+	 * blocks. Sent to every player within 64 blocks; client BombFxClient draws flash, fire, smoke and the shake.
+	 */
+	public record BombFxS2C(int kind, double x, double y, double z, float radius) implements CustomPacketPayload {
+		public static final Type<BombFxS2C> TYPE = ptype("bomb_fx");
+		public static final StreamCodec<FriendlyByteBuf, BombFxS2C> CODEC = StreamCodec.of(
+				(buf, m) -> { buf.writeVarInt(m.kind); buf.writeDouble(m.x); buf.writeDouble(m.y); buf.writeDouble(m.z); buf.writeFloat(m.radius); },
+				buf -> new BombFxS2C(buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat()));
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	/**
+	 * Zuendung: the owner's own bomb marks (paths/fate/BombMarks), sent to the owner only. Per mark: entity id (-1: a block mark),
+	 * block position as a long, contact flag. Client BombMarksClient draws a sigil and fuse sparks on each.
+	 */
+	public record BombMarksS2C(int[] ents, long[] blocks, boolean[] contact) implements CustomPacketPayload {
+		public static final Type<BombMarksS2C> TYPE = ptype("bomb_marks");
+		public static final StreamCodec<FriendlyByteBuf, BombMarksS2C> CODEC = StreamCodec.of((buf, m) -> {
+			buf.writeVarInt(m.ents.length);
+			for (int i = 0; i < m.ents.length; i++) { buf.writeVarInt(m.ents[i]); buf.writeLong(m.blocks[i]); buf.writeBoolean(m.contact[i]); }
+		}, buf -> {
+			int n = Math.min(buf.readVarInt(), 256);
+			int[] e = new int[n]; long[] b = new long[n]; boolean[] c = new boolean[n];
+			for (int i = 0; i < n; i++) { e[i] = buf.readVarInt(); b[i] = buf.readLong(); c[i] = buf.readBoolean(); }
+			return new BombMarksS2C(e, b, c);
+		});
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	/** A beam of particles between two points, drawn by the client (blood streams, soul links, etc). */
 	public record BeamS2C(double x1, double y1, double z1, double x2, double y2, double z2, int color, int kind) implements CustomPacketPayload {
 		public static final Type<BeamS2C> TYPE = ptype("beam");
@@ -368,7 +376,6 @@ public final class Net {
 		PayloadTypeRegistry.playC2S().register(ChannelC2S.TYPE, rf(ChannelC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(ChargeC2S.TYPE, rf(ChargeC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(ThrowReleaseC2S.TYPE, rf(ThrowReleaseC2S.CODEC));
-		PayloadTypeRegistry.playC2S().register(PossessInputC2S.TYPE, rf(PossessInputC2S.CODEC));
 		PayloadTypeRegistry.playC2S().register(AirJumpC2S.TYPE, rf(AirJumpC2S.CODEC));
 		PayloadTypeRegistry.playS2C().register(RippedS2C.TYPE, rf(RippedS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(SyncS2C.TYPE, rf(SyncS2C.CODEC));
@@ -381,8 +388,6 @@ public final class Net {
 		PayloadTypeRegistry.playS2C().register(BeamS2C.TYPE, rf(BeamS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(ShockwaveS2C.TYPE, rf(ShockwaveS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(RipS2C.TYPE, rf(RipS2C.CODEC));
-		PayloadTypeRegistry.playS2C().register(CalamityCutsceneS2C.TYPE, rf(CalamityCutsceneS2C.CODEC));
-		PayloadTypeRegistry.playS2C().register(CalamityPunchS2C.TYPE, rf(CalamityPunchS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(MirrorS2C.TYPE, rf(MirrorS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(MirrorBodyS2C.TYPE, rf(MirrorBodyS2C.CODEC)); // Task 5
 		PayloadTypeRegistry.playS2C().register(MirrorHoleS2C.TYPE, rf(MirrorHoleS2C.CODEC)); // Task 5
@@ -390,6 +395,8 @@ public final class Net {
 		PayloadTypeRegistry.playS2C().register(MirrorChromeS2C.TYPE, rf(MirrorChromeS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(MirrorBloomS2C.TYPE, rf(MirrorBloomS2C.CODEC));
 		PayloadTypeRegistry.playS2C().register(TimeZonesS2C.TYPE, rf(TimeZonesS2C.CODEC));
+		PayloadTypeRegistry.playS2C().register(BombFxS2C.TYPE, rf(BombFxS2C.CODEC));
+		PayloadTypeRegistry.playS2C().register(BombMarksS2C.TYPE, rf(BombMarksS2C.CODEC)); // Zuendung marks, owner only
 
 		ServerPlayNetworking.registerGlobalReceiver(UnlockC2S.TYPE, (p, ctx) -> MagicServer.unlock(ctx.player(), p.node()));
 		ServerPlayNetworking.registerGlobalReceiver(SetBarC2S.TYPE, (p, ctx) -> MagicServer.setBar(ctx.player(), p.slot(), p.skill()));
@@ -397,7 +404,6 @@ public final class Net {
 		ServerPlayNetworking.registerGlobalReceiver(ChannelC2S.TYPE, (p, ctx) -> { if (p.start()) MagicServer.startChannel(ctx.player(), p.slot()); else MagicServer.stopChannel(ctx.player()); });
 		ServerPlayNetworking.registerGlobalReceiver(ChargeC2S.TYPE, (p, ctx) -> { if (p.on()) com.maxi.magic.ChargeStance.start(ctx.player()); else com.maxi.magic.ChargeStance.stop(ctx.player()); });
 		ServerPlayNetworking.registerGlobalReceiver(ThrowReleaseC2S.TYPE, (p, ctx) -> com.maxi.paths.bone.Ossuary.release(ctx.player()));
-		ServerPlayNetworking.registerGlobalReceiver(PossessInputC2S.TYPE, (p, ctx) -> com.maxi.paths.fate.FateSpirit.onInput(ctx.player(), p));
 		ServerPlayNetworking.registerGlobalReceiver(MinionCmdC2S.TYPE, (p, ctx) -> MagicServer.minionCommand(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(AirJumpC2S.TYPE, (p, ctx) -> com.maxi.paths.wind.WindAirJump.jump(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(WeaponSwingC2S.TYPE, (p, ctx) -> {
@@ -449,6 +455,12 @@ public final class Net {
 	public static void shockwave(ServerLevel level, Vec3 at, double radius, float strength) {
 		ShockwaveS2C msg = new ShockwaveS2C(at.x, at.y, at.z, strength, (float) radius);
 		for (ServerPlayer p : level.players()) if (p.position().distanceTo(at) < radius) ServerPlayNetworking.send(p, msg);
+	}
+
+	/** A bomb's look and sound for every player within 64 blocks (client BombFxClient). */
+	public static void bombFx(ServerLevel level, Vec3 at, int kind, float radius) {
+		BombFxS2C msg = new BombFxS2C(kind, at.x, at.y, at.z, radius);
+		for (ServerPlayer p : PlayerLookup.around(level, at, 64)) ServerPlayNetworking.send(p, msg);
 	}
 
 	public static void beam(ServerLevel level, Vec3 a, Vec3 b, int color, int kind) {

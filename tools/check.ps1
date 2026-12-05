@@ -30,6 +30,14 @@ function Send-Dev([string[]]$c) { Set-Content -Path (Join-Path $root "run\maxi_d
 function Grab([string]$file) {
 	ffmpeg -y -loglevel error -f gdigrab -i "title=$title" -frames:v 1 -vf "crop=ih:ih:(iw-ih)/2:0,scale=$($Tile):$($Tile)" $file
 }
+# demo stills come from the game's own framebuffer (dev "snap <name> <ticks>", run/screenshots): a window capture of an OpenGL
+# window covered by other windows hands back a stale frame, and a screen capture would show the user's windows
+function Snap([string]$file, [string]$name) {
+	$src = Join-Path $root "run\screenshots\$name.png"
+	for ($i = 0; $i -lt 40 -and -not (Test-Path $src); $i++) { Start-Sleep -Milliseconds 100 }
+	ffmpeg -y -loglevel error -i $src -vf "crop=ih:ih:(iw-ih)/2:0,scale=$($Tile):$($Tile)" $file
+	Remove-Item $src -ErrorAction SilentlyContinue
+}
 $rows = if ($HoldKey) { @("key_$HoldKey") } else { $Shots }
 if ($rows.Count -eq 0) { Write-Error "give -Shots or -HoldKey"; exit 1 }
 . "$PSScriptRoot\nofocus.ps1"
@@ -55,10 +63,11 @@ try {
 				Start-Sleep -Milliseconds 1500
 			} else {
 				foreach ($ms in $At) {
-					Send-Dev "resume", "/maxi demo show $r"
-					Start-Sleep -Milliseconds $ms
-					$f = Join-Path $tmp "$cam-$r-$ms.png"; Grab $f; $files += $f
-					Start-Sleep -Milliseconds 3000
+					$name = "chk_$([guid]::NewGuid().ToString('N').Substring(0, 8))"
+					Send-Dev "resume", "/maxi demo show $r", "snap $name $([Math]::Max(1, [int]($ms / 50)))"
+					Start-Sleep -Milliseconds ($ms + 1500)
+					$f = Join-Path $tmp "$cam-$r-$ms.png"; Snap $f $name; $files += $f
+					Start-Sleep -Milliseconds 2500
 				}
 			}
 		}

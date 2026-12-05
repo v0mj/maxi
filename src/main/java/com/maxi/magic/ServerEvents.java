@@ -42,8 +42,6 @@ public final class ServerEvents {
 				com.maxi.paths.Familiars.tick(p, MagicState.get(p));
 			}
 			Minions.tick(server);
-			com.maxi.paths.fate.Fate.tick(server);
-			com.maxi.paths.fate.Distortion.tick(server);
 			// mirror: the parry window's scan and the copies' upkeep
 			com.maxi.paths.mirror.MirrorParry.tick(server);
 			com.maxi.paths.mirror.MirrorCopies.tick(server);
@@ -75,7 +73,6 @@ public final class ServerEvents {
 			com.maxi.paths.bone.BoneOvergrowthEntity.clearState();
 			com.maxi.paths.bone.SkeletonRipEntity.clearState();
 			com.maxi.paths.fate.Fate.clearState();
-			com.maxi.paths.fate.Distortion.clearState();
 			com.maxi.paths.mirror.MirrorParry.clearState();
 			com.maxi.paths.mirror.MirrorCopies.clearState();
 			com.maxi.paths.alchemy.Alchemy.clearState();
@@ -122,7 +119,6 @@ public final class ServerEvents {
 			if (src.getEntity() instanceof ServerPlayer p && src.getDirectEntity() == p && !src.is(SpellDamage.SPELL) && taken > 0)
 				com.maxi.paths.alchemy.Alchemy.onMelee(p, e);
 			if (taken > 0) com.maxi.paths.alchemy.Alchemy.onHurt(e, src);
-			if (taken > 0) com.maxi.paths.fate.Fate.onHurt(e, src, taken);
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, src, amount) -> !(e instanceof ServerPlayer p && (com.maxi.paths.nature.Druid.tryRebirth(p) || NecroSkills.tryLichVeil(p))));
 		ServerLivingEntityEvents.AFTER_DEATH.register(ServerEvents::afterDeath);
@@ -179,8 +175,6 @@ public final class ServerEvents {
 			MagicData d = MagicState.get(p);
 			long now = p.serverLevel().getGameTime();
 			if (d.mistUntil > now) return false;
-			// Fate: a misfortune arrow of your own never hurts you; Luck of the Hunted turns some projectiles aside
-			if (com.maxi.paths.fate.Fate.luck(p, src)) return false;
 			if (src.getEntity() != null && src.getEntity() != p && com.maxi.paths.time.TimeSkills.dodge(p, d)) return false;
 			if (d.leapUntil > now && src.is(DamageTypeTags.IS_FALL)) return false;
 			if (d.stoneSkinUntil > now && !src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !src.is(DamageTypeTags.IS_FALL)
@@ -194,7 +188,6 @@ public final class ServerEvents {
 
 	private static void afterDeath(LivingEntity dead, DamageSource src) {
 		if (!(dead.level() instanceof ServerLevel l)) return;
-		com.maxi.paths.fate.Fate.onDeath(dead);
 		boolean boss = dead instanceof BossBase bb && !bb.isMinion();
 		// path XP for spell kills
 		SpellDamage.Credit c = SpellDamage.credit(dead);

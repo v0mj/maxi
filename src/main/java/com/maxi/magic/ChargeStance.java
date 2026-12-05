@@ -91,7 +91,7 @@ public final class ChargeStance {
 				case TIME -> d.chronos = Math.min(d.maxChronos(), d.chronos + (float) Config.dmg("charge_time_chronos_per_second") / 20f);
 				case LIGHT -> d.light = Math.min(d.maxLight(), d.light + (float) Config.dmg("charge_light_per_second") / 20f);
 				case BONE -> d.essence = Math.min(d.maxEssence(), d.essence + (float) Config.dmg("charge_bone_essence_per_second") / 20f);
-				case FATE -> d.omen = Math.min(d.maxOmen(), d.omen + (float) Config.dmg("charge_fate_omen_per_second") / 20f);
+				case FATE -> d.powder = Math.min(d.maxPowder(), d.powder + (float) Config.dmg("charge_fate_powder_per_second") / 20f);
 				case MIRROR -> d.mercury = Math.min(d.maxMercury(), d.mercury + (float) Config.dmg("charge_mirror_mercury_per_second") / 20f);
 				case WIND -> d.breath = Math.min(d.maxBreath(), d.breath + (float) Config.dmg("charge_wind_breath_per_second") / 20f);
 				case NECRO -> {
@@ -159,11 +159,12 @@ public final class ChargeStance {
 				Fx.moving(l, Fx.opt(ModParticles.GLOW, PathType.LIGHT.color, 0.22f, 22, -0.01f), pos.add(Math.cos(a) * 1.5, 0.1, Math.sin(a) * 1.5), new Vec3(0, 0.04, 0));
 				if (t % 4 == 0) Fx.send(l, ParticleTypes.END_ROD, chest, 1, 0.8, 0.01);
 			}
-			case FATE -> { // thin gold dust drawn slowly round the feet, ash drifting down: calm, nothing hurried
-				double a = t * 0.06;
-				Fx.moving(l, Fx.opt(ModParticles.GLOW, PathType.FATE.color, 0.14f, 24, -0.005f), pos.add(Math.cos(a) * 1.4, 0.12, Math.sin(a) * 1.4), new Vec3(0, 0.03, 0));
-				if (t % 4 == 0) Fx.moving(l, ParticleTypes.ASH, chest.add(r.nextGaussian() * 0.5, 0.7, r.nextGaussian() * 0.5), Vec3.ZERO);
-				if (t % 24 == 0) Fx.send(l, ParticleTypes.WAX_OFF, chest, 1, 0.6, 0);
+			case FATE -> { // embers drawn round the feet like a lit fuse, smoke curling up, now and then a spark
+				double a = t * 0.12;
+				Fx.moving(l, Fx.opt(ModParticles.GLOW, PathType.FATE.color, 0.14f, 20, -0.006f), pos.add(Math.cos(a) * 1.4, 0.12, Math.sin(a) * 1.4), new Vec3(0, 0.03, 0));
+				if (t % 4 == 0) Fx.moving(l, ParticleTypes.SMOKE, chest.add(r.nextGaussian() * 0.5, 0.4, r.nextGaussian() * 0.5), new Vec3(0, 0.03, 0));
+				if (t % 12 == 0) Fx.send(l, ParticleTypes.SMALL_FLAME, pos.add(Math.cos(a) * 1.4, 0.15, Math.sin(a) * 1.4), 1, 0.05, 0.01);
+				if (t % 24 == 0) Fx.send(l, ParticleTypes.ELECTRIC_SPARK, chest, 2, 0.5, 0.05);
 			}
 			case MIRROR -> { // silver dust running round the feet like a bead of mercury, tiny glints off the shoulders
 				double a = -t * 0.11;

@@ -47,6 +47,8 @@ public final class ModParticles {
 	public static final ParticleType<GlowOptions> WIND_PUFF = make("wind_puff");
 	/** Wind path: a flat ring that expands to size blocks radius; the velocity is its facing normal, it does not move (additive). */
 	public static final ParticleType<GlowOptions> WIND_RING = make("wind_ring");
+	/** Bomb path: the tiny pixel bomb over a marked target, seen only by the one who marked it (client/fx/BombMarksClient). */
+	public static final ParticleType<GlowOptions> BOMB_MARK = make("bomb_mark");
 
 	private ModParticles() {}
 

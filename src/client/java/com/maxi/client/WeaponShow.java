@@ -151,5 +151,5 @@ public final class WeaponShow {
 		return null;
 	}
 
-	static boolean armed(PathType p) { return p == PathType.LIGHT || p == PathType.NATURE || p == PathType.BLOOD || p == PathType.BONE || p == PathType.WIND; } // Wind: bare hands, no weapon drawn
+	static boolean armed(PathType p) { return p == PathType.LIGHT || p == PathType.NATURE || p == PathType.BLOOD || p == PathType.BONE || p == PathType.WIND; } // Wind: bare hands, no weapon drawn. Zuendung has none: its M1 is the plain vanilla punch (BombMarks: every hit marks)
 }

@@ -45,7 +45,7 @@ public final class MagicServer {
 		if (path == PathType.TIME) d.chronos = d.maxChronos();
 		if (path == PathType.LIGHT) d.light = d.maxLight();
 		if (path == PathType.BONE) d.essence = d.maxEssence();
-		if (path == PathType.FATE) d.omen = d.maxOmen();
+		if (path == PathType.FATE) d.powder = d.maxPowder();
 		if (path == PathType.MIRROR) d.mercury = d.maxMercury();
 		if (path == PathType.WIND) d.breath = d.maxBreath();
 		if (path == PathType.ALCHEMY) d.reagents = d.maxReagents();
@@ -151,7 +151,7 @@ public final class MagicServer {
 			case TIME -> { if (d.chronos < amount) return false; d.chronos -= amount; }
 			case LIGHT -> { if (d.light < amount) return false; d.light -= amount; }
 			case BONE -> { if (d.essence < amount) return false; d.essence -= amount; }
-			case FATE -> { if (d.omen < amount) return false; d.omen -= amount; }
+			case FATE -> { if (d.powder < amount) return false; d.powder -= amount; com.maxi.paths.fate.Fate.paid(p); }
 			case MIRROR -> { if (d.mercury < amount) return false; d.mercury -= amount; }
 			case WIND -> { if (d.breath < amount) return false; d.breath -= amount; }
 			case BLOOD -> { if (d.blood + (p.getHealth() - 1f) * 5f < amount) return false; payBlood(p, d, amount); }
@@ -177,12 +177,11 @@ public final class MagicServer {
 		MagicData d = MagicState.get(p);
 		Skill s = Skills.get(d.bar[slot]);
 		if (s == null || !d.unlocked.contains(s.id()) || !d.has(s.path())) return;
-		// a toggle (Fate's spirit mode): casting it again ends it, and that costs nothing and ignores the cooldown
-		if (com.maxi.paths.fate.FateSpirit.toggleOff(p, s.id())) return;
 		if (s.channelled()) { startChannel(p, slot); return; }
 		long now = p.serverLevel().getGameTime();
 		// Mirror mastery (Task 5): while the body is liquid metal, Spiegelsprung costs nothing and has no cooldown
-		boolean free = com.maxi.paths.mirror.MirrorLiquid.free(p, s.id());
+		// ... and the second press of a running Zeitschleife (Zuendung mastery) is its rewind: free as well (BombLoop.free)
+		boolean free = com.maxi.paths.mirror.MirrorLiquid.free(p, s.id()) || com.maxi.paths.fate.BombLoop.free(p, s.id());
 		Long until = d.cooldowns.get(s.id());
 		if (!free && until != null && until > now) return;
 		if (!free && !canAfford(p, d, s)) {
@@ -192,7 +191,7 @@ public final class MagicServer {
 		if (!s.fn().cast(p, d, d.power(s.path()))) return;
 		com.maxi.paths.mirror.MirrorCopies.noteCast(p, s.id());
 		if (!free) pay(p, d, s);
-		int cd = free ? 0 : com.maxi.Config.cooldown(s);
+		int cd = free ? 0 : com.maxi.paths.fate.FatePassives.cooldown(p, s.path(), com.maxi.Config.cooldown(s)); // Kurze Lunte
 		if (cd > 0) d.cooldowns.put(s.id(), now + cd);
 		float c0 = com.maxi.Config.cost(s);
 		addXp(p, s.path(), (int) Math.round((s.path() == PathType.NECRO ? 2 + c0 / 2 : 2 + c0 / 10) * com.maxi.Config.D.progression.castXpMultiplier));
@@ -210,7 +209,7 @@ public final class MagicServer {
 			case TIME -> d.chronos >= com.maxi.Config.cost(s);
 			case LIGHT -> d.light >= com.maxi.Config.cost(s);
 			case BONE -> d.essence >= com.maxi.Config.cost(s);
-			case FATE -> d.omen >= com.maxi.Config.cost(s);
+			case FATE -> d.powder >= com.maxi.Config.cost(s);
 			case MIRROR -> d.mercury >= com.maxi.Config.cost(s);
 			case WIND -> d.breath >= com.maxi.Config.cost(s);
 			case BLOOD -> d.blood + (p.getHealth() - 1f) * 5f >= com.maxi.Config.cost(s);
@@ -227,7 +226,7 @@ public final class MagicServer {
 			case TIME -> d.chronos -= com.maxi.Config.cost(s);
 			case LIGHT -> d.light -= com.maxi.Config.cost(s);
 			case BONE -> d.essence -= com.maxi.Config.cost(s);
-			case FATE -> d.omen -= com.maxi.Config.cost(s);
+			case FATE -> { d.powder -= com.maxi.Config.cost(s); com.maxi.paths.fate.Fate.paid(p); }
 			case MIRROR -> d.mercury -= com.maxi.Config.cost(s);
 			case WIND -> d.breath -= com.maxi.Config.cost(s);
 			case BLOOD -> payBlood(p, d, com.maxi.Config.cost(s));
@@ -308,11 +307,13 @@ public final class MagicServer {
 		if (d.chronos > d.maxChronos()) { d.chronos = d.maxChronos(); d.dirty = true; }
 		if (d.light > d.maxLight()) { d.light = d.maxLight(); d.dirty = true; }
 		if (d.essence > d.maxEssence()) { d.essence = d.maxEssence(); d.dirty = true; }
-		if (d.omen > d.maxOmen()) { d.omen = d.maxOmen(); d.dirty = true; }
+		if (d.powder > d.maxPowder()) { d.powder = d.maxPowder(); d.dirty = true; }
+		if (d.heat > d.maxHeat()) { d.heat = d.maxHeat(); d.dirty = true; }
 		if (d.mercury > d.maxMercury()) { d.mercury = d.maxMercury(); d.dirty = true; }
 		if (d.breath > d.maxBreath()) { d.breath = d.maxBreath(); d.dirty = true; }
 		if (d.momentum > d.maxMomentum()) { d.momentum = d.maxMomentum(); d.dirty = true; }
 		if (d.has(PathType.WIND)) com.maxi.paths.wind.Wind.tick(p, d); // breath regen and momentum every tick
+		if (d.has(PathType.FATE)) com.maxi.paths.fate.Fate.tick(p, d); // powder regen and heat every tick
 		if (p.tickCount % 20 == 0) {
 			com.maxi.paths.alchemy.Alchemy.passive(p, d);
 			com.maxi.paths.nature.Druid.passive(p, d); com.maxi.paths.nature.Druid.seedGlimmer(p);
@@ -320,7 +321,6 @@ public final class MagicServer {
 			com.maxi.paths.light.Paladin.passive(p, d);
 			com.maxi.paths.blood.Vampire.passive(p, d);
 			com.maxi.paths.bone.Ossuary.passive(p, d);
-			com.maxi.paths.fate.Fate.passive(p, d);
 			com.maxi.paths.mirror.Mirror.passive(p, d);
 			purgeWeapons(p);
 		}

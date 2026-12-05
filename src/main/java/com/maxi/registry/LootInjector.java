@@ -49,6 +49,12 @@ public final class LootInjector {
 				new Rule(BuiltInLootTables.TRIAL_CHAMBERS_REWARD, 0.06f, List.of(ModItems.SCROLL_WIND_SPIRIT, ModItems.SCROLL_WIND_VACUUM)),
 				new Rule(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS, 0.10f, List.of(ModItems.SCROLL_WIND_SPIRIT, ModItems.SCROLL_WIND_VACUUM)),
 				new Rule(BuiltInLootTables.ANCIENT_CITY, 0.05f, List.of(ModItems.SCROLL_WIND_SPIRIT, ModItems.SCROLL_WIND_VACUUM)),
+				// Zuendung's scrolls where TNT waits (desert temples, pillager outposts); the Pulverherz only in treasure (8 %)
+				new Rule(BuiltInLootTables.DESERT_PYRAMID, 0.06f, List.of(ModItems.SCROLL_FATE_RAIN, ModItems.SCROLL_FATE_TWIN)),
+				new Rule(BuiltInLootTables.PILLAGER_OUTPOST, 0.06f, List.of(ModItems.SCROLL_FATE_RAIN, ModItems.SCROLL_FATE_TWIN)),
+				new Rule(BuiltInLootTables.BURIED_TREASURE, 0.08f, List.of(ModItems.POWDER_HEART)),
+				new Rule(BuiltInLootTables.ANCIENT_CITY, 0.08f, List.of(ModItems.POWDER_HEART)),
+				new Rule(BuiltInLootTables.BASTION_TREASURE, 0.08f, List.of(ModItems.POWDER_HEART)),
 
 				// blank grimoires
 				new Rule(BuiltInLootTables.SIMPLE_DUNGEON, 0.10f, List.of(ModItems.GRIMOIRE)),

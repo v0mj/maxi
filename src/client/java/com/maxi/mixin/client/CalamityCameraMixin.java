@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Fate calamity cutscenes: the camera of the director (CalamityCutscene.pose), after the game and the other cutscenes have set theirs. */
+/** Scripted camera scenes (CalamityCutscene, now only the Mirror mastery's): the director's camera (CalamityCutscene.pose), after the game and the other cutscenes have set theirs. */
 @Mixin(Camera.class)
 public abstract class CalamityCameraMixin {
 	@Shadow protected abstract void setRotation(float yRot, float xRot);

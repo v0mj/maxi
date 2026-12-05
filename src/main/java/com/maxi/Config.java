@@ -29,7 +29,7 @@ public final class Config {
 	}
 
 	public static class Resources {
-		public String _info = "multiplier on the passive refill of every path resource (stamina, blood, reagents, sap, chronos, light, essence, omen, mercury, breath)";
+		public String _info = "multiplier on the passive refill of every path resource (stamina, blood, reagents, sap, chronos, light, essence, powder, mercury, breath)";
 		public double regenMultiplier = 1.0;
 	}
 
@@ -323,45 +323,49 @@ public final class Config {
 	}
 
 	/**
-	 * Fate path values (0.32.0). Unluck runs 0..100 per creature (paths/fate/Fate): pursuers gain it, it drains once
-	 * they stop pursuing; tiers I..IV at 25/50/75/100 bring the misfortunes. Omen is the caster's resource.
+	 * Zuendung, the bomb path (plan 2026-12-04-bomb-path; the path keeps the id "fate"). Pulver (powder) pays the skills; Hitze (heat,
+	 * 0..100) is built by every explosion, and at 100 the next skill explosion is a Grossbombe. Damage in half-hearts, radii in blocks,
+	 * times in ticks. PvP: players take half damage and 70 % knockback. Nothing breaks blocks, nothing hurts the owner.
 	 */
 	static final Map<String, Double> FATE = new LinkedHashMap<>();
 	static {
 		Object[] kv = {
-			"fate_omen_max", 100.0, "fate_omen_upgrade_1", 50.0, "fate_omen_upgrade_2", 50.0, "fate_omen_regen", 1.2, "fate_regen_multiplier", 2.0,
-			"charge_fate_omen_per_second", 12.0, "fate_omen_per_misfortune", 3.0, "fate_omen_per_kill", 6.0,
-			"fate_unluck_per_second", 4.0, "fate_gaze_multiplier", 3.0, "fate_drain_per_second", 6.0, "fate_pursue_ticks", 100.0,
-			"fate_tier_1", 25.0, "fate_tier_2", 50.0, "fate_tier_3", 75.0, "fate_tier_4", 100.0, "fate_tier_4_reset", 40.0,
-			"fate_player_unluck_multiplier", 0.5, "fate_player_damage_multiplier", 0.5,
-			"fate_misfortune_interval_ticks", 100.0, "fate_slip_damage", 1.0, "fate_slip_ticks", 30.0, "fate_slip_push", 0.45,
-			"fate_arrow_damage", 3.0, "fate_arrow_distance", 12.0, "fate_block_damage", 4.0, "fate_block_height", 6.0, "fate_lightning_damage", 6.0,
-			"fate_gaze_range", 8.0, "fate_gaze_range_upgraded", 14.0, "fate_gaze_ticks", 160.0,
-			"fate_swap_range", 40.0, "fate_send_range", 24.0,
-			"fate_possess_ticks", 400.0, "fate_possess_range", 24.0, "fate_possess_speed", 0.35,
-			"fate_trip_radius", 12.0, "fate_trip_damage", 2.0, "fate_trip_slow_ticks", 20.0, "fate_trip_unluck", 10.0,
-			"fate_burden_range", 24.0, "fate_burden_damage", 5.0, "fate_burden_interval_ticks", 12.0, "fate_burden_blocks", 3.0,
-			"fate_stray_range", 24.0, "fate_stray_arrows", 6.0, "fate_stray_damage", 3.0,
-			"fate_reckoning_ticks", 60.0, "fate_reckoning_share", 1.0,
-			"fate_dread_radius", 10.0, "fate_dread_ticks", 60.0,
-			"fate_inevitable_ticks", 300.0, "fate_inevitable_multiplier", 3.0, "fate_inevitable_hop_ticks", 30.0,
-			"fate_ward_unluck", 15.0, "fate_luck_miss_chance", 0.1,
-			// calamities (paths/fate/Calamity): the terrain-dependent misfortunes. Damage is per hit (halved for players like the rest of Fate)
-			"fate_cal_scan_radius", 10.0, "fate_cal_chain_chance", 0.3, "fate_cal_chain_scale", 0.6,
-			"fate_cal_nail_damage", 2.0, "fate_cal_wrongstep_damage", 1.5, "fate_cal_wrongstep_ticks", 40.0,
-			"fate_cal_glass_damage", 0.8, "fate_cal_glass_shards", 11.0,
-			"fate_cal_icicle_damage", 2.5, "fate_cal_icicle_count", 5.0, "fate_cal_icicle_interval_ticks", 8.0,
-			"fate_cal_leaf_damage", 1.5, "fate_cal_leaf_count", 12.0, "fate_cal_leaf_ticks", 50.0,
-			"fate_cal_timber_damage", 8.0, "fate_cal_timber_push", 1.0,
-			"fate_cal_structural_damage", 9.0, "fate_cal_structural_warn_ticks", 20.0,
-			"fate_cal_gear_damage", 2.5, "fate_cal_gear_count", 4.0,
-			"fate_cal_heart_damage", 14.0, "fate_cal_heart_ticks", 80.0,
-			"fate_cal_plane_damage", 14.0, "fate_cal_plane_radius", 3.2,
-			"fate_cal_meteor_damage", 22.0, "fate_cal_meteor_radius", 3.6,
-			"fate_cal_container_damage", 16.0, "fate_cal_container_radius", 2.8, "fate_cal_container_warn_ticks", 34.0,
-			"fate_cal_flood_damage", 6.0, "fate_cal_flood_push", 1.3,
-			"fate_cal_tornado_damage", 2.2, "fate_cal_tornado_ticks", 80.0,
-			"fate_cal_cavein_damage", 3.5, "fate_cal_cavein_boulders", 5.0,
+			// powder: max, Schwarzpulver, regen per second, the pause after a payment; the charge stance
+			"fate_powder_max", 100.0, "fate_powder_upgrade", 50.0, "fate_powder_regen", 5.0, "fate_powder_pause_ticks", 20.0, "charge_fate_powder_per_second", 15.0,
+			// heat: gains per explosion (it hit something / nothing), decay per second after delay ticks without one, Glut, Glutnacht's floor
+			"fate_heat_max", 100.0, "fate_heat_hit", 8.0, "fate_heat_miss", 4.0, "fate_heat_decay_per_second", 0.5, "fate_heat_decay_delay_ticks", 120.0,
+			"fate_heat_glow_multiplier", 2.0, "fate_heat_ember_floor", 30.0,
+			// BombBlast: falloff 1 - d/r (at least min_falloff for the marked target), knockback away from the centre at the edge of the blast
+			"fate_blast_min_falloff", 0.3, "fate_blast_knockback", 0.9, "fate_blast_knockback_up", 0.35,
+			// the sizes: small (bubbles, the jump, chain followers), a detonated mark (normal), the Grossbombe on top of either
+			"fate_small_radius", 2.5, "fate_small_damage", 5.0, "fate_mark_radius", 3.5, "fate_mark_damage", 10.0,
+			"fate_big_radius_multiplier", 1.8, "fate_big_damage_multiplier", 2.0,
+			// Geistschlaege (left-click combo): jab, hook, heavy palm (it marks)
+			"fate_combo_1", 6.0, "fate_combo_2", 7.0, "fate_combo_3", 8.0, "fate_combo_reach", 4.0, "fate_combo_reset_ticks", 20.0,
+			// Erste Bombe; marks on blocks last at most block_ticks
+			"fate_bomb_range", 6.0, "fate_blast_range", 24.0, "fate_mark_block_ticks", 6000.0,
+			// Suchbombe: hunt range, blasts, whole life, the wait between hunts
+			"fate_seeker_range", 24.0, "fate_seeker_blasts", 3.0, "fate_seeker_ticks", 400.0, "fate_seeker_wait_ticks", 40.0,
+			// Luftblasen: count (Unsichtbare Blasen), life, homing cone
+			"fate_bubbles_count", 5.0, "fate_bubbles_count_upgraded", 7.0, "fate_bubbles_ticks", 160.0, "fate_bubbles_cone_degrees", 30.0,
+			// Sprengsprung: throw up / forward, no fall damage after it
+			"fate_jump_up", 1.1, "fate_jump_forward", 0.9, "fate_jump_nofall_ticks", 80.0,
+			// Kettenzuendung: range, gap between blasts (Kurze Lunte), when a caught mob pops
+			"fate_chain_range", 24.0, "fate_chain_gap_ticks", 3.0, "fate_chain_gap_ticks_short", 1.0, "fate_chain_follow_ticks", 10.0,
+			// Splittermuenze: range, the shrapnel cloud (radius, life, damage every interval ticks)
+			"fate_coin_range", 30.0, "fate_coin_cloud_radius", 3.0, "fate_coin_cloud_ticks", 40.0, "fate_coin_cloud_damage", 2.0, "fate_coin_cloud_interval_ticks", 5.0,
+			// mastery Zeitschleife: how long it records, the ring buffer (Totenuhr), the radius, how far the anchor may be
+			"fate_loop_ticks", 1200.0, "fate_loop_buffer_ticks", 200.0, "fate_loop_buffer_ticks_clock", 400.0, "fate_loop_radius", 48.0, "fate_loop_range", 24.0,
+			// scrolls: Bombenregen, Zwillingslunte (how far from you its echo finds a foe)
+			"fate_rain_delay_ticks", 60.0, "fate_rain_bombs", 12.0, "fate_rain_radius", 6.0, "fate_rain_range", 32.0,
+			"fate_twin_ticks", 600.0, "fate_twin_range", 16.0,
+			// hidden secrets: the deeds and their effects (creeper_range: how far a marked creeper looks for your foe)
+			"fate_silent_kills", 3.0, "fate_silent_multiplier", 1.2, "fate_heart_heal", 12.0, "fate_heart_chance", 0.08,
+			"fate_ember_deed_ticks", 200.0, "fate_ember_fire_ticks", 80.0, "fate_fuse_deed_ticks", 1200.0, "fate_fuse_cooldown_ticks", 40.0, "fate_creeper_range", 24.0,
+			// passives: Kurze Lunte, Explosionsfest, Splittermantel, Sprengmeister
+			"fate_short_multiplier", 0.75, "fate_proof_multiplier", 0.4, "fate_shrapnel_radius", 2.0, "fate_shrapnel_ticks", 20.0, "fate_master_multiplier", 1.25,
+			// PvP
+			"fate_pvp_damage_multiplier", 0.5, "fate_pvp_knockback_multiplier", 0.7,
 		};
 		for (int i = 0; i < kv.length; i += 2) FATE.put((String) kv[i], (Double) kv[i + 1]);
 		ABILITY_DEFAULTS.putAll(FATE);
@@ -493,15 +497,15 @@ public final class Config {
 			for (var e : LIFE_OLD.entrySet()) if (e.getValue().equals(d.abilities.get(e.getKey()))) d.abilities.put(e.getKey(), ABILITY_DEFAULTS.get(e.getKey()));
 			d._revision = 1;
 		}
-		if (d._revision < 2) {
-			// revision 2: the meteor kills what it lands on (15 left a zombie standing)
-			if (Double.valueOf(15.0).equals(d.abilities.get("fate_cal_meteor_damage"))) d.abilities.put("fate_cal_meteor_damage", 22.0);
-			d._revision = 2;
-		}
+		if (d._revision < 2) d._revision = 2; // revision 2 tuned the misfortune Fate's meteor, gone with the bomb path
 		// the removed Decay path: its values leave the file
 		d.abilities.keySet().removeIf(k -> k.startsWith("decay_") || k.startsWith("charge_decay_"));
 		d.skills.keySet().removeIf(k -> k.startsWith("decay_"));
 		d.tree.keySet().removeIf(k -> k.startsWith("decay_"));
+		// the misfortune Fate (before the bomb path): its values and skills leave the file
+		d.abilities.keySet().removeIf(k -> (k.startsWith("fate_") || k.startsWith("charge_fate_")) && !FATE.containsKey(k));
+		d.skills.keySet().removeIf(k -> k.startsWith("fate_") && Skills.node(k) == null);
+		d.tree.keySet().removeIf(k -> k.startsWith("fate_") && Skills.node(k) == null);
 		for (SkillNode n : Skills.all()) {
 			Skill s = Skills.get(n.id());
 			if (s != null) d.skills.putIfAbsent(n.id(), new SkillValues(s.cost(), s.cooldown()));

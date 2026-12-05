@@ -51,6 +51,10 @@ public final class MaxiDataGen implements DataGeneratorEntrypoint {
 			g.generateFlatItem(ModItems.SCROLL_HOMUNCULUS, ModelTemplates.FLAT_ITEM);
 			g.generateFlatItem(ModItems.SCROLL_ACIDRAIN, ModelTemplates.FLAT_ITEM);
 			g.generateFlatItem(ModItems.HANDBOOK, ModelTemplates.FLAT_ITEM);
+			// Zuendung (bomb path): its scroll secrets and the Pulverherz
+			g.generateFlatItem(ModItems.SCROLL_FATE_RAIN, ModelTemplates.FLAT_ITEM);
+			g.generateFlatItem(ModItems.SCROLL_FATE_TWIN, ModelTemplates.FLAT_ITEM);
+			g.generateFlatItem(ModItems.POWDER_HEART, ModelTemplates.FLAT_ITEM);
 		}
 	}
 

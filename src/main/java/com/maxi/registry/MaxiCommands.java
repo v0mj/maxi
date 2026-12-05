@@ -197,7 +197,7 @@ public final class MaxiCommands {
 		m.chronos = m.maxChronos();
 		m.light = m.maxLight();
 		m.essence = m.maxEssence();
-		m.omen = m.maxOmen();
+		m.powder = m.maxPowder();
 		m.mercury = m.maxMercury();
 		m.breath = m.maxBreath();
 		m.cooldowns.clear();

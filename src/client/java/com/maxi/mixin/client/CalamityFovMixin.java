@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Fate calamities: the cutscene's own lens (shot lens plus kicks), or the short FOV kick of a tier I / II punch (CalamityCutscene.fov). */
+/** Scripted camera scenes (CalamityCutscene): the scene's own lens (shot lens plus kicks), the game's own when none runs (CalamityCutscene.fov). */
 @Mixin(GameRenderer.class)
 public abstract class CalamityFovMixin {
 	@Inject(method = "getFov", at = @At("RETURN"), cancellable = true)

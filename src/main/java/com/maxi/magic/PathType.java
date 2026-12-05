@@ -10,8 +10,8 @@ public enum PathType {
 	TIME("time", 0x4F6BFF),
 	LIGHT("light", 0xFFE14A),
 	BONE("bone", 0xE8DCC4),
-	/** The Inescapable (0.32.0): a spirit at your side, misfortune for those who hunt you. Appended: the ordinal is a bitmask bit. */
-	FATE("fate", 0xD9B45A),
+	/** Zuendung, the bomb path (id "fate" since the Inescapable of 0.32.0, so saves keep it): a fuse spirit at your side, marks and bombs. Appended: the ordinal is a bitmask bit. */
+	FATE("fate", 0xFF8A3A),
 	/** The Mirror (0.33.0): reflect what is thrown at you, copy it, fight among chrome doubles. Appended: the ordinal is a bitmask bit. */
 	MIRROR("mirror", 0xC9CED6),
 	/** The Wind (0.34.0): an air bender with bare hands, jade wind, breath and momentum. Appended: the ordinal is a bitmask bit. */

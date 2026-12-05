@@ -85,6 +85,28 @@ public final class Sfx {
 		LAYERS.put(ModSounds.WIND_THUNDER, List.of(
 				l(SoundEvents.LIGHTNING_BOLT_THUNDER, 0.35f, 0.85f, 3, 0.7f),
 				l(SoundEvents.TRIDENT_THUNDER, 0.4f, 1.1f, 6, 1.0f)));
+
+		// Zuendung: a boom with a crack on top; the Grossbombe a deep one, a lightning impact and a second rumble
+		LAYERS.put(ModSounds.BOMB_MARK, List.of(
+				l(SoundEvents.UI_BUTTON_CLICK, 0.35f, 1.6f, 0, 0.3f)));
+		LAYERS.put(ModSounds.BOMB_FUSE, List.of(
+				l(SoundEvents.FIRE_AMBIENT, 0.7f, 1.3f, 0, 0.3f)));
+		LAYERS.put(ModSounds.BOMB_SMALL, List.of(
+				l(SoundEvents.FIREWORK_ROCKET_BLAST, 0.6f, 1.0f, 0, 0.6f),
+				l(SoundEvents.GENERIC_EXPLODE, 0.3f, 0.8f, 1, 1.5f)));
+		LAYERS.put(ModSounds.BOMB_BIG, List.of(
+				l(SoundEvents.LIGHTNING_BOLT_IMPACT, 0.6f, 0.9f, 0, 1.0f),
+				l(SoundEvents.FIREWORK_ROCKET_LARGE_BLAST_FAR, 0.7f, 0.7f, 2, 1.0f),
+				l(SoundEvents.GENERIC_EXPLODE, 0.5f, 0.5f, 7, 1.0f)));
+		LAYERS.put(ModSounds.BOMB_BUBBLE, List.of(
+				l(SoundEvents.PLAYER_SPLASH, 0.3f, 1.7f, 0, 0.5f)));
+		LAYERS.put(ModSounds.BOMB_COIN, List.of(
+				l(SoundEvents.ITEM_PICKUP, 0.5f, 1.4f, 0, 0.4f)));
+		LAYERS.put(ModSounds.BOMB_LOOP, List.of(
+				l(SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.6f, 0.8f, 2, 0.5f)));
+		LAYERS.put(ModSounds.BOMB_SECRET, List.of(
+				l(SoundEvents.TNT_PRIMED, 0.6f, 0.6f, 0, 0.5f),
+				l(SoundEvents.AMETHYST_BLOCK_RESONATE, 0.4f, 1.2f, 4, 0.5f)));
 	}
 
 	private Sfx() {}

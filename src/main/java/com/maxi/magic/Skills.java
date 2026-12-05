@@ -17,7 +17,8 @@ public final class Skills {
 	 * Hidden secrets: SECRET nodes that show as "???" in the tree until they awaken. Never learned by points or a scroll, only by
 	 * a deed the server watches for (Wind: WindSecrets). /maxi unlock still works for testing.
 	 */
-	public static final Set<String> HIDDEN = Set.of("wind_sonic", "wind_crown");
+	public static final Set<String> HIDDEN = Set.of("wind_sonic", "wind_crown",
+			"fate_silent", "fate_creeper", "fate_heart", "fate_clock", "fate_ember", "fate_fuse");
 
 	public static boolean hidden(String id) { return HIDDEN.contains(id); }
 
@@ -161,27 +162,39 @@ public final class Skills {
 	}
 
 	/**
-	 * Fate: Look Upon first. The left branch is the spirit itself (swapping places, the spirit mode, the long gaze, the stillness),
-	 * the right one the misfortunes (stumbling stone, falling load, stray arrows, the reckoning); Das Unausweichliche at the bottom.
-	 * No secrets.
+	 * Zuendung (the bomb path, id "fate"): Knall (a plain blast where you look) is the free first skill. Under it Erste Bombe on the
+	 * left, Zuendschlaege (the bare-hand combo) in the middle, Sprengsprung on the right; the seeker, Kurze Lunte, Schwarzpulver and
+	 * the bubbles below; Splittermuenze, Glut and Kettenzuendung; the four passives of row 4; Zeitschleife at the bottom with Zweite
+	 * Ladung beside it. Eight secrets in columns 7 and 8 (the main tree only uses 0..6): two scrolls (Bombenregen, Zwillingslunte)
+	 * and six hidden deeds (see HIDDEN) that work by themselves once awake (not castable).
 	 */
 	private static void fateTree() {
 		PathType p = PathType.FATE;
-		node("fate_send", p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
-		node("fate_swap", p, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, "fate_send");
-		node("fate_p_cap1", p, SkillNode.Kind.PASSIVE, 3, 1, 1, 3, false, "fate_send");
-		node("fate_trip", p, SkillNode.Kind.ACTIVE, 5, 1, 1, 3, true, "fate_send");
-		node("fate_possess", p, SkillNode.Kind.ACTIVE, 0, 2, 2, 7, true, "fate_swap");
-		node("fate_p_gaze", p, SkillNode.Kind.PASSIVE, 2, 2, 2, 7, false, "fate_swap");
-		node("fate_p_regen", p, SkillNode.Kind.PASSIVE, 4, 2, 2, 8, false, "fate_p_cap1");
-		node("fate_burden", p, SkillNode.Kind.ACTIVE, 6, 2, 2, 7, true, "fate_trip");
-		node("fate_dread", p, SkillNode.Kind.ACTIVE, 1, 3, 2, 12, true, "fate_possess", "fate_p_gaze");
-		node("fate_reckoning", p, SkillNode.Kind.ACTIVE, 3, 3, 3, 12, true, "fate_p_gaze", "fate_p_regen", "fate_burden");
-		node("fate_p_luck", p, SkillNode.Kind.PASSIVE, 5, 3, 2, 12, false, "fate_burden", "fate_p_regen");
-		node("fate_stray", p, SkillNode.Kind.ACTIVE, 7, 3, 3, 12, true, "fate_burden");
-		node("fate_p_ward", p, SkillNode.Kind.PASSIVE, 2, 4, 3, 17, false, "fate_reckoning");
-		node("fate_p_cap2", p, SkillNode.Kind.PASSIVE, 5, 4, 3, 17, false, "fate_p_luck");
-		node("fate_inevitable", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "fate_p_ward", "fate_p_cap2");
+		node("fate_blast", p, SkillNode.Kind.ACTIVE, 3, 0, 1, 0, true);
+		node("fate_bomb", p, SkillNode.Kind.ACTIVE, 1, 1, 1, 3, true, "fate_blast");
+		node("fate_combo", p, SkillNode.Kind.ACTIVE, 3, 1, 1, 0, true, "fate_blast");
+		node("fate_jump", p, SkillNode.Kind.ACTIVE, 5, 1, 1, 3, true, "fate_blast");
+		node("fate_seeker", p, SkillNode.Kind.ACTIVE, 0, 2, 2, 7, true, "fate_bomb");
+		node("fate_p_short", p, SkillNode.Kind.PASSIVE, 2, 2, 2, 7, false, "fate_bomb");
+		node("fate_p_powder", p, SkillNode.Kind.PASSIVE, 4, 2, 1, 3, false, "fate_combo");
+		node("fate_bubbles", p, SkillNode.Kind.ACTIVE, 6, 2, 2, 7, true, "fate_jump");
+		node("fate_coin", p, SkillNode.Kind.ACTIVE, 1, 3, 3, 12, true, "fate_seeker", "fate_p_short");
+		node("fate_p_glow", p, SkillNode.Kind.PASSIVE, 3, 3, 2, 7, false, "fate_p_short", "fate_p_powder");
+		node("fate_chain", p, SkillNode.Kind.ACTIVE, 5, 3, 3, 12, true, "fate_p_powder", "fate_bubbles");
+		node("fate_p_proof", p, SkillNode.Kind.PASSIVE, 0, 4, 3, 17, false, "fate_coin");
+		node("fate_p_bubbles", p, SkillNode.Kind.PASSIVE, 2, 4, 3, 17, false, "fate_coin");
+		node("fate_p_shrapnel", p, SkillNode.Kind.PASSIVE, 4, 4, 3, 17, false, "fate_chain");
+		node("fate_p_master", p, SkillNode.Kind.PASSIVE, 6, 4, 3, 17, false, "fate_chain");
+		node("fate_loop", p, SkillNode.Kind.MASTERY, 3, 5, 5, MASTERY_LEVEL, true, "fate_p_bubbles", "fate_p_shrapnel");
+		node("fate_p_second", p, SkillNode.Kind.PASSIVE, 5, 5, 2, 12, false, "fate_p_shrapnel");
+		node("fate_rain", p, SkillNode.Kind.SECRET, 8, 1, 0, 0, true);
+		node("fate_twin", p, SkillNode.Kind.SECRET, 8, 2, 0, 0, true);
+		node("fate_silent", p, SkillNode.Kind.SECRET, 8, 3, 0, 0, false);
+		node("fate_creeper", p, SkillNode.Kind.SECRET, 8, 4, 0, 0, false);
+		node("fate_heart", p, SkillNode.Kind.SECRET, 7, 1, 0, 0, false);
+		node("fate_clock", p, SkillNode.Kind.SECRET, 7, 2, 0, 0, false);
+		node("fate_ember", p, SkillNode.Kind.SECRET, 7, 3, 0, 0, false);
+		node("fate_fuse", p, SkillNode.Kind.SECRET, 7, 4, 0, 0, false);
 	}
 
 	/**
@@ -295,7 +308,7 @@ public final class Skills {
 			case TIME -> "time_stop";
 			case LIGHT -> "light_avatar";
 			case BONE -> "bone_sovereign";
-			case FATE -> "fate_inevitable";
+			case FATE -> "fate_loop";
 			case MIRROR -> "mirror_liquid";
 			case WIND -> "wind_form";
 		};

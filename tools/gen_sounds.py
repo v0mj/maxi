@@ -136,6 +136,37 @@ for p in (1.2, 1.0, 1.4):
     add('wind.thunder', 'ambient/weather/thunder', p, 0.6, 2 if p == 1.2 else 1)
 add('wind.thunder', 'item/trident/thunder', 1.15, 0.45, 1)
 
+# ---- Zuendung (bomb path, the Fate id) -----------------------------------------------------------------------
+# a primed mark: a high bell tick and a click
+add('bomb.mark', 'note/bell', [1.8, 1.9], 0.6, 2)
+add('bomb.mark', 'random/click', [1.6, 1.7], 0.5, 1)
+# the Grossbombe charge is ready: a short fuse hiss
+add('bomb.fuse', 'random/fuse', [1.1, 1.2], 0.8, 3)
+add('bomb.fuse', 'fire/fire', 1.4, 0.6, 1)
+# a small bomb pops: a high explosion and a firework crack
+add('bomb.small', 'random/explode', [1.4, 1.45, 1.35, 1.5], 0.9, 3)
+add('bomb.small', 'fireworks/blast', [1.0, 1.1], 0.8, 1)
+add('bomb.small', 'fireworks/blast_far', 1.2, 0.7, 1)
+# the Grossbombe: a low explosion, far thunder, a far large firework
+add('bomb.big', 'random/explode', [0.7, 0.65, 0.75, 0.7], 1.0, 3)
+add('bomb.big', 'ambient/weather/thunder', [0.9, 1.0, 0.95], 0.6, 1)
+add('bomb.big', 'fireworks/largeblast_far', 0.7, 0.8, 1)
+# the seeking bomb's skitter
+add('bomb.seeker', 'mob/silverfish/step', [1.3, 1.4, 1.2, 1.5], 0.5, 3)
+add('bomb.seeker', 'note/hat', [1.6, 1.8], 0.35, 1)
+# a bubble bomb
+add('bomb.bubble', 'block/bubble_column/bubble', [1.3, 1.4, 1.2], 0.7, 3)
+add('bomb.bubble', 'random/splash', 1.7, 0.4, 1)
+# the brass coin
+add('bomb.coin', 'block/chain/step', [1.7, 1.8, 1.6, 1.9, 1.7, 1.8], 0.7, 3)
+add('bomb.coin', 'random/pop', [1.4, 1.5], 0.5, 1)
+# the time loop: a beacon going out, low, and an anchor charging
+add('bomb.loop', 'block/beacon/deactivate', [0.6, 0.65], 0.9, 2)
+add('bomb.loop', 'block/respawn_anchor/charge', [0.8, 0.9, 0.85], 0.7, 1)
+# a hidden secret awakens
+add('bomb.secret', 'block/bell/resonate', [1.0, 0.9], 0.8, 2)
+add('bomb.secret', 'random/fuse', 0.6, 0.6, 1)
+
 out = {ev: {'subtitle': 'subtitles.maxi.' + ev, 'sounds': sounds} for ev, sounds in EVENTS.items()}
 with open(OUT, 'w', encoding='utf-8') as f:
     json.dump(out, f, indent=2)

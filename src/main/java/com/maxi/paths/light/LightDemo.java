@@ -56,7 +56,7 @@ public final class LightDemo {
 			d.light = d.maxLight();
 			d.sap = d.maxSap();
 			d.blood = d.maxBlood();
-			d.omen = d.maxOmen();
+			d.powder = d.maxPowder();
 			d.mercury = d.maxMercury();
 			d.breath = d.maxBreath();
 			d.souls = d.maxSouls();
@@ -139,12 +139,15 @@ public final class LightDemo {
 		emptyHand(p);
 	}
 
-	/** Gives the player the whole Fate path and full omen. */
+	/** Gives the player the whole Zuendung (Fate) path, scroll secrets too (the hidden ones asleep), full powder and no heat. */
 	static void prepareFate(ServerPlayer p) {
 		MagicData d = MagicState.get(p);
 		if (!d.has(PathType.FATE)) d.paths.add(PathType.FATE);
-		for (SkillNode n : Skills.of(PathType.FATE)) d.unlocked.add(n.id());
-		d.omen = d.maxOmen();
+		// the hidden secrets stay asleep (they change every blast: Stille Zuendung would mute them all); their scenes wake them (BombSecretsDemo)
+		for (SkillNode n : Skills.of(PathType.FATE)) if (!Skills.hidden(n.id())) d.unlocked.add(n.id()); else d.unlocked.remove(n.id());
+		d.powder = d.maxPowder();
+		d.heat = 0;
+		d.bigReady = false;
 		d.dirty = true;
 		emptyHand(p);
 	}
@@ -244,7 +247,6 @@ public final class LightDemo {
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.nature.GroveEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.blood.NightEntity.class, p.getBoundingBox().inflate(60))) g.discard();
 		for (var g : l.getEntitiesOfClass(com.maxi.paths.bone.BoneEntity.class, p.getBoundingBox().inflate(60))) g.discard();
-		for (var g : l.getEntitiesOfClass(com.maxi.paths.fate.CalamityEntity.class, p.getBoundingBox().inflate(80))) g.discard();
 		com.maxi.paths.mirror.MirrorDoublesDemo.clear(p, l); // chrome test pieces and doubles of an earlier show
 		com.maxi.paths.wind.WindDemo.clear(p, l); // wind effects of an earlier show (wind_air lives 5 min)
 		if (what.equals("reset")) return;
@@ -282,12 +284,16 @@ public final class LightDemo {
 		if (com.maxi.paths.wind.WindSkillDemo.handles(what)) { com.maxi.paths.wind.WindSkillDemo.run(p, l, stage, stageYaw, what); return; }
 		// wind_form / wind_spirit / wind_vacuum / wind_sonic / wind_crown / wind_secret: the Task 4 skills (paths/wind/WindSecretsDemo)
 		if (com.maxi.paths.wind.WindSecretsDemo.handles(what)) { com.maxi.paths.wind.WindSecretsDemo.run(p, l, stage, stageYaw, what); return; }
+		// fate_loop / fate_loop_death / fate_clock / fate_rain / fate_twin / fate_secret and one per hidden secret (paths/fate/BombSecretsDemo)
+		if (com.maxi.paths.fate.BombSecretsDemo.handles(what)) { com.maxi.paths.fate.BombSecretsDemo.run(p, l, stage, stageYaw, what); return; }
+		// fate_<skill> / fate_<skill>_big: the Zuendung actives with their own foes, _big with the heat at 100 (paths/fate/FateSkillDemo)
+		if (com.maxi.paths.fate.FateSkillDemo.handles(what)) { com.maxi.paths.fate.FateSkillDemo.run(p, l, stage, stageYaw, what); return; }
 		// time_stop_arrows / time_slow_arrows: real time zones with skeletons, arrows, TNT and husks (paths/time/TimeDemo)
 		if (com.maxi.paths.time.TimeDemo.handles(what)) { com.maxi.paths.time.TimeDemo.run(p, l, what); return; }
 		boolean close = what.equals("m1") || what.equals("nature_rebirth") || what.equals("light_consecrate") || what.equals("light_bastion") || what.equals("light_avatar")
 				|| what.equals("blood_m1") || what.equals("bone_m1") || what.equals("bone_armor") || what.equals("bone_sovereign") || what.equals("blood_moon") || what.equals("blood_cloak") || what.equals("blood_lord")
 				|| what.equals("alchemy_elixir") || what.equals("alchemy_stone") || what.equals("alchemy_homunculus")
-				|| fate // Fate's misfortunes are small: the foes stand close so they read
+				|| fate // Zuendung: blasts of 3.5 blocks, the combo reaches 4: the foes stand close
 				|| mirror // Mirror: parry and copy need the foes close enough to strike back
 				|| what.equals("wind_m1"); // Wind: the bare-hand combo reaches only a few blocks
 		List<Mob> foes = foes(l, stage, stageYaw, close, blood ? EntityType.VINDICATOR : EntityType.HUSK);
@@ -299,30 +305,10 @@ public final class LightDemo {
 			Scheduler.after(150, () -> p.setGameMode(GameType.CREATIVE));
 		}
 		LivingEntity mid = foes.get(Math.min(2, foes.size() - 1));
-		if (fate) {
-			// Fate strikes only those who hunt you: the stage foes are set on you (not for a forced calamity: hunting foes
-			// would pile up misfortune and set off calamities of their own over the one shown)
-			if (!what.startsWith("fate_calamity_")) for (Mob m : foes) m.setTarget(p);
-			// Reckoning needs blows to pay back: the foes strike you while you hold it
-			if (what.equals("fate_reckoning")) {
-				Scheduler.after(25, () -> p.setGameMode(GameType.SURVIVAL));
-				Scheduler.repeat(30, 5, 12, i -> {
-					Mob from = foes.get(i % foes.size());
-					if (from.isAlive() && p.isAlive()) { p.invulnerableTime = 0; p.hurt(l.damageSources().mobAttack(from), 3f); p.heal(3f); p.setDeltaMovement(Vec3.ZERO); p.hurtMarked = true; } // no knockback off the stage
-					return true;
-				});
-				Scheduler.after(100, () -> p.setGameMode(GameType.CREATIVE));
-			}
-		}
 		// mobs without AI ignore being pushed: the chains must be able to drag them
 		if (what.equals("blood_chains")) for (Mob m : foes) m.setNoAi(false);
-		// fate_calamity_<id>: one manifestation of Fate's calamities (ids: Calamity.ids()) forced on the middle foe
-		String calamity = what.startsWith("fate_calamity_") ? what.substring(14) : null;
-		if (calamity != null && java.util.Set.of("flash_flood", "tornado", "wrong_step", "falling_timber", "meteor", "plane_crash", "container", "structural_failure", "cave_in").contains(calamity)) { if (mid instanceof Mob mm) mm.setNoAi(false); } // these push or need a walker
-		if (calamity != null) {
-			if (!com.maxi.paths.fate.Calamity.ids().contains(calamity)) { p.sendSystemMessage(net.minecraft.network.chat.Component.literal("fate_calamity: unknown id '" + calamity + "', known: " + com.maxi.paths.fate.Calamity.ids())); return; }
-			Scheduler.after(28, () -> { if (mid.isAlive() && p.isAlive()) com.maxi.paths.fate.Calamity.force(calamity, p, mid); });
-		}
+		// fate_blast_demo / fate_blast_demo_big / fate_m1: a scripted bomb on the middle foe, the Grossbombe, the combo (paths/fate/FateDemo)
+		if (fate && com.maxi.paths.fate.FateDemo.handles(what)) com.maxi.paths.fate.FateDemo.run(p, l, mid, foes, what);
 		// mirror_parry / mirror_copy_<kind>: the parry's scene and the copies (paths/mirror/MirrorDemo)
 		else if (mirror && com.maxi.paths.mirror.MirrorDemo.handles(what)) com.maxi.paths.mirror.MirrorDemo.run(p, l, mid, foes, what);
 		else if (mirror && com.maxi.paths.mirror.MirrorSkillDemo.handles(what)) com.maxi.paths.mirror.MirrorSkillDemo.run(p, l, mid, foes, what); // Task 4: shards, wall, lance, prison, flow

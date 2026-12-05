@@ -1,20 +1,16 @@
 package com.maxi.client.fate;
 
-import com.maxi.client.ClientMagic;
 import com.maxi.client.Cutscene;
 import com.maxi.client.fx.RipClient;
 import com.maxi.net.Net;
-import com.maxi.paths.fate.CalamityEntity;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,22 +20,18 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 
 /**
- * The camera director of Fate's calamities (paths/fate/Calamity). For tier III and IV the server sends the walker who caused it a
- * Net.CalamityCutsceneS2C (the manifestation, the victim, the main pieces, the key points, the timings); build() turns it into a
- * Plan: a hand-made list of shots per manifestation, each a function of the clock that follows the live entities (the victim, the
- * plane, the wave ...) and falls back to the sent points when they are gone. The camera is driven from CalamityCameraMixin (the
- * pose), CalamityFovMixin (lens) and CalamityHudMixin (flashes), the same way as RipClient.Cam. Shots blend into one another with
- * an ease (a short blend is a whip pan, none is a cut); shake, FOV kicks, flashes and sound accents are events on the same clock.
- * After the last shot the camera glides back to the player's own view (OUTRO ticks). HUD and camera type are restored at the end,
- * also when the world changes, the player dies, the connection drops or the spirit takes the camera.
+ * A camera director for short scripted shots round the local player. It began as the director of Fate's calamities (gone with the
+ * bomb path); the one plan left is the Mirror mastery's ("mirror_liquid", started by MirrorBodyClient with a Net.CalamityCutsceneS2C
+ * it builds itself: that record is only data now, the server never sends it). build() turns the message into a Plan: a hand-made list
+ * of shots, each a function of the clock that follows the live player and falls back to the sent points. The camera is driven from
+ * CalamityCameraMixin (the pose), CalamityFovMixin (lens) and CalamityHudMixin (flashes), the same way as RipClient.Cam. Shots blend
+ * into one another with an ease (a short blend is a whip pan, none is a cut); shake, FOV kicks, flashes and sound accents are events
+ * on the same clock. After the last shot the camera glides back to the player's own view (OUTRO ticks). HUD and camera type are
+ * restored at the end, also when the world changes, the player dies or the connection drops.
  *
- * Tier I and II only get onPunch: a six-tick shake and a 4 degree FOV kick when it lands.
- *
- * Plan clock: ticks since the message arrived (float, with the partial tick). Frames in a plan are built round a Rig (an origin, a
- * forward direction and a right side that is free of blocks): rig.at(forward, right, up) is a world point.
+ * Plan clock: ticks since the scene started (float, with the partial tick).
  */
 public final class CalamityCutscene {
 	private CalamityCutscene() {}
@@ -69,19 +61,13 @@ public final class CalamityCutscene {
 	private static Frame memo;
 	private static int memoSeg;
 
-	// the punch of tier I and II
-	private static long punchAt = -1, kickFrom = -100;
-	private static float punchStr, kickStr;
-
 	public static void init() {
-		ClientPlayNetworking.registerGlobalReceiver(Net.CalamityCutsceneS2C.TYPE, (p, c) -> start(p));
-		ClientPlayNetworking.registerGlobalReceiver(Net.CalamityPunchS2C.TYPE, (p, c) -> onPunch(p.strength(), p.delay()));
 		ClientTickEvents.END_CLIENT_TICK.register(CalamityCutscene::tick);
-		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { stop(); punchAt = -1; kickFrom = -100; });
-		ClientPlayConnectionEvents.JOIN.register((h, s, mc) -> { stop(); punchAt = -1; kickFrom = -100; });
+		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> stop());
+		ClientPlayConnectionEvents.JOIN.register((h, s, mc) -> stop());
 	}
 
-	/** Whether a calamity cutscene holds the camera now. */
+	/** Whether a scripted scene holds the camera now. */
 	public static boolean active() { return scene != null; }
 
 	/** For RipTurnMixin: the mouse does not turn the player while the camera is the director's. */
@@ -89,11 +75,11 @@ public final class CalamityCutscene {
 
 	// ---------------------------------------------------------------- start, tick, stop
 
-	/** Starts a scene from a message (the server's calamity message, or one a client class builds itself: the Mirror mastery's, plan "mirror_liquid"). */
+	/** Starts a scene from a message a client class builds itself (the Mirror mastery's, plan "mirror_liquid"). */
 	public static void start(Net.CalamityCutsceneS2C m) {
 		var mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null || scene != null || mc.player.isDeadOrDying()) return;
-		if (PossessClient.controlling() || RipClient.Cam.active() || RipClient.locked() || Cutscene.active()) return;
+		if (RipClient.Cam.active() || RipClient.locked() || Cutscene.active()) return;
 		Scene s = new Scene(m, mc.level);
 		Plan p = build(s);
 		if (p == null || p.segs.isEmpty()) return;
@@ -111,23 +97,14 @@ public final class CalamityCutscene {
 		clipK = 1;
 		lastSeg = -1;
 		memo = null;
-		punchAt = -1;
 	}
 
 	private static void tick(Minecraft mc) {
-		if (punchAt >= 0 && mc.level != null && mc.level.getGameTime() >= punchAt) {
-			punchAt = -1;
-			if (scene == null) {
-				kickFrom = mc.level.getGameTime();
-				kickStr = punchStr;
-				ClientMagic.onShake(new Net.ShakeS2C(0.5f * punchStr, 6));
-			}
-		}
 		if (scene == null) return;
 		// the scene ends at once when the player dies, respawns (a new player), changes world, leaves, or the clock does not fit
 		// (it never outlives its own length by more than a moment, whatever happens to the world meanwhile)
 		if (mc.level == null || mc.player == null || mc.level != scene.level || mc.player != scenePlayer || mc.player.isDeadOrDying()
-				|| PossessClient.controlling() || RipClient.Cam.active()) { stop(); return; }
+				|| RipClient.Cam.active()) { stop(); return; }
 		int age = (int) (mc.level.getGameTime() - startTick);
 		if (age < 0 || age > scene.ticks + OUTRO + 10 || System.nanoTime() - startWall > (scene.ticks + OUTRO) * 100_000_000L + 60_000_000_000L) { stop(); return; }
 		try {
@@ -159,16 +136,6 @@ public final class CalamityCutscene {
 		var mc = Minecraft.getInstance();
 		mc.options.setCameraType(prevCamera);
 		mc.options.hideGui = prevHideGui;
-	}
-
-	// ---------------------------------------------------------------- the punch (tier I and II)
-
-	private static void onPunch(float strength, int delay) {
-		var mc = Minecraft.getInstance();
-		if (mc.level == null || scene != null) return;
-		punchStr = strength;
-		punchAt = mc.level.getGameTime() + Math.max(0, delay);
-		if (delay <= 0) tick(mc);
 	}
 
 	// ---------------------------------------------------------------- what the mixins ask for
@@ -222,17 +189,10 @@ public final class CalamityCutscene {
 		return new float[]{(float) cam.x, (float) cam.y, (float) cam.z, yaw, Mth.clamp(pitch, -89f, 89f)};
 	}
 
-	/** The field of view (degrees) for this frame: the shot's own lens plus the kicks, or the game's own plus the punch of tier I and II. */
+	/** The field of view (degrees) for this frame: the shot's own lens plus the kicks, or the game's own when no scene runs. */
 	public static double fov(double vanilla, float pt) {
 		var mc = Minecraft.getInstance();
-		if (mc.level == null) return vanilla;
-		if (scene == null || plan == null) {
-			if (kickFrom < 0) return vanilla;
-			float a = (mc.level.getGameTime() - kickFrom) + pt;
-			if (a < 0 || a >= 6) return vanilla;
-			double x = 1 - a / 6;
-			return vanilla + 4 * kickStr * x * x;
-		}
+		if (mc.level == null || scene == null || plan == null) return vanilla;
 		long age = mc.level.getGameTime() - startTick;
 		float t = age + pt;
 		Frame f = safeFrame(t, pt, age);
@@ -368,17 +328,7 @@ public final class CalamityCutscene {
 
 	private static double sm(double u) { u = Mth.clamp(u, 0, 1); return u * u * (3 - 2 * u); }
 	private static double smoother(double u) { u = Mth.clamp(u, 0, 1); return u * u * u * (u * (u * 6 - 15) + 10); }
-	/** Fast at first, then settling (ease out). */
-	private static double out(double u) { u = Mth.clamp(u, 0, 1); return 1 - (1 - u) * (1 - u); }
 	private static double L(double a, double b, double u) { return a + (b - a) * u; }
-
-	/** Horizontal unit vector of v, or the fallback if it has no horizontal part. */
-	private static Vec3 dirH(Vec3 v, Vec3 fallback) {
-		Vec3 h = new Vec3(v.x, 0, v.z);
-		return h.lengthSqr() < 1e-6 ? fallback : h.normalize();
-	}
-
-	private static final Vec3 NORTH = new Vec3(0, 0, -1);
 
 	// ---------------------------------------------------------------- plans
 
@@ -487,14 +437,9 @@ public final class CalamityCutscene {
 		/** Where main piece i was last seen (null if never). */
 		Vec3 seen(int i) { return i < last.length ? last[i] : null; }
 
-		/** Every tick: remembers where the main pieces are, and finds those that were made after the message was sent (a piece of this model where the manifestation says). */
+		/** Every tick: remembers where the main pieces are. */
 		void tick() {
 			for (int i = 0; i < ents.length; i++) {
-				if (ents[i] < 0 && model >= 0) {
-					for (Entity e : level.entitiesForRendering()) {
-						if (e instanceof CalamityEntity c && c.model() == model && c.kind() != CalamityEntity.SHADOW && c.start().distanceToSqr(p(1)) < 6.25) { ents[i] = e.getId(); break; }
-					}
-				}
 				Entity e = ents[i] >= 0 ? level.getEntity(ents[i]) : null;
 				if (e != null && !e.isRemoved()) last[i] = e.position();
 			}
@@ -512,264 +457,12 @@ public final class CalamityCutscene {
 		}
 	}
 
-	/** An origin, a forward direction and a right side that is free: at(f, r, up) is a world point in that frame. */
-	private static final class Rig {
-		final Vec3 o, fw, rt;
-		Rig(Scene s, Vec3 o, Vec3 fw) {
-			this.o = o;
-			this.fw = fw;
-			Vec3 r = new Vec3(-fw.z, 0, fw.x);
-			this.rt = r.scale(s.side(o, r));
-		}
-		Vec3 at(double f, double r, double up) { return o.add(fw.x * f + rt.x * r, up, fw.z * f + rt.z * r); }
-	}
-
-	// ---------------------------------------------------------------- one plan per manifestation
+	// ---------------------------------------------------------------- the plans
 
 	private static Plan build(Scene s) {
 		return switch (s.id) {
-			case "plane_crash" -> plane(s);
-			case "meteor" -> meteor(s);
-			case "container" -> container(s);
-			case "structural_failure" -> structural(s);
-			case "falling_timber" -> timber(s);
-			case "mechanical_failure" -> mechanical(s);
-			case "heart_failure" -> heart(s);
-			case "flash_flood" -> flood(s);
-			case "tornado" -> tornado(s);
-			case "cave_in" -> caveIn(s);
-			case "mirror_liquid" -> mirrorLiquid(s); // Mirror path, Fluessiges Metall (Task 5): not a calamity, the camera director is shared
+			case "mirror_liquid" -> mirrorLiquid(s); // Mirror path, Fluessiges Metall
 			default -> null;
-		};
-	}
-
-	/**
-	 * Plane: the victim, a long lens on the dot in the sky, tracking the dive over the victim's shoulder, a whip to the victim an
-	 * instant before it hits, the blast (white flash, hard shake, lens punch), then up and out over the fire.
-	 */
-	private static Plan plane(Scene s) {
-		int I = s.time(0, 46);
-		Vec3 v0 = s.p(0), from = s.p(1), tgt = s.p(2);
-		Rig R = new Rig(s, v0, dirH(from.subtract(v0), NORTH));
-		Function<Float, Vec3> fb = t -> from.lerp(tgt, Math.pow(Mth.clamp(t / I, 0f, 1f), 1.5));
-		Plan p = new Plan(s.ticks);
-		p.shot(0, 0, (S, t, u, pt) -> fr(R.at(-1.0, L(3.9, 3.3, u), 1.55), S.feet(pt).add(0, 1.4, 0), L(62, 58, u)));
-		// a long lens on the plane: tight while it is far, opening as it dives closer, so it stays big in the frame
-		p.shot(10, 6, (S, t, u, pt) -> { Vec3 m = S.ent(0, pt, fb.apply(t)), c = R.at(-1.6, 1.4, 1.7); return fr(c, m, Mth.clamp(m.distanceTo(c) * 0.9, 12, 40)); });
-		p.shot(24, 5, (S, t, u, pt) -> { Vec3 m = S.ent(0, pt, fb.apply(t)), c = R.at(-3.4, 0.9, 1.15); return fr(c, m, Mth.clamp(m.distanceTo(c) * 1.4, 24, 60)); });
-		p.shot(I - 6, 3, (S, t, u, pt) -> fr(R.at(0, 2.7, 1.4), S.chest(pt), 52));
-		p.shot(I, 0, (S, t, u, pt) -> {
-			double e = sm(u);
-			Vec3 q = S.seen(0) != null ? S.seen(0) : tgt;
-			Vec3 g = new Vec3(q.x, S.p(3).y, q.z);
-			return fr(R.at(L(0, -3, e), L(2.7, 9, e), L(1.4, 5.5, e)), g.add(0, L(1.1, 1.6, u), 0), L(52, 62, e));
-		});
-		p.rumble(28, I, 0.18f).sound(I - 6, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 0.6f);
-		p.shake(I, 1.0f, 24).kick(I, 12, 2, 14).flash(I, 0xFFFFFF, 0.85f, 10).sound(I, SoundEvents.GENERIC_EXPLODE.value(), 0.7f, 0.55f);
-		return p;
-	}
-
-	/**
-	 * Meteor: over the victim's shoulder at the glowing dot in the sky, a long lens that keeps the rock big as it comes (widening
-	 * as it nears), a low side shot as it falls in across the frame, the blast, a rising pull-back over the crater.
-	 */
-	private static Plan meteor(Scene s) {
-		int I = s.time(0, 32);
-		Vec3 v0 = s.p(0), from = s.p(1), tgt = s.p(2);
-		Rig R = new Rig(s, v0, dirH(from.subtract(v0), NORTH));
-		Function<Float, Vec3> fb = t -> from.lerp(tgt, Math.pow(Mth.clamp(t / I, 0f, 1f), 1.7));
-		Plan p = new Plan(s.ticks);
-		// behind and beside the victim, looking up past them at the rock: the victim low in the frame, the dot glowing above
-		p.shot(0, 0, (S, t, u, pt) -> fr(R.at(-3.2, 2.2, 1.3), S.chest(pt).lerp(S.ent(0, pt, fb.apply(t)), L(0.35, 0.45, u)), L(48, 44, u)));
-		// a long lens on the rock itself: tight while it is far, opening up as it nears, so it stays big in the frame
-		p.shot(9, 5, (S, t, u, pt) -> {
-			Vec3 m = S.ent(0, pt, fb.apply(t)), c = R.at(-4.5, 1.6, 1.5);
-			double d = m.distanceTo(c);
-			return fr(c, m, Mth.clamp(d * 0.55, 14, 60));
-		});
-		// low and wide from the side: it falls in across the frame onto the victim
-		p.shot(I - 7, 3, (S, t, u, pt) -> fr(R.at(-0.8, 7.5, 0.7), S.chest(pt).lerp(S.ent(0, pt, fb.apply(t)), 0.35), 66));
-		p.rumble(14, I, 0.3f);
-		p.shake(I, 1.2f, 26).kick(I, 16, 2, 16).flash(I, 0xFFE9B0, 0.95f, 12).sound(I, SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 0.5f);
-		return p;
-	}
-
-	/** Container: straight down on the growing shadow, a swoop to the ground and the sky it will fall out of, the drop followed down, the slam, a rising pull-back. */
-	private static Plan container(Scene s) {
-		int W = s.time(0, 34), F = s.time(1, 12), I = W + F;
-		Vec3 from = s.p(1), ground = s.p(2);
-		Rig R = new Rig(s, ground, dirH(s.face(0), NORTH));
-		Function<Float, Vec3> fb = t -> from.lerp(ground.add(0, 0.65, 0), Math.pow(Mth.clamp((t - W) / (float) F, 0f, 1f), 2));
-		Plan p = new Plan(s.ticks);
-		p.shot(0, 0, (S, t, u, pt) -> fr(R.at(-2.0, 0, L(9.0, 7.0, sm(u))), ground.add(0, 0.4, 0), 55));
-		p.shot(14, 12, (S, t, u, pt) -> fr(R.at(-1.0, 3.8, L(0.5, 0.6, u)), ground.add(0, L(2.5, 7.0, sm(u)), 0), L(60, 66, u)));
-		p.shot(W, 3, (S, t, u, pt) -> fr(R.at(-1.0, 3.8, 0.6), S.ent(0, pt, fb.apply(t)), L(66, 52, u)));
-		p.shot(I, 0, (S, t, u, pt) -> {
-			double e = sm(u);
-			return fr(R.at(L(-1, -3, e), L(3.8, 9.0, e), L(0.6, 4.5, e)), ground.add(0, L(1.0, 1.4, u), 0), L(52, 60, e));
-		});
-		for (int i = 0; i * 6 + 2 < W; i++) p.shake(i * 6 + 2, 0.07f, 4); // the chains clank
-		p.rumble(W - 8, I, 0.2f);
-		p.shake(I, 1.1f, 26).kick(I, 10, 2, 14).flash(I, 0xE8E0D0, 0.4f, 8).sound(I, SoundEvents.ANVIL_LAND, 0.8f, 0.45f);
-		return p;
-	}
-
-	/** Structural failure: high over the shadow ring, then low and looking up at the spot it will come from, the drop followed down, the impact, a rising pull-back. */
-	private static Plan structural(Scene s) {
-		int W = s.time(0, 20), F = s.time(1, 9), I = W + F;
-		Vec3 from = s.p(1), land = s.p(2);
-		boolean beam = s.model == CalamityEntity.BEAM;
-		Rig R = new Rig(s, land, dirH(s.face(0), NORTH));
-		Function<Float, Vec3> fb = t -> from.lerp(land.add(0, 0.5, 0), Math.pow(Mth.clamp((t - W) / (float) F, 0f, 1f), 2));
-		int a = Math.max(4, (int) (W * 0.4));
-		Plan p = new Plan(s.ticks);
-		p.shot(0, 0, (S, t, u, pt) -> fr(R.at(-1.5, L(3.6, 3.2, u), L(2.8, 2.4, u)), land.add(0, 0.8, 0), 62));
-		p.shot(a, 6, (S, t, u, pt) -> fr(R.at(-0.8, 2.8, 0.45), S.ent(0, pt, from), L(62, 78, u)));
-		p.shot(W, 2, (S, t, u, pt) -> fr(R.at(-0.8, 2.8, 0.45), S.ent(0, pt, fb.apply(t)), L(78, 55, u)));
-		p.shot(I, 0, (S, t, u, pt) -> {
-			double e = sm(u);
-			return fr(R.at(L(-0.8, -3, e), L(2.8, 8.0, e), L(0.45, 3.8, e)), land.add(0, L(0.8, 1.2, u), 0), L(55, 62, e));
-		});
-		for (int i = 0; i < 3 && 2 + i * 6 < W; i++) p.shake(2 + i * 6, 0.09f, 5); // it works loose
-		p.rumble(a, I, 0.15f);
-		p.shake(I, 0.9f, 22).kick(I, 7, 2, 12).flash(I, 0xE0D8CC, 0.3f, 8).sound(I, beam ? SoundEvents.ANVIL_LAND : SoundEvents.STONE_BREAK, 0.8f, 0.5f);
-		return p;
-	}
-
-	/** Timber: the victim with the tree behind, up the creaking trunk from its foot, the fall followed from the side, a low cut at the impact, a rising pull-back. */
-	private static Plan timber(Scene s) {
-		int W = s.time(0, 24), D = s.time(1, 12), I = W + D;
-		Vec3 v0 = s.p(0), base = s.p(1), tip = s.p(2);
-		Vec3 fd = dirH(tip.subtract(base), NORTH);
-		double len = Math.max(2.5, Math.hypot(tip.x - base.x, tip.z - base.z));
-		Rig rb = new Rig(s, base, fd), rv = new Rig(s, v0, fd);
-		Plan p = new Plan(s.ticks);
-		p.shot(0, 0, (S, t, u, pt) -> fr(rv.at(-2.0, L(3.6, 3.1, u), 1.6), v0.lerp(base, 0.4).add(0, 1.9, 0), L(62, 58, u)));
-		p.shot(10, 6, (S, t, u, pt) -> fr(rb.at(-1.5, 0.7, 0.3), base.add(0, L(len * 0.45, len * 0.95, sm(u)), 0), 72));
-		p.shot(W, 5, (S, t, u, pt) -> {
-			// the trunk turns about its foot, slowly at first (CalamityRenderer: 90 degrees times progress squared)
-			double pr = Mth.clamp((t - W) / (double) D, 0, 1), th = Math.toRadians(90 * pr * pr);
-			Vec3 top = base.add(fd.scale(len * 0.85 * Math.sin(th))).add(0, len * 0.85 * Math.cos(th), 0);
-			return fr(rb.at(len * 0.45, len * 0.75 + 2.2, 1.5), top, 56);
-		});
-		p.shot(I, 0, (S, t, u, pt) -> {
-			double e = sm(u);
-			return fr(rv.at(L(0, -2.5, e), L(2.6, 7.5, e), L(0.3, 3.8, e)), v0.add(0, L(0.8, 1.0, u), 0), 62);
-		});
-		for (int i = 0; i < 4; i++) p.shake(1 + i * 6, 0.12f, 5); // the creaks
-		p.rumble(W - 6, W, 0.2f);
-		p.shake(I, 0.9f, 22).kick(I, 6, 2, 12).flash(I, 0xCFC3A8, 0.18f, 6).sound(I, SoundEvents.WOOD_FALL, 0.9f, 0.5f);
-		return p;
-	}
-
-	/** Mechanical failure: the machine up close as it grinds and sparks, the whole line from the side while the gears fly, tight on the victim as they land. */
-	private static Plan mechanical(Scene s) {
-		int Wd = s.time(0, 14), n = Math.max(1, s.time(1, 4)), gap = s.time(2, 4), fly = s.time(3, 10), I = Wd + (n - 1) * gap + fly;
-		Vec3 src = s.p(1), vm = s.p(2);
-		Vec3 axis = dirH(vm.subtract(src), NORTH);
-		double dist = Math.hypot(vm.x - src.x, vm.z - src.z);
-		Rig rm = new Rig(s, src, axis), rv = new Rig(s, vm, axis);
-		Vec3 mid = src.lerp(vm, 0.5);
-		Plan p = new Plan(s.ticks);
-		p.shot(0, 0, (S, t, u, pt) -> fr(rm.at(L(2.4, 1.7, sm(u)), 0.7, 0.6), src.add(0, 0.1, 0), 55));
-		p.shot(12, 5, (S, t, u, pt) -> fr(rm.at(dist * 0.5 + L(-1.0, 1.0, u), dist * 0.6 + 2.5, 1.4 + (mid.y - src.y)), mid.add(0, 0.5, 0), 62));
-		p.shot(I - 8, 4, (S, t, u, pt) -> fr(rv.at(L(-1.9, -4.0, sm(u)), 1.5, L(0.2, 0.6, u)), S.chest(pt), L(58, 62, u)));
-		for (int i = 0; i < 5; i++) p.shake(i * 3, 0.1f, 3); // the sparks
-		for (int i = 0; i < n; i++) p.shake(Wd + i * gap + fly, 0.32f, 5); // each gear that lands
-		p.shake(I, 0.45f, 10).kick(I, 5, 1, 8).sound(I, SoundEvents.ANVIL_HIT, 0.8f, 0.7f);
-		return p;
-	}
-
-	/** Heart: the victim from the front with the heart at the chest, a slow push-in as it beats and slows (a pulse of red per beat), the held breath, the burst and a fast pull-back. */
-	private static Plan heart(Scene s) {
-		int D = s.time(0, 80);
-		Vec3 f0 = s.face(0);
-		double sg = s.side(s.p(0), new Vec3(-f0.z, 0, f0.x));
-		Plan p = new Plan(s.ticks);
-		p.shot(0, 0, (S, t, u, pt) -> {
-			Vec3 fv = S.face(pt), rv = new Vec3(-fv.z, 0, fv.x).scale(sg);
-			return fr(heartAt(S, pt).add(fv.scale(L(3.0, 2.6, u))).add(rv.scale(0.9)).add(0, 0.1, 0), S.chest(pt), L(58, 56, u));
-		});
-		p.shot(16, 8, (S, t, u, pt) -> {
-			double e = smoother(u);
-			Vec3 fv = S.face(pt), rv = new Vec3(-fv.z, 0, fv.x).scale(sg), h = heartAt(S, pt);
-			return fr(h.add(fv.scale(L(2.6, 1.3, e))).add(rv.scale(L(0.9, 0.3, u))).add(0, L(0.1, 0, u), 0), h, L(56, 36, e));
-		});
-		p.shot(D, 0, (S, t, u, pt) -> {
-			double e = out(u * 2.2);
-			Vec3 fv = S.face(pt), rv = new Vec3(-fv.z, 0, fv.x).scale(sg), h = heartAt(S, pt);
-			return fr(h.add(fv.scale(L(1.3, 3.4, e) + 0.4 * u)).add(rv.scale(L(0.3, 1.1, e))), h.lerp(S.chest(pt), 0.5), L(36, 58, e));
-		});
-		int[] beats = {0, 7, 15, 25, 38, 54};
-		for (int i = 0; i < beats.length; i++) {
-			float bt = Math.max(1, Math.round(beats[i] * D / 80f)), k = 0.8f + 0.12f * i;
-			p.kick(bt, 1.5f * k, 1, 5).shake(bt, 0.06f * k, 4).flash(bt, 0x8A0A12, 0.1f + 0.02f * i, 5);
-		}
-		p.shake(D, 1.0f, 20).kick(D, 16, 2, 14).flash(D, 0xB0101A, 0.9f, 14).sound(D, SoundEvents.WARDEN_HEARTBEAT, 1.0f, 0.45f);
-		return p;
-	}
-
-	/** The heart: its entity while there is one (and where it burst after), else in front of the chest. */
-	private static Vec3 heartAt(Scene S, float pt) {
-		return S.ent(0, pt, S.feet(pt).add(0, S.height * 0.68, 0).add(S.face(pt).scale(S.width * 0.5 + 0.35)));
-	}
-
-	/** Flash flood: the victim, low and downstream of them looking at the wave top as it comes, the wave rises over the lens, a cut to the victim swept along, a rising pull-back. */
-	private static Plan flood(Scene s) {
-		int dur = s.time(0, 34), I = s.time(1, 22);
-		Vec3 v0 = s.p(0), start = s.p(1), end = s.p(2);
-		Vec3 dir = dirH(end.subtract(start), NORTH);
-		double sg = s.side(v0, new Vec3(-dir.z, 0, dir.x));
-		Vec3 rt = new Vec3(-dir.z, 0, dir.x).scale(sg);
-		Function<Float, Vec3> wave = t -> start.lerp(end, Mth.clamp(t / (float) dur, 0f, 1f));
-		Plan p = new Plan(s.ticks);
-		p.shot(0, 0, (S, t, u, pt) -> fr(v0.add(dir.scale(-1.0)).add(rt.scale(4.2)).add(0, 1.7, 0), v0.add(0, 1.0, 0), L(60, 58, u)));
-		p.shot(8, 6, (S, t, u, pt) -> {
-			Vec3 cam = v0.add(dir.scale(L(3.2, 2.2, u))).add(rt.scale(0.5)).add(0, L(0.9, 0.5, u), 0);
-			Vec3 w = S.ent(0, pt, wave.apply(t)).add(0, L(1.6, 2.6, u), 0);
-			// when the wave is on the lens, the look settles on the water streaming past
-			Vec3 still = cam.add(dir.scale(-6)).add(0, 1.8, 0);
-			return fr(cam, w.lerp(still, sm((t - (I - 2)) / 5.0)), L(62, 80, u * u));
-		});
-		p.shot(I + 6, 0, (S, t, u, pt) -> {
-			Vec3 vl = S.feet(pt);
-			return fr(vl.add(dir.scale(-3.0)).add(rt.scale(3.4)).add(0, 1.6, 0), vl.add(0, 1.0, 0), 66);
-		});
-		p.shot(I + 22, 14, (S, t, u, pt) -> {
-			double e = sm(u);
-			Vec3 vl = S.feet(pt);
-			return fr(vl.add(dir.scale(-3.0 - 2 * e)).add(rt.scale(3.4 + 3 * e)).add(0, L(1.6, 4.5, e), 0), vl.add(0, 1.0, 0), L(66, 62, e));
-		});
-		p.rumble(6, I, 0.3f);
-		p.shake(I, 0.8f, 18).kick(I, 8, 2, 14).flash(I + 2, 0x8FD4FF, 0.55f, 14);
-		p.sound(I, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.0f, 0.7f).sound(I + 1, SoundEvents.GENERIC_SPLASH, 0.9f, 0.6f);
-		return p;
-	}
-
-	/** Tornado: orbit as the funnel forms, closer and rising with the victim as it is lifted, tight as the debris is flung in, then out and up as the victim drops. */
-	private static Plan tornado(Scene s) {
-		int D = s.time(0, 80), liftTo = s.time(2, D - 22), fling = s.time(3, D - 24);
-		Vec3 v0 = s.p(0);
-		Rig R = new Rig(s, v0, dirH(s.face(0), NORTH));
-		double th0 = Math.atan2(R.rt.z, R.rt.x);
-		Function<Float, Double> theta = t -> th0 + Math.toRadians(1.6 * t + 0.012 * t * t);
-		Plan p = new Plan(s.ticks);
-		p.shot(0, 0, orbit(theta, 8.5, 7.0, 2.2, 3.0, 66, 66, 1.3));
-		p.shot(24, 8, orbit(theta, 7.0, 4.8, 3.0, 4.2, 66, 72, 1.5));
-		p.shot(Math.max(fling, 26), 6, orbit(theta, 4.8, 4.2, 4.2, 3.0, 72, 62, 1.5));
-		p.shot(D, 6, orbit(theta, 4.2, 9.0, 3.0, 6.0, 62, 62, 1.2));
-		p.rumble(4, fling, 0.14f);
-		for (int i = 0; i < 8; i++) p.shake(fling + 6 + 2 * i, 0.28f, 5); // the debris lands
-		p.shake(D, 0.7f, 16).kick(D, 5, 1, 10).flash(D, 0xCFCFC8, 0.3f, 10);
-		return p;
-	}
-
-	/** One orbiting shot round the live victim: radius, camera height above their feet, lens, look height. */
-	private static Shot orbit(Function<Float, Double> theta, double r0, double r1, double h0, double h1, double f0, double f1, double lookUp) {
-		return (S, t, u, pt) -> {
-			double e = sm(u), th = theta.apply(t), r = L(r0, r1, e);
-			Vec3 vl = S.feet(pt);
-			return fr(vl.add(Math.cos(th) * r, L(h0, h1, e), Math.sin(th) * r), vl.add(0, lookUp, 0), L(f0, f1, e));
 		};
 	}
 
@@ -797,30 +490,6 @@ public final class CalamityCutscene {
 		});
 		p.rumble(2, 34, 0.14f);
 		p.shake(36, 0.5f, 12).kick(36, 10, 2, 14).flash(36, 0xDDF3FF, 0.4f, 8);
-		return p;
-	}
-
-	/** Cave-in: the victim, low and looking up at the shaking ceiling and the first rock, then at chest height as they rain down (every landing a jolt), then a slow pull-back. */
-	private static Plan caveIn(Scene s) {
-		int first = s.time(0, 14), gap = s.time(1, 5), n = Math.max(1, s.time(2, 5)), fall = s.time(3, 8);
-		int I1 = first + fall, Il = first + (n - 1) * gap + fall;
-		Vec3 ceil = s.p(1), ground = s.p(2);
-		Rig R = new Rig(s, ground, dirH(s.face(0), NORTH));
-		Function<Float, Vec3> fb = t -> ceil.lerp(ground.add(0, 0.5, 0), Math.pow(Mth.clamp((t - first) / (float) fall, 0f, 1f), 2));
-		Plan p = new Plan(s.ticks);
-		p.shot(0, 0, (S, t, u, pt) -> fr(R.at(-1.5, L(3.6, 3.3, u), 1.5), ground.add(0, 1.6, 0), 62));
-		p.shot(10, 5, (S, t, u, pt) -> fr(R.at(-0.3, 0.8, 0.4), t < first ? ceil : S.ent(0, pt, fb.apply(t)), L(66, 80, u)));
-		p.shot(I1, 3, (S, t, u, pt) -> fr(R.at(-1.0, 2.9, 1.3).add(Math.sin(t * 0.4) * 0.05, Math.cos(t * 0.33) * 0.04, 0), ground.add(0, 1.1, 0), 64));
-		p.shot(Il, 10, (S, t, u, pt) -> {
-			double e = sm(u);
-			return fr(R.at(L(-1, -3, e), L(2.9, 6, e), L(1.3, 3.0, e)), ground.add(0, 1.0, 0), L(64, 60, e));
-		});
-		p.rumble(0, I1, 0.22f);
-		for (int i = 0; i < n; i++) {
-			float l = first + i * gap + fall;
-			p.shake(l, 0.55f, 7).kick(l, 3.5f, 1, 5).flash(l, 0x8F8A80, 0.1f, 5);
-		}
-		p.sound(I1, SoundEvents.STONE_BREAK, 0.6f, 0.55f);
 		return p;
 	}
 }

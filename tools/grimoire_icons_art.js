@@ -121,16 +121,17 @@ const BOOKS = {
 			[2, 0, 'b'], [2, 1, 'B'], [2, 15, 'n'], [2, 14, 'b'],
 			[13, 7, 'b'], [14, 7, 'B'], [15, 7, 'n'], [15, 6, 'O'], [15, 8, 'O']],
 	}),
-	// charcoal coat-cloth, the spirit's pale oval mask with two dark eyes, a thin gold crack running through the whole cover
-	// and out past the top and bottom, gold-banded spine, a few ash flakes drifting off the spine
+	// the bomb path (Zündung): a night-blue cover with a round bomb set into it (a white glint, a brass cap), its fuse running up
+	// and out of the top of the book with a burning spark, brass-banded spine, an ember thread in the pages
 	grimoire_fate: book({
-		pal: { O: '#0c0c10', h: '#4a4a52', l: '#34343c', m: '#2a2a31', d: '#202026', k: '#141418',
-			B: '#e8e4da', b: '#b8b2a4', g: '#d9b45a', G: '#8a6a2a', y: '#f4dc8a', p: '#d8d2c4', q: '#a8a294' },
-		spine: 'kgkkdkkgkkdk',
-		face: ['hhhhhhhhh', 'lmmmmgmmd', 'lmmbBbmmd', 'lmbBBgbmd', 'lmBBgBBmd', 'lmBkgkBmd', 'lmBBBgBmd', 'lmbBgBbmd', 'lmmbgbmmd', 'lmmmgmmmd', 'lGmmmgmGd', 'kkkkkgkkk'],
+		pal: { O: '#0b0c14', h: '#4a5580', l: '#2a2f45', m: '#1d2133', d: '#151826', k: '#0c0e18',
+			N: '#3B4772', n: '#6475A8', W: '#ffffff', g: '#F4D68A', G: '#A57F36', c: '#7C5433', r: '#FF6A22', e: '#FFF0C8',
+			p: '#e8dcc4', q: '#b8a888' },
+		spine: 'kGkkkGkkkGkk',
+		face: ['hhhhhhhch', 'lmmmmmcmd', 'lmmmmcmmd', 'lmmNNgmmd', 'lmNWnNNmd', 'lNWnNNNNd', 'lNnNNNNNd', 'lNNNNNNNd', 'lmNNNNNmd', 'lmmNNNmmd', 'lGmmmmmGd', 'kkkkkkkkk'],
 		edge: 'dddddddddddk',
-		page: 'pqpqpgpqpqp',
-		over: [[8, 1, 'g'], [8, 0, 'y'], [7, 0, 'O'], [9, 0, 'O'], [8, 14, 'g'], [8, 15, 'y'], [0, 8, 'h'], [0, 11, 'l'], [1, 15, 'h']],
+		page: 'pqpqprpqpqp',
+		over: [[11, 1, 'c'], [12, 0, 'e'], [11, 0, 'r'], [13, 0, 'r']],
 	}),
 	// liquid chrome: a dark steel cover with a bright edge, an oval mirror in the middle (sky, white glint, the dark horizon
 	// band, the ground below) in a cyan rim, a steel spine with a cyan bead, and two drops of metal running off the bottom edge

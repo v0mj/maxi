@@ -36,7 +36,6 @@ public class Maxi implements ModInitializer {
 		Net.init();
 		com.maxi.perf.Perf.init();
 		ServerEvents.init();
-		com.maxi.paths.fate.FateSpirit.init();
 		com.maxi.paths.mirror.MirrorDoubles.init();
 		Rituals.init();
 		com.maxi.magic.MaxiAdvancements.init();

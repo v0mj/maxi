@@ -53,12 +53,15 @@ public final class SkillIcons {
 		put("nature_p_heal", Items.GLOW_BERRIES); put("nature_p_seeds", Items.WHEAT_SEEDS); put("nature_p_roots", Items.ROOTED_DIRT);
 		put("nature_p_power", Items.EMERALD);
 
-		// Fate: vanilla stand-ins until textures/gui/skill/fate_*.png exist
-		put("fate_send", Items.ENDER_EYE); put("fate_swap", Items.ENDER_PEARL); put("fate_possess", Items.SOUL_LANTERN);
-		put("fate_trip", Items.COBWEB); put("fate_burden", Items.ANVIL); put("fate_stray", Items.ARROW);
-		put("fate_reckoning", Items.SHIELD); put("fate_dread", Items.BELL); put("fate_inevitable", Items.TOTEM_OF_UNDYING);
-		put("fate_p_cap1", Items.GOLD_NUGGET); put("fate_p_cap2", Items.GOLD_INGOT); put("fate_p_regen", Items.CLOCK);
-		put("fate_p_ward", Items.IRON_CHESTPLATE); put("fate_p_gaze", Items.SPYGLASS); put("fate_p_luck", Items.RABBIT_FOOT);
+		// Zuendung (Fate): vanilla stand-ins, only shown while textures/gui/skill/fate_*.png is missing
+		put("fate_blast", Items.FIRE_CHARGE); put("fate_combo", Items.BLAZE_POWDER); put("fate_bomb", Items.TNT); put("fate_seeker", Items.SILVERFISH_SPAWN_EGG);
+		put("fate_bubbles", Items.HEART_OF_THE_SEA); put("fate_jump", Items.FIREWORK_ROCKET); put("fate_chain", Items.CHAIN);
+		put("fate_coin", Items.GOLD_NUGGET); put("fate_loop", Items.CLOCK); put("fate_rain", Items.FIRE_CHARGE); put("fate_twin", Items.STRING);
+		put("fate_silent", Items.GRAY_DYE); put("fate_creeper", Items.CREEPER_HEAD); put("fate_heart", Items.HEART_OF_THE_SEA);
+		put("fate_clock", Items.RECOVERY_COMPASS); put("fate_ember", Items.MAGMA_CREAM); put("fate_fuse", Items.FLINT_AND_STEEL);
+		put("fate_p_powder", Items.GUNPOWDER); put("fate_p_short", Items.STRING); put("fate_p_proof", Items.OBSIDIAN);
+		put("fate_p_glow", Items.BLAZE_POWDER); put("fate_p_second", Items.TNT_MINECART); put("fate_p_bubbles", Items.GLASS_BOTTLE);
+		put("fate_p_shrapnel", Items.IRON_NUGGET); put("fate_p_master", Items.NETHER_STAR);
 
 		// Mirror: vanilla stand-ins until textures/gui/skill/mirror_*.png exist (SkillIcons.draw falls back to these, never a missing texture)
 		put("mirror_parry", Items.SHIELD); put("mirror_copy", Items.FILLED_MAP); put("mirror_doubles", Items.ARMOR_STAND);
@@ -107,7 +110,7 @@ public final class SkillIcons {
 			case TIME -> Items.CLOCK;
 			case LIGHT -> Items.GLOWSTONE_DUST;
 			case BONE -> Items.BONE;
-			case FATE -> Items.CLOCK; // stand-in until the path has its own icon
+			case FATE -> Items.TNT; // stand-in until the path has its own icon
 			case MIRROR -> Items.IRON_INGOT; // stand-in until the path has its own icon
 			case WIND -> Items.FEATHER; // stand-in until the path has its own icon
 		});

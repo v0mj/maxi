@@ -76,7 +76,6 @@ Ritual (schwer, Boss stärker, besserer Loot) oder seltener Welt-Spawn.
 
 ## Look
 Cineastisch leuchtend: additive Glow-Partikel, helle Kerne, Spuren; Ganzkörper-Zauberposen (3rd Person).
-- **Schicksals-Unheile (seit 0.35):** alle 14 Modelle (`tools/gen_calamity_models.js`) pro Fläche bemalt wie die Bosse. Glühmasken haben Meteor (glühende Nähte, geschmolzene Front), Flugzeuglichter und Herzadern (Veil-Glühen + Bloom). Der Meteor schlägt im Boden unter dem Ziel ein und kühlt dort ab. Was gelandet ist, liegt still.
 
 ## Alchemie – Der Alchemist (seit 0.30.0, ersetzt Wasser)
 Farben: Glas, Kork, Messing, schwarzes Eisen und die vier Elemente – Säure (Grün 0x8CE03A), Flamme (Orange 0xFF7A2A), Frost (Eisblau 0x8FE8FF), Flüchtig (Violett 0xB060FF); Pfadfarbe Trank-Pink 0xE060B0. Alte Wasser-Spielstände: Pfad, Level und Punkte gehen auf Alchemie über, die Punkte der Wasser-Skills kommen zurück; die Wasser-Schriftrollen gibt es nicht mehr.
@@ -181,3 +180,22 @@ Plan: `docs/superpowers/plans/2026-12-03-wind-path.md`. Pfadfarbe (UI) Jade-Wei�
 - **Passive (5, je spürbar):** Tiefer Atem (+50 Atem), Federfall (kein Fallschaden), Rückenwind (Schwung baut doppelt so schnell), Lange Stille (Atemraub 6 s, Erstickung schneller), Herr der Winde (alles +25 %).
 - PvP: Atemraub halber Schaden, Wegstoßen gegen Spieler 70 %. Nichts zerstört Blöcke.
 Dev: `/maxi demo show wind_<skill>`.
+
+## Zündung – Bomben-Pfad (ersetzt Schicksal, Entwurf 2026-12-04, interne ID bleibt `fate`)
+Vorbild ist das Moveset eines bekannten Bomben-Begleiters (berühren = markieren, Suchbombe, Luftblasen, Zeitschleife). Namen, Aussehen und Figur sind eigene Entwürfe, kein Nachbau. Die interne ID bleibt `fate`, damit gespeicherte Spieler auf dem Server ihren Pfad behalten (wie Leben/`nature`). Das alte Unglück (Unheile, Stufen, Unglücks-Anzeige) fällt weg.
+- **Look:** kein Geist: du machst alles mit eigenen Händen (vorhandene Posen, Armschwung); Berühren = Glutfunken-Linie von der Hand plus kleiner Funkenring. Explosionen bombig (Blitz, Feuerball, Rauch, Funken), **Blöcke bleiben heil**. Modelle `tools/gen_bomb_models_sdf.js`, Icons `tools/bomb_icons_art.js`, Plan `docs/superpowers/plans/2026-12-04-bomb-path.md`.
+- **Ressourcen:** **Pulver** bezahlt die Skills und lädt nach. **Hitze** (0–100) steigt mit jeder Explosion; bei 100 wird die **nächste Bombe zur Großbombe** (eigener Effekt), dann Hitze 0.
+- **Knall (Start-Skill, frei):** R = Explosion genau dort, wo du hinschaust (Wesen, Block oder 24 Blöcke weit in der Luft). Bei voller Hitze die Großbombe.
+- **Linksklick = normaler Schlag** (Vanilla, keine Kombo, keine Extra-Effekte). **Berühren = markieren:** wer getroffen wird, bekommt eine Bombe (nur das Pixel-Bomben-Symbol). **Höchstens 3 Bomben**; eine vierte lässt die älteste erlöschen.
+- **Erste Bombe:** zeigen/berühren (bis 6 Blöcke: Funkenlinie von der Hand) markiert Block, Item, Wesen, Spieler; nochmal drücken zündet alles Markierte. Schleichen beim Markieren = Kontakt-Zünder (wer es berührt, geht hoch). Höchstens 3 Hauptbomben (fest, seit 2026-12-04).
+- **Item-Bomben:** Schleichen + Q: das fallengelassene Item wird Hauptbombe. Wer es aufhebt (Spieler oder Mob, nicht du), trägt die Bombe: das Symbol wandert auf ihn, bis du zündest. Lässt er es fallen (Q, Inventar, Tod), wandert sie zurück aufs Item; so geht sie von Hand zu Hand. Hebst du es selbst auf, ist es wieder harmlos. Beim Zünden ist das Item weg. Das Symbol steht still (kein Wippen, keine Funken).
+- **Suchbombe:** kleiner Bomben-Käfer rollt aus deiner Hand, jagt das heißeste Ziel, explodiert, kommt zurück.
+- **Luftblasen:** du bläst Blasen-Bomben aus der Hand; sie treiben zum Ziel und zünden bei Berührung.
+- **Sprengsprung:** Explosion unter dir schleudert dich hoch, kein Schaden für dich.
+- **Kettenzündung:** Hand hoch (Aufblitzen), alles Markierte in der Nähe geht mit hoch.
+- **Splittermünze:** aus der Hand geschnippte Münze, die zur Splitterwolke wird.
+- **Meisterschaft – Zeitschleife:** Hand hoch, Funkenlinie markiert ein Wesen als Anker; stirbst du oder drückst nochmal, springt alles 10 s zurück und alle Markierten explodieren.
+- **Schriftrollen (Loot):** Bombenregen (Hand hoch), Zwillingslunte (30 s brennen deine Hände nur als Partikel: +1 Hauptbombe, jede Zündung hallt als Funkenbogen zum nächsten Gegner nach).
+- **Geheimnisse (6, je anders freigeschaltet):** Stille Zündung (Tat: 3 Gegner mit einer Zündung töten → lautlos, nur ein Blitz, mehr Schaden), Creeper-Flüsterer (Tat: markierten Creeper zünden → Creeper ignorieren dich, angefasste Creeper laufen zu deinen Feinden), Pulverherz (Fund: Item in Schatztruhen, essen → deine Großbombe heilt dich), Totenuhr (Boss mit einer Bombe töten → Zeitschleife 20 s, zwei Anker), Glutnacht (Ort: im Nether 10 s volle Hitze halten → Hitze fällt nie unter 30, Explosionen zünden Gegner an), Lebende Lunte (Tat: 60 s eine Kontaktbombe an dir selbst tragen → wer dich schlägt, explodiert).
+- **Passive (8):** Schwarzpulver (+50 Pulver), Kurze Lunte, Explosionsfest, Glut (Hitze ×2), Zweite Ladung (2 Erste Bomben), Unsichtbare Blasen, Splittermantel, Sprengmeister (+25 %).
+- PvP wie die anderen Pfade: Spieler halber Schaden.

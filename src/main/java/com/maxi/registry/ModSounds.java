@@ -39,6 +39,25 @@ public final class ModSounds {
 	/** Wind path: far thunder, pitched up (Sturmkrone). */
 	public static final SoundEvent WIND_THUNDER = make("wind.thunder");
 
+	/** Zuendung (bomb path): a primed mark (a high bell tick and a click). */
+	public static final SoundEvent BOMB_MARK = make("bomb.mark");
+	/** Zuendung: a short fuse hiss (TNT primed, fire), the Grossbombe charge is ready. */
+	public static final SoundEvent BOMB_FUSE = make("bomb.fuse");
+	/** Zuendung: a small or normal bomb (a high explosion and a firework crack). */
+	public static final SoundEvent BOMB_SMALL = make("bomb.small");
+	/** Zuendung: the Grossbombe (a low explosion, lightning impact, a far large firework, a second rumble). */
+	public static final SoundEvent BOMB_BIG = make("bomb.big");
+	/** Zuendung: the seeking bomb's skitter (silverfish steps, a hi-hat). */
+	public static final SoundEvent BOMB_SEEKER = make("bomb.seeker");
+	/** Zuendung: a bubble bomb (bubble pop, a high splash). */
+	public static final SoundEvent BOMB_BUBBLE = make("bomb.bubble");
+	/** Zuendung: the brass coin (chain hit high, item pickup). */
+	public static final SoundEvent BOMB_COIN = make("bomb.coin");
+	/** Zuendung: the time loop (beacon off, low; respawn anchor charge). */
+	public static final SoundEvent BOMB_LOOP = make("bomb.loop");
+	/** Zuendung: a hidden secret awakens (bell resonance, TNT primed low). */
+	public static final SoundEvent BOMB_SECRET = make("bomb.secret");
+
 	private ModSounds() {}
 
 	private static SoundEvent make(String id) {

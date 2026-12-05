@@ -94,6 +94,7 @@ public final class SkillHud {
 					labels.add(l);
 					row.child(new Bar(p));
 					if (p == PathType.WIND) row.child(new MomentumRing()); // Schwung beside the breath bar
+					if (p == PathType.FATE) row.child(new HeatRing()); // Hitze beside the powder bar
 					row.child(l);
 					bars.child(row);
 				}
@@ -170,7 +171,7 @@ public final class SkillHud {
 			case TIME -> d.chronos / d.maxChronos();
 			case LIGHT -> d.light / d.maxLight();
 			case BONE -> d.essence / d.maxEssence();
-			case FATE -> d.omen / d.maxOmen();
+			case FATE -> d.powder / d.maxPowder();
 			case MIRROR -> d.mercury / d.maxMercury();
 			case WIND -> d.breath / d.maxBreath();
 			case NECRO -> d.souls / (float) d.maxSouls();
@@ -186,7 +187,7 @@ public final class SkillHud {
 			case TIME -> String.valueOf((int) d.chronos);
 			case LIGHT -> String.valueOf((int) d.light);
 			case BONE -> String.valueOf((int) d.essence);
-			case FATE -> String.valueOf((int) d.omen);
+			case FATE -> String.valueOf((int) d.powder);
 			case MIRROR -> String.valueOf((int) d.mercury);
 			case WIND -> String.valueOf((int) d.breath);
 			case NECRO -> d.souls + "  ☠" + d.minionCount + "/" + d.minionCap();
@@ -202,7 +203,7 @@ public final class SkillHud {
 			case TIME -> d.chronos >= com.maxi.Config.cost(s);
 			case LIGHT -> d.light >= com.maxi.Config.cost(s);
 			case BONE -> d.essence >= com.maxi.Config.cost(s);
-			case FATE -> d.omen >= com.maxi.Config.cost(s);
+			case FATE -> d.powder >= com.maxi.Config.cost(s);
 			case MIRROR -> d.mercury >= com.maxi.Config.cost(s);
 			case WIND -> d.breath >= com.maxi.Config.cost(s);
 			case BLOOD -> d.blood + (hp - 1) * 5 >= com.maxi.Config.cost(s);
@@ -236,6 +237,37 @@ public final class SkillHud {
 				g.fill(px, py, px + 1, py + 1, c);
 			}
 			if (storm) g.fill(x + 4, y + 4, x + 5, y + 5, flash ? 0xFFF2FFFA : 0xFFA8F0D8);
+		}
+	}
+
+	// ---------------------------------------------------------------- zuendung: heat (Hitze), added by the bomb path
+
+	/**
+	 * Hitze as a thin ring of 16 dots right of the powder bar: it fills clockwise from the top in ember, its share of 100. At 100
+	 * (big-ready) the whole ring flashes white with an ember core: the next skill blast is a Grossbombe.
+	 */
+	static final class HeatRing extends BaseComponent {
+		static final int SEGMENTS = 16;
+		static final double R = 3.4;
+
+		HeatRing() { sizing(Sizing.fixed(9), Sizing.fixed(9)); }
+
+		@Override
+		public void draw(OwoUIDrawContext g, int mouseX, int mouseY, float partialTicks, float delta) {
+			MagicData d = ClientMagic.DATA;
+			float f = Mth.clamp(d.heat / Math.max(1f, d.maxHeat()), 0f, 1f);
+			boolean big = d.bigReady;
+			boolean flash = big && (net.minecraft.Util.getMillis() / 150) % 2 == 0;
+			int lit = Math.round(f * SEGMENTS);
+			double cx = x + 4.5, cy = y + 4.5;
+			for (int i = 0; i < SEGMENTS; i++) {
+				double a = -Math.PI / 2 + i * Mth.TWO_PI / SEGMENTS;
+				int px = (int) Math.floor(cx + Math.cos(a) * R), py = (int) Math.floor(cy + Math.sin(a) * R);
+				// the lit part glows hotter toward its end: deep ember first, bright ember at the tip
+				int c = big ? (flash ? 0xFFFFFFFF : 0xFFFF6A22) : i < lit ? (i >= lit - 3 ? 0xFFFFB45A : 0xFFFF6A22) : 0xFF3A1A10;
+				g.fill(px, py, px + 1, py + 1, c);
+			}
+			if (big) g.fill(x + 4, y + 4, x + 5, y + 5, flash ? 0xFFFFFFFF : 0xFFFFB45A);
 		}
 	}
 

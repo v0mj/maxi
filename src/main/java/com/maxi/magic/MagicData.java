@@ -29,8 +29,12 @@ public class MagicData {
 	public float chronos = 0;
 	public float light = 0;
 	public float essence = 0;
-	/** Fate: the Omen that fills slowly and from every misfortune that strikes. */
-	public float omen = 0;
+	/** Zuendung (Fate path): Pulver (powder), the cost of every bomb skill. */
+	public float powder = 0;
+	/** Zuendung: Hitze (heat, 0..100), not a cost: explosions build it, it sinks after 6 s without one. */
+	public float heat = 0;
+	/** Zuendung: heat reached 100, the next skill explosion is a Grossbombe (synced for the HUD). */
+	public boolean bigReady;
 	/** Mirror: Quecksilber (mercury, Hg). */
 	public float mercury = 0;
 	/** Wind: Atem (breath), the cost of every wind skill. */
@@ -85,6 +89,12 @@ public class MagicData {
 			Map.entry("blood_slash", 0), Map.entry("blood_siphon", 1), Map.entry("blood_lance", 1), Map.entry("blood_shield", 2),
 			Map.entry("blood_bind", 2), Map.entry("blood_mist", 2), Map.entry("blood_frenzy", 3), Map.entry("blood_hemorrhage", 3),
 			Map.entry("blood_p_range", 2), Map.entry("blood_exsanguinate", 5), Map.entry("blood_geyser", 0), Map.entry("blood_heartsight", 0));
+
+	/** The misfortune Fate's skills, gone with the bomb path (Zuendung): the points they had cost come back (fate_send was free). */
+	private static final Map<String, Integer> OLD_FATE = Map.ofEntries(Map.entry("fate_send", 0), Map.entry("fate_swap", 1), Map.entry("fate_p_cap1", 1),
+			Map.entry("fate_trip", 1), Map.entry("fate_possess", 2), Map.entry("fate_p_gaze", 2), Map.entry("fate_p_regen", 2), Map.entry("fate_burden", 2),
+			Map.entry("fate_dread", 2), Map.entry("fate_reckoning", 3), Map.entry("fate_p_luck", 2), Map.entry("fate_stray", 3), Map.entry("fate_p_ward", 3),
+			Map.entry("fate_p_cap2", 3), Map.entry("fate_inevitable", 5));
 
 	/** Water's skills, gone with the path in 0.30.0 (the Alchemist took its place): the points they had cost come back. */
 	private static final Map<String, Integer> OLD_WATER = Map.ofEntries(Map.entry("water_draw", 0), Map.entry("water_bolt", 1), Map.entry("water_whip", 1),
@@ -161,12 +171,13 @@ public class MagicData {
 		return m;
 	}
 
-	public float maxOmen() {
-		float m = (float) com.maxi.Config.dmg("fate_omen_max");
-		if (unlocked.contains("fate_p_cap1")) m += (float) com.maxi.Config.dmg("fate_omen_upgrade_1");
-		if (unlocked.contains("fate_p_cap2")) m += (float) com.maxi.Config.dmg("fate_omen_upgrade_2");
+	public float maxPowder() {
+		float m = (float) com.maxi.Config.dmg("fate_powder_max");
+		if (unlocked.contains("fate_p_powder")) m += (float) com.maxi.Config.dmg("fate_powder_upgrade");
 		return m;
 	}
+
+	public float maxHeat() { return (float) com.maxi.Config.dmg("fate_heat_max"); }
 
 	public float maxMercury() {
 		float m = (float) com.maxi.Config.dmg("mirror_mercury_max");
@@ -206,7 +217,7 @@ public class MagicData {
 			case TIME -> unlocked.contains("time_p_power") ? (float) com.maxi.Config.dmg("time_power_passive_multiplier") : 1f;
 			case LIGHT -> unlocked.contains("light_p_power") ? (float) com.maxi.Config.dmg("light_power_passive_multiplier") : 1f;
 			case BONE -> unlocked.contains("bone_p_power") ? (float) com.maxi.Config.dmg("bone_power_passive_multiplier") : 1f;
-			case FATE -> 1f; // Fate has no power passive: its strength is the misfortune, not the number
+			case FATE -> unlocked.contains("fate_p_master") ? (float) com.maxi.Config.dmg("fate_master_multiplier") : 1f; // Sprengmeister
 			case MIRROR -> 1f; // Mirror has no power passive: its strength is what you throw back
 			case WIND -> unlocked.contains("wind_p_power") ? (float) com.maxi.Config.dmg("wind_power_passive_multiplier") : 1f;
 		};
@@ -219,7 +230,7 @@ public class MagicData {
 		unlocked.clear(); unlocked.addAll(keep);
 		Arrays.fill(bar, null);
 		cooldowns.clear();
-		stamina = 100; blood = 0; souls = 0; reagents = 0; sap = 0; chronos = 0; light = 0; essence = 0; omen = 0; mercury = 0;
+		stamina = 100; blood = 0; souls = 0; reagents = 0; sap = 0; chronos = 0; light = 0; essence = 0; powder = 0; heat = 0; bigReady = false; mercury = 0;
 		breath = 0; momentum = 0; stormReady = false; momentumFullTicks = 0;
 		dirty = true;
 	}
@@ -254,7 +265,9 @@ public class MagicData {
 		t.putFloat("chronos", chronos);
 		t.putFloat("light", light);
 		t.putFloat("essence", essence);
-		t.putFloat("omen", omen);
+		t.putFloat("powder", powder);
+		t.putFloat("heat", heat);
+		t.putBoolean("bigReady", bigReady);
 		t.putFloat("mercury", mercury);
 		t.putFloat("breath", breath);
 		t.putFloat("momentum", momentum);
@@ -307,6 +320,13 @@ public class MagicData {
 		migrateRemoved(PathType.NATURE, OLD_NATURE);
 		migrateRemoved(PathType.BLOOD, OLD_BLOOD);
 		migrateRemoved(PathType.ALCHEMY, OLD_WATER);
+		migrateRemoved(PathType.FATE, OLD_FATE); // the bomb path: once, the old ids are gone after it
+		// Knall (fate_blast) became the bomb path's free first skill: walkers from before get it, on the bar if there is room
+		if (has(PathType.FATE) && !unlocked.contains("fate_blast")) {
+			unlocked.add("fate_blast");
+			if (!Arrays.asList(bar).contains("fate_blast")) for (int i = 0; i < 5; i++) if (bar[i] == null) { bar[i] = "fate_blast"; break; }
+			dirty = true;
+		}
 		CompoundTag cd = t.getCompound("cd");
 		for (String k : cd.getAllKeys()) cooldowns.put(k, cd.getLong(k));
 		stamina = t.contains("stamina") ? t.getFloat("stamina") : 100;
@@ -318,7 +338,9 @@ public class MagicData {
 		chronos = t.getFloat("chronos");
 		light = t.getFloat("light");
 		essence = t.getFloat("essence");
-		omen = t.getFloat("omen");
+		powder = t.getFloat("powder");
+		heat = t.getFloat("heat");
+		bigReady = t.getBoolean("bigReady");
 		mercury = t.getFloat("mercury");
 		breath = t.getFloat("breath");
 		momentum = t.getFloat("momentum");

@@ -49,12 +49,13 @@ public final class ModEntities {
 			EntityType.Builder.<com.maxi.paths.bone.BoneEntity>of(com.maxi.paths.bone.BoneEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().clientTrackingRange(10).updateInterval(1));
 	public static final EntityType<com.maxi.paths.bone.SkeletonRipEntity> SKELETON_RIP = reg("skeleton_rip",
 			EntityType.Builder.<com.maxi.paths.bone.SkeletonRipEntity>of(com.maxi.paths.bone.SkeletonRipEntity::new, MobCategory.MISC).sized(0.6f, 0.4f).noSave().clientTrackingRange(10).updateInterval(1));
-	/** The Fate path's spirit, one per player (plan 2026-12-03-fate-path). */
-	public static final EntityType<com.maxi.paths.fate.FateSpirit> FATE_SPIRIT = reg("fate_spirit",
-			EntityType.Builder.<com.maxi.paths.fate.FateSpirit>of(com.maxi.paths.fate.FateSpirit::new, MobCategory.MISC).sized(0.8f, 2.7f).eyeHeight(1.7f).noSave().fireImmune().clientTrackingRange(10).updateInterval(1));
-	/** One piece of a Fate calamity (a plane, a falling icicle, a wave, the funnel, a shadow on the ground). */
-	public static final EntityType<com.maxi.paths.fate.CalamityEntity> CALAMITY = reg("calamity",
-			EntityType.Builder.<com.maxi.paths.fate.CalamityEntity>of(com.maxi.paths.fate.CalamityEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().fireImmune().clientTrackingRange(16).updateInterval(1));
+	/** Zuendung (Task 2): Suchbombe's beetle, Luftblasen's bubble, Splittermuenze's coin. */
+	public static final EntityType<com.maxi.paths.fate.SeekerBomb> BOMB_SEEKER = reg("bomb_seeker",
+			EntityType.Builder.<com.maxi.paths.fate.SeekerBomb>of(com.maxi.paths.fate.SeekerBomb::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().fireImmune().clientTrackingRange(10).updateInterval(1));
+	public static final EntityType<com.maxi.paths.fate.BubbleBomb> BOMB_BUBBLE = reg("bomb_bubble",
+			EntityType.Builder.<com.maxi.paths.fate.BubbleBomb>of(com.maxi.paths.fate.BubbleBomb::new, MobCategory.MISC).sized(0.4f, 0.4f).noSave().fireImmune().clientTrackingRange(10).updateInterval(1));
+	public static final EntityType<com.maxi.paths.fate.BombCoin> BOMB_COIN = reg("bomb_coin",
+			EntityType.Builder.<com.maxi.paths.fate.BombCoin>of(com.maxi.paths.fate.BombCoin::new, MobCategory.MISC).sized(0.25f, 0.25f).noSave().fireImmune().clientTrackingRange(8).updateInterval(1));
 	public static final EntityType<com.maxi.paths.bone.BoneOvergrowthEntity> BONE_OVERGROWTH = reg("bone_overgrowth",
 			EntityType.Builder.<com.maxi.paths.bone.BoneOvergrowthEntity>of(com.maxi.paths.bone.BoneOvergrowthEntity::new, MobCategory.MISC).sized(0.3f, 0.3f).noSave().clientTrackingRange(10).updateInterval(2));
 	/** The Mirror path's parry disc (paths/mirror/MirrorParry). */

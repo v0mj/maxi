@@ -1,4 +1,4 @@
-// Fate's body clips for the player rig: every cast is a calm pointing gesture, the right arm straight out at the foe
+// Zuendung (bomb path, id fate) body clips for the player rig: fate_point (marking from afar) and fate_snap (setting bombs off).
 // (the rig has no fingers, so the straight arm and still hand read as the point). Keyed in Blockbench like tools/gen_alchemy_poses.js (same rig, same angle
 // conventions): run through the Blockbench MCP eval_code (Blockbench.read this file) with AP_MODE: 'build' makes the tab
 // "fate_poses" (the rig's body from skeleton_rip.bbmodel) and keys the clips; 'export' writes animations/fate.animation.json
@@ -21,26 +21,18 @@ const W = (b, o) => Object.assign({}, b, o);
 const PT = P({ head: [-2, 0, 6], right_arm: [-90, 0, 2], right_forearm: [0, 0, 0], left_arm: [6, 0, -6], left_forearm: [-12, 0, 0] });
 const RAISE = P({ head: [0, 0, 3], right_arm: [-40, 0, 6], right_forearm: [-30, 0, 0], left_arm: [6, 0, -6], left_forearm: [-12, 0, 0] });
 
+// Zuendung (bomb path): the snap that sets bombs off (Kira-style, own look): the right hand comes up in front of the shoulder,
+// forearm upright, then flicks down sharp at the click; the left arm stays loose. The point marks from afar.
+const SNAP_UP = P({ head: [-4, -6, 3], right_arm: [-62, 0, -8], right_forearm: [-105, 0, 0], left_arm: [6, 0, -6], left_forearm: [-14, 0, 0] });
+const SNAP_CLICK = W(SNAP_UP, { body: [0, -4, 0], right_arm: [-58, 0, -8], right_forearm: [-78, 0, 0], head: [-6, -6, 3] });
+
 const CLIPS = {
-	// Hinsehen: the arm comes up unhurried and stops dead on the target
-	fate_send: { len: 1, keys: [[0, P({})], [0.25, RAISE], [0.45, W(PT, { right_arm: [-93, 0, 2] })], [0.6, PT], [1, PT]] },
-	// Platztausch: point, then a small flick of the hand, the places are already traded
-	fate_swap: { len: 1, keys: [[0, P({})], [0.3, PT], [0.5, W(PT, { right_arm: [-98, 0, 2], right_forearm: [-14, 0, 0] })], [0.62, PT], [1, PT]] },
-	// Geist-Modus: point, then the head bows as the eyes leave the body
-	fate_possess: { len: 1, keys: [[0, P({})], [0.3, PT], [0.7, W(PT, { head: [-22, 0, 8], body: [-4, 0, 0] })], [1, W(PT, { head: [-24, 0, 8], body: [-4, 0, 0] })]] },
-	// Stolperstein: the finger drops to the foe's feet
-	fate_trip: { len: 1, keys: [[0, P({})], [0.3, PT], [0.5, W(PT, { head: [-12, 0, 6], right_arm: [-55, 0, 2] })], [1, W(PT, { head: [-12, 0, 6], right_arm: [-52, 0, 2] })]] },
-	// Fallende Last: point above the foe, then bring it down as the load falls
-	fate_burden: { len: 1, keys: [[0, P({})], [0.3, W(PT, { head: [14, 0, 6], right_arm: [-135, 0, 2] })], [0.5, W(PT, { head: [10, 0, 6], right_arm: [-140, 0, 2] })], [0.62, W(PT, { right_arm: [-82, 0, 2] })], [1, PT]] },
-	// Verirrter Pfeil: point, and the hand ticks once for every arrow that will come
-	fate_stray: { len: 1, keys: [[0, P({})], [0.25, PT], [0.38, W(PT, { right_arm: [-94, 0, 6] })], [0.5, W(PT, { right_arm: [-88, 0, -2] })], [0.62, W(PT, { right_arm: [-94, 0, 6] })], [0.75, PT], [1, PT]] },
-	// Lähmende Stille: point very slowly, leaning back a touch, the world holds still
-	fate_dread: { len: 1, keys: [[0, P({})], [0.5, W(PT, { body: [4, 0, 0], head: [2, 0, 10] })], [1, W(PT, { body: [4, 0, 0], head: [2, 0, 10] })]] },
-	// Abrechnung (channel): the point held, the arm barely trembling
-	fate_reckoning: { len: 1, keys: [[0, P({})], [0.2, PT], [0.45, W(PT, { right_arm: [-91, 0, 3] })], [0.7, W(PT, { right_arm: [-89, 0, 1] })], [1, PT]] },
-	// Das Unausweichliche: one long, slow point, the head tilting further, the left arm spreading a little
-	fate_inevitable: { len: 1, keys: [[0, P({})], [0.35, RAISE], [0.7, W(PT, { head: [0, 0, 14], left_arm: [6, 0, -18] })], [1, W(PT, { head: [0, 0, 16], left_arm: [6, 0, -20] })]] },
-	// the gathering stance: the right hand half raised, finger ready, a slow sway
+	// Erste Bombe (marking at range), the spark line: the arm comes up and points straight at it
+	fate_point: { len: 1, keys: [[0, P({})], [0.25, RAISE], [0.45, W(PT, { right_arm: [-93, 0, 2] })], [0.6, PT], [1, PT]] },
+	// Zuenden / Knall: the hand rises, a short pause, then the snap (a sharp flick down), held a moment
+	fate_snap: { len: 1, keys: [[0, P({})], [0.28, SNAP_UP], [0.42, W(SNAP_UP, { right_forearm: [-110, 0, 0] })], [0.5, SNAP_CLICK],
+		[0.56, W(SNAP_CLICK, { right_forearm: [-82, 0, 0] })], [1, W(SNAP_CLICK, { right_forearm: [-82, 0, 0] })]] },
+	// the gathering stance: the right hand half raised, ready to snap, a slow sway
 	charge_fate: { len: 2, loop: true, keys: [
 		[0, W(RAISE, { right_arm: [-60, 0, 6] })], [1, W(RAISE, { right_arm: [-64, 0, 4], head: [0, 0, 7] })], [2, W(RAISE, { right_arm: [-60, 0, 6] })]] },
 };

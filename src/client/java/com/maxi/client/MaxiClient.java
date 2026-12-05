@@ -47,6 +47,9 @@ public class MaxiClient implements ClientModInitializer {
 		com.maxi.client.fx.TimeZonesClient.init();
 		com.maxi.client.fx.BoneTrailClient.init();
 		com.maxi.client.fx.MirrorParryClient.init();
+		com.maxi.client.fx.BombFxClient.init(); // Zuendung: bomb flash, fire, smoke, shake
+		com.maxi.client.fx.BombMarksClient.init(); // Zuendung Task 2: the owner's mark sigils, the bomb entities' renderers
+		com.maxi.client.fate.BombLoopClient.init(); // Zuendung Task 3: Zeitschleife's clock and grey flash
 		com.maxi.client.perf.ClientPerf.init();
 		TREE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.maxi"));
 		TOGGLE = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.maxi.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.maxi"));
@@ -115,6 +118,7 @@ public class MaxiClient implements ClientModInitializer {
 		pf.register(ModParticles.WIND_LEAF, com.maxi.client.fx.WindParticle.Leaf::new);
 		pf.register(ModParticles.WIND_PUFF, com.maxi.client.fx.WindParticle.Puff::new);
 		pf.register(ModParticles.WIND_RING, com.maxi.client.fx.WindParticle.Ring::new);
+		pf.register(ModParticles.BOMB_MARK, com.maxi.client.fx.BombMarksClient::sprites);
 
 		com.maxi.client.render.FxModels.register();
 		EntityRendererRegistry.register(ModEntities.FLYING_BLOCK, BlockFxRenderers.Flying::new);
@@ -132,8 +136,6 @@ public class MaxiClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.HOLY, com.maxi.client.render.HolyRenderer::new);
 		EntityRendererRegistry.register(ModEntities.BONE, com.maxi.client.render.BoneRenderer::new);
 		EntityRendererRegistry.register(ModEntities.SKELETON_RIP, com.maxi.client.render.SkeletonRipRenderer::new);
-		EntityRendererRegistry.register(ModEntities.FATE_SPIRIT, com.maxi.client.render.FateSpiritRenderer::new);
-		EntityRendererRegistry.register(ModEntities.CALAMITY, com.maxi.client.render.CalamityRenderer::new);
 		EntityRendererRegistry.register(ModEntities.MIRROR_DOUBLE, com.maxi.client.render.MirrorDoubleRenderer::new);
 		EntityRendererRegistry.register(ModEntities.MIRROR_SHOW, com.maxi.client.render.MirrorShowRenderer::new);
 		EntityRendererRegistry.register(ModEntities.BONE_OVERGROWTH, com.maxi.client.render.OvergrowthRenderer.Marker::new);
@@ -157,8 +159,6 @@ public class MaxiClient implements ClientModInitializer {
 		SkillHud.init();
 		com.maxi.item.HandbookItem.clientOpen = com.maxi.client.gui.HandbookScreen::open;
 		com.maxi.client.gui.RipOverlay.init();
-		com.maxi.client.gui.PossessOverlay.init();
-		com.maxi.client.fate.PossessClient.init();
 		com.maxi.client.fate.CalamityCutscene.init();
 		com.maxi.client.render.LightHammerRenderer.install();
 		// the awakening of light draws the player's body as light

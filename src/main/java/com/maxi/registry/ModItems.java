@@ -65,7 +65,11 @@ public final class ModItems {
 	public static final Item SCROLL_BONE_SENTINEL = reg("scroll_bone_sentinel", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.BONE, "bone_sentinel"));
 	public static final Item SCROLL_WIND_SPIRIT = reg("scroll_wind_spirit", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.WIND, "wind_spirit"));
 	public static final Item SCROLL_WIND_VACUUM = reg("scroll_wind_vacuum", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.WIND, "wind_vacuum"));
-	public static final List<Item> SCROLLS = List.of(SCROLL_WIND_SPIRIT, SCROLL_WIND_VACUUM, SCROLL_BONE_WINGS, SCROLL_BONE_SENTINEL, SCROLL_ANGELFALL, SCROLL_AEGIS, SCROLL_MAGMA, SCROLL_GRAVITY, SCROLL_SERVANTS, SCROLL_BLOODRAIN, SCROLL_SOULSTORM, SCROLL_LICHVEIL, SCROLL_HOMUNCULUS, SCROLL_ACIDRAIN, SCROLL_REBIRTH, SCROLL_SPRING, SCROLL_ACCELERATE, SCROLL_DILATION);
+	// Zuendung (bomb path, Task 3): the two scroll secrets and the Pulverherz (treasure only; eating it awakens fate_heart)
+	public static final Item SCROLL_FATE_RAIN = reg("scroll_fate_rain", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.FATE, "fate_rain"));
+	public static final Item SCROLL_FATE_TWIN = reg("scroll_fate_twin", new SecretScrollItem(props().rarity(Rarity.RARE), PathType.FATE, "fate_twin"));
+	public static final Item POWDER_HEART = reg("powder_heart", new PowderHeartItem(PowderHeartItem.props()));
+	public static final List<Item> SCROLLS = List.of(SCROLL_WIND_SPIRIT, SCROLL_WIND_VACUUM, SCROLL_FATE_RAIN, SCROLL_FATE_TWIN, SCROLL_BONE_WINGS, SCROLL_BONE_SENTINEL, SCROLL_ANGELFALL, SCROLL_AEGIS, SCROLL_MAGMA, SCROLL_GRAVITY, SCROLL_SERVANTS, SCROLL_BLOODRAIN, SCROLL_SOULSTORM, SCROLL_LICHVEIL, SCROLL_HOMUNCULUS, SCROLL_ACIDRAIN, SCROLL_REBIRTH, SCROLL_SPRING, SCROLL_ACCELERATE, SCROLL_DILATION);
 
 	private ModItems() {}
 

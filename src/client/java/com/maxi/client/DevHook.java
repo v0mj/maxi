@@ -28,6 +28,44 @@ public final class DevHook {
 
 	private DevHook() {}
 
+	/** In-game recorder ("rec <name> <seconds>"): every 1/30 s slot gets the finished frame as rec/<name>/<slot>.png (slots the game
+	 * missed are left out: tools/film.ps1 fills them with the frame before), then rec/<name>/done. Reads the game's own framebuffer,
+	 * so it films while other windows cover the game. */
+	private static Path recDir;
+	private static long recStart, recEnd;
+	private static int recLast = -1;
+	private static final java.util.concurrent.atomic.AtomicInteger REC_PENDING = new java.util.concurrent.atomic.AtomicInteger();
+
+	/** Called with each finished frame (DevRecordMixin, just before the window shows it). */
+	public static void frame(Minecraft mc) {
+		if (recDir == null) return;
+		long now = System.currentTimeMillis();
+		if (now >= recEnd) {
+			Path dir = recDir;
+			recDir = null;
+			net.minecraft.Util.ioPool().execute(() -> {
+				try {
+					for (int i = 0; i < 200 && REC_PENDING.get() > 0; i++) Thread.sleep(50);
+					Files.writeString(dir.resolve("done"), "ok");
+				} catch (Exception ignored) {}
+			});
+			return;
+		}
+		int slot = (int) ((now - recStart) * 30 / 1000);
+		if (slot <= recLast) return;
+		recLast = slot;
+		com.mojang.blaze3d.platform.NativeImage img = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget());
+		Path out = recDir.resolve(String.format("%05d.png", slot));
+		REC_PENDING.incrementAndGet();
+		net.minecraft.Util.ioPool().execute(() -> {
+			try { img.writeToFile(out); } catch (Exception ignored) {} finally { img.close(); REC_PENDING.decrementAndGet(); }
+		});
+	}
+
+	/** Pending in-game screenshots ("snap <name> <ticks>"). */
+	private static final List<Snap> SNAPS = new java.util.ArrayList<>();
+	private static final class Snap { final String name; int ticks; Snap(String n, int t) { name = n; ticks = t; } }
+
 	/** Ticks the forward key is still held for ("walk <ticks>"). */
 	private static int walkTicks;
 
@@ -36,6 +74,14 @@ public final class DevHook {
 		if (walkTicks > 0 && --walkTicks == 0) mc.options.keyUp.setDown(false);
 		// a fixed film spot does not outlive the player's life: the next one starts elsewhere, and the camera would look at an empty place
 		if (anchor != null && (mc.player == null || mc.player.isDeadOrDying())) anchor = null;
+		// "snap <name> <ticks>": an in-game screenshot (screenshots/<name>.png) that many ticks later, read from the game's own
+		// framebuffer, so it works while other windows cover the game and never captures them
+		for (var it = SNAPS.iterator(); it.hasNext(); ) {
+			var s = it.next();
+			if (--s.ticks > 0) continue;
+			it.remove();
+			net.minecraft.client.Screenshot.grab(mc.gameDirectory, s.name + ".png", mc.getMainRenderTarget(), msg -> {});
+		}
 		if (++clock % 20 != 0) return;
 		mc.options.pauseOnLostFocus = false;
 		Path f = mc.gameDirectory.toPath().resolve("maxi_dev.txt");
@@ -48,6 +94,22 @@ public final class DevHook {
 			if (line.startsWith("/") && server == null && mc.player != null) {
 				// on a dedicated server (two-client tests): send it as a chat command (the dev players are operators there)
 				mc.player.connection.sendCommand(line.substring(1));
+			} else if (line.startsWith("rec ")) {
+				String[] a = line.substring(4).trim().split("\\s+");
+				try {
+					Path dir = mc.gameDirectory.toPath().resolve("rec").resolve(a[0]);
+					if (Files.exists(dir)) try (var s = Files.list(dir)) { for (Path x : s.toList()) Files.deleteIfExists(x); }
+					Files.createDirectories(dir);
+					recStart = System.currentTimeMillis();
+					recEnd = recStart + (long) (Double.parseDouble(a.length > 1 ? a[1] : "5") * 1000);
+					recLast = -1;
+					recDir = dir;
+				} catch (Exception ignored) {}
+			} else if (line.startsWith("snap ")) {
+				String[] a = line.substring(5).trim().split("\\s+");
+				int t = 1;
+				try { if (a.length > 1) t = Math.max(1, Integer.parseInt(a[1])); } catch (NumberFormatException ignored) {}
+				SNAPS.add(new Snap(a[0], t));
 			} else if (line.equals("respawn") && mc.player != null) {
 				if (!mc.player.isAlive()) { mc.player.respawn(); mc.setScreen(null); }
 			} else if (line.startsWith("walk ")) {
